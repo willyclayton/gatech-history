@@ -2681,6 +2681,13 @@ Rendering and testing
   ground already has a building in its first year is left out (a misfit of the maps); otherwise it
   is gone before the next building's work begins; a schematic West Hemphill house in a real
   building's way is left out.
+- **A full-screen viewer that starts every photograph at once.** Opening a Yearbook year put all
+  its 30-40 full-size pictures in the viewer and started them together; on a slow line one could
+  drop, and with no second try it stayed a broken image with only its caption (seen on 1945's
+  Grant Field stands, 2 December 2026: the file itself was fine). `openGallery` in
+  `shared/app/ui.js` now loads only the slide in view and its neighbours (`lbLoad`), tries a failed
+  load twice more (after 1 s and 4 s, with `?retry=n` so no cached failure is reused), then shows
+  "did not load, tap to try again" in the photograph's place. Test: `tests/yearbook_lb_test.js`.
 
 ## 11. Open items and changelog
 
@@ -2874,3 +2881,5 @@ Append newest last, one line per change, with the date.
   between photograph sets on any card).
 - **2026-12-02**: 6.24 the navigation cleanup (menu drawer, slimmer toolbar, Buzz the one street
   view, building clicks fly there, quieter card, street names never over buildings, GT off at load).
+- **2026-12-02**: 10.2 the photograph viewer loads only the slides near the one in view and
+  retries a failed load (a broken Yearbook picture in 1945).

@@ -437,6 +437,9 @@ export function createUI(app, act) {
         else if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); go(-1); }
       }, true);
       const count = () => { const n = track.children.length, i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+        // only the photograph in view and its neighbours load: a year can hold 40, and starting
+        // them all at once let one fail on a slow connection (a broken picture, no second try)
+        for (let k = Math.max(0, i - 1); k <= Math.min(n - 1, i + 1); k++) lbLoad(track.children[k]);
         lb.querySelector('.lb-count').textContent = n > 1 ? `${i + 1} / ${n}` : '';
         lb.querySelector('.lb-prev').disabled = i <= 0; lb.querySelector('.lb-next').disabled = i >= n - 1; };
       track.addEventListener('scroll', () => requestAnimationFrame(count), { passive: true });
@@ -446,7 +449,7 @@ export function createUI(app, act) {
     track.innerHTML = '';
     for (const ph of list) {
       const s = document.createElement('figure'); s.className = 'lb-slide';
-      const img = document.createElement('img'); img.decoding = 'async'; img.src = ph.src; img.alt = ph.cap || title;
+      const img = document.createElement('img'); img.decoding = 'async'; img.dataset.src = ph.src; img.alt = ph.cap || title;
       const cap = document.createElement('figcaption');
       const c = document.createElement('span'); c.className = 'lb-cap'; c.textContent = ph.cap || title;
       const m = document.createElement('span'); m.className = 'lb-meta'; m.textContent = [ph.year, ph.credit, ph.licence].filter(Boolean).join(' · ');
@@ -456,6 +459,24 @@ export function createUI(app, act) {
     lb.classList.add('on'); document.body.classList.add('lb-open');
     track.scrollLeft = at * track.clientWidth;
     requestAnimationFrame(() => { track.scrollLeft = at * track.clientWidth; lb._count(); });
+  }
+  // start one lightbox slide's photograph; a failed load is tried twice more (after 1 s and 4 s),
+  // then the slide says so and a tap on it tries again
+  function lbLoad(slide) {
+    const img = slide?.querySelector('img');
+    if (!img || img.dataset.state) return;
+    let tries = 0;
+    const start = () => {
+      img.dataset.state = 'loading'; slide.classList.remove('lb-failed');
+      img.src = tries ? `${img.dataset.src}${img.dataset.src.includes('?') ? '&' : '?'}retry=${tries}` : img.dataset.src;
+    };
+    img.addEventListener('load', () => { img.dataset.state = 'done'; });
+    img.addEventListener('error', () => {
+      if (++tries <= 2) { setTimeout(start, tries === 1 ? 1000 : 4000); return; }
+      img.dataset.state = 'failed'; slide.classList.add('lb-failed');
+    });
+    img.addEventListener('click', () => { if (img.dataset.state === 'failed') { tries = 0; start(); } });
+    start();
   }
   // cls: an extra class for this note only (e.g. 'wide' for a two-line note)
   function toast(msg, ms = 2600, cls = '') {

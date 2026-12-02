@@ -15,6 +15,7 @@ writes its screenshots to the current folder, so run them from a scratch folder:
 | `dir_test.js [from] [to]` | Walking directions: the steps, the route, the walk in street view |
 | `ride_test.js` | The scooter ride: the ride bar, 1x/2x/4x pace, pause, keys ignored, End |
 | `gallery_test.js` | A card's photographs full screen: tap, swipe, no links out, close |
+| `yearbook_lb_test.js` | The Yearbook's full-screen viewer on a bad line: only the nearby photographs load, a dropped load is retried, one that never loads says so and loads on a tap |
 | `touch_test.js` | Map gestures with real multi-touch: drag, flick, pinch, twist, tilt, taps |
 | `tour_phone.js [width]` | Start the tour while walking a route: back to the map, route put away, everything on screen |
 | `wave_test.js` | The notes for the years one source fills (2000, 2014, Home Park): forward and back, on screen, gone after 6.5 s; desktop and phone |
