@@ -628,6 +628,7 @@ def merge():
     cat = json.load(open(sys.argv[2] if len(sys.argv) > 2 and sys.argv[2].endswith('.json') else '/tmp/cat.json'))
     names = {r['id']: r['name'] for r in cat if r.get('name')}
     campus = {r['id'] for r in cat if r.get('campus')}
+    built = {r['id']: r['built'] for r in cat if isinstance(r.get('built'), (int, float))}
     # every cut-out ever kept, before the curation (tools/data/yearbook_all.json, committed): they stay
     # even when tools/.yb-cache is gone (a new container); the first time, the old yearbook.json
     prev = ALL if os.path.exists(ALL) else os.path.join(ROOT, 'gatech', 'data', 'yearbook.json')
@@ -650,6 +651,7 @@ def merge():
                 thumb = r[6] if len(r) > 6 else src
                 if not y or src in seen or src in bad: continue
                 if rid not in campus: continue      # downtown, Midtown, the aquarium: not Georgia Tech
+                if y < built.get(rid, 0): continue  # dated before its building stood ('1960s' read as 1960): not this year
                 seen.add(src)
                 nm = names.get(rid, '')
                 add({'y': y, 'cat': 'campus', 'src': src, 'thumb': thumb, 'cap': cap or nm, 'credit': credit, 'lic': lic, 'page': page, 'b': rid})
