@@ -71,7 +71,7 @@ def pictures(new):
                 if it['src'] not in have:
                     out.append((int(it['y']), it['src'], it['cat'], it['cap'], it['credit'], '')); have.add(it['src'])
         c = os.path.join(ROOT, 'tools', '.yb-cache', 'commons_candidates.json')
-        if os.path.exists(c):
+        if os.path.exists(c) and '--items-only' not in sys.argv:     # (--items-only: what is downloaded)
             for it in json.load(open(c)):
                 if it['src'] not in have:
                     out.append((int(it['y']), it['src'], it['cat'], it['cap'], it['credit'], '')); have.add(it['src'])

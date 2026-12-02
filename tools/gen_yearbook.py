@@ -535,6 +535,17 @@ UA_WM = '3d-spots-history-tool/1.0 (+https://willyclayton.github.io/3d-spots/; s
 CANDIDATES = os.path.join(CACHE, 'commons_candidates.json')
 
 
+def wm_sizes(src):
+    """Wikimedia answers originals with 429 (robot policy) but serves thumbnails at its standard
+    widths: 960 px, else 500 or 330 for a smaller file. Other hosts: the URL as it is."""
+    m = re.search(r'upload\.wikimedia\.org/wikipedia/commons/(?:thumb/)?([0-9a-f])/([0-9a-f]{2})/([^/?]+)', src)
+    if not m: return [src]
+    a, b, name = m.groups()
+    ext = '.jpg' if name.lower().endswith(('.tif', '.tiff', '.pdf')) else ('.png' if name.lower().endswith('.svg') else '')
+    pre = 'page1-' if name.lower().endswith('.pdf') else ('lossy-page1-' if name.lower().endswith(('.tif', '.tiff')) else '')
+    return [f'https://upload.wikimedia.org/wikipedia/commons/thumb/{a}/{b}/{name}/{pre}{w}px-{name}{ext}' for w in (960, 500, 330)]
+
+
 def stage_commons(years):
     """The reviewed candidates (yearbook/sources/candidates-1978-2026.md says how they were
     found): each downloaded once at 960 px, saved at the size rules (no blur: these are not
@@ -551,12 +562,16 @@ def stage_commons(years):
         d = os.path.join(IMG, str(y)); os.makedirs(d, exist_ok=True)
         tmp = os.path.join(CACHE, 'dl.jpg')
         ok = False
-        for attempt in range(4):
-            r = subprocess.run(['curl', '-sS', '-L', '-m', '90', '-A', UA_WM if 'wikimedia' in c['src'] else UA,
-                                '-o', tmp, '-w', '%{http_code}', c['src']], capture_output=True, text=True)
-            if r.stdout.strip() == '200': ok = True; break
-            time.sleep(10 * (attempt + 1))
-        time.sleep(1.2)
+        for u in wm_sizes(c['src']):
+            for attempt in range(3):
+                r = subprocess.run(['curl', '-sS', '-L', '-m', '90', '-A', UA_WM if 'wikimedia' in u else UA,
+                                    '-o', tmp, '-w', '%{http_code}', u], capture_output=True, text=True)
+                code = r.stdout.strip()
+                if code == '200': ok = True; break
+                if code != '429': break             # 400/404: that width is not made for this file
+                time.sleep(15 * (attempt + 1))
+            time.sleep(1.2)
+            if ok: break
         if not ok: print('failed', c['src'][:90], r.stdout.strip()); continue
         try:
             im = Image.open(tmp); im.load(); im = im.convert('RGB')
