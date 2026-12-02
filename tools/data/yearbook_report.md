@@ -90,13 +90,22 @@ Pictures per year, by tab and by source. Thin years (under 10) are where to look
 | 1975 | 7 | 4 | 1 | 1 | 1 | Alumnus 4, Technique 3 |
 | 1976 | 11 | 5 | 0 | 5 | 1 | Alumnus 8, Technique 3 |
 | 1977 | 12 | 5 | 1 | 2 | 4 | Alumnus 9, Technique 3 |
+| 1978 | 1 | 1 | 0 | 0 | 0 | Commons/Flickr 1 |
+| 1979 | 4 | 3 | 0 | 1 | 0 | Commons/Flickr 4 |
 | 1980 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
-| 1996 | 2 | 0 | 2 | 0 | 0 | building photos 2 |
-| 2004 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
-| 2005 | 3 | 0 | 3 | 0 | 0 | building photos 3 |
-| 2007 | 10 | 0 | 10 | 0 | 0 | building photos 10 |
-| 2008 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
-| 2010 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
+| 1981 | 2 | 1 | 0 | 0 | 1 | Commons/Flickr 2 |
+| 1983 | 1 | 1 | 0 | 0 | 0 | Commons/Flickr 1 |
+| 1984 | 1 | 1 | 0 | 0 | 0 | Commons/Flickr 1 |
+| 1985 | 3 | 0 | 1 | 0 | 2 | Commons/Flickr 3 |
+| 1986 | 2 | 0 | 0 | 0 | 2 | Commons/Flickr 2 |
+| 1996 | 3 | 1 | 2 | 0 | 0 | building photos 2, Commons/Flickr 1 |
+| 2004 | 5 | 0 | 4 | 1 | 0 | Commons/Flickr 4, building photos 1 |
+| 2005 | 19 | 2 | 12 | 5 | 0 | Commons/Flickr 16, building photos 3 |
+| 2006 | 15 | 0 | 2 | 8 | 5 | Commons/Flickr 15 |
+| 2007 | 29 | 1 | 15 | 8 | 5 | Commons/Flickr 19, building photos 10 |
+| 2008 | 14 | 1 | 8 | 3 | 2 | Commons/Flickr 13, building photos 1 |
+| 2009 | 9 | 0 | 0 | 4 | 5 | Commons/Flickr 9 |
+| 2010 | 11 | 1 | 5 | 1 | 4 | Commons/Flickr 10, building photos 1 |
 | 2011 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
 | 2014 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
 | 2015 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
@@ -107,6 +116,6 @@ Pictures per year, by tab and by source. Thin years (under 10) are where to look
 | 2024 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
 | 2025 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
 
-Years with no pictures: 1885-1887, 1894, 1896, 1906-1907, 1978-1979, 1981-1995, 1997-2003, 2006, 2009, 2012-2013, 2016-2017, 2022-2023, 2026
+Years with no pictures: 1885-1887, 1894, 1896, 1906-1907, 1982, 1987-1995, 1997-2003, 2012-2013, 2016-2017, 2022-2023, 2026
 
-Thin years (1-9 pictures): 1888-1893, 1895, 1897-1905, 1932, 1935, 1940, 1963, 1975, 1980, 1996, 2004-2005, 2008, 2010-2011, 2014-2015, 2018-2021, 2024-2025
+Thin years (1-9 pictures): 1888-1893, 1895, 1897-1905, 1932, 1935, 1940, 1963, 1975, 1978-1981, 1983-1986, 1996, 2004, 2009, 2011, 2014-2015, 2018-2021, 2024-2025

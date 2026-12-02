@@ -608,7 +608,9 @@ def clean(_):
         items = json.load(open(fn)); keep = []
         for it in items:
             p = os.path.join(ROOT, 'gatech', it['src'])
-            if it['src'] in bad or (it['src'].startswith('img/yb/') and os.path.exists(p) and periodic(p)):
+            # (the portrait-grid test is for printed pages: a modern photograph of a facade's rows of
+            # windows can look periodic, so the commons stage's pictures are left to the review)
+            if it['src'] in bad or (it['src'].startswith('img/yb/') and '/cm_' not in it['src'] and os.path.exists(p) and periodic(p)):
                 for k in ('src', 'thumb'):
                     q = os.path.join(ROOT, 'gatech', it[k])
                     if os.path.exists(q): os.remove(q)
@@ -738,7 +740,7 @@ def caption(it, note):
     """A cut-out's printed caption is often its neighbour's: the reviewer's description instead,
     without the reviewer's working notes (not for the Technique's headlines, the covers, or the
     cards' own captions)."""
-    if not (note and it['src'].startswith('img/yb/') and '/tech_' not in it['src'] and not it['cap'].startswith('Cover')):
+    if not (note and it['src'].startswith('img/yb/') and '/tech_' not in it['src'] and '/cm_' not in it['src'] and not it['cap'].startswith('Cover')):
         return it['cap']
     c = re.sub(r'\s*\((?:[^)]*(?:caption|reviewed|remote|judged|Alumnus|Blue Print|file)[^)]*)\)', '', note).strip(' ;,.')
     c = re.sub(r'(?i)\s*\([^)]*(?:sideways|rotated|whole page|gutter|compare|similar to|second |strip|torn|tinted|cut splits|left half|page with text|small|posed|informal|\?)[^)]*\)', '', c)
@@ -818,6 +820,7 @@ def stadium(years, review):
             if re.search(r'(?i)\b(old|older|earlier|historic(al)?)\b.{0,40}\breprint|not of (this|that|19|20)', note): continue
             t = note + ' ' + it['cap']
             if OTHER_SPORT.search(t) or AWAY.search(t): continue
+            if re.search(r'(?i)\b(viewed|seen) from (the )?(Bobby Dodd|stadium|Grant Field)', t): continue   # a view from it
             kind = (r.get('kind') or '').strip()
             row = [it['src'], it['page'], it['credit'], it['lic'], int(y), caption(it, note), it['thumb']]
             if kind == 'action' and FOOT.search(t): fb.append(row); seen.add(it['src'])
