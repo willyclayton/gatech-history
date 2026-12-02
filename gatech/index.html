@@ -11,8 +11,8 @@
 <meta name="theme-color" content="#16120d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M26 6h12l4 10v42H22V16z' fill='%23b3a369'/%3E%3Cpath d='M22 16h20v6H22z' fill='%23003057'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../shared/ui.css?v=79b4836d06">
-<link rel="stylesheet" href="style.css?v=0d6d85f4e1">
-<script id="stamp">window.__dataV={"data/aerial.json":"0d6db8e66c","data/atlsurvey.json":"996796ccaa","data/canopy.json":"05adb935fb","data/commons.json":"5f36b2ea29","data/factbook.json":"e24f1efe5c","data/histphotos.json":"1f49acd83a","data/inventory.json":"f45b657eab","data/lidar.json":"44682cae33","data/openverse.json":"f7c9150e90","data/osm.json":"86107096d0","data/photos.json":"ecde823952","data/roofs.json":"d00f4aa9cc","data/sanborn.json":"096fc9a72f","data/terrain.png":"7f8f105ed5","data/topo.json":"384315fc01","data/wiki.json":"88cec2f7f4","data/yearbook.json":"5202ef0491"};(function(){var V="c3a13fb42f79";function check(){try{fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(!v||v===V)return;var k="stamp-reload-"+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.reload()}).catch(function(){})}catch(e){}}check();addEventListener("pageshow",function(e){if(e.persisted)check()})})();</script>
+<link rel="stylesheet" href="style.css?v=36aab6d302">
+<script id="stamp">window.__dataV={"data/aerial.json":"0d6db8e66c","data/atlsurvey.json":"996796ccaa","data/canopy.json":"05adb935fb","data/commons.json":"5f36b2ea29","data/factbook.json":"e24f1efe5c","data/histphotos.json":"1f49acd83a","data/inventory.json":"f45b657eab","data/lidar.json":"44682cae33","data/openverse.json":"f7c9150e90","data/osm.json":"86107096d0","data/photos.json":"ecde823952","data/roofs.json":"d00f4aa9cc","data/sanborn.json":"096fc9a72f","data/terrain.png":"7f8f105ed5","data/topo.json":"384315fc01","data/wiki.json":"88cec2f7f4","data/yearbook.json":"5202ef0491"};(function(){var V="e5f3b737b875";function check(){try{fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(!v||v===V)return;var k="stamp-reload-"+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.reload()}).catch(function(){})}catch(e){}}check();addEventListener("pageshow",function(e){if(e.persisted)check()})})();</script>
 <script type="importmap">
 { "imports": {
   "three": "../vendor/three/three.module.js",
@@ -61,7 +61,7 @@
   "./js/streetview.js": "./js/streetview.js?v=7c005a7235",
   "./js/tour.js": "./js/tour.js?v=01e454953f",
   "./js/trees.js": "./js/trees.js?v=95ee7b12ee",
-  "./js/yearbook.js": "./js/yearbook.js?v=45a9899c79",
+  "./js/yearbook.js": "./js/yearbook.js?v=0d45ae6c10",
   "./js/years.js": "./js/years.js?v=69266c404d"
 } }
 </script>
@@ -137,7 +137,7 @@
       <input id="ybInput" class="yb-input hidden" type="number" min="1885" max="2026" step="1" inputmode="numeric" aria-label="Year">
       <button id="ybNext" class="yb-step" aria-label="One year on" title="One year on ( ] )">›</button>
       <button id="ybBook" class="yb-book" aria-pressed="false" aria-controls="yearbook" title="The yearbook: pictures of this year (Y)">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5C4 3.7 4.7 3 5.5 3H11v16H5.5c-.6 0-1.1.2-1.5.5V4.5zM13 3h5.5c.8 0 1.5.7 1.5 1.5v15c-.4-.3-.9-.5-1.5-.5H13V3zM4 21h7v-.5H5.5c-.8 0-1.5.2-1.5.5zm9 0h7c0-.3-.7-.5-1.5-.5H13v.5z"/></svg><span>Yearbook</span></button>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M6.5 2H19a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H7a1.5 1.5 0 0 0 0 3h12.5a.5.5 0 0 1 0 1H7a3 3 0 0 1-3-3V4.5A2.5 2.5 0 0 1 6.5 2zM12 2v8l2-1.6 2 1.6V2z"/></svg><span>Yearbook</span></button>
     </div>
     <div class="yb-stats"><b id="ybCount">0 buildings</b> <span id="ybName">Georgia Institute of Technology</span></div>
   </div>
@@ -267,6 +267,7 @@
     <button class="yk-step yk-next" type="button" aria-label="The year after">›</button>
     <button class="icon-btn yk-close" type="button" aria-label="Close" title="Close (Esc)">×</button>
   </header>
+  <ul class="yk-notes" aria-label="This year at Georgia Tech"></ul>
   <nav class="yk-tabs" role="tablist" aria-label="Kinds of pictures"></nav>
   <div class="yk-grid"></div>
   <p class="yk-foot">Yearbook and magazine pages, newspapers, archive and today’s photographs: public domain or openly licensed, each with its source. Open one for its credit.</p>

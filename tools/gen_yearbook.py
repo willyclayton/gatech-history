@@ -23,12 +23,21 @@ resumes from its cache, then `merge`):
             listed in tools/data/yearbook_reject.txt (files deleted, items removed).
   shrink    Bring every image to the size rules (680 px / 260 px, light blur, grayscale scans);
             idempotent: files already small enough are left alone.
-  merge     Everything above, plus the dated photographs already on building cards
-            (histphotos, photos, commons, openverse), into gatech/data/yearbook.json, and the
-            coverage report tools/data/yearbook_report.md.
-  all       bp, technique, archive, alumnus, usg, clean, shrink, merge, in that order.
+  commons   Openly licensed photographs of Georgia Tech from 1978 on (Wikimedia Commons, Flickr
+            CC), from the reviewed list tools/.yb-cache/commons_candidates.json (yearbook/sources/):
+            downloaded once, saved at the size rules.
+  merge     Everything above, plus the dated photographs already on the cards of CAMPUS buildings
+            (histphotos, photos, commons, openverse; a building off campus never gives one), into
+            gatech/data/yearbook.json, with the year's highlights (yearbook/highlights/*.json),
+            and the coverage report tools/data/yearbook_report.md. The picture-by-picture review
+            (yearbook/findings/review-*.tsv: keep, kind, score) drops what is not Georgia Tech, bad
+            cut-outs and unreadable front pages, caps the kinds a year can be flooded with
+            (portraits, posed groups, one building) and deals the All tab out kind by kind.
+  all       bp, technique, archive, alumnus, usg, commons, clean, shrink, merge, in that order.
 
 Item: {y, cat, src, thumb, cap, credit, lic, page}; cat is one of campus, life, sports, news.
+yearbook.json: {fields, years: {year: [[cat, src, thumb, cap, credit, licence, page, building, kind]]},
+highlights: {year: [[text, source, url], ...]}}.
 Images: gatech/img/yb/<year>/<id>.jpg (at most 680 px) and <id>_s.jpg (260 px).
 
 Usage:  node tools/dump_catalog.mjs gatech --full > /tmp/cat.json      (for merge's building names)
@@ -521,11 +530,57 @@ def stage_usg(years):
     json.dump(items, open(out_fn, 'w'), indent=0)
 
 
+# ------------------------------------------------------------------ commons: 1978 on, openly licensed
+UA_WM = '3d-spots-history-tool/1.0 (+https://willyclayton.github.io/3d-spots/; static map research)'   # CLAUDE.md: Wikimedia only
+CANDIDATES = os.path.join(CACHE, 'commons_candidates.json')
+
+
+def stage_commons(years):
+    """The reviewed candidates (yearbook/sources/candidates-1978-2026.md says how they were
+    found): each downloaded once at 960 px, saved at the size rules (no blur: these are not
+    halftones), as an item of tools/.yb-cache/items/commons.json."""
+    import hashlib
+    if not os.path.exists(CANDIDATES): print('no', CANDIDATES); return
+    out_fn = os.path.join(CACHE, 'items', 'commons.json')
+    items = json.load(open(out_fn)) if os.path.exists(out_fn) else []
+    have = {it['orig'] for it in items}
+    for c in json.load(open(CANDIDATES)):
+        y = int(c['y'])
+        if not years[0] <= y <= years[1] or c['src'] in have: continue
+        ident = 'cm_' + hashlib.sha1(c['src'].encode()).hexdigest()[:12]
+        d = os.path.join(IMG, str(y)); os.makedirs(d, exist_ok=True)
+        tmp = os.path.join(CACHE, 'dl.jpg')
+        ok = False
+        for attempt in range(4):
+            r = subprocess.run(['curl', '-sS', '-L', '-m', '90', '-A', UA_WM if 'wikimedia' in c['src'] else UA,
+                                '-o', tmp, '-w', '%{http_code}', c['src']], capture_output=True, text=True)
+            if r.stdout.strip() == '200': ok = True; break
+            time.sleep(10 * (attempt + 1))
+        time.sleep(1.2)
+        if not ok: print('failed', c['src'][:90], r.stdout.strip()); continue
+        try:
+            im = Image.open(tmp); im.load(); im = im.convert('RGB')
+        except Exception as e: print('bad image', c['src'][:90], e); continue
+        for small in (False, True):
+            j = im.copy(); j.thumbnail((260, 260) if small else (680, 680))
+            j.save(os.path.join(d, ident + ('_s' if small else '') + '.jpg'), quality=62 if small else 70, optimize=True, progressive=not small)
+        items.append({'y': y, 'cat': c.get('cat', 'campus'), 'src': f'img/yb/{y}/{ident}.jpg', 'thumb': f'img/yb/{y}/{ident}_s.jpg',
+                      'cap': c['cap'], 'credit': c['credit'] + (' (Wikimedia Commons)' if 'wikimedia' in c['page'] else ' (Flickr)' if 'flickr' in c['page'] else ''),
+                      'lic': c['lic'], 'page': c['page'], 'orig': c['src']})
+        have.add(c['src'])
+        json.dump(items, open(out_fn, 'w'), indent=0)
+    print('commons items:', len(items))
+
+
 # ------------------------------------------------------------------ clean: drop the portrait grids already cut
 def rejected():
-    """tools/data/yearbook_reject.txt: one picture per line (its src, img/yb/...), # comments."""
-    if not os.path.exists(REJECT): return set()
-    return {l.split('#')[0].strip() for l in open(REJECT) if l.split('#')[0].strip()}
+    """tools/data/yearbook_reject.txt: one picture per line (its src, img/yb/...), # comments; and
+    every cut-out the review turned down (yearbook/findings/review-*.tsv, keep = no)."""
+    out = set()
+    if os.path.exists(REJECT):
+        out = {l.split('#')[0].strip() for l in open(REJECT) if l.split('#')[0].strip()}
+    out |= {src for src, r in reviews().items() if src.startswith('img/yb/') and r.get('keep', '').strip().lower() == 'no'}
+    return out
 
 
 def clean(_):
@@ -543,7 +598,11 @@ def clean(_):
                 gone += 1
             else: keep.append(it)
         if len(keep) != len(items): json.dump(keep, open(fn, 'w'), indent=0)
-    print('removed (portrait grids and the reject list):', gone)
+    for src in bad:
+        for q in (src, src.replace('.jpg', '_s.jpg')):
+            q = os.path.join(ROOT, 'gatech', q)
+            if os.path.exists(q): os.remove(q); gone += q.endswith('_s.jpg')
+    print('removed (portrait grids, the reject list, the review\'s rejects):', gone)
 
 
 def shrink(_):
@@ -565,17 +624,17 @@ def merge():
     for f in sorted(os.listdir(os.path.join(CACHE, 'items'))):
         for it in json.load(open(os.path.join(CACHE, 'items', f))): add(it)
     # the dated photographs already on building cards (their year, the building's name)
-    names = {}
-    try:
-        cat = json.load(open(sys.argv[2] if len(sys.argv) > 2 and sys.argv[2].endswith('.json') else '/tmp/cat.json'))
-        names = {r['id']: r['name'] for r in cat if r.get('name')}
-    except Exception: pass
-    # the committed yearbook: its cut-outs stay even when tools/.yb-cache is gone (a new container)
-    prev = os.path.join(ROOT, 'gatech', 'data', 'yearbook.json')
+    names, campus = {}, set()
+    cat = json.load(open(sys.argv[2] if len(sys.argv) > 2 and sys.argv[2].endswith('.json') else '/tmp/cat.json'))
+    names = {r['id']: r['name'] for r in cat if r.get('name')}
+    campus = {r['id'] for r in cat if r.get('campus')}
+    # every cut-out ever kept, before the curation (tools/data/yearbook_all.json, committed): they stay
+    # even when tools/.yb-cache is gone (a new container); the first time, the old yearbook.json
+    prev = ALL if os.path.exists(ALL) else os.path.join(ROOT, 'gatech', 'data', 'yearbook.json')
     have = {it['src'] for v in years.values() for it in v}
     if os.path.exists(prev):
         for y, rows in json.load(open(prev)).get('years', {}).items():
-            for cat, src, thumb, cap, credit, lic, page, b in rows:
+            for cat, src, thumb, cap, credit, lic, page, b, *_ in rows:
                 if src.startswith('img/yb/') and src not in have and os.path.exists(os.path.join(ROOT, 'gatech', src)):
                     add({'y': int(y), 'cat': cat, 'src': src, 'thumb': thumb, 'cap': cap, 'credit': credit, 'lic': lic, 'page': page})
                     have.add(src)
@@ -590,29 +649,109 @@ def merge():
                 src, page, credit, lic, y, cap = r[:6]
                 thumb = r[6] if len(r) > 6 else src
                 if not y or src in seen or src in bad: continue
+                if rid not in campus: continue      # downtown, Midtown, the aquarium: not Georgia Tech
                 seen.add(src)
                 nm = names.get(rid, '')
                 add({'y': y, 'cat': 'campus', 'src': src, 'thumb': thumb, 'cap': cap or nm, 'credit': credit, 'lic': lic, 'page': page, 'b': rid})
-    out = {}
-    order = {'news': 0, 'campus': 1, 'life': 2, 'sports': 3}
+    # the whole list, before the review and the caps (so a later rule can change its mind)
+    with open(ALL, 'w', encoding='utf-8') as f:
+        json.dump({'years': {str(y): [[it['cat'], it['src'], it['thumb'], it['cap'], it['credit'], it['lic'], it['page'], it.get('b', '')]
+                                      for it in sorted(v, key=lambda it: it['src']) if it['src'].startswith('img/yb/')]
+                             for y, v in sorted(years.items())}}, f, ensure_ascii=False, separators=(',', ':'))
+        f.write('\n')
+    review = reviews()
+    out, dropped = {}, {}
     for y in sorted(years):
         if not 1885 <= y <= 2026: continue        # the site's years
-        v = sorted(years[y], key=lambda it: (order.get(it['cat'], 9), it['src']))
-        out[str(y)] = [[it['cat'], it['src'], it['thumb'], it['cap'], it['credit'], it['lic'], it['page'], it.get('b', '')] for it in v]
+        v = curate(years[y], review, dropped)
+        if v: out[str(y)] = [[it['cat'], it['src'], it['thumb'], it['cap'], it['credit'], it['lic'], it['page'], it.get('b', ''), it['kind']] for it in v]
+    hl = highlights()
     fn = os.path.join(ROOT, 'gatech', 'data', 'yearbook.json')
     with open(fn, 'w', encoding='utf-8') as f:
-        json.dump({'fields': ['cat', 'src', 'thumb', 'cap', 'credit', 'licence', 'page', 'building'], 'years': out}, f, ensure_ascii=False, separators=(',', ':'))
+        json.dump({'fields': ['cat', 'src', 'thumb', 'cap', 'credit', 'licence', 'page', 'building', 'kind'], 'years': out,
+                   'highlights': hl}, f, ensure_ascii=False, separators=(',', ':'))
         f.write('\n')
     n = sum(len(v) for v in out.values())
-    print(f'wrote {fn}: {n} pictures for {len(out)} years ({min(out)}-{max(out)})')
+    print(f'wrote {fn}: {n} pictures for {len(out)} years ({min(out)}-{max(out)}); highlights for {sum(1 for v in hl.values() if v)} years')
+    print('left out:', ', '.join(f'{k} {v}' for k, v in sorted(dropped.items(), key=lambda kv: -kv[1])))
+    unreviewed = sum(1 for v in out.values() for r in v if r[1] not in review)
+    if unreviewed: print(f'NOT YET REVIEWED: {unreviewed} pictures (yb_review.py sheets ... --new)')
     report(out)
+
+
+# the review (yearbook/findings/review-*.tsv) and the rules that keep a year varied
+FINDINGS = os.path.join(ROOT, 'yearbook', 'findings')
+ALL = os.path.join(ROOT, 'tools', 'data', 'yearbook_all.json')
+CAP = {'portrait': 3, 'group': 5, 'team': 4, 'page': 4, 'cover': 3, 'art': 3, 'other': 3}
+PER_BUILDING, PER_YEAR = 2, 40
+LEAD = ['view', 'event', 'action', 'page', 'team', 'cover', 'group', 'art', 'portrait', 'other']
+
+
+def reviews():
+    import csv
+    out = {}
+    for f in sorted(os.listdir(FINDINGS)) if os.path.isdir(FINDINGS) else []:
+        if not (f.startswith('review-') and f.endswith('.tsv')): continue
+        with open(os.path.join(FINDINGS, f), newline='', encoding='utf-8') as fh:
+            for r in csv.DictReader(fh, delimiter='\t'):
+                if r.get('src'): out[r['src'].strip()] = r     # later files win (a second look)
+    return out
+
+
+def curate(items, review, dropped):
+    """One year: drop what the review rejected, cap the kinds, then deal out kind by kind, best
+    first, so the first screen of All is a mix (a view, an event, a game, a front page...)."""
+    keep = []
+    for it in items:
+        r = review.get(it['src'])
+        if r and r.get('keep', '').strip().lower() == 'no':
+            k = (r.get('reason') or 'rejected').strip() or 'rejected'; dropped[k] = dropped.get(k, 0) + 1; continue
+        it['kind'] = (r.get('kind') or '').strip() if r else ('page' if it['cat'] == 'news' else 'view' if it.get('b') else 'other')
+        if it['kind'] not in LEAD: it['kind'] = 'other'
+        it['open'] = r is None          # not reviewed yet: no cap (merge says how many)
+        try: it['score'] = int((r or {}).get('score') or 2)
+        except ValueError: it['score'] = 2
+        keep.append(it)
+    keep.sort(key=lambda it: (-it['score'], LEAD.index(it['kind']), it['src']))
+    n, per_b, chosen = {}, {}, []
+    for it in keep:
+        k, b = it['kind'], it.get('b')
+        if it['open']: chosen.append(it); continue
+        if n.get(k, 0) >= CAP.get(k, 99) or (b and per_b.get(b, 0) >= PER_BUILDING):
+            dropped['over the cap: ' + (k if n.get(k, 0) >= CAP.get(k, 99) else 'one building')] = dropped.get('over the cap: ' + (k if n.get(k, 0) >= CAP.get(k, 99) else 'one building'), 0) + 1
+            continue
+        n[k] = n.get(k, 0) + 1
+        if b: per_b[b] = per_b.get(b, 0) + 1
+        chosen.append(it)
+    if len(chosen) > PER_YEAR:
+        dropped['over the year\'s 40'] = dropped.get('over the year\'s 40', 0) + len(chosen) - PER_YEAR
+        chosen = chosen[:PER_YEAR]           # already best first
+    groups = {}
+    for it in chosen: groups.setdefault(it['kind'], []).append(it)
+    order = sorted(groups, key=lambda k: (-groups[k][0]['score'], LEAD.index(k)))
+    dealt = []
+    while any(groups.values()):
+        for k in order:
+            if groups[k]: dealt.append(groups[k].pop(0))
+    return dealt
+
+
+def highlights():
+    """yearbook/highlights/highlights-*.json: {year: [{text, source, url}]} -> {year: [[text, source, url]]}."""
+    d = os.path.join(ROOT, 'yearbook', 'highlights'); out = {}
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if f.startswith('highlights') and f.endswith('.json'):
+            for y, v in json.load(open(os.path.join(d, f))).items():
+                rows = [[h['text'].strip(), h.get('source', '').strip(), h.get('url', '').strip()] for h in v if h.get('text') and h.get('url')]
+                if rows and 1885 <= int(y) <= 2026: out[str(int(y))] = rows[:3]
+    return out
 
 
 def report(out):
     """tools/data/yearbook_report.md: per year, pictures by tab and by source; the thin years."""
     def source(row):
         s = row[1]
-        for k, v in (('/bp', 'Blue Print'), ('/tech_', 'Technique'), ('/alum', 'Alumnus'), ('/arch_', 'archives'), ('/usg', 'System Summary')):
+        for k, v in (('/bp', 'Blue Print'), ('/tech_', 'Technique'), ('/alum', 'Alumnus'), ('/arch_', 'archives'), ('/usg', 'System Summary'), ('/cm_', 'Commons/Flickr')):
             if k in s: return v
         return 'building photos'
     lines = ['# Yearbook coverage (gen_yearbook.py merge)', '',
@@ -643,11 +782,11 @@ def main():
     a, _, b = yr.partition('-'); years = (int(a), int(b or a))
     os.makedirs(os.path.join(CACHE, 'items'), exist_ok=True)
     {'bp': stage_bp, 'alumnus': stage_alumnus, 'technique': stage_technique, 'archive': stage_archive,
-     'usg': stage_usg, 'clean': clean, 'shrink': shrink, 'merge': lambda _: merge(), 'all': run_all}[stage](years)
+     'usg': stage_usg, 'commons': stage_commons, 'clean': clean, 'shrink': shrink, 'merge': lambda _: merge(), 'all': run_all}[stage](years)
 
 
 def run_all(years):
-    for f in (stage_bp, stage_technique, stage_archive, stage_alumnus, stage_usg, clean, shrink):
+    for f in (stage_bp, stage_technique, stage_archive, stage_alumnus, stage_usg, stage_commons, clean, shrink):
         print('==', f.__name__, flush=True); f(years)
     merge()
 

@@ -82,7 +82,7 @@ export class Yearbook {
 
   items(y) {
     const rows = this.data?.years?.[String(y)] || [];
-    return rows.map(([cat, src, thumb, cap, credit, licence, page, building]) => ({ cat, src, thumb, cap, credit, licence, page, building, year: y }));
+    return rows.map(([cat, src, thumb, cap, credit, licence, page, building, kind]) => ({ cat, src, thumb, cap, credit, licence, page, building, kind, year: y }));
   }
 
   setYear(y, resetTab = false) {
@@ -104,11 +104,16 @@ export class Yearbook {
       const n = count(t);
       return `<button data-tab="${t}" role="tab" aria-selected="${t === this.tab}" class="${t === this.tab ? 'on' : ''}" ${n ? '' : 'disabled'}>${label}<span>${n}</span></button>`;
     }).join('');
+    // the year's two or three highlights, each with its source (yearbook/highlights/)
+    const notes = this.data?.highlights?.[String(y)] || [];
+    const ul = this.$('.yk-notes');
+    ul.innerHTML = notes.map(([text, source, url]) => `<li>${esc(text)} <a class="yk-src" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(source)}">${esc(String(source || 'Source').split(',')[0])}</a></li>`).join('');
+    ul.hidden = !notes.length;
     const list = this.tab === 'all' ? all : all.filter((it) => it.cat === this.tab);
     this.shown = list;
     const grid = this.$('.yk-grid');
     if (!list.length) {
-      // the nearest years that have pictures
+      // the nearest years that have pictures (the highlights above still tell the year)
       const ys = Object.keys(this.data?.years || {}).map(Number).filter((k) => this.data.years[k].length);
       const before = ys.filter((k) => k < y).pop(), after = ys.find((k) => k > y);
       grid.innerHTML = `<div class="yk-empty"><p>No pictures from ${y} have been found yet that are free to show here.</p>`
