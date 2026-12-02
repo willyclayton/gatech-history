@@ -29,6 +29,11 @@ resource 239). Titles read `Technique [Volume 64 [74], Issue 06]`; `dc.date.issu
   newspaper. (The InC statement is a blanket one: it is on pre-1978 issues too, whose real status
   is decided by the notice test above.)
 - So: **no Technique pages after 1977**, and no "fair use" of them.
+- The 1978-1988 exception (published 1978 to 1 March 1989 without a notice and never registered;
+  Commons' "PD US no notice 1989", the rule that frees the Duke *Chronicle* scans in
+  `wikimedia-commons.md`) does not help here: the issue of 15 July 1983 prints "©Technique" in
+  its masthead box (checked in its TEXT bitstream, `2e45ed75-...`). The OCR of 10 April 1987 does
+  not show one, but OCR misses; it would need a page-by-page look and the owner's decision.
 
 ## How to query (worked)
 
