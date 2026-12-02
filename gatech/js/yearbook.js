@@ -53,6 +53,8 @@ export class Yearbook {
 
   async open() {
     this.app.ui.hideInfo?.();
+    this.app.ui.closeMore?.();          // (the menu, whichever way the yearbook was opened)
+    this.app.closePlacesSheet?.();
     this.app.years?.close?.();
     this.el.classList.remove('hidden');
     document.body.classList.add('yearbook-open');

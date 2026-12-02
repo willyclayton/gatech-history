@@ -146,7 +146,8 @@ export class YearClock {
     if (this._last !== undefined && !this._quiet) this.noteWave(this._last, Y);
     this._last = Y;
     $('ybYear').textContent = Y;
-    $('ybName').textContent = schoolName(Y);
+    $('ybName').textContent = '';      // (the school's name is in the yearbook; the bar keeps to the count)
+    $('ybYear').title = `${schoolName(Y)}: type a year`;
     const n = this.count(Y);
     $('ybCount').textContent = `${n} building${n === 1 ? '' : 's'}`;
     const ev = this.events.get(Y);
@@ -155,8 +156,7 @@ export class YearClock {
     if (ev?.gone.length) parts.push('Gone: ' + ev.gone.join(', '));
     let cur = null;
     for (const m of MILESTONES) if (m.y === Y) cur = m;
-    const hiddenN = Y < YEAR1 ? this.undatedLate(Y) : 0;
-    const note = hiddenN ? `${hiddenN.toLocaleString('en-US')} more buildings appear later, when they were first recorded (their own dates are not known)` : '';
+    const note = '';    // (the count of undated buildings still to come: left out, the owner found it noise)
     $('ybNews').textContent = cur ? cur.label + (parts.length ? ' · ' + parts.join(' · ') : '') : parts.length ? parts.join(' · ') : note;
     $('ybNews').title = cur ? cur.text : '';
     $('ybNews').classList.toggle('yb-note', !cur && !parts.length && !!note);   // (the long note: phones leave it out)

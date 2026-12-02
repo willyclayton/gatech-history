@@ -21,6 +21,8 @@ export const shortName = (n) => ABBR.reduce((s, [a, b]) => s.replace(a, b), n);
 const SPACING = 260;     // metres between two tags of the same street
 const MAXD = 2200;       // metres: side streets' tags no further away than this; main streets' MAXD_MAJOR
 const MAXD_MAJOR = 4000;
+const ZOOM_NONE = 1300;  // metres from the camera to what it looks at: no names further out
+const ZOOM_MAJOR = 650;  // ... only the main streets' names between this and ZOOM_NONE
 const FONT = (major) => `${major ? 650 : 600} ${major ? 13 : 12}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
 
 export class StreetNames {
@@ -129,12 +131,17 @@ export class StreetNames {
     }
     // (and the header with the site's name, and whatever sheet or card is open: on a phone a
     // street name sat on the title)
-    for (const el of document.querySelectorAll('.topbar .brand, .topbar h1, #places.open, #info:not(.hidden), #settings:not(.hidden), #years:not(.hidden), .tour-menu:not(.hidden)')) {
+    for (const el of document.querySelectorAll('.topbar .brand, .topbar .menu-btn, #places.open, #info:not(.hidden), #settings:not(.hidden), #yearbook:not(.hidden), #years:not(.hidden), .tour-menu:not(.hidden)')) {
       const r = el.getBoundingClientRect();
       if (r.width && r.height) reserved.push({ left: r.left - 4, right: r.right + 4, top: r.top - 4, bottom: r.bottom + 4 });
     }
     const lab = [...document.querySelectorAll('#labels .lbl.on')].map((e) => e.getBoundingClientRect());
-    const max = W < 600 ? 9 : W < 1100 ? 16 : 24;
+    // as on a road map: names come in as you zoom in (none from far out, then the main streets,
+    // then all), and fewer at once
+    const zoom = app.state.mode === 'orbit' ? cam.position.distanceTo(app.controls.target) : cam.position.y - app.terrain.heightAt(cam.position.x, cam.position.z);
+    if (zoom > ZOOM_NONE) { this.hideAll(); this.cur = []; return; }
+    const majorOnly = zoom > ZOOM_MAJOR;
+    const max = W < 600 ? 6 : W < 1100 ? 12 : 18;
     const v = this._v, w = this._w;
     const cand = [];
     const st = this.stats = { year: 0, far: 0, off: 0, long: 0, endOn: 0, cand: 0, edge: 0, ui: 0, clash: 0 };
@@ -146,6 +153,7 @@ export class StreetNames {
         if (!a.ren.old) { st.year++; continue; }
         text = a.ren.old; tw = a.ren.oldTw;
       }
+      if (majorOnly && !a.major) { st.far++; continue; }
       const dx = a.x - cam.position.x, dz = a.z - cam.position.z, dy = a.y - cam.position.y;
       const d = Math.hypot(dx, dy, dz);
       if (d > (a.major ? MAXD_MAJOR : MAXD) || d < 15) { st.far++; continue; }
@@ -159,7 +167,7 @@ export class StreetNames {
       if (ppm * 10 < 4) { st.endOn++; continue; }                     // seen end-on
       let ang = Math.atan2(ey - sy, ex - sx);
       if (ang > Math.PI / 2) ang -= Math.PI; else if (ang < -Math.PI / 2) ang += Math.PI;
-      cand.push({ a, text, tw, sx, sy, ang, d, score: d * (a.major ? 0.6 : 1) });
+      cand.push({ a, text, tw, sx, sy, ang, d, ppm, score: d * (a.major ? 0.6 : 1) });
     }
     cand.sort((p, q) => p.score - q.score);
     st.cand = cand.length;
@@ -176,6 +184,10 @@ export class StreetNames {
       if (reserved.some(over) || lab.some(over)) { st.ui++; continue; }
       // the same street's tags well apart on the screen, and nothing over anything
       if (shown.some((s) => hit(s.rect, rect) || (s.c.text === c.text && Math.hypot(s.c.sx - c.sx, s.c.sy - c.sy) < 320))) { st.clash++; continue; }
+      // never over a building: the street there must be in sight (its middle and both ends)
+      const half = c.tw / 2 / c.ppm;
+      if (this.hidden(c.a.x, c.a.y, c.a.z, year) || this.hidden(c.a.x + c.a.ux * half, c.a.y, c.a.z + c.a.uz * half, year)
+        || this.hidden(c.a.x - c.a.ux * half, c.a.y, c.a.z - c.a.uz * half, year)) { st.behind = (st.behind || 0) + 1; continue; }
       shown.push({ c, rect });
     }
     // draw: reuse the pool
@@ -203,6 +215,27 @@ export class StreetNames {
       this.cur.push({ a: c.a, e });
     }
     this.shown = shown.map((s) => s.c.text);
+  }
+
+  // is a point of a street hidden from the camera by a building standing that year? (walked from
+  // the street toward the camera through the buildings' footprints, every 5 m, until the line is
+  // above any roof)
+  hidden(x, y, z, year) {
+    const app = this.app, c = app.camera.position;
+    const dx = c.x - x, dy = c.y - y + 0.5, dz = c.z - z;
+    const L = Math.hypot(dx, dz);
+    const n = Math.min(60, Math.ceil(L / 5));
+    for (let i = 1; i <= n; i++) {
+      const t = i / n, ry = y + 0.5 + dy * t;
+      if (ry - y > 180) return false;
+      const px = x + dx * t, pz = z + dz * t;
+      for (const r of app.recordsAt(px, pz)) {
+        if (r.hidden || !(year >= r.built && year < r.gone)) continue;
+        if (app.cityHidden) { const host = r.partOf ? app.records.find((q) => q.id === r.partOf) || r : r; if (!host.campus) continue; }
+        if (ry < app.terrain.heightAt(px, pz) + (r.h || 0)) return true;
+      }
+    }
+    return false;
   }
 
   // between the choices, the names shown stay on their streets as the camera moves

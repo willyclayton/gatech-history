@@ -2273,6 +2273,43 @@ names another ground (a bowl game, Dublin, Knoxville, "at Duke"...). The year sh
 `main.js` fetches the file after the page is up and gives the `stadium` place `photoSets`; the shared
 card (`ui.js` `showInfo`) draws a switch over the strip for any place with two or more sets.
 
+### 6.24 The navigation cleanup (2 December 2026)
+
+The owner found the site clunky: too many buttons at once, a More pane with no way to close it,
+the street names over buildings, Street View and Buzz doing the same thing, a long help, GT
+switched on at every load. What changed:
+
+- **An app bar and a menu.** Top left: a menu button (☰, `#settingsBtn`) and the site's name. The
+  menu is the old More popover made a drawer from the left (`#settings.drawer`, a scrim behind
+  it): the Yearbook first, then Guided tours, Your Tech years, Places, Walking directions; "On the
+  map" (names, Georgia Tech's buildings, the city, game day); Settings; Help and "About the dates
+  and sources" (the long note that was in Help). It closes with ×, the scrim, Esc, and any item.
+  `ui.closeMore()` is exported: the yearbook closes it when it opens (the More pane stayed open
+  over the yearbook).
+- **The toolbar**: Tour · Explore | Fly · Directions · time of day · GT · Labels. Your years, More
+  and Help went to the menu; **Street View left the toolbar: Buzz is the one way in** (press him
+  to stand where the map looks, drag him to a spot, × to leave; V still works). The phone has Tour,
+  Explore, Fly, Directions. The time slider stays in the toolbar down to 940 px (it needs about
+  820 px now), the menu's row below.
+- **GT off at load** (not remembered any more; `?gt=1` turns it on).
+- **A building click flies there** (`flyToRecord`): framed from 120-420 m depending on its size,
+  the heading kept, so two or three clicks cross the campus; on a phone the building sits above
+  the card. Only in Explore, not in a tour or the plan view.
+- **The card**: "Read more" under the description; a place's own extras (the stadium's tour, game
+  day) as small chips; one row of Directions, Walk here and a share icon (`#infoActions .act-main`).
+- **The view chips**: the one tapped scrolls to the middle of the row (phones).
+- **The year bar**: the count alone under the year (the school's name is in the yearbook and the
+  year's tooltip); the "N more buildings appear later" line removed; the slider's knob a 14 px ring,
+  the milestone dots above it, so it never hides one; the Yearbook button gold.
+- **The yearbook's header**: YEARBOOK ‹ 1960 › together, the school and the count beside (under, on
+  a phone), brighter.
+- **Help**: six lines and the keys (`.help-list`).
+- **Street names never over a building** (`StreetNames.hidden`): each name's middle and ends are
+  tested by walking from the street toward the camera through the footprints standing that year
+  (every 5 m, until the line is above any roof); a name with any point hidden is not drawn. And they
+  come in with the zoom, as on a road map: none beyond 1,300 m from the camera to what it looks at,
+  the main streets only beyond 650 m, at most 18 at once (6 on a phone).
+
 ## 7. Testing
 
 The scripts are in `tests/` (see its README): run them from a scratch folder.
@@ -2835,3 +2872,5 @@ Append newest last, one line per change, with the date.
   Alumnus, `tools/data/yearbook_all.json`, the book-with-ribbon icon.
 - **2026-12-02**: 6.23.8 Grant Field's card: the stadium and the game (`stadium.json`, a switch
   between photograph sets on any card).
+- **2026-12-02**: 6.24 the navigation cleanup (menu drawer, slimmer toolbar, Buzz the one street
+  view, building clicks fly there, quieter card, street names never over buildings, GT off at load).

@@ -287,10 +287,8 @@ class GaTech extends SpotApp {
       });
     }
     if (p.get('view') === 'blueprint') this.toggleBlueprint(true);
-    // the GT switch, as the visitor left it (or ?gt=1)
-    let gt0 = p.get('gt') === '1';
-    try { gt0 = gt0 || localStorage.getItem('gatech-gt') === '1'; } catch (e) { /* private mode */ }
-    if (gt0) this.setGT(true);
+    // the GT switch: off when the page opens (the owner's choice; ?gt=1 turns it on)
+    if (p.get('gt') === '1') this.setGT(true);
     document.getElementById('gtBtn')?.addEventListener('click', () => this.setGT(!this.gtOn));
     addEventListener('keydown', (e) => { if (e.code === 'KeyK' && !e.metaKey && !e.ctrlKey && !/INPUT|SELECT|TEXTAREA/.test(e.target?.tagName || '')) this.setGT(!this.gtOn); });
     // "Your Tech years": the class year, the dorm, a link to share (?class=1996&dorm=<id>)
@@ -471,7 +469,26 @@ class GaTech extends SpotApp {
       const host = rec.partOf ? this.records.find((q) => q.id === rec.partOf) : rec;
       if (touch) swallow = performance.now();
       this.showRecord(host);
+      this.flyToRecord(host);
     });
+  }
+  // a click on a building takes the map there: the building framed from a little way off, the
+  // heading kept (two or three clicks cross the campus); on a phone it sits above the card
+  flyToRecord(rec) {
+    if (this.state.mode !== 'orbit' || this.tour?.active || this.blueprint?.active || this.STILL) return;
+    const cam = this.camera, ctl = this.controls;
+    const h = Math.min(rec.h || 10, 80);
+    const target = new THREE.Vector3(rec.cx, this.terrain.heightAt(rec.cx, rec.cz) + h * 0.35, rec.cz);
+    const d = cam.position.clone().sub(ctl.target);
+    const flat = Math.hypot(d.x, d.z) || 1;
+    const ux = d.x / flat, uz = d.z / flat;
+    const dist = THREE.MathUtils.clamp(Math.sqrt(rec.area || 400) * 2.4 + h * 1.5, 120, 420);
+    const elev = 0.6;
+    if (innerWidth <= 860) { target.x += ux * dist * 0.28; target.z += uz * dist * 0.28; }
+    const pos = new THREE.Vector3(target.x + ux * Math.cos(elev) * dist, target.y + Math.sin(elev) * dist, target.z + uz * Math.cos(elev) * dist);
+    this.follow = false;
+    this.markView?.(null);
+    this.flyTo(pos, target, 1100);
   }
   // walking or flying: name the building under the crosshair; click, Enter or a tap opens it
   bindAim() {
@@ -534,7 +551,7 @@ class GaTech extends SpotApp {
     const p = known || placeFor(rec, this.terrain);
     if (!known) { p.id = rec.id; }
     // every building's card: directions to it on foot
-    const dir = { label: 'Directions here', run: () => this.directions?.to(p.name) };
+    const dir = { label: 'Directions', icon: 'dir', run: () => this.directions?.to(p.name) };
     p.actions = [...(p.actions || []).filter((a) => a.label !== dir.label), dir];
     this.state.selected = p.id;
     this.labels.select(p.id);
@@ -559,6 +576,7 @@ class GaTech extends SpotApp {
     bar.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-view]');
       if (!b) return;
+      if (bar.scrollWidth > bar.clientWidth + 2) bar.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - bar.clientWidth / 2, behavior: 'smooth' });
       const v = b.dataset.view;
       if (v === 'blueprint') { this.toggleBlueprint(!this.blueprint.active); return; }
       if (v === 'gt') { this.setGT(!this.gtOn); return; }
@@ -645,7 +663,6 @@ class GaTech extends SpotApp {
     const tb = document.getElementById('gtBtn'); if (tb) { tb.classList.toggle('on', on); tb.setAttribute('aria-pressed', on); }
     const c = document.querySelector('[data-toggle="gt"]'); if (c) c.checked = on;
     this.state.toggles.gt = on;
-    try { localStorage.setItem('gatech-gt', on ? '1' : '0'); } catch (e) { /* private mode */ }
     if (this.blueprint?.active) this.blueprint.draw();
   }
   setCityVisible(on) {

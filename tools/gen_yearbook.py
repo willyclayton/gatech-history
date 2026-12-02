@@ -723,6 +723,7 @@ ALL = os.path.join(ROOT, 'tools', 'data', 'yearbook_all.json')
 CAP = {'portrait': 3, 'group': 5, 'team': 4, 'page': 4, 'cover': 3, 'art': 3, 'other': 3}
 PER_BUILDING, PER_YEAR = 2, 40
 LEAD = ['view', 'event', 'action', 'page', 'team', 'cover', 'group', 'art', 'portrait', 'other']
+TAB_OF = {'view': 'campus', 'action': 'sports', 'team': 'sports', 'event': 'life', 'group': 'life', 'portrait': 'life', 'page': 'news', 'cover': 'news'}
 
 
 def reviews():
@@ -767,6 +768,8 @@ def curate(items, review, dropped):
         it['kind'] = (r.get('kind') or '').strip() if r else ('page' if it['cat'] == 'news' else 'view' if it.get('b') else 'other')
         if it['kind'] not in LEAD: it['kind'] = 'other'
         it['open'] = r is None          # not reviewed yet: no cap (merge says how many)
+        # the tab follows what the picture is (the page's own words put Tech Tower under Sports)
+        if r: it['cat'] = TAB_OF.get(it['kind'], it['cat'])
         try: it['score'] = int((r or {}).get('score') or 2)
         except ValueError: it['score'] = 2
         keep.append(it)

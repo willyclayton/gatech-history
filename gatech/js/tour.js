@@ -255,7 +255,7 @@ export function gtTour(app, { view }, { quick = false } = {}) {
     { title: 'Clough Commons and today', dur: 7, run: span(2005, 2026, { secs: 6, minR: 120, pick: is('Clough Commons', 'Price Gilbert Library', 'Crosland Tower', /Kendeda/) }),
       text: 'Clough Commons (2011) and the renewed library at the heart of the campus; the Kendeda Building, one of the greenest buildings in the South, follows in 2019.' },
     { title: 'Georgia Tech today', dur: 0, run: async () => { app.tourOrbit = null; unstagger(app); app.clock.animateTo(2026, 2); await view('default')(); },
-      text: 'That was the quick tour. The full tour (Tour menu) goes era by era. Or drag the year, press Street View, or click any building for its story.' },
+      text: 'That was the quick tour. The full tour (Tour menu) goes era by era. Or drag the year, drag Buzz onto the campus for street view, or click any building for its story.' },
   ];
 
   // each stop starts where the one before it ended: the clock never runs back

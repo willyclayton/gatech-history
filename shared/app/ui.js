@@ -131,26 +131,49 @@ export function createUI(app, act) {
       });
       fill(sets[0].photos);
     } else fill(p.photos);
+    // the card's actions, quietly: "Read more" under the description; a place's own extras (the
+    // stadium's tour, game day) as small chips; one row of the main ones, sharing as an icon
+    const info = $('info');
+    const ICON = {
+      dir: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.7 11.3 12.7 2.3a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 0 1.4l9 9a1 1 0 0 0 1.4 0l9-9a1 1 0 0 0 0-1.4zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5-3.5 3.5z"/></svg>',
+      walk: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 5.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM9.8 8.9 7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3A7.3 7.3 0 0 0 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7"/></svg>',
+      cut: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1 21h22L12 2zm0 4.2L19.5 19H12V6.2z"/></svg>',
+      share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7a3 3 0 0 0 .1.8L8.4 11.2a3 3 0 1 0 0 3.6l6.7 3.4A3 3 0 1 0 18 16z"/></svg>',
+    };
+    let rm = $('infoReadMore');
+    if (!rm) {
+      rm = document.createElement('button'); rm.id = 'infoReadMore'; rm.type = 'button'; rm.className = 'read-more';
+      rm.addEventListener('click', () => { rm.textContent = info.classList.toggle('expanded') ? 'Less' : 'Read more'; });
+      $('infoDesc').after(rm);
+    }
+    const hasMore = !!(rest || (p.facts && p.facts.length));
+    rm.hidden = !hasMore; rm.textContent = 'Read more';
     const acts = $('infoActions');
     acts.innerHTML = '';
-    const btn = (label, fn, cls = '') => {
-      const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls;
-      b.addEventListener('click', fn); acts.appendChild(b);
+    const extras = (p.actions || []).filter((a) => a.icon !== 'dir');
+    if (extras.length) {
+      const row = document.createElement('div'); row.className = 'act-extras';
+      for (const a of extras) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip-sm'; b.textContent = a.label; b.addEventListener('click', () => a.run()); row.appendChild(b); }
+      acts.appendChild(row);
+    }
+    const main = document.createElement('div'); main.className = 'act-main';
+    acts.appendChild(main);
+    const btn = (label, fn, icon, cls = '') => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'act' + (cls ? ' ' + cls : '');
+      b.innerHTML = (ICON[icon] || '') + `<span>${label}</span>`;
+      b.addEventListener('click', fn); main.appendChild(b);
       return b;
     };
-    // a spot's own actions on a card (e.g. a stadium's history tour)
-    for (const a of p.actions || []) btn(a.label, () => a.run(), 'primary');
     const interior = app.isInterior(p);
-    const hasMore = !!(rest || (p.facts && p.facts.length));
-    if (interior && (state.mode !== 'orbit' || (!state.section && !state.xray))) btn('Cutaway', () => { act.setMode('orbit'); act.selectPlace(p.id); }, 'primary');
-    if (p.walk || !interior) btn(interior ? 'Walk inside' : 'Walk here', () => app.enterWalkAt(p), interior ? '' : 'primary');
-    if (hasMore) { const mb = btn('More', () => { mb.textContent = info.classList.toggle('expanded') ? 'Less' : 'More'; }, 'ghost'); }
-    btn('Share', () => {
+    for (const a of (p.actions || []).filter((q) => q.icon === 'dir')) btn(a.label, () => a.run(), 'dir');
+    if (interior && (state.mode !== 'orbit' || (!state.section && !state.xray))) btn('Cutaway', () => { act.setMode('orbit'); act.selectPlace(p.id); }, 'cut');
+    if (p.walk || !interior) btn(interior ? 'Walk inside' : 'Walk here', () => app.enterWalkAt(p), 'walk');
+    const sh = btn('', () => {
       const u = new URL(location.href); u.search = ''; u.searchParams.set('place', p.id);
       if (navigator.share && coarse) navigator.share({ title: p.name, url: u.toString() }).catch(() => {});
       else navigator.clipboard?.writeText(u.toString()).then(() => toast('Link copied'), () => toast(u.toString()));
-    }, 'ghost');
-    const info = $('info');
+    }, 'share', 'act-icon');
+    sh.title = 'Share a link to this place'; sh.setAttribute('aria-label', 'Share a link to this place');
     info.classList.remove('expanded');
     info.classList.remove('hidden');
     if (innerWidth <= 860) togglePlaces(false);
@@ -177,10 +200,10 @@ export function createUI(app, act) {
   $('secBtn').addEventListener('click', () => act.setSection(!state.section));
   $('xrayBtn').addEventListener('click', () => act.setXray(!state.xray));
   $('labelsBtn').addEventListener('click', () => act.setLabels(!state.labels));
-  $('helpBtn').addEventListener('click', () => showHelp(true));
-  $('helpBtn2').addEventListener('click', () => { closeMore(); showHelp(true); });
+  $('helpBtn')?.addEventListener('click', () => showHelp(true));
+  $('helpBtn2')?.addEventListener('click', () => { closeMore(); showHelp(true); });
   $('labelsChk').addEventListener('change', (e) => act.setLabels(e.target.checked));
-  $('xrayChk').addEventListener('change', (e) => { closeMore(); act.setXray(e.target.checked); });
+  $('xrayChk')?.addEventListener('change', (e) => { closeMore(); act.setXray(e.target.checked); });
   $('tourBtn').addEventListener('click', () => { closeMore(); app.tour.active ? app.tour.stop() : app.tour.start(); });
   $('eraBtn').addEventListener('click', () => act.setEra(state.era === 'today' ? 'built' : 'today'));
   // welcome screen
@@ -188,13 +211,30 @@ export function createUI(app, act) {
   $('welcomeTour').addEventListener('click', () => { closeWelcome(); app.tour.start(); });
   $('welcomeExplore').addEventListener('click', () => { closeWelcome(); });
   $('welcomeHelp').addEventListener('click', () => { closeWelcome(); showHelp(true); });
-  function closeMore() { $('settings').classList.add('hidden'); press('settingsBtn', false); }
+  // the menu: a drawer from the left (the site's tools, settings and help in one place)
+  function closeMore() {
+    $('settings').classList.add('hidden'); $('drawerScrim')?.classList.add('hidden');
+    press('settingsBtn', false); $('settingsBtn').setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('menu-open');
+  }
+  function openMore() {
+    app.yearbook?.close?.();
+    if (innerWidth <= 860) togglePlaces(false);
+    $('settings').classList.remove('hidden'); $('drawerScrim')?.classList.remove('hidden');
+    press('settingsBtn', true); $('settingsBtn').setAttribute('aria-expanded', 'true');
+    document.body.classList.add('menu-open');
+  }
+  $('menuClose')?.addEventListener('click', closeMore);
+  $('drawerScrim')?.addEventListener('click', closeMore);
+  // (every item of the menu does its thing and puts the menu away)
+  $('settings').addEventListener('click', (e) => { if (e.target.closest('.dr-item')) closeMore(); });
+  $('menuYearbook')?.addEventListener('click', () => app.yearbook?.open());
+  $('menuTour')?.addEventListener('click', () => setTimeout(() => $('tourBtn').click(), 0));
+  $('menuPlaces')?.addEventListener('click', () => setTimeout(() => { if (!$('places').classList.contains('open') || innerWidth > 860) $('placesBtn').click(); }, 0));
+  $('menuDirections')?.addEventListener('click', () => setTimeout(() => $('dirBtn')?.click(), 0));
   $('helpClose').addEventListener('click', () => showHelp(false));
   $('help').addEventListener('click', (e) => { if (e.target.id === 'help') showHelp(false); });
-  $('settingsBtn').addEventListener('click', () => {
-    const el = $('settings'); const o = el.classList.toggle('hidden');
-    press('settingsBtn', !o);
-  });
+  $('settingsBtn').addEventListener('click', () => ($('settings').classList.contains('hidden') ? openMore() : closeMore()));
 
   // time of day: limit the slider to daylight (plus twilight) for the date
   const timeSlider = $('timeSlider');
@@ -321,6 +361,7 @@ export function createUI(app, act) {
   const ui = {
     showInfo,
     toast,
+    closeMore,
     syncMode(m) {
       syncMode(m);
       $('walkHud').classList.toggle('hidden', m === 'orbit');
