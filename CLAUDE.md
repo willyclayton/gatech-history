@@ -1,9 +1,10 @@
-# 3D Spots: notes for Claude
+# Georgia Tech, year by year: notes for Claude
 
-A static site (GitHub Pages, no build step): explorable three.js models of places. Each spot is a
-folder (`giza/`, `colosseum/`, `eiffel/`, `petra/`, `gatech/`) on a shared app shell (`shared/`).
-three.js r170 is vendored (`vendor/`). Most recent work is **`gatech/`**: Georgia Tech's campus in
-any year 1885–today.
+A static site (GitHub Pages, no build step): an explorable three.js model of Georgia Tech's campus
+in any year 1885–today. The model is **`gatech/`**, on an app shell in `shared/`; three.js r170 is
+vendored (`vendor/`). The root `index.html` only redirects to `gatech/`. (The site was once
+"3D Spots" with Giza, the Colosseum, the Eiffel Tower and Petra; they were removed on 2 December
+2026 and are only in the git history. Do not bring them back or read them.)
 
 Read first for gatech: **`docs/campus-guidebook.md`** (the how-to, pitfalls in 10.2, open items in
 11.1, changelog in 11.2) and **`docs/handoff.md`** (what is left). Keep both current: new

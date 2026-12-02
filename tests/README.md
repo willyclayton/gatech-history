@@ -4,7 +4,7 @@ Headless Chromium through Playwright. Each script serves the repository itself
 (`page.route`, no server needed), opens `gatech/?still=2` (render on demand) and
 writes its screenshots to the current folder, so run them from a scratch folder:
 
-    cd /tmp/scratch && node ~/3d-spots/tests/tour_test.js main tour
+    cd /tmp/scratch && node ~/gatech-history/tests/tour_test.js main tour
 
 | Script | What it checks |
 | --- | --- |

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a spot's terrain heightmap (<site>/data/terrain.png) from real
+"""Build Georgia Tech's terrain heightmap (gatech/data/terrain.png) from real
 elevation data.
 
 Source: AWS Open Data "Terrain Tiles" (Terrarium encoding, zoom 15), derived
@@ -11,12 +11,11 @@ on the valley floor, whose buildings the radar saw as terrain).
 Output encoding (8-bit RGB PNG, RES x RES; SRTM is ~30 m so nothing is lost
 at 10 m per pixel):
     v = round((elevation_asl_m + 20) * 400)   ->  R = v >> 8, G = v & 255
-(a site may set enc=(offset, scale) for v = round((elevation + offset) * scale):
-Petra's relief needs more range than 400 steps per metre allow)
+(a site may set enc=(offset, scale) for v = round((elevation + offset) * scale); gatech does)
 World frame: x = east, z = south, origin at the site's (lat0, lon0).
 The heightmap covers [cx - size/2, cx + size/2] x [cz - size/2, cz + size/2].
 
-Usage:  python3 tools/gen_terrain.py <site> [cache_dir]      (site: giza, colosseum, petra, gatech)
+Usage:  python3 tools/gen_terrain.py <site> [cache_dir]      (site: gatech)
 """
 import math, os, sys, urllib.request
 import numpy as np
@@ -26,35 +25,6 @@ Z = 15
 M_PER_DEG_LAT = 110857.0
 
 SITES = {
-    "giza": dict(
-        lat0=29.979175, lon0=31.134358,          # Khufu centre
-        cx=-100.0, cz=350.0, size=5120.0, res=512,
-        tiles=(range(19215, 19221), range(13519, 13525)),
-        # (x, z, half side incl. margin) of features to in-paint
-        footprints=[
-            (0.0, 0.0, 115 + 45),          # Khufu
-            (-340.0, 340.0, 107.6 + 45),   # Khafre
-            (-581.0, 740.0, 52.5 + 35),    # Menkaure
-            (172.0, 40.0, 25 + 18), (172.0, 98.0, 25 + 18), (168.0, 156.0, 24 + 18),
-            (-615.0, 850.0, 22 + 15), (-680.0, 850.0, 16 + 15), (-735.0, 850.0, 16 + 15),
-        ],
-        # smoothing radii (m), and the height (m ASL) below which the heavy one takes over
-        smooth=dict(light=18, heavy=45, low=34.0, blend=8.0),
-    ),
-    "colosseum": dict(
-        lat0=41.89021, lon0=12.49223,            # centre of the arena
-        cx=0.0, cz=0.0, size=4096.0, res=512,
-        footprints=[(0.0, 0.0, 94 + 30)],        # the amphitheatre itself
-        open=60,                                  # metres: wider than a city block
-        smooth=dict(light=20, heavy=40, low=-100.0, blend=8.0),
-    ),
-    "petra": dict(
-        lat0=30.32222, lon0=35.45150,            # the Treasury (al-Khazneh)
-        cx=0.0, cz=-600.0, size=6144.0, res=768,
-        footprints=[],
-        smooth=dict(light=10, heavy=10, low=-1e9, blend=1.0),
-        enc=(-650.0, 75.0),                       # 650..1523 m ASL, 1.3 cm steps
-    ),
     "gatech": dict(
         lat0=33.77263, lon0=-84.39477,           # Tech Tower
         cx=-150.0, cz=250.0, size=5632.0, res=704,  # campus, Midtown and Downtown to the Capitol

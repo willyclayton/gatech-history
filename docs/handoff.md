@@ -58,6 +58,10 @@ pass: fixed-size year bar, quick and full tours, toolbar order, Fly without mous
    (1908-1974), Technique front pages (1911-1977), Alumnus covers and photographs, the archives'
    photographs before 1906, the System Summary, and every dated building photograph.
 
+9. **Georgia Tech only**: Giza, the Colosseum, the Eiffel Tower and Petra deleted (git history
+   keeps them); the root page redirects to `gatech/`; the textures borrowed from the Colosseum
+   moved into `gatech/textures/`; README, CLAUDE.md and the tools trimmed to match.
+
 ## Next steps, most useful first
 
 **For the visitor (from the review, not done yet)**

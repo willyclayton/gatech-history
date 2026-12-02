@@ -461,9 +461,8 @@ The area rectangle appears in at least five files (gen_lidar, gen_aerial, ground
 main.js bounds, and the bbox in gen_osm); keep them in step.
 
 Then copy `gatech/` to `<site>/` and replace what is Georgia Tech's own (10.1 lists it). Add
-the spot to the hub `index.html`. `main.js` loads some textures from `../colosseum/textures/`
-(grass, soil, cobble, asphalt, brick): keep that folder or generate those textures for the new
-site.
+the new site to the root `index.html` (today it only redirects to `gatech/`). `main.js` loads
+all its textures from the site's own `textures/` (`python3 tools/gen_textures.py` makes them).
 
 ### 4.2 OpenStreetMap: footprints, streets, lawns, trees, furniture (`gen_osm.py`)
 
@@ -510,7 +509,7 @@ python3 tools/gen_terrain.py <site>      # writes <site>/data/terrain.png
   704 px over 5632 m (8 m per pixel), `enc = (−200, 300)`: 200..418 m ASL in 3.3 mm steps.
 - **In a city, use `open=`**: a morphological opening with a disc wider than a block (55 m here)
   removes the roofs and tree canopies the radar saw as ground. Then `smooth` (26 m here).
-- `footprints` in-paints monuments the app models itself (used at Giza; empty here).
+- `footprints` in-paints monuments the app models itself (empty here).
 - **Check**: it prints the range (Georgia Tech: 250.4..326.8 m). It must sit inside what `enc`
   can hold, and `HEIGHTMAP` in `site.js` must repeat `cx`, `cz`, `size` and `enc`.
 
@@ -1810,7 +1809,7 @@ that hold at Georgia Tech:
   check, since modes move it with a class) and sets `--dock-top`; Buzz, the card, the tour card and
   the little map sit at `calc(var(--dock-top) + 10px)`. Fixed offsets ("132 px up") put Buzz on
   the year bar as soon as the bar gained a line.
-- **The header on a phone**: the way back to all spots as an icon only, the spot's name, the
+- **The header on a phone**: the brand as an icon only (it reloads the start), the site's name, the
   compass. No home button (the Overview chip does the same). The views below, as one row that
   scrolls sideways, faded at its right edge so it shows there is more.
 - **Say less on a phone**: the year bar shows the year, the slider, how many buildings and what
@@ -1974,7 +1973,7 @@ street view, the cards and the tours are roomier on a desktop). The progress lin
 campus without jokes: Laying the red brick, Surveying the Hill, Dating 6,000 buildings, Seeding
 Tech Green, Raising the buildings, Paving North Avenue, Building Grant Field, Planting the oaks,
 Sounding the whistle (the steam whistle that blows before the hour). The shared shell's
-`#loading` styles stay for the other spots; Georgia Tech's are `#loading.gt-load` in
+`#loading` styles are the generic ones; Georgia Tech's are `#loading.gt-load` in
 `gatech/style.css`. To look at it, serve an empty `main.js` so the screen stays up and call
 `__setProgress(p, msg)`.
 
@@ -2013,7 +2012,7 @@ From the owner's walk through the site.
 - **Fly never captures the mouse.** Clicking the view in Fly took the pointer (pointer lock) and
   only Esc gave it back, which read as a stuck mouse. `cfg.fly.lock = false`: drag to look,
   W A S D, Space and Shift, the wheel for speed, a click on a building opens its card, Esc lands.
-  The shared engine keeps capture for the other spots (`FlyController.lockOnClick`).
+  The shared engine still has capture as an option (`FlyController.lockOnClick`).
 - **Scrolling**: the wheel zooms the usual way (forward / up = closer, as in map apps; measured).
   A trackpad with natural scrolling turns that round, so More has **Reverse scroll to zoom**
   (remembered, `reverse-wheel`; pinches are left alone): the shell flips `deltaY` in
@@ -2229,7 +2228,7 @@ The pattern, which serves the files from the script so no local server is needed
 // node probe.js <url-path> <out.png> "<js run in the page with `app`>" [w h]
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const ROOT = '/path/to/3d-spots';
+const ROOT = '/path/to/gatech-history';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json',
   '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 (async () => {
@@ -2451,7 +2450,7 @@ houses (schematic), the lost buildings' exact sizes, and the trees' years (sprea
       stories and groups; `site.js` milestones and `schoolName`; `tour.js`; the view chips in
       `index.html`; Buzz (draw your own mascot, not the university's mark).
 - [ ] `TODAY` (`catalog.js`) and `YEAR1` (`site.js`) are this year.
-- [ ] Textures (`gen_textures.py`), and the `../colosseum/textures/` dependency.
+- [ ] Textures (`gen_textures.py` writes the site's `textures/`).
 - [ ] Renders (7.4), every era, the tour, a phone.
 - [ ] Ask someone who knows the campus to click ten buildings.
 
@@ -2752,3 +2751,7 @@ Append newest last, one line per change, with the date.
 - **2026-12-02 (Yearbook)**: 6.23 a yearbook for every year (year-bar button, Y): Blue Print
   photographs cut out automatically, Technique front pages, Alumnus covers, archive photographs,
   the building photographs, by tab.
+- **2026-12-02 (Georgia Tech only)**: the other spots (Giza, the Colosseum, the Eiffel Tower,
+  Petra) deleted; the root `index.html` redirects to `gatech/`. The five textures `main.js` took
+  from `../colosseum/textures/` now live in `gatech/textures/` (that brick as `oldbrick_*`);
+  `gen_textures.py` and `gen_terrain.py` make only Georgia Tech's; 4.1 and 10.1 updated.

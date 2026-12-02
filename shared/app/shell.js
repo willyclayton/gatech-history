@@ -6,7 +6,7 @@
 // scene in build() and fills in the hooks below that concern its monuments.
 //
 // Config:
-//   id                 storage-key prefix ('giza' -> 'giza-quality' ...)
+//   id                 storage-key prefix ('gatech' -> 'gatech-quality' ...)
 //   site               { lat, lon, utcOffset, timeZone }
 //   atmosphere         options for installAtmosphere
 //   bounds             { x0, x1, z0, z1 } the explorable area (orbit centre stays inside)
@@ -14,7 +14,7 @@
 //   maxDistance        furthest orbit distance
 //   views              { default, portrait, ...: [[pos], [target]] }  (?view=, Home, tour)
 //   hour               default local time
-//   places, groups     place list (see giza/js/data/places.js) and its groups
+//   places, groups     place list (see gatech/js/data/places.js) and its groups
 //   shortNames         { placeId: short map label }
 //   section            { target, plane } default cutaway
 //   eras               { today: { short, long }, built: { short, long } } UI names
@@ -129,8 +129,8 @@ export class SpotApp {
 
   // ---------------------------------------------------------- site hooks --
   // Build the scene. Must set this.terrain (heightAt(x, z, detail)), this.ground
-  // (the ground mesh, for picking) and this.section (a cutaway tool: see
-  // giza/js/section.js for the interface).
+  // (the ground mesh, for picking) and this.section (a cutaway tool,
+  // or null as at gatech; the old Giza spot's section.js, in the git history, shows the interface).
   async build(progress) { throw new Error('build() not implemented'); }   // eslint-disable-line no-unused-vars
   // resolves when everything slow (meshing in workers...) has finished; ?still waits for it
   stillReady() { return Promise.resolve(); }

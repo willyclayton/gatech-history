@@ -1,6 +1,6 @@
-// DOM wiring shared by every spot page: places list, info card, toolbar,
+// DOM wiring for the page: places list, info card, toolbar,
 // cutaway bar, settings, help, compass and walk HUD. The page supplies the
-// markup (see giza/index.html); the app supplies places, names and actions.
+// markup (see gatech/index.html); the app supplies places, names and actions.
 const $ = (id) => document.getElementById(id);
 
 export function createUI(app, act) {
