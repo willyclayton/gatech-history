@@ -723,6 +723,19 @@ def curate(items, review, dropped):
         r = review.get(it['src'])
         if r and r.get('keep', '').strip().lower() == 'no':
             k = (r.get('reason') or 'rejected').strip() or 'rejected'; dropped[k] = dropped.get(k, 0) + 1; continue
+        note = (r or {}).get('note') or ''
+        if re.search(r'(?i)not (?:a )?Tech\b|link to Tech not shown|\bad\b|advertisement', note) and not (r and int(r.get('score') or 1) >= 2):
+            dropped['not Tech (review note)'] = dropped.get('not Tech (review note)', 0) + 1; continue
+        if re.search(r'(?i)\b(old|older|earlier|historic(al)?)\b.{0,40}\breprint', note) or re.search(r'(?i)not of (this|that|19\d\d|20\d\d)', note):
+            dropped['not-this-year'] = dropped.get('not-this-year', 0) + 1; continue     # an old photograph printed later
+        # a cut-out's printed caption is often its neighbour's: the reviewer's description instead
+        # (not for the Technique's headlines, the covers, or the cards' own captions)
+        if note and it['src'].startswith('img/yb/') and '/tech_' not in it['src'] and not it['cap'].startswith('Cover'):
+            c = re.sub(r'\s*\((?:[^)]*(?:caption|reviewed|remote|judged|Alumnus|Blue Print|file)[^)]*)\)', '', note).strip(' ;,.')
+            c = re.sub(r'(?i)\s*\([^)]*(?:sideways|rotated|whole page|gutter|compare|similar to|second |strip|torn|tinted|cut splits|left half|page with text|small|posed|informal|\?)[^)]*\)', '', c)
+            c = re.sub(r'(?i),\s*(?:in )?(?:colou?r|new|sepia|faded|blurry|dim|small|cropped|halftone)$', '', c)
+            if len(c) > 8 and not re.search(r'(?i)unclear|stiff|filler|dull|blurry|unreadable|garbled|score|caption', c):
+                it['cap'] = c[:1].upper() + c[1:]
         it['kind'] = (r.get('kind') or '').strip() if r else ('page' if it['cat'] == 'news' else 'view' if it.get('b') else 'other')
         if it['kind'] not in LEAD: it['kind'] = 'other'
         it['open'] = r is None          # not reviewed yet: no cap (merge says how many)
@@ -745,7 +758,7 @@ def curate(items, review, dropped):
         chosen = chosen[:PER_YEAR]           # already best first
     groups = {}
     for it in chosen: groups.setdefault(it['kind'], []).append(it)
-    order = sorted(groups, key=lambda k: (-groups[k][0]['score'], LEAD.index(k)))
+    order = sorted(groups, key=lambda k: LEAD.index(k))      # views and events first, portraits last
     dealt = []
     while any(groups.values()):
         for k in order:

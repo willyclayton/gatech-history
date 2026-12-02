@@ -30,6 +30,7 @@ export class Yearbook {
       const j = e.target.closest('[data-year]');
       if (j) this.goYear(parseInt(j.dataset.year, 10));
     });
+    addEventListener('resize', () => { if (this.isOpen() && this.data && this.columns() !== this.cols) this.render(); });
     addEventListener('keydown', (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(e.target?.tagName || '')) return;
       if (document.body.classList.contains('lb-open')) return;
@@ -120,11 +121,23 @@ export class Yearbook {
         + `<p>${[before, after].filter(Boolean).map((k) => `<button data-year="${k}">See ${k}</button>`).join(' ')}</p></div>`;
       return;
     }
-    grid.innerHTML = '<div class="yk-cols">' + list.map((it, i) => `<figure class="yk-item cat-${esc(it.cat)}" data-i="${i}" tabindex="0">`
+    // dealt across the columns (row by row), so the first row is the year's first picks: CSS
+    // columns would fill the first column top to bottom
+    const n = this.columns();
+    const fig = (it, i) => `<figure class="yk-item cat-${esc(it.cat)}" data-i="${i}" tabindex="0">`
       + `<img loading="lazy" decoding="async" src="${esc(it.thumb || it.src)}" alt="${esc(it.cap)}">`
-      + `<figcaption>${esc(it.cap)}</figcaption></figure>`).join('') + '</div>';
+      + `<figcaption>${esc(it.cap)}</figcaption></figure>`;
+    const cols = Array.from({ length: n }, () => []);
+    list.forEach((it, i) => cols[i % n].push(fig(it, i)));
+    grid.innerHTML = '<div class="yk-cols">' + cols.map((c) => `<div class="yk-col">${c.join('')}</div>`).join('') + '</div>';
+    this.cols = n;
     grid.querySelectorAll('img').forEach((im) => im.addEventListener('error', () => im.closest('figure')?.remove()));
     grid.querySelectorAll('.yk-item').forEach((f) => f.addEventListener('keydown', (e) => { if (e.key === 'Enter') this.show(parseInt(f.dataset.i, 10)); }));
+  }
+
+  columns() {
+    const w = this.$('.yk-grid').clientWidth || this.el.clientWidth || 800;
+    return w < 560 ? 2 : Math.max(2, Math.floor((w - 28 + 12) / 232));
   }
 
   show(i) {
