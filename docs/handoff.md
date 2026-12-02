@@ -75,18 +75,18 @@ C. **Street names in early years**: done as a stop-gap (6.22); Tech Parkway stil
    The real fix is dating the streets (11.1).
 D. **The toolbar between 861 and 1239 px**: done (6.22); `tests/toolbar_test.js`.
 
-E. **The Yearbook** (guidebook 6.23 is the runbook). Paused 2 December 2026 with 2,113 pictures:
-   done are the Blue Prints 1908-1953, the Technique 1911-1977, the archives, the Alumnus to early
-   1946. **Still to run**: `gen_yearbook.py bp 1954-1974` (section PDFs, about 4 GB, 2 hours),
-   `alumnus 1946-1977`, `usg` (the System Summary PDFs are re-downloaded in a new container).
-   Each resumes from `tools/.yb-cache/items/` (gitignored). In a new container run only the
-   years still to do: `merge` keeps every picture already in `yearbook.json` whose image is in
-   the repository, so the committed years are not lost. Then then `clean`, `shrink`, `merge /tmp/cat.json`,
-   `stamp.py`, the tests, commit. Check each year's contact sheet by eye and list bad cut-outs in
-   `tools/data/yearbook_reject.txt`. Read `tools/data/yearbook_report.md` for the empty and thin
-   years. After 1977 the yearbooks and papers are copyrighted: fill 1978-today from Wikimedia
-   Commons (run `gen_commons.py` where Wikimedia answers; add a `commons` stage reading its
-   cache: dated photographs of events, games, campus) and Flickr through Openverse.
+E. **The Yearbook** (guidebook 6.23, the rebuild in 6.23.7-6.23.9, the working folder `yearbook/`).
+   Done 2 December 2026: every picture reviewed by eye (`yearbook/findings/`), card photographs
+   only of campus buildings, caps per kind, two or three sourced highlights a year, 1946-1977 filled
+   (Blue Print, Alumnus), 1978-2026 from Wikimedia Commons (347 candidates, about 290 kept),
+   Grant Field's card with the stadium and the game. 2,097 pictures for 118 years.
+   **Still open**: the years with nothing free to show (1885-1887, 1894, 1896, 1906-1907, 1982,
+   1987-1995, 1997-2003; see `tools/data/yearbook_report.md`): leads in `yearbook/sources/`
+   (more student-newspaper scans on Commons under "PD US no notice 1989"; the 1978-1988 Technique
+   checked page by page for a notice, which needs the owner's decision on rights; Flickr sets once
+   Openverse answers again). The cutter's faults (11.1). A new picture: `gen_yearbook.py <stage>`,
+   `yb_review.py sheets OUT <years> --new --items-only`, review it into a `review-*.tsv`, `clean`,
+   `merge /tmp/cat.json`, `stamp.py`; commit only the reviewed pictures' files.
 
 **History and data**
 
