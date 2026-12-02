@@ -2247,8 +2247,9 @@ plan): `sources/` (where to look, by source and era), `findings/` (the picture-b
 7. **Filled 1946-1977**: the paused runs finished (Blue Print 1954-1974, Alumnus 1946-1977); 963
    cut-outs, 790 kept after review. 1956 went from 4 pictures to 40.
 8. **The icon**: a closed book with a ribbon bookmark (the open book read as a pause button).
-9. **Held for the owner**: the 1921 Blue Print's "Tech Klan" page (`review-1920-1934.tsv`, reason
-   `held`). A genuine record of the year; shown only if the owner decides.
+9. **Left out by the owner**: the 1921 Blue Print's "Tech Klan" page (`review-1920-1934.tsv`, reason
+   `owner-excluded`; the owner's decision, 2 December 2026). The reason `held` remains for any
+   picture awaiting the owner's call (left out, file kept).
 
 Cut-out faults the reviewers found, for a better cutter (11.1): decorative borders (1910-1911
 flower strips), the faded numbered keys beside 1915 class photographs, Alumnus text columns,
@@ -2714,7 +2715,6 @@ Found while writing this guide (not fixed; this guide changes no code):
 - **The Neely reactor photograph** (`Neely_Nuclear_Reactor.jpg`) is dated 1960 in `photos.json`
   (Commons says "1960s"); the reactor went critical in 1963. The yearbook leaves it out; the card's
   own date should become "1960s" or the evidence year.
-- **Yearbook, the owner's call**: the 1921 "Tech Klan" page is held out (reason `held`).
 
 ### 11.2 Changelog
 
