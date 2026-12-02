@@ -94,14 +94,14 @@ Pictures per year, by tab and by source. Thin years (under 10) are where to look
 | 1996 | 2 | 0 | 2 | 0 | 0 | building photos 2 |
 | 2004 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
 | 2005 | 3 | 0 | 3 | 0 | 0 | building photos 3 |
-| 2007 | 11 | 0 | 11 | 0 | 0 | building photos 11 |
+| 2007 | 10 | 0 | 10 | 0 | 0 | building photos 10 |
 | 2008 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
 | 2010 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
 | 2011 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
 | 2014 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
 | 2015 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
 | 2018 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
-| 2019 | 5 | 0 | 5 | 0 | 0 | building photos 5 |
+| 2019 | 4 | 0 | 4 | 0 | 0 | building photos 4 |
 | 2020 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
 | 2021 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
 | 2024 | 1 | 0 | 1 | 0 | 0 | building photos 1 |

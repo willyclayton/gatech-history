@@ -656,7 +656,7 @@ def merge():
                 if y < built.get(rid, 0): continue  # dated before its building stood ('1960s' read as 1960): not this year
                 seen.add(src)
                 nm = names.get(rid, '')
-                add({'y': y, 'cat': 'campus', 'src': src, 'thumb': thumb, 'cap': cap or nm, 'credit': credit, 'lic': lic, 'page': page, 'b': rid})
+                add({'y': y, 'cat': 'campus', 'src': src, 'thumb': thumb, 'cap': tidy(cap, nm), 'credit': credit, 'lic': lic, 'page': page, 'b': rid})
     # the whole list, before the review and the caps (so a later rule can change its mind)
     with open(ALL, 'w', encoding='utf-8') as f:
         json.dump({'years': {str(y): [[it['cat'], it['src'], it['thumb'], it['cap'], it['credit'], it['lic'], it['page'], it.get('b', '')]
@@ -681,6 +681,19 @@ def merge():
     unreviewed = sum(1 for v in out.values() for r in v if r[1] not in review)
     if unreviewed: print(f'NOT YET REVIEWED: {unreviewed} pictures (yb_review.py sheets ... --new)')
     report(out)
+
+
+def tidy(cap, name):
+    """A Commons description as a caption: no wiki prefixes or upload notes; the building's name
+    when nothing readable is left."""
+    c = re.sub(r'\b(?:en|w|commons):(?=\S)', '', cap or '')
+    c = re.sub(r'^\s*Description:\s*', '', c)
+    c = re.sub(r'\s+', ' ', c).strip()
+    c = re.sub(r"\s+(?=['’]s\b|[,.;:])", '', c)
+    c = re.sub(r'(?i)\s*(?:Category:|Source:|Photographer:|Photo taken by|Picture taken by|Taken by).*$', '', c).strip()
+    c = c[:1].upper() + c[1:]
+    if not c or re.match(r'(?i)tagging|self-made|own work|gfdl', c): return name or 'Georgia Tech'
+    return c
 
 
 # the review (yearbook/findings/review-*.tsv) and the rules that keep a year varied
