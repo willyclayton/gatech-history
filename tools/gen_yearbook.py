@@ -579,7 +579,9 @@ def rejected():
     out = set()
     if os.path.exists(REJECT):
         out = {l.split('#')[0].strip() for l in open(REJECT) if l.split('#')[0].strip()}
-    out |= {src for src, r in reviews().items() if src.startswith('img/yb/') and r.get('keep', '').strip().lower() == 'no'}
+    # (reason 'held': left out of the yearbook pending the owner's decision, the file kept)
+    out |= {src for src, r in reviews().items() if src.startswith('img/yb/') and r.get('keep', '').strip().lower() == 'no'
+            and (r.get('reason') or '').strip() != 'held'}
     return out
 
 

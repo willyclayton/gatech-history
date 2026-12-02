@@ -33,7 +33,7 @@ Pictures per year, by tab and by source. Thin years (under 10) are where to look
 | 1918 | 24 | 3 | 4 | 14 | 3 | Blue Print 20, Technique 3, building photos 1 |
 | 1919 | 16 | 0 | 4 | 11 | 1 | Blue Print 16 |
 | 1920 | 16 | 3 | 7 | 6 | 0 | Blue Print 11, Technique 3, building photos 2 |
-| 1921 | 21 | 3 | 11 | 6 | 1 | Blue Print 13, building photos 5, Technique 3 |
+| 1921 | 20 | 3 | 11 | 5 | 1 | Blue Print 12, building photos 5, Technique 3 |
 | 1922 | 13 | 3 | 1 | 9 | 0 | Blue Print 10, Technique 3 |
 | 1923 | 21 | 5 | 2 | 14 | 0 | Blue Print 12, Alumnus 6, Technique 3 |
 | 1924 | 26 | 4 | 1 | 17 | 4 | Blue Print 15, Alumnus 8, Technique 3 |
