@@ -105,17 +105,21 @@ Pictures per year, by tab and by source. Thin years (under 10) are where to look
 | 2007 | 29 | 0 | 20 | 7 | 2 | Commons/Flickr 19, building photos 10 |
 | 2008 | 14 | 0 | 11 | 3 | 0 | Commons/Flickr 13, building photos 1 |
 | 2009 | 9 | 0 | 1 | 4 | 4 | Commons/Flickr 9 |
-| 2010 | 11 | 0 | 3 | 5 | 3 | Commons/Flickr 10, building photos 1 |
-| 2011 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
-| 2014 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
-| 2015 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
-| 2018 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
-| 2019 | 4 | 0 | 4 | 0 | 0 | building photos 4 |
-| 2020 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
+| 2010 | 21 | 0 | 13 | 5 | 3 | Commons/Flickr 20, building photos 1 |
+| 2011 | 11 | 0 | 8 | 3 | 0 | Commons/Flickr 10, building photos 1 |
+| 2012 | 23 | 0 | 10 | 8 | 5 | Commons/Flickr 23 |
+| 2013 | 18 | 0 | 8 | 2 | 8 | Commons/Flickr 18 |
+| 2014 | 21 | 0 | 15 | 3 | 3 | Commons/Flickr 20, building photos 1 |
+| 2015 | 5 | 0 | 1 | 4 | 0 | Commons/Flickr 4, building photos 1 |
+| 2016 | 14 | 0 | 5 | 7 | 2 | Commons/Flickr 14 |
+| 2017 | 3 | 0 | 1 | 1 | 1 | Commons/Flickr 3 |
+| 2018 | 9 | 0 | 7 | 2 | 0 | Commons/Flickr 8, building photos 1 |
+| 2019 | 24 | 0 | 18 | 5 | 1 | Commons/Flickr 20, building photos 4 |
+| 2020 | 8 | 0 | 5 | 3 | 0 | Commons/Flickr 7, building photos 1 |
 | 2021 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
 | 2024 | 1 | 0 | 0 | 0 | 1 | building photos 1 |
 | 2025 | 1 | 0 | 1 | 0 | 0 | building photos 1 |
 
-Years with no pictures: 1885-1887, 1894, 1896, 1906-1907, 1982, 1987-1995, 1997-2003, 2012-2013, 2016-2017, 2022-2023, 2026
+Years with no pictures: 1885-1887, 1894, 1896, 1906-1907, 1982, 1987-1995, 1997-2003, 2022-2023, 2026
 
-Thin years (1-9 pictures): 1888-1893, 1895, 1897-1905, 1932, 1935, 1940, 1963, 1975, 1978-1981, 1983-1986, 1996, 2004, 2009, 2011, 2014-2015, 2018-2021, 2024-2025
+Thin years (1-9 pictures): 1888-1893, 1895, 1897-1905, 1932, 1935, 1940, 1963, 1975, 1978-1981, 1983-1986, 1996, 2004, 2009, 2015, 2017-2018, 2020-2021, 2024-2025

@@ -6,7 +6,7 @@
       number: year, src, kind tab, caption, credit, local file. Reads gatech/data/yearbook.json
       (with --new instead only what is not in it yet: tools/.yb-cache/items/*.json and
       tools/.yb-cache/commons_candidates.json),
-      skipping pictures already in yearbook/findings/verdicts.tsv.
+      skipping pictures already in a review (yearbook/findings/review-*.tsv).
       Hot-linked pictures (Wikimedia) are fetched once into tools/.yb-cache/remote/.
 """
 import csv, hashlib, json, os, re, sys, time, urllib.parse, urllib.request
@@ -17,14 +17,19 @@ UA = '3d-spots-history-tool/1.0 (static map research; generic client)'
 # Wikimedia throttles clients without a contact: the public site's address (CLAUDE.md, as gen_commons.py)
 UA_WM = '3d-spots-history-tool/1.0 (+https://willyclayton.github.io/3d-spots/; static map research)'
 REMOTE = os.path.join(ROOT, 'tools', '.yb-cache', 'remote')
-VERDICTS = os.path.join(ROOT, 'yearbook', 'findings', 'verdicts.tsv')
+VERDICTS = os.path.join(ROOT, 'yearbook', 'findings', 'review-*.tsv')   # (the folder is what counts)
 TILE, COLS, ROWS = 300, 5, 4
 
 
 def reviewed():
-    if not os.path.exists(VERDICTS): return set()
-    with open(VERDICTS, newline='', encoding='utf-8') as f:
-        return {r['src'] for r in csv.DictReader(f, delimiter='\t')}
+    """Every picture already in a review (yearbook/findings/review-*.tsv)."""
+    out = set()
+    d = os.path.dirname(VERDICTS)
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if f.startswith('review-') and f.endswith('.tsv'):
+            with open(os.path.join(d, f), newline='', encoding='utf-8') as fh:
+                out |= {r['src'] for r in csv.DictReader(fh, delimiter='\t')}
+    return out
 
 
 def wm_thumb(src):
