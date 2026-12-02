@@ -92,22 +92,45 @@ export function createUI(app, act) {
     // photographs, where the spot has them: a strip that scrolls sideways, each with its credit
     let strip = $('infoPhotos');
     if (!strip) { strip = document.createElement('div'); strip.id = 'infoPhotos'; strip.className = 'photos'; $('infoDesc').after(strip); }
-    strip.innerHTML = '';
-    strip.hidden = !(p.photos && p.photos.length);
-    // (each opens the photographs full screen, here: never another site)
-    (p.photos || []).forEach((ph, i) => {
-      const fig = document.createElement('figure');
-      const a = document.createElement('button'); a.type = 'button'; a.className = 'ph-open'; a.setAttribute('aria-label', 'Open photograph ' + (i + 1) + ' full screen');
-      a.addEventListener('click', (e) => { e.preventDefault(); openGallery(p.photos, i, p.name); });
-      const img = document.createElement('img'); img.loading = 'lazy'; img.decoding = 'async'; img.src = ph.thumb || ph.src; img.alt = ph.cap || p.name;
-      img.addEventListener('error', () => fig.remove());
-      a.appendChild(img);
-      const cap = document.createElement('figcaption');
-      cap.textContent = [ph.year, ph.credit, ph.licence].filter(Boolean).join(' · ');
-      cap.title = ph.cap || '';
-      fig.append(a, cap);
-      strip.appendChild(fig);
-    });
+    // a spot with more than one set of photographs (the stadium: the stands, and the game being
+    // played) gets a switch between them over the strip
+    let sw = $('infoPhotoSets');
+    if (!sw) { sw = document.createElement('div'); sw.id = 'infoPhotoSets'; sw.className = 'ph-sets'; sw.setAttribute('role', 'tablist'); strip.before(sw); }
+    const sets = (p.photoSets || []).filter((s) => s.photos && s.photos.length);
+    const fill = (list) => {
+      strip.innerHTML = '';
+      strip.scrollLeft = 0;
+      strip.hidden = !(list && list.length);
+      // (each opens the photographs full screen, here: never another site)
+      (list || []).forEach((ph, i) => {
+        const fig = document.createElement('figure');
+        const a = document.createElement('button'); a.type = 'button'; a.className = 'ph-open'; a.setAttribute('aria-label', 'Open photograph ' + (i + 1) + ' full screen');
+        a.addEventListener('click', (e) => { e.preventDefault(); openGallery(list, i, p.name); });
+        const img = document.createElement('img'); img.loading = 'lazy'; img.decoding = 'async'; img.src = ph.thumb || ph.src; img.alt = ph.cap || p.name;
+        img.addEventListener('error', () => fig.remove());
+        a.appendChild(img);
+        const cap = document.createElement('figcaption');
+        cap.textContent = [ph.year, ph.credit, ph.licence].filter(Boolean).join(' · ');
+        cap.title = ph.cap || '';
+        fig.append(a, cap);
+        strip.appendChild(fig);
+      });
+    };
+    sw.innerHTML = '';
+    sw.hidden = sets.length < 2;
+    if (sets.length > 1) {
+      sets.forEach((s, k) => {
+        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab');
+        b.innerHTML = `${s.label} <span>${s.photos.length}</span>`;
+        b.setAttribute('aria-selected', String(k === 0));
+        b.addEventListener('click', () => {
+          sw.querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+          fill(s.photos);
+        });
+        sw.appendChild(b);
+      });
+      fill(sets[0].photos);
+    } else fill(p.photos);
     const acts = $('infoActions');
     acts.innerHTML = '';
     const btn = (label, fn, cls = '') => {

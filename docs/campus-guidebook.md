@@ -2258,6 +2258,21 @@ hash blocklist would catch them), the Alumnus mastheads ("Profiles out of Tech's
 Tech Journal"), the scanner's grey edge in the 1963, 1966 and 1969 Alumnus scans, pictures printed
 sideways not rotated, a team photograph split in two (1928), fraternity pages kept whole.
 
+#### 6.23.8 Grant Field's card: the stadium and the game (2 December 2026)
+
+The owner: every photograph of football being played belongs on Grant Field's card ("you don't have
+to see that the picture says Grant Field: assume they're playing football there"), with a switch
+between the stadium itself and the game. `merge` writes `gatech/data/stadium.json`
+(`{stadium: [...], football: [...]}`, rows as `photos.json`) from every reviewed picture, the ones the
+yearbook's caps left out too: **football** is kind `action` whose note or caption speaks of football
+(touchdown, tackle, punt, ball carrier...); **stadium** is a view, event or other naming Grant Field,
+Bobby Dodd, the stadium, the stands or bleachers (crowds, the band on the field, Lindbergh 1927). Left
+out of both: other sports, the Coliseum, McCamish, Russ Chandler, and anything whose caption or note
+names another ground (a bowl game, Dublin, Knoxville, "at Duke"...). The year shown is the source's
+(a Blue Print shows the season before its spring publication; the credit names the volume).
+`main.js` fetches the file after the page is up and gives the `stadium` place `photoSets`; the shared
+card (`ui.js` `showInfo`) draws a switch over the strip for any place with two or more sets.
+
 ## 7. Testing
 
 The scripts are in `tests/` (see its README): run them from a scratch folder.
@@ -2818,3 +2833,5 @@ Append newest last, one line per change, with the date.
   by eye (`tools/yb_review.py`, `yearbook/findings/`), variety caps and row-by-row dealing, reviewed
   captions, two or three sourced highlights a year, 1946-1977 filled from the Blue Print and the
   Alumnus, `tools/data/yearbook_all.json`, the book-with-ribbon icon.
+- **2026-12-02**: 6.23.8 Grant Field's card: the stadium and the game (`stadium.json`, a switch
+  between photograph sets on any card).

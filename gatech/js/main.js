@@ -198,6 +198,19 @@ class GaTech extends SpotApp {
     this.directions = new Directions(this);
     // the stadium's card: its own tour, stand by stand
     const st = places.find((p) => p.id === 'stadium');
+    // and its photographs in two sets, the stadium and the game being played (tools/gen_yearbook.py
+    // merge: every football photograph is taken to be at Grant Field unless it names another
+    // ground); fetched after the page is up, it costs the loading nothing
+    if (st) opt('data/stadium.json').then((d) => {
+      if (!d) return;
+      const row = ([src, page, credit, licence, year, cap, thumb]) => ({ src, page, credit, licence, year, cap, thumb });
+      const view = [...(st.photos || []), ...(d.stadium || []).map(row)].sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999));
+      const game = (d.football || []).map(row);
+      st.photos = view;
+      st.photoSets = [{ label: 'The stadium', photos: view }, { label: 'Game action', photos: game }];
+      // (the card already open: drawn again with them)
+      if (this.state?.selected === 'stadium' && !document.getElementById('info')?.classList.contains('hidden')) this.ui.showInfo(st);
+    });
     this.tourCleanup = () => unstagger(this);
     // a tour starts from the map: out of street view, a ride or a walk, the route put away
     this.tourPrepare = () => {

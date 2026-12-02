@@ -657,7 +657,10 @@ def merge():
                     add({'y': int(y), 'cat': cat, 'src': src, 'thumb': thumb, 'cap': cap, 'credit': credit, 'lic': lic, 'page': page})
                     have.add(src)
     bad = rejected()
-    for y in list(years): years[y] = [it for it in years[y] if it['src'] not in bad]
+    # a downloaded openly licensed photograph (commons stage) waits for its review: until then it is
+    # in no list (its file is not committed either)
+    seen_review = reviews()
+    for y in list(years): years[y] = [it for it in years[y] if it['src'] not in bad and not ('/cm_' in it['src'] and it['src'] not in seen_review)]
     seen = set(it['src'] for v in years.values() for it in v)
     for fn in ('histphotos.json', 'photos.json', 'commons.json', 'openverse.json'):
         p = os.path.join(ROOT, 'gatech', 'data', fn)
@@ -684,6 +687,7 @@ def merge():
         if not 1885 <= y <= 2026: continue        # the site's years
         v = curate(years[y], review, dropped)
         if v: out[str(y)] = [[it['cat'], it['src'], it['thumb'], it['cap'], it['credit'], it['lic'], it['page'], it.get('b', ''), it['kind']] for it in v]
+    stadium(years, review)
     hl = highlights()
     fn = os.path.join(ROOT, 'gatech', 'data', 'yearbook.json')
     with open(fn, 'w', encoding='utf-8') as f:
@@ -730,6 +734,20 @@ def reviews():
     return out
 
 
+def caption(it, note):
+    """A cut-out's printed caption is often its neighbour's: the reviewer's description instead,
+    without the reviewer's working notes (not for the Technique's headlines, the covers, or the
+    cards' own captions)."""
+    if not (note and it['src'].startswith('img/yb/') and '/tech_' not in it['src'] and not it['cap'].startswith('Cover')):
+        return it['cap']
+    c = re.sub(r'\s*\((?:[^)]*(?:caption|reviewed|remote|judged|Alumnus|Blue Print|file)[^)]*)\)', '', note).strip(' ;,.')
+    c = re.sub(r'(?i)\s*\([^)]*(?:sideways|rotated|whole page|gutter|compare|similar to|second |strip|torn|tinted|cut splits|left half|page with text|small|posed|informal|\?)[^)]*\)', '', c)
+    c = re.sub(r'(?i),\s*(?:in )?(?:colou?r|new|sepia|faded|blurry|dim|small|cropped|halftone)$', '', c)
+    if len(c) > 8 and not re.search(r'(?i)unclear|stiff|filler|dull|blurry|unreadable|garbled|score|caption', c):
+        return c[:1].upper() + c[1:]
+    return it['cap']
+
+
 def curate(items, review, dropped):
     """One year: drop what the review rejected, cap the kinds, then deal out kind by kind, best
     first, so the first screen of All is a mix (a view, an event, a game, a front page...)."""
@@ -743,14 +761,7 @@ def curate(items, review, dropped):
             dropped['not Tech (review note)'] = dropped.get('not Tech (review note)', 0) + 1; continue
         if re.search(r'(?i)\b(old|older|earlier|historic(al)?)\b.{0,40}\breprint', note) or re.search(r'(?i)not of (this|that|19\d\d|20\d\d)', note):
             dropped['not-this-year'] = dropped.get('not-this-year', 0) + 1; continue     # an old photograph printed later
-        # a cut-out's printed caption is often its neighbour's: the reviewer's description instead
-        # (not for the Technique's headlines, the covers, or the cards' own captions)
-        if note and it['src'].startswith('img/yb/') and '/tech_' not in it['src'] and not it['cap'].startswith('Cover'):
-            c = re.sub(r'\s*\((?:[^)]*(?:caption|reviewed|remote|judged|Alumnus|Blue Print|file)[^)]*)\)', '', note).strip(' ;,.')
-            c = re.sub(r'(?i)\s*\([^)]*(?:sideways|rotated|whole page|gutter|compare|similar to|second |strip|torn|tinted|cut splits|left half|page with text|small|posed|informal|\?)[^)]*\)', '', c)
-            c = re.sub(r'(?i),\s*(?:in )?(?:colou?r|new|sepia|faded|blurry|dim|small|cropped|halftone)$', '', c)
-            if len(c) > 8 and not re.search(r'(?i)unclear|stiff|filler|dull|blurry|unreadable|garbled|score|caption', c):
-                it['cap'] = c[:1].upper() + c[1:]
+        it['cap'] = caption(it, note)
         it['kind'] = (r.get('kind') or '').strip() if r else ('page' if it['cat'] == 'news' else 'view' if it.get('b') else 'other')
         if it['kind'] not in LEAD: it['kind'] = 'other'
         it['open'] = r is None          # not reviewed yet: no cap (merge says how many)
@@ -779,6 +790,43 @@ def curate(items, review, dropped):
         for k in order:
             if groups[k]: dealt.append(groups[k].pop(0))
     return dealt
+
+
+# ------------------------------------------------------------------ the stadium card (gatech/data/stadium.json)
+FOOT = re.compile(r'football|touchdown|quarterback|halfback|fullback|tackl|punt|kick|field goal|gridiron|scrimmage|'
+                  r'end run|line plunge|\bpass(es|ing)?\b|ball ?carrier|Golden Tornado|\byards\b', re.I)
+OTHER_SPORT = re.compile(r'basketball|baseball|track|tennis|swim|wrestl|boxing|golf|volleyball|softball|soccer|lacrosse|'
+                         r'rifle|cross.country|relay|hurdle|pole vault|diving|pitcher|batter|Russ Chandler|Mercedes|Georgia Dome|Coliseum|McCamish', re.I)
+AWAY = re.compile(r'\b[A-Z][a-z]+ Bowl\b|Dublin|Ireland|Shreveport|Knoxville|Pasadena|New Orleans|Sanford Stadium|Legion Field|'
+                  r'Neyland|\bat (Duke|Athens|Auburn|Tennessee|Alabama|Clemson|Navy|Notre Dame|Penn|California|Kentucky|Florida|'
+                  r'Vanderbilt|Georgia|Syracuse|Miami|Pitt|Virginia|Wake Forest|Boston College|North Carolina|NC State|Louisville)\b', re.I)
+STAND = re.compile(r'Grant Field|Bobby Dodd|stadium|\bstands\b|bleachers', re.I)
+
+
+def stadium(years, review):
+    """Two sets of photographs for Grant Field's card (the owner's rule, 2 December 2026: every
+    photograph of football being played is taken to be at Grant Field, unless its caption or the
+    review names another ground): 'stadium', the stands, the field, crowds and ceremonies there;
+    'football', the game being played. From every reviewed picture, the ones the yearbook's caps
+    left out too. Rows as photos.json: [src, page, credit, licence, year, cap, thumb]."""
+    st, fb, seen = [], [], set()
+    for y, v in sorted(years.items()):
+        for it in v:
+            r = review.get(it['src'])
+            if not r or (r.get('keep') or '').strip().lower() != 'yes' or it['src'] in seen: continue
+            note = r.get('note') or ''
+            if re.search(r'(?i)\b(old|older|earlier|historic(al)?)\b.{0,40}\breprint|not of (this|that|19|20)', note): continue
+            t = note + ' ' + it['cap']
+            if OTHER_SPORT.search(t) or AWAY.search(t): continue
+            kind = (r.get('kind') or '').strip()
+            row = [it['src'], it['page'], it['credit'], it['lic'], int(y), caption(it, note), it['thumb']]
+            if kind == 'action' and FOOT.search(t): fb.append(row); seen.add(it['src'])
+            elif kind in ('view', 'event', 'other') and STAND.search(t): st.append(row); seen.add(it['src'])
+    fn = os.path.join(ROOT, 'gatech', 'data', 'stadium.json')
+    with open(fn, 'w', encoding='utf-8') as f:
+        json.dump({'stadium': st, 'football': fb}, f, ensure_ascii=False, separators=(',', ':'))
+        f.write('\n')
+    print(f'wrote {fn}: {len(st)} of the stadium, {len(fb)} of football being played')
 
 
 def highlights():
