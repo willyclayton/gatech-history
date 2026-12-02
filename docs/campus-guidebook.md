@@ -2205,6 +2205,58 @@ bad cut-out's `src` to `tools/data/yearbook_reject.txt` with the reason; `clean`
 current state). Empty: 1885-1887 (nothing photographed survives in these sources), a few years
 before 1906, and most of 1978-2003. The yearbook says so for an empty year and offers the nearest.
 
+#### 6.23.7 The rebuild: relevance, variety, highlights (2 December 2026)
+
+The owner's second brief: recent years full of downtown Atlanta (the aquarium, the World of
+Coca-Cola, the Fox), early years full of headshots, the pictures tailing off after the 1950s, and
+no sense of *what happened* that year. The working folder is **`yearbook/`** (its README is the
+plan): `sources/` (where to look, by source and era), `findings/` (the picture-by-picture review),
+`highlights/` (the bullets).
+
+1. **Card photographs only of campus buildings.** `merge` used to take every dated photograph on any
+   building card, and the model covers downtown and Midtown: 259 of 396 were off campus. Now only
+   records with `campus: true`, and never a photograph dated before its building was built (a
+   Commons "1960s" read as 1960 put the Neely reactor in 1960; it opened in 1963).
+2. **Every picture reviewed by eye.** `tools/yb_review.py sheets OUT 1920-1934` makes numbered
+   contact sheets (20 a sheet) and `index.tsv`; `--new` makes them for what is not yet in
+   `yearbook.json`. Reviewers (subagents, one per era, checked by the coordinator on sample sheets of
+   their rejects and their best) write `yearbook/findings/review-<era>.tsv`: `src, year, keep,
+   reason, kind, score, note`. Reasons: off-topic, bad-cutout, illegible, portrait-grid, duplicate,
+   dull, not-this-year (an old photograph printed later), held (left out pending the owner, the
+   file kept). Kinds: view, event, action, team, group, portrait, page, cover, art, other. Score 1-3.
+   `clean` deletes the files of everything rejected except `held`; `merge` prints how many pictures
+   are not yet reviewed.
+3. **Variety by rule** (`curate` in `gen_yearbook.py`): per year at most 3 portraits, 5 posed
+   groups, 4 teams, 4 front pages, 3 covers, 3 art, 2 photographs of one building, 40 in all, best
+   first; then dealt out kind by kind (view, event, action, page, team, cover, group, art,
+   portrait), and the panel deals them into its columns row by row, so the first row is a mix.
+4. **Captions**: a Blue Print or Alumnus cut-out takes the reviewer's description (the printed
+   caption found by OCR is often the neighbouring picture's); the reviewer's working notes in
+   parentheses are stripped; a note that says "not Tech", an ad, or an old photograph reprinted
+   drops the picture. Technique headlines, covers and the cards' own captions are kept (card
+   captions tidied of Commons markup, `tidy`).
+5. **Highlights**: `yearbook/highlights/highlights-*.json`, `{year: [{text, source, url}]}`, two or
+   three facts a year, each from a page read when it was written (Wikipedia's history and season
+   articles; conflicts and the years left thin are in the `notes-*.md` beside them). `merge` puts
+   them in `yearbook.json` as `highlights: {year: [[text, source, url]]}`; the panel shows them under
+   the year with the source's first words as a link. A bowl game played on 1 January is that
+   January's year.
+6. **The whole list is kept** before the curation in `tools/data/yearbook_all.json` (committed):
+   `merge` reads it instead of `yearbook.json`, so a later rule can bring back a picture the caps
+   left out (its file is kept; only rejects are deleted).
+7. **Filled 1946-1977**: the paused runs finished (Blue Print 1954-1974, Alumnus 1946-1977); 963
+   cut-outs, 790 kept after review. 1956 went from 4 pictures to 40.
+8. **The icon**: a closed book with a ribbon bookmark (the open book read as a pause button).
+9. **Held for the owner**: the 1921 Blue Print's "Tech Klan" page (`review-1920-1934.tsv`, reason
+   `held`). A genuine record of the year; shown only if the owner decides.
+
+Cut-out faults the reviewers found, for a better cutter (11.1): decorative borders (1910-1911
+flower strips), the faded numbered keys beside 1915 class photographs, Alumnus text columns,
+repeating advertisements (Coca-Cola, the Electrical Equipment Company's Raleigh plant: a perceptual
+hash blocklist would catch them), the Alumnus mastheads ("Profiles out of Tech's Past", "Georgia
+Tech Journal"), the scanner's grey edge in the 1963, 1966 and 1969 Alumnus scans, pictures printed
+sideways not rotated, a team photograph split in two (1928), fraternity pages kept whole.
+
 ## 7. Testing
 
 The scripts are in `tests/` (see its README): run them from a scratch folder.
@@ -2656,6 +2708,13 @@ Found while writing this guide (not fixed; this guide changes no code):
 - Timings for most pipeline steps and the current performance numbers (triangles, load time,
   memory by quality) are not recorded here; add them when next measured.
 - ~~`trees.js`'s header~~ (already describes the lidar trees first).
+- **Yearbook cutter** (6.23.7): skip decorative borders, mastheads, scanner edges and repeating
+  advertisements (perceptual hash list); rotate pictures printed sideways; crop covers out of black
+  margins; keep a team photograph split by the gutter whole.
+- **The Neely reactor photograph** (`Neely_Nuclear_Reactor.jpg`) is dated 1960 in `photos.json`
+  (Commons says "1960s"); the reactor went critical in 1963. The yearbook leaves it out; the card's
+  own date should become "1960s" or the evidence year.
+- **Yearbook, the owner's call**: the 1921 "Tech Klan" page is held out (reason `held`).
 
 ### 11.2 Changelog
 
@@ -2755,3 +2814,7 @@ Append newest last, one line per change, with the date.
   Petra) deleted; the root `index.html` redirects to `gatech/`. The five textures `main.js` took
   from `../colosseum/textures/` now live in `gatech/textures/` (that brick as `oldbrick_*`);
   `gen_textures.py` and `gen_terrain.py` make only Georgia Tech's; 4.1 and 10.1 updated.
+- **2026-12-02**: 6.23.7 the Yearbook rebuild: campus-only card photographs, every picture reviewed
+  by eye (`tools/yb_review.py`, `yearbook/findings/`), variety caps and row-by-row dealing, reviewed
+  captions, two or three sourced highlights a year, 1946-1977 filled from the Blue Print and the
+  Alumnus, `tools/data/yearbook_all.json`, the book-with-ribbon icon.
