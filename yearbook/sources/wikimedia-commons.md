@@ -10,12 +10,12 @@ The category tree from `Category:Georgia Institute of Technology` (subcategories
 leaving out people, logos, road signs, the Paper Museum's exhibits, pre-1978 games and
 off-campus places such as Ponce de Leon Park, The Varsity and the Biltmore), plus
 `Bobby Dodd Stadium`, `Hank McCamish Pavilion`, `Alexander Memorial Coliseum`, `Ramblin' Wreck`,
-`Georgia Tech Yellow Jackets football` and `... men's basketball`: **159 categories, 2,565 files**
-(tree in `tools/.yb-cache/sources/commons_tree.json`, metadata in `commons_meta.json`). Then
+`Georgia Tech Yellow Jackets football` and `... men's basketball`: **170 categories, 2,613 files**
+(tree in `tools/.yb-cache/sources/commons_tree.json`, metadata in `commons_meta.json`). Then 40
 full-text searches of the File namespace ("Georgia Tech" football, commencement, Olympic Village,
-...) for files outside the tree.
+...) for files outside the tree: 3,063 files with metadata in all.
 
-By the file's own date: about 1,570 files dated 2004 or later, **only 19 dated 1978-2003**, 530
+Of the first 2,224 files read, by the file's own date: about 1,570 dated 2004 or later, **only 19 dated 1978-2003**, 530
 before 1978 (scans of Blue Print pages, 1920s programmes, the 1909 LoC panorama), about 100 with
 no date. Licences: public domain 692, CC BY 2.0 478 (mostly Flickr imports), CC BY-SA 4.0 428,
 CC0 292, CC BY-SA 3.0 183, CC BY 3.0 111. No NonCommercial or NoDerivatives files turned up
