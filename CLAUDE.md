@@ -44,6 +44,8 @@ material goes in as new subsections, never renumbering.
   data the tool itself makes).
 - Today's streets by year: `tools/gen_streets.py` reads the USGS maps along them
   (`data/streets.json`, guidebook 4.20); the campus's own new streets are in `STREET_FROM`.
+- The audit (guidebook 4.21): `node tools/dump_catalog.mjs gatech --audit` and `tools/gen_audit.py`
+  (evidence class per record; what a look at the pictures found goes in its `CHECKED`).
 - Pictures to model (guidebook 4.14): `tools/gen_rectify.py` (maps and vertical photographs into
   the frame), `tools/photofit.py` and `tests/photo_match.js` (an oblique's camera, the model
   rendered through it, the comparison sheet). Grant Field's stands are dated pieces in
@@ -66,5 +68,7 @@ material goes in as new subsections, never renumbering.
 - GPU-moved instances: pass instanced attributes on as varyings; they cast no shadows.
 - A map may not be to scale everywhere (Sanborn 1899): fit on buildings that still stand.
 - Lidar does not date buildings; the USGS maps omit houses (absence proves nothing for them).
+- Fulton County's image server keeps pixels square in degrees: ask for the rectangle's own shape
+  (the aerial dates in `aerial.json` came from squashed tiles and wait for a re-run, guidebook 10.2).
 - The Library of Congress has Atlanta's Sanborn atlases only to 1911; HathiTrust page images are
   behind a Cloudflare challenge.

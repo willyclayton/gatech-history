@@ -245,6 +245,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     out.push({
       id: b.id, name: H?.nm || b.short || b.name || SV?.[1] || OFFICIAL[b.id] || '', fullName: b.name || SV?.[1] || OFFICIAL[b.id] || '', address: SV?.[2] || '', num: b.num || '', campus,
       built: nbhd ? 1925 : built, gone: H?.g ?? FOREVER, approx, undated, seenBy: nbhd ? 1925 : seenBy, nbhd, yt: H?.yt || '',
+      seenOwn: nbhd ? seenBy || TODAY : 0,       // (the house's own first evidence: the switch "only what a source shows" goes by it)
       mapBy: nbhd ? null : mapBy, mapAfter: mapBy && !nbhd ? ms[1] : 0, seenHow: nbhd ? '' : seenHow,
       airAfter: seenHow === 'aerial' ? AY[1] : 0,
       src: (seenHow === 'sanborn' && !H?.y ? `Sanborn fire-insurance map of ${seenBy} (Library of Congress)` : mapBy && !H?.y ? 'USGS topographic maps' : H?.src) || (H?.y && WIKI[b.id]?.[0] === H.y ? `Wikipedia: ${WIKI[b.id][1]}` : '')
@@ -812,6 +813,21 @@ function applyStages(out, groundOf) {
 
 // is a record standing in `year` (fractional years: under construction in the year before)
 export const standing = (r, year) => year >= r.built && year < r.gone;
+
+// The audit (docs/accuracy-plan.md, section 8): how a record's place on the map is known.
+//   'picture'  its outline comes from a registered map, plan or photograph of its own years
+//   'dated'    a source gives its year; the outline is today's
+//   'seen'     no recorded year: shown from the first map or photograph that has it, in today's outline
+//   'today'    nothing before today's map shows it: shown only today
+//   'rule'     shown by a rule, not by a source of its own: the schematic West Hemphill houses
+//              (pattern and years), Home Park's houses before their own first evidence (from 1925)
+// (a part takes its host's class where it has no date of its own)
+export function evidenceOf(r) {
+  if (r.schematic || r.nbhd) return 'rule';
+  if (r.from !== 'osm') return 'picture';
+  if (!r.undated) return 'dated';
+  return r.seenBy ? 'seen' : 'today';
+}
 
 // the old houses that overlap another building: those to leave out (returned), and the ends of
 // those a later building replaced (set here). Overlap: at least 30% of the house's points (a 1 m

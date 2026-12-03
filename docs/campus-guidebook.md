@@ -420,6 +420,7 @@ site go in `.aerial-cache/<site>/`, so a second campus does not reuse Atlanta's.
 4.7.9 history.js research starts now (it feeds dump_catalog, which the next steps check against)
 4.7.4 gen_topo                      (osm.json, dump_catalog)
 4.20 gen_streets                    (osm.json; the same maps, read along the streets)
+4.21 gen_audit                      (dump_catalog --audit; the audit report, by hand checks in CHECKED)
 4.7.2 gen_aerial fetch / analyse / decide   (osm.json, Overture extras, dump_catalog)
 4.5 gen_lidar fetch / grid / zones / stadium / canopy / trees   (osm.json, aerial.json extras)
 4.6 gen_aerial roofs                (needs aerial.json; uses lidar.json for heights)
@@ -1850,6 +1851,43 @@ over the line, streets that were realigned a few metres); the streets of the map
 years before it (the Sanborn key maps of 1886–1911 are the sources: plan, 6.1); street names by
 year (Ferst Drive's west side is labelled so in 1930); the county photograph of 2000 as the
 first source for the 56 stretches, which would replace "the first dated building beside it".
+
+### 4.21 The audit: how each building is known (`gen_audit.py`, December 2026)
+
+The accuracy plan's section 8. Every record now has an evidence class, `evidenceOf(r)` in
+`catalog.js`: **picture** (its outline from a registered map, plan or photograph of its years),
+**dated** (a source gives the year; today's outline), **seen** (no year: shown from the first map
+or photograph that has it), **today** (nothing earlier shows it) and **rule** (the 1,393
+schematic West Hemphill houses; Home Park's 357 houses shown from 1925). Home Park's houses also
+carry `seenOwn`, their own first evidence, for the switch below.
+
+```
+node tools/dump_catalog.mjs gatech --audit > /tmp/audit.json   # the page's catalogue with `ev`, `seenHow`, `own`
+python3 tools/gen_audit.py gatech /tmp/audit.json              # writes tools/data/audit_report.md
+```
+
+The report counts the classes by precinct (the plan's eight, as rough boxes in `PRECINCTS`) and
+era, lists the unnamed map shapes with what a look at the pictures found (`CHECKED`), and lists
+Georgia Tech's buildings without a recorded year. Totals (3 December): 970 picture, 547 dated,
+6,152 seen, 137 today, 1,750 rule (main records, parts and hidden ones left out).
+
+**The map shapes, checked first** (each on the four USGS editions and the county's photographs of
+2000–2015): no phantom among them, but three kinds of error, none fixed yet (`CHECKED` says what
+to do; docs/handoff.md has the list):
+
+- *Duplicates*: `map-t16`/`t17` are North Avenue Presbyterian Church, already drawn in today's
+  outline; both are shown 1954–1984.
+- *Ends too early*: five shapes first drawn in 1983 (`t20`–`t23`, `t25`) are shown 1983–1984
+  ("not recorded, on the maps until 1983"), but they stand on the photographs until 2003–2012.
+  The rule "shown through the last evidence it stood" wants them to the last photograph.
+- *Wrong building*: `lost-neely` is drawn on the 1983 shape at (−345, −661), which is the large
+  flat block that stood to 2005–07, most likely the Electronics Research Building (1966; the
+  Marcus building went up on its site, Wikipedia). The reactor's dome (about 25 m across, near
+  (−313, −750)) is `map-t22`, standing to 2005, and the block north of it `map-t21`, to 2012
+  (Wikipedia: "the remainder removed as of 2015").
+
+**Not done yet**: the app switch "only what a source of this year shows" (the plan's third
+point); acting on `CHECKED`; checking the "seen" records beyond the map shapes.
 
 ## 5. Rendering realism
 
@@ -3347,6 +3385,17 @@ Rendering and testing
   grids of class portraits are found by periodicity, not gutters; skip a whole volume's last 15%
   (advertisements); Wikimedia thumbnails exist only at standard widths (330, 960 px...).
 
+- **The county's image server squashes a request of the wrong shape** (found 3 December 2026):
+  its `export` keeps pixels square in degrees, so a picture asked square in metres
+  (`size=2400,2400` for 1,440 m × 1,440 m) comes back covering 1,725 m north–south, squeezed into
+  the 2,400 rows, about the tile's middle. Every tile `gen_aerial.py fetch` made before then was
+  squashed: a footprint 600 m from a tile's middle row sat about 100 m off its building, so
+  `aerial.json`'s first years (and `roofs.json`) far from the tiles' middles may belong to a
+  neighbour (in a sample of 18 "standing by 2000" claims 400–720 m from the middle, three sat on
+  a car park or bare ground in 2000). Ask for the rectangle's own shape
+  (`size=W,round(W*mlon/MLAT)`) and stretch it, or read the `extent` (`f=json`) and use it, as
+  `gen_rectify.py` does. `fetch` is fixed; `analyse`, `decide` and `roofs` have not been re-run.
+
 ### 11.1 Open items
 
 Known gaps at Georgia Tech:
@@ -3464,6 +3513,12 @@ Found while writing this guide (not fixed; this guide changes no code):
   Engineering's main block, Guggenheim's west strip, Cloudman's pavilion and dormers, Lyman
   Hall's south pediment. Roofs with two eaves heights need units cut finer, or a roof model
   with a cross gable; dormers and pediments are Level 2 features.
+
+- **Re-date by the county's photographs** (10.2, the squashed tiles): delete
+  `tools/.aerial-cache/*` (old tiles and the `.npy` mosaics), `gen_aerial.py gatech fetch`, then
+  `analyse`, `decide`, `roofs`; compare the new `aerial.json` with the old before committing.
+- **The audit** (4.21): act on `CHECKED` in `gen_audit.py` (Neely, the five 1983 shapes, the
+  church duplicates and the cross's stem); the switch "only what a source of this year shows".
 
 ### 11.2 Changelog
 
@@ -3636,3 +3691,8 @@ Append newest last, one line per change, with the date.
   corner and north-east curve dated by eye (1973); the "West Campus streets from 1966" rule
   removed (the map of 1954 draws most of them). `streets.json`, `mapLate` in `main.js`,
   `from.late` in `ground.js`. Four pitfalls.
+- **2026-12-03 (the audit begun; the county photographs' squash found)**: 4.21 `evidenceOf` in
+  `catalog.js`, `dump_catalog.mjs --audit`, `gen_audit.py` and `tools/data/audit_report.md`; the
+  unnamed USGS shapes checked on the maps and photographs (findings in `CHECKED`, not acted on
+  yet). `gen_aerial.py fetch` asks the county's server for pictures of the rectangle's own shape
+  (10.2); the data it made before are not re-run yet (11.1).

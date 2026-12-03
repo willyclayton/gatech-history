@@ -1,0 +1,197 @@
+# The audit: how each building on the map is known
+
+Made by `tools/gen_audit.py` from the catalogue as the page builds it (`node tools/dump_catalog.mjs gatech --audit`).
+The classes are in the tool's head and in the accuracy plan, section 8. Parts of buildings and hidden records are left out.
+
+## Totals
+
+| class | records |
+|---|---|
+| picture | 970 |
+| dated | 547 |
+| seen | 6,152 |
+| today | 137 |
+| rule | 1,750 |
+| all | 9,556 |
+
+## By precinct and era
+
+Records standing at some time in the era (a record counts in every era it stands in).
+
+### 1 Grant Field and its edges
+
+| era | picture | dated | seen | today | rule |
+|---|---|---|---|---|---|
+| 1885–1899 | 0 | 0 | 0 | 0 | 0 |
+| 1900–1919 | 4 | 0 | 0 | 0 | 0 |
+| 1920–1945 | 6 | 3 | 0 | 0 | 0 |
+| 1946–1969 | 7 | 3 | 0 | 0 | 0 |
+| 1970–1999 | 6 | 4 | 0 | 0 | 0 |
+| 2000–2026 | 1 | 4 | 0 | 0 | 0 |
+
+### 2 The Hill
+
+| era | picture | dated | seen | today | rule |
+|---|---|---|---|---|---|
+| 1885–1899 | 11 | 2 | 0 | 0 | 0 |
+| 1900–1919 | 64 | 8 | 1 | 0 | 0 |
+| 1920–1945 | 43 | 15 | 0 | 0 | 0 |
+| 1946–1969 | 32 | 17 | 0 | 0 | 0 |
+| 1970–1999 | 5 | 18 | 0 | 0 | 0 |
+| 2000–2026 | 2 | 18 | 3 | 0 | 0 |
+
+### 3 East dormitories, Techwood Drive, Techwood and Clark Howell Homes
+
+| era | picture | dated | seen | today | rule |
+|---|---|---|---|---|---|
+| 1885–1899 | 0 | 0 | 0 | 0 | 0 |
+| 1900–1919 | 129 | 0 | 0 | 0 | 0 |
+| 1920–1945 | 142 | 3 | 0 | 0 | 0 |
+| 1946–1969 | 76 | 10 | 0 | 0 | 0 |
+| 1970–1999 | 17 | 15 | 0 | 0 | 0 |
+| 2000–2026 | 0 | 15 | 14 | 0 | 0 |
+
+### 4 Peters Park and the south-west corner
+
+| era | picture | dated | seen | today | rule |
+|---|---|---|---|---|---|
+| 1885–1899 | 0 | 0 | 0 | 0 | 0 |
+| 1900–1919 | 21 | 0 | 0 | 0 | 0 |
+| 1920–1945 | 12 | 5 | 0 | 0 | 0 |
+| 1946–1969 | 24 | 11 | 1 | 0 | 0 |
+| 1970–1999 | 0 | 12 | 1 | 0 | 0 |
+| 2000–2026 | 0 | 12 | 9 | 0 | 0 |
+
+### 5 North of Third Street
+
+| era | picture | dated | seen | today | rule |
+|---|---|---|---|---|---|
+| 1885–1899 | 0 | 0 | 0 | 0 | 0 |
+| 1900–1919 | 0 | 0 | 0 | 0 | 0 |
+| 1920–1945 | 0 | 3 | 0 | 0 | 0 |
+| 1946–1969 | 2 | 7 | 2 | 0 | 0 |
+| 1970–1999 | 5 | 14 | 11 | 0 | 0 |
+| 2000–2026 | 4 | 26 | 50 | 1 | 0 |
+
+### 6 West of Cherry Street
+
+| era | picture | dated | seen | today | rule |
+|---|---|---|---|---|---|
+| 1885–1899 | 0 | 0 | 0 | 0 | 0 |
+| 1900–1919 | 148 | 0 | 0 | 0 | 0 |
+| 1920–1945 | 124 | 0 | 0 | 0 | 0 |
+| 1946–1969 | 129 | 13 | 0 | 0 | 0 |
+| 1970–1999 | 7 | 29 | 0 | 0 | 0 |
+| 2000–2026 | 2 | 36 | 19 | 0 | 0 |
+
+### 7 West Campus and West Hemphill
+
+| era | picture | dated | seen | today | rule |
+|---|---|---|---|---|---|
+| 1885–1899 | 0 | 0 | 0 | 0 | 0 |
+| 1900–1919 | 2 | 0 | 0 | 0 | 1393 |
+| 1920–1945 | 2 | 2 | 0 | 0 | 1393 |
+| 1946–1969 | 5 | 14 | 2 | 0 | 1393 |
+| 1970–1999 | 5 | 48 | 2 | 0 | 0 |
+| 2000–2026 | 0 | 52 | 65 | 1 | 0 |
+
+### 8 The city round the campus
+
+| era | picture | dated | seen | today | rule |
+|---|---|---|---|---|---|
+| 1885–1899 | 0 | 17 | 0 | 0 | 0 |
+| 1900–1919 | 451 | 81 | 10 | 0 | 0 |
+| 1920–1945 | 534 | 155 | 10 | 0 | 357 |
+| 1946–1969 | 353 | 219 | 53 | 0 | 357 |
+| 1970–1999 | 99 | 280 | 75 | 0 | 357 |
+| 2000–2026 | 1 | 383 | 5991 | 135 | 357 |
+
+## Map shapes without a name (checked first)
+
+Shapes the USGS maps (or the campus map of 1972) draw where nothing stands today. Each was looked at on the
+four editions and on the county's photographs of 2000–2022.
+
+| id | where | shown | found |
+|---|---|---|---|
+| map-t1 | -554, -683 | 1954–1984 | a church (cross) on all four editions; a car park on its ground on the photograph of 2000. Holds |
+| map-t12 | -178, -20 | 1911–1967 | on the Sanborn map of 1911 and the edition of 1954; Weber SST I (1968) on its ground. Holds |
+| map-t14 | -138, 48 | 1954–1968 | a small shed on the edition of 1954 only. Holds |
+| map-t15 | -119, 49 | 1954–1967 | a small shed on the editions of 1954 and 1968. Holds |
+| map-t16 | 929, 169 | 1954–1984 | DUPLICATE: the map's church at North Avenue and West Peachtree Street is North Avenue Presbyterian Church, which the model already shows (r4271534, from 1900) in today's outline: two buildings drawn on one 1954-1984. Next: drop the map shape |
+| map-t17 | 969, 170 | 1954–1984 | DUPLICATE: the east half of the same church (see map-t16). Next: drop the map shape |
+| map-t18 | -1044, 511 | 1954–1984 | a church (cross) on all four editions, but the shape takes in the staff of the map's cross (a narrow stem on its north side); a car park in 2000. Next: re-outline without the stem |
+| map-t19 | -701, 582 | 1954–1984 | on all four editions; rows of flats on its ground in 2000. Holds |
+| map-t2 | -1196, -518 | 1954–1984 | a church (cross) on the editions of 1954, 1973 and 1983. Holds |
+| map-t20 | -228, -842 | 1983–1984 | ENDS TOO EARLY: first on the edition of 1983, and a building stands on it on the photographs of 2000 and 2003; a building site by 2005. Next: shown until 2003, gone by 2005 |
+| map-t21 | -320, -787 | 1983–1984 | ENDS TOO EARLY, and is part of Neely: the block north of the reactor dome; stands on every photograph 2000-2012, gone by 2015 (Wikipedia: the reactor building torn down after 1999, "the remainder removed as of 2015"). Next: see lost-neely below |
+| map-t22 | -303, -748 | 1983–1984 | ENDS TOO EARLY, and is the Neely reactor: the round dome (about 25 m across, centre near -313, -750) stands on the photographs of 2000, 2003 and 2005, gone by 2007. Next: see lost-neely below |
+| map-t23 | -651, -742 | 1983–1984 | ENDS TOO EARLY: a building (its roof broken up) stands on the photographs of 2000-2008; gone by 2010. Next: shown until 2008, gone by 2010 |
+| map-t24 | -135, -726 | 1983–2002 | already gone: cleared ground on the photograph of 2000 (the model keeps it to 2002). Next: gone by 2000 |
+| map-t25 | -708, -692 | 1983–1984 | ENDS TOO EARLY: a dark-roofed building stands on the photographs of 2000-2008; gone by 2010. Next: shown until 2008, gone by 2010 |
+| map-t27 | -91, -646 | 1983–2002 | a building on the photograph of 2000; the Ford ES&T Building by 2005. Holds |
+| map-t28 | -128, -525 | 1983–2005 | a building on the photographs of 2000 and 2003; the Klaus building going up in 2005. Holds |
+| map-t3 | -1241, -370 | 1954–1984 | on all four editions; a scrapyard on its ground in 2000. Holds |
+| map-t4 | -1236, -327 | 1954–1984 | on all four editions; open ground in 2000. Holds |
+| map-t5 | 866, -299 | 1954–2000 | a church (cross) on all four editions; a building site in 2000 (Midtown Center, 2001). Holds |
+| map72-du72 | 233, -453 | 1972–2000 | a house of the campus map of 1972; the present house on its ground in 2000. Holds |
+| map72-ka72 | 275, -449 | 1972–2000 | not looked at yet |
+| lost-neely | -345, -661 | 1963–2000 | WRONG BUILDING: drawn on the USGS shape at -345, -661 (gen_topo.py `keep` names it Neely), but that is the large flat-roofed block that stood until 2005-07, the Electronics Research Building (1966) on whose site the Marcus Nanotechnology Building went up (Wikipedia, Marcus Nanotechnology Building); the reactor is map-t22 and its block map-t21. Next: move Neely onto map-t21/t22 (1963; the dome gone by 2007, the block by 2015), and draw the 1983 shape at -345, -661 as the Electronics Research Building (1966, gone by 2007) |
+
+## Shown by a rule
+
+- 1,393 schematic houses of the West Hemphill neighbourhood (pattern and years 1905–1965 from the neighbourhood's history, not from a picture of each house): to be replaced precinct by precinct, as on Sanborn sheet 57.
+- 357 houses of Home Park shown from 1925 (the neighbourhood was built up from 1901); each one's own first evidence is the year the switch "only what a source shows" uses.
+
+Home Park's houses by their own first evidence: 1954: 1, 2000: 83, 2003: 36, 2005: 4, 2014: 232, 2026: 1.
+
+## Georgia Tech's buildings without a recorded year (36)
+
+Shown from the first map or photograph that has them; a year from the Fact Books, the plans or the Archives would replace it.
+
+| precinct | id | name | no. | shown from | by |
+|---|---|---|---|---|---|
+| 2 | w42831047~s0 | New Shop Building | 45 | 1911 | sanborn |
+| 4 | w42706662 | ΣΝ | 325 | 1954 | usgs |
+| 4 | w42706800 | Westminster Christian Fellowship (WCF) | 346 | 2000 | aerial |
+| 4 | w42706816 | ΑΧΩ | 331 | 2000 | record |
+| 4 | w42706815 | ΧΨ | 305 | 2009 | gt |
+| 5 | w42706784 | ΣΧ | 324 | 1954 | usgs |
+| 5 | r302113 | ΔΣΦ | 307 | 1972 | record |
+| 5 | w42706611 | ΑΤΩ | 302 | 1972 | record |
+| 5 | w42706786 | ΦΚΤ | 317 | 1972 | record |
+| 5 | w42706787 | ΛΧΑ | 312 | 1972 | record |
+| 5 | w42725913 | ΣΦΕ | 326 | 1972 | record |
+| 5 | w42726125 | ΨΥ | 321 | 1972 | record |
+| 5 | w42726152 | ΚΣ | 311 | 1972 | record |
+| 5 | w42830020 | ΔΤΔ | 308 | 1972 | record |
+| 5 | w42830080 | ΣΑΕ | 323 | 1972 | record |
+| 5 | w42706610 | ΦΚΘ | 318 | 2000 | aerial |
+| 5 | w42706778 | CCF | 332 | 2000 | aerial |
+| 5 | w42706780 | ΘΞ | 329A | 2000 | record |
+| 5 | w42706813 | Catholic Center | 341 | 2000 | aerial |
+| 5 | w42725899 | ΔΥ | 309 | 2000 | aerial |
+| 5 | w42726189 | Custodial Services | 33B | 2000 | aerial |
+| 5 | w42830320 | ΠΚΑ | 320 | 2000 | aerial |
+| 5 | w42706609 | ΠΚΦ | 336 | 2005 | aerial |
+| 5 | w42725972 | ΑΓΔ | 333 | 2007 | aerial |
+| 5 | w42706791 | Tech Wesley | 344 | 2009 | gt |
+| 5 | w42706814 | ΑΔΧ | 337 | 2009 | gt |
+| 5 | w42725860 | ΚΑ | 310 | 2009 | gt |
+| 5 | w42725942 | Grace House | 343 | 2009 | gt |
+| 5 | w42725968 | ZTA | 338 | 2009 | gt |
+| 5 | w42725969 | ΑΓΔ | 333 | 2009 | gt |
+| 5 | w42726021 | TKE | 327 | 2009 | gt |
+| 5 | w42726048 | ZBT | 330 | 2009 | gt |
+| 5 | w42726110 | ΑΞΔ | 322 | 2009 | gt |
+| 5 | w42830212 | ΦΜ | 362 | 2009 | gt |
+| 7 | w42872500 | Whitehead - Pharmacy | 177J | 2003 | aerial |
+| 8 | w42726698 | GTRI Parking | 141B | 2009 | gt |
+
+## Georgia Tech's buildings shown only today (1)
+
+Nothing before today's map shows them.
+
+| precinct | id | name | no. | shown from | by |
+|---|---|---|---|---|---|
+| 5 | w60980695 | ΦΣK | 319 | 2026 | - |
+

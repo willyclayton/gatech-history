@@ -29,6 +29,7 @@ SITES = {
                    extra=[2018],
                    url='https://gismaps.fultoncountyga.gov/arcgispub/rest/services/Imagery/Pictometry{y}_NAIP/MapServer/export'),
 }
+UA = '3d-spots-history-tool/1.0 (static map research; generic client)'
 RES, TILE = 0.6, 2400          # metres per pixel; pixels per tile (1,440 m)
 MLAT = 110857.0
 
@@ -63,11 +64,21 @@ def fetch(site, years):
             ax, az = x0 + i * TILE * RES, z0 + j * TILE * RES
             lon0, lon1 = S['lon0'] + ax / mlon, S['lon0'] + (ax + TILE * RES) / mlon
             lat1, lat0 = S['lat0'] - az / MLAT, S['lat0'] - (az + TILE * RES) / MLAT
-            url = S['url'].format(y=y) + f'?bbox={lon0},{lat0},{lon1},{lat1}&bboxSR=4326&imageSR=4326&size={TILE},{TILE}&format=jpg&f=image'
+            # The server keeps its pixels square in degrees: asked for a picture of another shape
+            # than the rectangle's own (in degrees), it widens the rectangle and the picture comes
+            # back squashed (a tile square in metres came back 1,725 m tall, not 1,440: found on
+            # 3 December 2026, every tile before that was squashed north-south about its middle).
+            # So the picture is asked in the rectangle's shape and stretched to the frame here.
+            th = round(TILE * mlon / MLAT)
+            url = S['url'].format(y=y) + f'?bbox={lon0},{lat0},{lon1},{lat1}&bboxSR=4326&imageSR=4326&size={TILE},{th}&format=jpg&f=image'
             for attempt in range(4):
                 part = f'{fn}.{os.getpid()}.part'
-                r = subprocess.run(['curl', '-sS', '--fail', '--max-time', '400', '-o', part, url])
-                if r.returncode == 0: os.replace(part, fn); break
+                r = subprocess.run(['curl', '-sS', '--fail', '--max-time', '400', '-A', UA, '-o', part, url])
+                if r.returncode == 0:
+                    from PIL import Image
+                    im = Image.open(part)
+                    if im.size != (TILE, th): raise SystemExit(f'{y} {i} {j}: the server sent {im.size}, not {(TILE, th)}')
+                    im.resize((TILE, TILE), Image.LANCZOS).save(fn, quality=92); os.remove(part); break
                 time.sleep(5 * (attempt + 1))
             print(y, i, j, os.path.getsize(fn) if os.path.exists(fn) else 'failed', flush=True)
             time.sleep(1)

@@ -2,6 +2,56 @@
 
 Read this first in a new session; it is written so the chat that produced it can be cleared.
 
+## Latest: the "Fable high" tasks, session of 2–3 December 2026 (where it stopped)
+
+The work list is `docs/playbook.md` section 9, "Fable high". Done in this session, each in its
+own commit on `main` (guidebook sections in brackets):
+
+1. Dated parts for map buildings; 3. pitched roofs (earlier commits).
+2. Paving and streets that are gone: the Hill's car park and old road of 1949 (`1a14134`).
+4. Sanborn sheet 57 registered: the houses and streets west of Plum Street, 1911 (`5c0b0ad`).
+   Left: sheet 58's west third (a second fit), sheets 65, 66, 73, 74.
+5. (part) Streets dated by the USGS maps, `gen_streets.py` (4.20, `c0f5ca6`): 56 stretches on no
+   edition, four first drawn in 1983, Ferst Drive's corners by eye, the West Campus "from 1966"
+   rule removed. Left: 57 km read unclear; streets before 1954.
+5. (part) **The audit of "random buildings" begun** (4.21, this commit): every record has an
+   evidence class (`evidenceOf` in `catalog.js`); `node tools/dump_catalog.mjs gatech --audit`
+   and `tools/gen_audit.py` write `tools/data/audit_report.md` (counts by precinct and era, the
+   map shapes, GT's undated buildings). The 20 unnamed USGS shapes were looked at on the four
+   editions and the county photographs 2000–2015. **Findings, none acted on yet** (each written
+   in `CHECKED` in `gen_audit.py` with a "Next:"):
+   - `lost-neely` is on the wrong building: its shape at (−345, −661) is the big flat block that
+     stood until 2005–07 (most likely the Electronics Research Building, 1966, the Marcus
+     building's site). The reactor dome is `map-t22` (to 2005), its block `map-t21` (to 2012).
+     Move Neely there; make the (−345, −661) shape the Electronics Research Building. Confirm
+     the building's name from a second source (Archives, Fact Books) before writing it.
+   - `map-t20`, `t21`, `t22`, `t23`, `t25` (first drawn 1983) are shown only to 1984 but stand
+     on the photographs to 2003–2012: give each its last photograph (a table of ends in
+     `history.js`, read in `catalog.js` where `mapLost` records are made).
+   - `map-t16`/`t17` duplicate North Avenue Presbyterian Church (already drawn): drop them.
+   - `map-t18`'s outline takes in the map's cross: re-outline it.
+   - `map-t24`: gone by 2000 (cleared ground on the photograph), not 2002.
+   Not started: the app switch "only what a source of this year shows" (accuracy plan 8).
+6. Photofit of the 1934–36 oblique (carry the 1949 houses back to 1936): not started.
+7. Level 2 facade features: not started.
+
+**A data problem found on the way (important):** Fulton County's image server keeps pixels
+square in degrees, so `gen_aerial.py` (which asked for squares in metres) got every tile squashed
+north–south about its middle row; a footprint 600 m from that row sat ~100 m off its building.
+`aerial.json` (3,235 "first seen on the photograph of …" years) and `roofs.json` were made from
+those tiles. A spot check of 18 "standing by 2000" claims far from a tile's middle found three
+on a car park or bare ground in 2000; claims near the middle looked right. `fetch` is fixed in
+this commit (asks the rectangle's own shape, then stretches); the data are **not** re-run. Next:
+delete `tools/.aerial-cache/*`, run `gen_aerial.py gatech fetch`, `analyse`, `decide`, `roofs`
+(several hours of download, about 1 GB), compare with the old `aerial.json`, run the tests and
+`perf_phone.js` (the number of dated buildings changes the waves of 2000 and the heap), commit.
+This suits Opus or Sonnet; reading the doubtful cases suits Fable.
+
+Scratch helpers from this session were in the container only (not committed): a sheet maker that
+puts the four USGS editions and the county photographs side by side round a record. Rebuild it
+from `tools/gen_topo.py` (`fetch`, `resample`, `shifted`) and the corrected request in
+`gen_aerial.py` `fetch` if needed. The download User-Agent is the generic one (CLAUDE.md).
+
 ## Where things stand
 
 Live at `gatech/` (on `main`). Georgia Tech's campus in any year 1885–today: about 6,000

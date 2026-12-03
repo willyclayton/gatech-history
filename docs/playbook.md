@@ -71,6 +71,7 @@ one era at a time.
     # today's streets by the USGS maps (guidebook 4.20): streets.json, and with --debug the four
     # editions with every reading drawn on them (look at each candidate, enter it in REVIEW)
     python3 tools/gen_streets.py gatech [--debug DIR]
+    node tools/dump_catalog.mjs gatech --audit > /tmp/audit.json && python3 tools/gen_audit.py gatech /tmp/audit.json
 
     # before every commit
     python3 tools/stamp.py gatech
@@ -255,6 +256,12 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 35. A rule of thumb for a precinct ("West Campus streets: from 1966") is a guessed date:
     the map of 1954 draws most of those streets.
 36. Keep a tool's printout short: a dump of every reading costs more than the overlay sheet.
+37. The county's image server keeps pixels square in degrees: ask for a picture in the
+    rectangle's own shape (or read its `extent`), never a square in metres. `gen_aerial.py`'s
+    tiles were squashed until 3 December; its dates are not re-run yet (guidebook 10.2).
+38. A map shape that "ends with the last map" (1983) can stand for decades after: look at the
+    county's photographs of 2000 onwards before trusting the end (five did, guidebook 4.21).
+39. Check a lost building's shape is the right building: Neely's record sat on its neighbour.
 
 ## 9. Outstanding work, and which model it suits
 
@@ -293,8 +300,13 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   inside Ferst Drive's loop (sheets 65, 66, 73, 74). Left, Opus or Sonnet: the 57 km that read
   unclear, tile by tile on the `--debug` sheets, entered in `HAND`; the county photograph of
   2000 as first source for the 56 stretches.
+- (the audit begun 3 December, guidebook 4.21) `evidenceOf`, `gen_audit.py`, the report; the
+  unnamed USGS shapes looked at. Left, Fable high: act on `CHECKED` in `gen_audit.py` (Neely on
+  the wrong building, five 1983 shapes ending decades early, the church duplicates); the switch
+  "only what a source of this year shows". Left, Opus or Sonnet: re-run `gen_aerial.py` on
+  unsquashed tiles (pitfall 37) and compare the new dates with the old.
 - New precincts from scratch: Peters Park and the open ground, north of Third Street, West
-  Campus; the audit of "random buildings" (plan section 8).
+  Campus.
 - Photofit of the 1934–36 oblique to carry the 1949 houses back to 1936.
 - Level 2 facade features (porticos, towers, loggias, bay windows) if wanted.
 

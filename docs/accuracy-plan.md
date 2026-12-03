@@ -196,6 +196,11 @@ era*; *sourced date, outline from today*; *seen on a map only*; *schematic*. The
   they are the likeliest phantoms;
 - a switch in the app, "only what a source of this year shows", lets the owner see the difference.
 
+Progress (3 December 2026): the evidence classes and the report exist (`gen_audit.py`,
+guidebook 4.21); the unnamed USGS shapes were checked first, as planned: no phantoms, but one
+lost building on the wrong shape (Neely), five ending decades early and two duplicates, all
+written down and not yet acted on (handoff). The switch is not built yet.
+
 ## 9. Pilot results
 
 **Does the method work?** Yes: the 1952 sheet (`evidence/grant-field/fits/bp1952-p6-aerial.sheet.jpg`)
