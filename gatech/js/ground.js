@@ -157,8 +157,9 @@ export class Terrain {
       const inBox = ([x, z]) => x / S > f.box[0] && x / S < f.box[2] && z / S > f.box[1] && z / S < f.box[3];
       g3.strokeStyle = `rgb(${Math.round(Math.min(1, (f.y - 1880) / 150) * 255)},0,0)`;
       for (const r of osm.roads) {
-        if (r.tunnel || !ROADW[r.c] || ['footway', 'path', 'cycleway', 'steps', 'pedestrian', 'track'].includes(r.c)) continue;
-        g3.lineWidth = Math.max(1, (ROADW[r.c] + 3) * k);
+        // (the walks along it too: their paving is in the same map)
+        if (r.tunnel || !ROADW[r.c]) continue;
+        g3.lineWidth = Math.max(1, ((r.w > 0.8 && r.w < 15 ? r.w : ROADW[r.c]) + 3) * k);
         for (let i = 1; i < r.p.length; i++) {
           if (!inBox(r.p[i - 1]) && !inBox(r.p[i])) continue;
           const [u0, v0] = P(r.p[i - 1]), [u1, v1] = P(r.p[i]);

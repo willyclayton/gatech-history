@@ -23,7 +23,7 @@ const recs = full
   : buildCatalog(osm, { heightAt: () => 0 }, null);
 if (full) {
   process.stdout.write(JSON.stringify(recs.map((r) => ({ id: r.id, partOf: r.partOf || '', name: r.name || '', num: r.num || '', campus: !!r.campus, built: r.built, gone: r.gone < 9999 ? r.gone : null,
-    undated: !!r.undated, hidden: !!r.hidden, from: r.from, src: r.src || '', h: Math.round(r.h), cx: Math.round(r.cx), cz: Math.round(r.cz), area: Math.round(r.area),
+    undated: !!r.undated, hidden: !!r.hidden, from: r.from, src: r.src || '', h: Math.round(r.h), levels: r.levels, storey: r.storey, look: r.look, roof: r.roof, cx: Math.round(r.cx), cz: Math.round(r.cz), area: Math.round(r.area),
     ring: r.polys[0][0].map(([x, z]) => [Math.round(x * 10) / 10, Math.round(z * 10) / 10]) }))), () => process.exit(0));   // (exit once written: a pipe takes 64 KB at a time)
 } else {
   const out = recs.filter((r) => !r.techwood && !r.schematic).map((r) => ({

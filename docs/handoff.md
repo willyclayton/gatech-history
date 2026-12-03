@@ -161,10 +161,9 @@ F. **The accuracy plan** (3 December 2026; `docs/accuracy-plan.md`, guidebook 4.
    county's 2000 and 2022) and the blocks east and north of the stadium
    (`evidence/east-dorms/rectified`, on the pilot's sheets). Each `differences.md` ends with
    "Acted on" and "Still open": the model lost 22 phantom houses, got the Shop and Hightower on
-   their own outlines and 22 roofs of the 1949 photograph. Most useful next there: the streets
-   north of Third Street (drawn in 1911, when the sheet says "vacant beyond"; nothing registered
-   between 1911 and 1949 dates them: look for a map of the 1920s–30s), the car parks and drives
-   of 1949, the Coon Building's parts by year, Hinman as two buildings, the houses of 1949 read
+   their own outlines and 22 roofs of the 1949 photograph. Techwood and Brittain Drives north of
+   Third Street now wait until 1936 (an oblique photograph of 1934–36; a map of the 1920s would
+   say more). Most useful next there: the car parks and drives of 1949, the Coon Building's parts by year, Hinman as two buildings, the houses of 1949 read
    with low confidence, Sanborn sheet 57 (not registered), and `yearbook_lb_test.js` (looks for
    `.yk-item`, a class the rebuilt Yearbook no longer has).
    **Facades** (plan section 7, guidebook 4.15): the mechanism is in (`fac` on a history entry:

@@ -476,6 +476,14 @@ export const STREET_FROM = [
   // field's fence, and house lots); The Technique names it from 1922, on the east side of the
   // stadium by 1926
   { box: [249, -140, 263, 146], y: 1922, src: 'not on the Sanborn map of 1911; named in The Technique from 1922' },
+  // Techwood Drive and Brittain Drive north of Third Street: the Sanborn map of 1911 shows the
+  // ground north of Third Street blank and letters it "vacant beyond"; an oblique aerial
+  // photograph of a game day, dated by what stands on it to 1934-36 (Lane Brothers, Georgia State
+  // University Library: evidence/grant-field, gsu-lane-14009), has both streets, lined with
+  // houses, as far as Fourth Street. Shown from the photograph's latest year; when they were
+  // opened between 1911 and then is not recorded here
+  { box: [249, -292, 268, -148], y: 1936, src: 'the Sanborn map of 1911 shows vacant ground; on an aerial photograph of 1934-36' },
+  { box: [146, -292, 184, -148], y: 1936, src: 'the Sanborn map of 1911 shows vacant ground; on an aerial photograph of 1934-36' },
 ];
 // GROUND_FROM: today's paving (plazas, courts) inside a box, known from a picture of an earlier
 // year not to have been there: shown from the year given

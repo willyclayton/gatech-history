@@ -3144,3 +3144,8 @@ Append newest last, one line per change, with the date.
   Building and the blacksmith shop named (4.14.2). `dump_catalog.mjs --page`, `sheet_crop.py --ids`.
   The facade-record mechanism (4.15: arched window heads, bay width and window proportions per
   building), without records yet.
+- **2026-12-03** (later still): Techwood Drive and Brittain Drive north of Third Street from
+  1936 (`STREET_FROM`: vacant on the Sanborn map of 1911, built up on an oblique photograph of
+  1934–36). A street held back by `STREET_FROM` now holds back its own pavements
+  (`footway=sidewalk`, which were always shown), the walks inside its box and their paving in the
+  ground map: before, pale strips marked the line of a street not yet opened.

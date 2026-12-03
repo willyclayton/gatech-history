@@ -138,7 +138,8 @@ class GaTech extends SpotApp {
     this.index = this.makeIndex(records);
     // (where a picture shows that today's paving was not there yet (GROUND_FROM), today's walks,
     // their lamps, benches, parked cars and passers-by wait for its year too)
-    const groundFrom = (x, z) => { for (const f of GROUND_FROM) if (x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3]) return f.y; return 0; };
+    // (and the walks along a street that a map proves was not there yet come with the street)
+    const groundFrom = (x, z) => { for (const f of [...GROUND_FROM, ...STREET_FROM]) if (x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3]) return f.y; return 0; };
     const nearYear = (x, z, r = 30) => Math.max(this.nearYear(x, z, r), groundFrom(x, z));
 
     progress(0.38, 'Seeding Tech Green'); await this.nextFrame();

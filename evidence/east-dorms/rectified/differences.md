@@ -335,13 +335,18 @@ Each was looked at again on a crop before the model changed.
   They are shown from 1949 while the USGS map of 1954 still tints their blocks.
 - `sb131`, `sb129`, `sb132`, `sb133`, `sb134`, `sb142`: ended at the photograph (`SB_GONE`).
 - `sb746` (hydrant symbols) is no longer a building.
+- Techwood Drive and Brittain Drive north of Third Street wait until 1936 (`STREET_FROM`): vacant
+  ground on the sheet of 1911, both streets lined with houses on the oblique aerial photograph
+  `gsu-lane-14009` (evidence/grant-field), which what stands on it dates to 1934–36. Their
+  pavements and the walks beside them wait with them.
 
 ## Still open
 
-- Streets: Techwood Drive, Brittain Drive and Fourth Street north of Third Street are drawn in
-  1911, when the sheet says "vacant beyond"; no source registered between 1911 and 1949 says when
-  they were opened. Third Street straight to Williams Street in 1949; Williams Street south of
-  North Avenue; the Kimball stub.
+- Streets: Third Street straight to Williams Street in 1949; Fourth Street east of Techwood Drive
+  (on the photographs of 1934–36 and 1949, not on today's map: when it went is not known);
+  Williams Street south of North Avenue; the Kimball stub.
+- The houses of 1949 are also on the oblique photograph of 1934–36 (`gsu-lane-14009`): fitting
+  its camera (`tools/photofit.py`) would carry each of them back to then.
 - The south side of North Avenue (`sb554`, `sb555`, `sb559`, `sb556`, `sb558`): at the sheet's edge.
 - ΑΕΠ's earlier house, Hayes and Gray Houses' year, ΑΧΩ's east wing, `ml-6ff444fd-080e-0` on the
   photograph of 2000; Phi Delta Theta's wings in 1949.

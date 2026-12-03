@@ -104,6 +104,8 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
       const dj = Math.min(...js.map((x) => Math.abs(x - s[i])));
       let y0 = isWalk || code === 5 ? nearYear(P[i][0], P[i][1]) : (code === 0 || code === 5) && westCampus(P[i][0], P[i][1]) && !['primary', 'secondary', 'trunk'].includes(r.c) && r.name !== 'Hemphill Avenue Northwest' ? 1966 : 0;
       if (!r.gone && (code === 0 || code === 5)) y0 = Math.max(y0, until(P[i][0], P[i][1]));
+      // (a street's own pavements wait with it)
+      if (r.fw === 'sidewalk') y0 = Math.max(y0, until(P[i][0], P[i][1]));
       // kerbs along the streets: a 15 cm face and an 18 cm top
       if (code === 0 && !r.bridge && !r.gone) {
         const kb = kPos.length / 3;
