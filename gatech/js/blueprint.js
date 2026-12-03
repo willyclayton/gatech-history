@@ -41,7 +41,7 @@ export class Blueprint {
   // ---------------------------------------------------------------- data --
   prepare() {
     const app = this.app, S = app.osm.scale;
-    this.recs = app.records.filter((r) => !r.partOf && !r.schematic).map((r) => {
+    this.recs = app.records.filter((r) => (!r.partOf || r.wing) && !r.schematic).map((r) => {
       const path = new Path2D();
       let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
       for (const poly of r.polys) for (const ring of poly) {

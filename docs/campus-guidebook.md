@@ -1409,6 +1409,32 @@ the foot of the first west stand, so Fowler Street stays on the hill); the land-
 third texture carries a first year in its red channel for parking lots, and now also for stretches
 of street (`STREET_FROM`) and for plazas (`GROUND_FROM`): before that year the shader draws yard.
 
+#### 4.14.1 Putting a traced building into the model (December 2026)
+
+Three ways a reading of a registered sheet becomes a record, all in `data/history.js`:
+
+- **A building no source records** (a roof on the 1949 photograph, nothing else): an entry in
+  `TRACED` with the ring, `y` (the picture's year: "stood by then"), `src` and a note that says
+  what is not known. It becomes `seen-<id>`, undated, shown from `y`. `map: '<topo id>'` when the
+  USGS maps draw the same building: their shape is then not drawn a second time and their
+  editions give the end. `built` instead of `y` when a source dates it and only the outline is
+  from the picture (the Edge Athletic Center: 1982 in the Fact Books, on today's map only as part
+  of the stadium).
+- **A lost building whose outline was a box or the USGS block**: a `ring` on its `LOST` entry,
+  and `parts` for wings a later sheet adds (each with the year of the sheet that first draws it:
+  Knowles' dining hall and bath rooms, "by 1911"). Parts are records of their own years with
+  `partOf` (one card) and `wing` (the plan draws them).
+- **A dated building whose year a map of the time contradicts**: fix the year in the history
+  table with `src` naming both sources and `overPlan: true` if the preservation plan's table
+  has the wrong one (Emerson: 1906 in the plan, Lyman Hall's year; two wooden dormitories on its
+  ground on the map of 1911; 1925 in the Fact Books). The Sanborn houses the wrong year had
+  hidden come back by themselves.
+
+Before adding a reading from someone else's list, look at the crop yourself: one of the pilot's
+"small buildings" by the swimming pool could not be told from paving on a second look and was
+left out. `tools/sheet_crop.py` cuts the same rectangle from several sheets with the catalogue's
+outlines of each year and a 10 m grid: the quickest check.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -3054,3 +3080,8 @@ Append newest last, one line per change, with the date.
   standing, with the stands and the track; black specks on roofs fixed. The North Avenue front
   of 1925 (stucco wall of eleven gateways between two towers); pieces of other years are built
   when first shown (the phone's memory as before).
+- **2026-12-03**: 4.14.1 the first buildings corrected from the registered sheets: Knowles as the
+  Sanborn maps draw it (1897, with the dining hall and bath rooms by 1911), Emerson 1925 (the two
+  wooden dormitories of 1911 are back on its ground until then), the buildings on Fowler Street
+  north of it from the 1949 photograph, the pool's annex, and the Edge Athletic Center (1982),
+  which had no record at all; `TRACED`, `parts`, `overPlan`.

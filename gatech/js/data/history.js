@@ -31,7 +31,8 @@ export const BY_NUM = {
   '74': { y: 1951, lv: 3, look: 'brick', nm: 'Bradley Building', src: 'GT Campus Historic Preservation Plan, 2009; Georgia Tech Archives' },
   '45': { y: 1920, lv: 3, look: 'oldbrick', nm: 'Coon Building', note: 'Built as the Mechanical Engineering Building, the home of the school’s first discipline.', src: 'GT Campus Historic Preservation Plan, 2009' },
   '24': { y: 1923, lv: 3, look: 'oldbrick', nm: 'D. M. Smith Building', note: 'Built in 1923; renovated for its hundredth year.' },
-  '29B': { y: 1925, lv: 3, look: 'oldbrick', nm: 'Emerson Building', note: 'Added to the Lyman Hall chemistry laboratories; named for William Henry Emerson, head of chemistry.' },
+  '29B': { y: 1925, lv: 3, look: 'oldbrick', nm: 'Emerson Building', note: 'Added to the Lyman Hall chemistry laboratories; named for William Henry Emerson, head of chemistry. (The preservation plan of 2023 lists it under 1906, Lyman Hall’s year; the Sanborn map of 1911 still draws two wooden dormitories on its ground, and the Fact Books give 1925.)',
+    overPlan: true, src: 'Georgia Tech Fact Books (1925); Sanborn fire-insurance map of 1911 (two frame dormitories on its ground)' },
   '26': { y: 1914, lv: 2, look: 'oldbrick', nm: 'Holland Building', note: 'The campus power plant, built in 1914; now the Archibald D. Holland Plant.', src: 'GT Campus Historic Preservation Plan, 2009' },
   '22; 22A': { y: 1942, lv: 2, look: 'brick', nm: 'Daniel Laboratory', src: 'GT Campus Historic Preservation Plan, 2009' },
   '23A': { lv: 2, look: 'brick' },
@@ -288,13 +289,48 @@ export const LOST72 = [
     note: 'A large house round a courtyard at the corner of Fifth Street, on the lot of today’s Kappa Alpha house, drawn on Georgia Tech’s campus map of 1972. By the county’s aerial photograph of 2000 its northern half was a car park and a smaller building stood to the south-west. The map has no labels, so whose house it was is not recorded here, nor its height.' },
 ];
 
+// Buildings read off a registered picture of their years (evidence/<precinct>/rectified) that no
+// other source in the model records: shown from the picture's year (`y`: "stood by then", never a
+// building year), in the outline traced on it. `nm` only where a source names it; `map`: the id of
+// the USGS map shape this replaces (data/topo.json), which then gives the years it was last seen;
+// `g`, `gt`: the year it was gone by and the evidence, where there is no such shape.
+export const TRACED = [
+  // (the Edge Center: its year from the Fact Books; no outline of its own on today's map, where
+  // it is inside the stadium's polygon: traced on the county's photographs of 2000 and 2022,
+  // which are not registered by control points (good to about 2 m). Its west block has been
+  // under the north stand's upper deck since 2003)
+  { id: 'edge', nm: 'Edge Athletic Center', full: 'Arthur B. Edge Jr. Intercollegiate Athletics Center', num: '18', built: 1982, lv: 3, look: 'concrete', roof: 'flat',
+    ring: [[222.5, -130.3], [236, -130.3], [236, -123], [249.5, -123], [249.5, -54], [222.5, -54]],
+    parts: [{ ring: [[200.3, -130.3], [222.5, -130.3], [222.5, -66.7], [200.3, -66.7]], g: 2002.9, gt: 'not gone: under the north stand’s upper deck since 2003' }],
+    src: 'Georgia Tech Fact Books (building 18: 1982); outline from Fulton County’s aerial photographs of 2000 and 2022',
+    note: 'The Athletic Association’s offices and training rooms at the north-east corner of the stadium, on the ground of the Naval Armory (gone in 1980); the Fact Books give 1982. Today’s map draws it only as part of the stadium, so its outline here is traced from the county’s aerial photographs of 2000 and 2022; its height is not measured (shown as three storeys). Its west block has been under the north stand’s upper deck since the rebuilding of 2003.' },
+  { id: 'fowler49', map: 't10', y: 1949, lv: 2, roof: 'gable',
+    ring: [[56, -106], [89.5, -106], [89.5, -101], [91, -101], [91, -70], [56, -70]],
+    src: 'aerial photograph of 1 March 1949 (Aerial Survey of Atlanta, Georgia State University Library); USGS topographic maps',
+    note: 'A group of shop-like buildings with pitched roofs on Fowler Street, between the Emerson Building and Daniel Laboratory, on the aerial photograph of 1 March 1949; the USGS maps of 1954 to 1983 draw it as one block, and its ground was a car park on the county’s photograph of 2000. Its name and the year it was built are not recorded here: it is shown from the photograph that first shows it, as the hull of its roofs (the single roofs cannot be told apart at the photograph’s scale).' },
+  { id: 'poolannex49', y: 1949, g: 1995, gt: 'not recorded (shown with the swimming pool it adjoined, until 1995)', lv: 1, roof: 'flat',
+    ring: [[203, -85.5], [214.5, -85.5], [214.5, -77], [203, -77]],
+    src: 'aerial photograph of 1 March 1949 (Aerial Survey of Atlanta, Georgia State University Library)',
+    note: 'A low annex against the east side of the gymnasium’s swimming pool, on the aerial photograph of 1 March 1949. What it was and when it was built are not recorded here; it is shown from that photograph, and with the pool until 1995 (its own end is not recorded).' },
+];
+
 export const LOST = [
   { id: 'shop1', map: 'Shop', nm: 'The Shop (1888)', y: 1888, g: 1892, at: [-46, -12], w: 58, d: 15, rot: 90, lv: 2, look: 'oldbrick', roof: 'gable', spire: true,
     note: 'The workshop where students made goods that helped pay for the school. Its tower was the twin of the Academic Building’s; both burned with the Shop in 1892.' },
   { id: 'shop2', map: 'Shop', nm: 'The Shop (1892)', y: 1892, g: 1968, at: [-46, -12], w: 58, d: 15, rot: 90, lv: 2, look: 'oldbrick', roof: 'gable',
     note: 'Rebuilt in 1892 after the fire, without the spire; it burned again more than once and was demolished in 1968. Its site is Harrison Square.' },
-  { id: 'knowles', map: 'Knowles', nm: 'Knowles Dormitory', y: 1897, g: 1992, at: [76, 24], w: 42, d: 14, rot: 0, lv: 3, look: 'oldbrick', roof: 'hip',
-    note: 'The first permanent residence hall, finished in September 1897 and named for Clarence Knowles; no electricity or steam heat at first. Offices from 1947; demolished in 1992. The Bill Moore Student Success Center stands on its site.' },
+  // (Knowles: the outline of the Sanborn sheets of 1899 and 1911, registered on the brick buildings
+  // that still stand (evidence/grant-field/rectified): the dormitory of 1897 with the wooden
+  // gallery along its west side; by 1911 a dining hall at the north end and bath rooms at the
+  // south, each shown from the map that first draws it. The aerial photograph of 1949 shows the
+  // row's roofs from about z -20 to 65. `map`: the USGS shape this replaces, 20 m too far north)
+  { id: 'knowles', map: 'Knowles', nm: 'Knowles Dormitory', y: 1897, g: 1992, lv: 3, look: 'oldbrick', roof: 'hip',
+    ring: [[73.8, 1], [85.5, 1], [85.5, 53.5], [73.8, 53.5], [73.8, 49.6], [71.2, 49.6], [71.2, 5], [73.8, 5]],
+    parts: [
+      { ring: [[73.9, -13.9], [85.9, -13.9], [85.9, 1], [73.9, 1]], y: 1911, what: 'the dining hall at its north end (on the Sanborn map of 1911, not on that of 1899; its height is not read from the map and is shown as the dormitory’s)' },
+      { ring: [[74, 53.5], [85.3, 53.5], [85.3, 62.9], [74, 62.9]], y: 1911, lv: 1, roof: 'flat', what: 'the bath rooms at its south end, one storey (on the Sanborn map of 1911, not on that of 1899)' },
+    ],
+    note: 'The first permanent residence hall, finished in September 1897 and named for Clarence Knowles; no electricity or steam heat at first. The Sanborn maps letter its parts: dormitories and a gymnasium in 1899, and by 1911 a dining hall and kitchen at the north end and bath rooms at the south. Offices from 1947; demolished in 1992. The Bill Moore Student Success Center stands on its site.' },
   // (the four at the north end of Grant Field: outlines traced on the aerial photograph of
   // 1 March 1949, registered to 0.6 m: evidence/grant-field/rectified; map: the USGS shape they replace)
   { id: 'armory', map: 'Naval Armory', nm: 'Naval Armory', y: 1934, g: 1980, h: 11, look: 'brick', roof: 'flat',

@@ -8,7 +8,7 @@
 // topo (data/topo.json, from tools/gen_topo.py) is what the USGS topographic
 // maps of 1954–1983 show: which of today's buildings each edition draws
 // (`seen`) and the outlines of buildings since demolished (`lost`).
-import { BY_NUM, BY_NAME, LOST, LOST72, TECHWOOD } from './data/history.js';
+import { BY_NUM, BY_NAME, LOST, LOST72, TRACED, TECHWOOD } from './data/history.js';
 import { PLAN, PLAN_SRC } from './data/gtplan.js';
 import { TOWERS } from './data/towers.js';
 import { TECHWOOD_PLAN, TECHWOOD_GRID } from './data/techwood.js';
@@ -155,7 +155,9 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   const FB_SRC = `Georgia Tech Fact Books${FBE.length ? ` (${FBE[0]}–${FBE[FBE.length - 1]})` : ''}: the Institute’s list of its buildings`;
   const fbOf = (num) => FB[(String(num).split(/[;,]/)[0].trim().replace(/^0+(?=.)/, '')).toUpperCase()];
   const histOf = (b) => {
-    const H = histOf0(b), P = b.num && !BY_ID[b.id] ? PLAN[b.num] : null;
+    // (the plan's year gives way where the history table says so (`overPlan`): a map of the time
+    // proves the plan's table wrong, and the entry names its sources)
+    const H = histOf0(b), P = b.num && !BY_ID[b.id] && !H?.overPlan ? PLAN[b.num] : null;
     if (!P) {
       const F = b.num && !H?.y && !BY_ID[b.id] ? fbOf(b.num) : null;
       return F ? { ...(H || {}), y: F[0], yt: '', src: FB_SRC } : H;
@@ -326,10 +328,54 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     const look = L.look;
     const storey = STOREY[look] || 3.8;
     const lv = L.lv ?? Math.max(1, Math.round((L.h || 8) / storey));
-    out.push({
+    const rec = {
       id: 'lost-' + L.id, name: L.nm, fullName: L.nm, num: '', campus: true, built: L.y, gone: L.g, goneText: L.gt || '', approx: false, yt: L.yt || '', polys: [[ring]], minH: 0,
       h: L.h ?? lv * storey + 1.2, levels: lv, storey, look, roof: M && !L.ring && M.ring.length > 4 ? 'flat' : L.roof || 'flat', note: L.note + (M && !L.ring ? ' (Its outline is from the USGS topographic maps.)' : ''), arch: '', from: 'lost', lost: true,
       cx: L.at[0], cz: L.at[1], area: Math.abs(ringArea(ring)), base: 0, spire: !!L.spire, reactor: !!L.reactor, dome: !!L.dome,
+    };
+    out.push(rec);
+    // wings a later map adds to it: parts of the same building, each from the year of the map
+    // that first draws it (`wing`: drawn on the plan too, with its own years)
+    (L.parts || []).forEach((p, k) => {
+      const pr = p.ring.map(([x, z]) => [x, z]);
+      if (ringArea(pr) < 0) pr.reverse();
+      const [cx, cz] = centroid(pr), plv = p.lv ?? lv;
+      out.push({ ...rec, id: rec.id + '~' + (k + 1), partOf: rec.id, wing: true, built: p.y, polys: [[pr]], h: p.h ?? plv * storey + 1.2, levels: plv,
+        roof: p.roof || rec.roof, cx, cz, area: Math.abs(ringArea(pr)), spire: false, reactor: false, dome: false });
+    });
+  }
+
+  // buildings traced on a registered picture that nothing else records (TRACED): shown from the
+  // picture's year, in the traced outline; where the USGS maps draw the same building, their
+  // editions say until when
+  for (const T of TRACED) {
+    const ring = T.ring.map(([x, z]) => [x, z]);
+    if (ringArea(ring) < 0) ring.reverse();
+    const [cx, cz] = centroid(ring);
+    const M = T.map && mapLost.find((m) => m.id === T.map);
+    if (M) usedMap.add(M.id);
+    let gone = T.g, goneText = T.gt || '';
+    if (M && !gone) {
+      const eds = M.editions, last = eds[eds.length - 1], next = EDS[EDS.indexOf(last) + 1];
+      const offMap = M.goneBy || next || 0, cleared = M.cleared ? M.cleared[2] - 1 : 0;
+      gone = offMap && cleared ? Math.min(offMap, cleared) : offMap || cleared || last + 1;
+      goneText = offMap && (!cleared || offMap <= cleared) ? `by ${offMap} (not on that map)` : cleared ? `before ${M.cleared[2]}` : `not recorded (on the maps until ${last})`;
+    }
+    const look = T.look || 'brick', storey = STOREY[look] || 3.8, lv = T.lv ?? 2;
+    // (`built`: a year a source gives for it; then only its outline is from the picture)
+    const rec = {
+      id: 'seen-' + T.id, name: T.nm || 'Building', fullName: T.full || T.nm || '', num: T.num || '', campus: true, built: T.built ?? T.y, gone: gone ?? FOREVER, approx: false, undated: !T.built,
+      seenBy: T.built ? null : T.y, seenHow: T.built ? '' : 'record', goneText, yt: '', src: T.src, polys: [[ring]], minH: 0,
+      h: T.h ?? lv * storey + 1.2, levels: lv, storey, look, roof: T.roof || 'flat', note: T.note, arch: '', from: 'traced', lost: gone != null, maplost: !T.nm,
+      cx, cz, area: Math.abs(ringArea(ring)), base: 0,
+    };
+    out.push(rec);
+    (T.parts || []).forEach((p, k) => {
+      const pr = p.ring.map(([x, z]) => [x, z]);
+      if (ringArea(pr) < 0) pr.reverse();
+      const [px, pz] = centroid(pr), plv = p.lv ?? lv;
+      out.push({ ...rec, id: rec.id + '~' + (k + 1), partOf: rec.id, wing: true, built: p.y ?? rec.built, gone: p.g ?? rec.gone, goneText: p.gt || rec.goneText, polys: [[pr]],
+        h: p.h ?? plv * storey + 1.2, levels: plv, roof: p.roof || rec.roof, cx: px, cz: pz, area: Math.abs(ringArea(pr)) });
     });
   }
 

@@ -58,6 +58,22 @@ stadium (see `README.md`); differences smaller than that there are not listed.
     outline standing in those years sits on a roof or on black ink. The phantoms are in 1911
     (Emerson; the bleachers as houses) and in the shapes above.
 
+## Acted on (3 December 2026)
+
+In the model since the pilot and the pass after it (`gatech/js/data/history.js`, `data/stadium.js`):
+1 (the Athletic Association Building), 2 and 3 (gymnasium, pool, armory), 4 (Emerson is 1925: the
+Fact Books' year; the two frame dormitories stand on its ground until then), 5 (Knowles: the
+outline of the 1899 and 1911 sheets, the dining hall and bath rooms from 1911), 6 (shown from
+1949, as the hull of its roofs: `TRACED` `fowler49`), 7 (the bleachers are stands), 8 in part
+(the chute, the ramps, the North Avenue towers, the pool's annex; **not** the walled yard, and
+**not** the small building west of the pool: on a second look at the photograph it could not be
+told from paving), 9 (the Edge Athletic Center, 1982 in the Fact Books, traced on the county
+photographs of 2000 and 2022).
+
+Still open: the walled yard; the sloped roof between the armory and the east stand; the two
+white rings at (210, -107) and (210, -96.5); the flat-roofed building north of Bobby Dodd Way on
+the 2000 photograph; Fowler Street "not opened" north of z -100 in 1911.
+
 ## 1899 (Sanborn sheet 109)
 
 Covers the campus to Fowler Street (x ≈ 96); the athletic field is not on it.
