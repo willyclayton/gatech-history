@@ -385,6 +385,7 @@ export const SB_GONE = {
   sb126: [1949, 'a car park'], sb123: [1949, 'a car park'], sb118: [1949, 'a car park'], sb112: [1949, 'a car park'],
   sb88: [1949, 'a car park'], sb83: [1949, 'a car park'], sb77: [1949, 'a car park'],
   sb85: [1949, 'a car park'], sb79: [1949, 'a car park'], sb90: [1949, 'a car park'],
+  sb78: [1949, 'a car park'], sb110: [1949, 'the edge of a car park'], sb73: [1949, 'open ground beside a car park'],
   sb47: [1949, 'a larger building'], sb46: [1949, 'a larger building'],
   sb131: [1949, 'the dormitories’ lawn and walks'], sb129: [1949, 'the dormitories’ lawn and walks'], sb132: [1949, 'the dormitories’ lawn'],
   sb133: [1949, 'the dormitories’ lawn'], sb134: [1949, 'a walk'], sb142: [1949, 'a lawn'],
@@ -475,7 +476,8 @@ export const TECHWOOD = { y: 1936, g: 1996, gNorth: 1995, x0: 140, x1: 420, z0: 
 // STREET_FROM: stretches of today's streets that a map of an earlier year proves were not there
 // yet, with the first year a source has them (box: x0, z0, x1, z1 in the frame).
 // OLD_STREETS: streets no longer on today's map, from a registered map or photograph, with the
-// year they went. STREET_FIX: corrections to the streets traced from the Sanborn maps.
+// year they went. STREET_FIX: corrections to the streets traced from the Sanborn maps (with a
+// box: to the stretch inside it).
 // (Grant Field's edges are the first entries: evidence/grant-field/. The rest of the campus
 // follows, map by map: docs/accuracy-plan.md, section 6.)
 export const STREET_FROM = [
@@ -491,6 +493,10 @@ export const STREET_FROM = [
   // opened between 1911 and then is not recorded here
   { box: [249, -292, 268, -148], y: 1936, src: 'the Sanborn map of 1911 shows vacant ground; on an aerial photograph of 1934-36' },
   { box: [146, -292, 184, -148], y: 1936, src: 'the Sanborn map of 1911 shows vacant ground; on an aerial photograph of 1934-36' },
+  // the west end of Fourth Street and its turning loop by Clough Commons: the photographs of 1949
+  // and 2000 show the road running on to the south-west on another line (OLD_STREETS), with no
+  // loop; Clough Commons (2011) stands across that line
+  { box: [-127, -310, -89.5, -245], y: 2011, src: 'the aerial photographs of 1949 and 2000 show the old road on another line; Clough Commons (2011) stands across it' },
 ];
 // GROUND_FROM: today's paving (plazas, courts) inside a box, known from a picture of an earlier
 // year not to have been there: shown from the year given
@@ -504,11 +510,49 @@ export const OLD_STREETS = [
   // Fowler Street behind the west stand: on the Sanborn maps and on the aerial photograph of 1949
   // (pavement x 92..102); the west upper deck of 1967 was built over it
   { name: 'Fowler Street', p: [[97, -136], [97, -60], [97, 20], [97, 131]], w: 9, gone: 1967, why: 'the west upper deck of Grant Field', src: 'aerial photograph of 1949' },
+  // The Hill's north and west sides on the aerial photograph of 1 March 1949 (evidence/hill):
+  // a road came up from the street north of today's Skiles Building, past the east side of the
+  // Hightower Textile Building, and curved north-east to meet Fourth Street. The USGS maps of
+  // 1954-1983 draw it; the county's photograph of 2000 still has its northern curve, with a car
+  // park where its southern stretch ran; Clough Commons (2011) stands across it.
+  { name: '', p: [[-88, -290], [-100, -285.5], [-120, -279], [-140, -270], [-165, -259], [-182.5, -251], [-193, -241], [-197, -232], [-200, -218], [-204, -185], [-206, -165]], w: 9, y: 1949, gone: 2011,
+    why: 'Clough Commons', src: 'aerial photograph of 1949; USGS maps of 1954-1983; aerial photograph of 2000' },
+  { name: '', p: [[-206, -165], [-208, -152], [-215, -118], [-221, -88]], w: 9, y: 1949, gone: 2000,
+    why: 'a car park and walks, on the aerial photograph of 2000', src: 'aerial photograph of 1949; USGS maps of 1954-1983' },
+  // Cherry Street ran on north of Fourth Street between two rows of trees, to the street at
+  // z -470; the Architecture Building of 1952 stands on its line
+  { name: '', p: [[-63.5, -300], [-63.5, -470]], w: 8, y: 1949, gone: 1952, why: 'the Architecture Building', src: 'aerial photograph of 1949' },
+  // an oval on the open ground north of the road: a light line about two metres wide, closed,
+  // 110 m by 60 m, lying north-east to south-west. What it was is not recorded here (a walk, a
+  // drive, a track); it is drawn as an earth path, for the year of the photograph only
+  { name: '', c: 'path', s: 'dirt', w: 2.2, y: 1949, gone: 1950.4, why: 'not recorded: on the aerial photograph of 1949 only', src: 'aerial photograph of 1949',
+    p: [[-136.5, -412.6], [-121.3, -414.8], [-108.3, -410.9], [-99.6, -401.7], [-94.8, -388.7], [-94.1, -375.7], [-97, -358.3], [-101.7, -343], [-109.3, -330], [-121.3, -319.1], [-136.5, -310.4], [-153.9, -302.2],
+      [-171.3, -300.4], [-186.5, -301.3], [-197.4, -305], [-202.8, -314.8], [-205.7, -327.8], [-206.5, -340.9], [-207.2, -353.9], [-204.3, -367], [-197.4, -377.8], [-186.5, -387.6], [-173.5, -395.2], [-158.3, -403.9],
+      [-147.4, -408.7], [-136.5, -412.6]] },
+];
+// OLD_GROUND: paving that is no longer there, traced on a registered photograph (ring, in the
+// frame): shown from the first picture that shows it (y) until the first evidence it was gone
+// (g, and gt: what that evidence is). rows: the lines of parked cars on the photograph (cars
+// are put along them, about every other stall; a stall is cleared when a building goes up on it)
+export const OLD_GROUND = [
+  // the car park north of the east-west street at z -92: some 250 cars in nine rows on the
+  // aerial photograph of 1 March 1949, on the ground of Sanborn houses gone by then. The Price
+  // Gilbert Library (1953) took its north-east corner and the Skiles Building (1959) its
+  // southern half; what became of the rest between those years is not recorded
+  { id: 'lot49-hill', kind: 'parking', y: 1949, g: 1959, gt: 'by 1959, when the Skiles Building went up on its southern half',
+    src: 'aerial photograph of 1 March 1949 (Georgia State University Library)',
+    ring: [[-171, -100.5], [-116.5, -100.5], [-116.5, -170], [-120, -180], [-125, -216.5], [-165, -216.5], [-165, -172], [-171, -172]],
+    rows: [[-167.5, -168, -167.5, -107], [-155.7, -158, -155.7, -114.5], [-150.7, -158, -150.7, -114.5], [-138.3, -158, -138.3, -114.5], [-132.7, -158, -132.7, -114.5],
+      [-120.3, -168, -120.3, -104], [-129.3, -214, -129.3, -178.5], [-162, -214, -162, -182], [-158.7, -104.3, -129.3, -104.3], [-153.5, -200.3, -139.7, -200.3], [-144, -167.7, -132, -167.7]] },
 ];
 export const STREET_FIX = [
   // Kimball Street ran on east of Fowler Street into what became the field: closed for the
   // northern third of Grant Field (added January 1913) and the first concrete stand
   { name: 'West Kimball Street', near: [119, 20], gone: 1913, why: 'Grant Field' },
+  // Plum Street north of Third Street (Sanborn 1911): the aerial photograph of 1 March 1949 shows
+  // a lawn crossed by walks on its line, beside the car park (OLD_GROUND). When it was closed
+  // between 1911 and 1949 is not recorded here: shown until the photograph (box: this stretch only)
+  { name: 'Plum Street', near: [-178, -160], box: [-190, -250, -165, -95], gone: 1949, why: 'a lawn with walks on the aerial photograph of 1949' },
 ];
 
 // Grant Field / Bobby Dodd Stadium, built up and rebuilt stand by stand round

@@ -74,7 +74,7 @@ export class Blueprint {
     // the streets of the old maps and photographs, since gone: until the year they went
     for (const o of app.oldStreets || []) {
       const path = new Path2D(); o.p.forEach(([x, z], i) => (i ? path.lineTo(x, z) : path.moveTo(x, z)));
-      this.roads.push({ path, w: o.w || 8, walk: false, y0: 0, y1: o.gone || 99999, name: o.name || '', pts: o.p });
+      this.roads.push({ path, w: o.w || 8, walk: o.c === 'path', y0: o.y || 0, y1: o.gone || 99999, name: o.name || '', pts: o.p });
     }
     // Grant Field's stands and track, era by era (landmarks.js: data/stadium.js)
     this.stadium = (app.landmarks?.stadiumOutlines || []).map((o) => {

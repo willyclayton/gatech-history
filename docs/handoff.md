@@ -163,7 +163,7 @@ F. **The accuracy plan** (3 December 2026; `docs/accuracy-plan.md`, guidebook 4.
    "Acted on" and "Still open": the model lost 22 phantom houses, got the Shop and Hightower on
    their own outlines and 22 roofs of the 1949 photograph. Techwood and Brittain Drives north of
    Third Street now wait until 1936 (an oblique photograph of 1934–36; a map of the 1920s would
-   say more). Most useful next there: the car parks and drives of 1949, the Coon Building's parts by year, Hinman as two buildings, the houses of 1949 read
+   say more). Most useful next there: the smaller car parks and drives of 1949 (the big one, Coon's parts and Hinman are done: below), the houses of 1949 read
    with low confidence, Sanborn sheet 57 (not registered), and `yearbook_lb_test.js` (looks for
    `.yk-item`, a class the rebuilt Yearbook no longer has).
    **Facades** (plan section 7, guidebook 4.15): the mechanism is in (`fac` on a history entry:
@@ -184,6 +184,12 @@ F. **The accuracy plan** (3 December 2026; `docs/accuracy-plan.md`, guidebook 4.
    a building unit by unit until the year it stood whole, without a demolition between. Coon:
    front and west wing from 1911 (the New Shop Building); Hinman: laboratory 1939, Calculator
    building 1947, joined 1951. More candidates will come from the sheets (data only).
+   **Paving that is gone** (3 December, last; guidebook 4.18): `OLD_GROUND` draws a traced
+   car park or yard for its years in the road mesh, with cars on the rows the picture shows;
+   old streets can begin as well as end. The Hill in 1949: the car park of 250 cars west of
+   the library's ground (to 1958), the road across today's Tech Green (to 2000/2011), Cherry
+   Street north of Fourth (to 1952); Plum Street north of Third ends in 1949. The smaller car
+   parks and drives of 1949 are not traced.
 
 ## How to pick up
 

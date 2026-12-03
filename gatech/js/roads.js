@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { TEX } from '../../shared/engine/materials.js';
 import { BUILD, freeAfterUpload } from './buildings.js';
 import { inCore } from './ground.js';
+import { inRing } from './catalog.js';
 
 // class: [width m, code, major (centre line), lift m]
 // codes: 0 street, 1 motorway, 2 walk, 3 crosswalk, 4 steps, 5 service
@@ -33,8 +34,10 @@ const SURF = { concrete: 0, pavers: 1, brick: 2, asphalt: 3, gravel: 4, dirt: 5,
 export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   const S = osm.scale;
   const until = old.until || (() => 0);
+  // (an old street may have its own first year (`y`: the first picture that shows it), and may be
+  // a path (`c: 'path'`, with its surface `s` and width `w`))
   const roads = osm.roads.concat((old.streets || []).map((o) => ({
-    c: o.w <= 5 ? 'service' : o.w >= 12 ? 'tertiary' : 'residential', name: o.name, gone: o.gone,
+    c: o.c || (o.w <= 5 ? 'service' : o.w >= 12 ? 'tertiary' : 'residential'), name: o.name, gone: o.gone, from: o.y, s: o.s, w: o.c ? o.w : undefined,
     p: o.p.map(([x, z]) => [x * S, z * S]),
   })));
   // nodes shared by two or more ways are junctions: paint stops short of them
@@ -79,6 +82,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
     if (r.name && (code === 0 || code === 1)) {
       const yOf = (x, z) => {
         let y0 = westCampus(x, z) && !['primary', 'secondary', 'trunk'].includes(r.c) && r.name !== 'Hemphill Avenue Northwest' ? 1966 : 0;
+        if (r.from != null) y0 = r.from;
         if (!r.gone) y0 = Math.max(y0, until(x, z));
         return code === 1 ? Math.max(y0, 1951) : y0;
       };
@@ -103,6 +107,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
       }
       const dj = Math.min(...js.map((x) => Math.abs(x - s[i])));
       let y0 = isWalk || code === 5 ? nearYear(P[i][0], P[i][1]) : (code === 0 || code === 5) && westCampus(P[i][0], P[i][1]) && !['primary', 'secondary', 'trunk'].includes(r.c) && r.name !== 'Hemphill Avenue Northwest' ? 1966 : 0;
+      if (r.from != null) y0 = r.from;
       if (!r.gone && (code === 0 || code === 5)) y0 = Math.max(y0, until(P[i][0], P[i][1]));
       // (a street's own pavements wait with it)
       if (r.fw === 'sidewalk') y0 = Math.max(y0, until(P[i][0], P[i][1]));
@@ -123,7 +128,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
       }
       // a walk is a slab: its sides show above the grass (a sharp edge and a line of shadow)
       // (only on and round the campus, where people walk; elsewhere they are too far to see)
-      if ((code === 2 || code === 4) && !r.bridge && r.fw !== 'crossing' && inCore(P[i][0], P[i][1])) {
+      if ((code === 2 || code === 4) && !r.bridge && !r.gone && r.fw !== 'crossing' && inCore(P[i][0], P[i][1])) {
         const eb = ePos.length / 3;
         for (const side of [-1, 1]) {
           const x = P[i][0] + nx * side * (w / 2) * k, z = P[i][1] + nz * side * (w / 2) * k;
@@ -142,6 +147,39 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
         yr.push(y0); gn.push(r.gone || 99999);
       }
       if (i > 0) { const v = base + i * 2; idx.push(v - 2, v, v - 1, v - 1, v, v + 1); }
+    }
+  }
+  // paving that is no longer there (old.ground: a ring, its first year and the year it went):
+  // a sheet laid on the ground in the same mesh, in the streets' material without kerbs or
+  // paint. Cut finely enough to follow the ground; an edge is split by its length alone, so
+  // neighbouring triangles split it alike and the sheet has no cracks.
+  for (const G of old.ground || []) {
+    const ring = G.ring;
+    const tris = THREE.ShapeUtils.triangulateShape(ring.map(([x, z]) => new THREE.Vector2(x, z)), []).map((t) => t.map((i) => ring[i]));
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], long = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) > 6;
+    const done = [];
+    while (tris.length) {
+      const [a, b, c] = tris.pop();
+      const ab = long(a, b), bc = long(b, c), ca = long(c, a), n = ab + bc + ca;
+      if (!n) { done.push([a, b, c]); continue; }
+      const mab = mid(a, b), mbc = mid(b, c), mca = mid(c, a);
+      if (n === 3) tris.push([a, mab, mca], [mab, b, mbc], [mca, mbc, c], [mab, mbc, mca]);
+      else if (n === 2) {
+        if (!ab) tris.push([a, b, mbc], [a, mbc, mca], [mca, mbc, c]);
+        else if (!bc) tris.push([b, c, mca], [b, mca, mab], [mab, mca, a]);
+        else tris.push([c, a, mab], [c, mab, mbc], [mbc, mab, b]);
+      } else if (ab) tris.push([a, mab, c], [mab, b, c]);
+      else if (bc) tris.push([b, mbc, a], [mbc, c, a]);
+      else tris.push([c, mca, b], [mca, a, b]);
+    }
+    for (const t of done) {
+      const [a, b, c] = t;
+      if ((b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) < 0) { t[1] = c; t[2] = b; }
+      const v = pos.length / 3;
+      for (const [x, z] of t) {
+        pos.push(x, terrain.heightAt(x, z) + 0.05, z); uvs.push(x, 0); rd.push(1000, 5, 100, 0); yr.push(G.y || 0); gn.push(G.g || 99999);
+      }
+      idx.push(v, v + 1, v + 2);
     }
   }
   const g = new THREE.BufferGeometry();
@@ -224,6 +262,7 @@ export function streetIndex(osm, old = {}) {
     for (let i = 0; i < r.p.length - 1; i++) add(0, [r.p[i][0] / S, r.p[i][1] / S], [r.p[i + 1][0] / S, r.p[i + 1][1] / S], w / 2, 0);
   }
   for (const o of old.streets || []) for (let i = 0; i < o.p.length - 1; i++) add(1, o.p[i], o.p[i + 1], (o.w || 8) / 2, o.gone || 0);
+  const ground = old.ground || [];
   const near = (k, x, z, margin, each) => {
     for (const [a, b, hw, gone] of cells[k].get(Math.floor(x / G) * 100003 + Math.floor(z / G)) || []) {
       const dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1;
@@ -234,7 +273,12 @@ export function streetIndex(osm, old = {}) {
   };
   return {
     hit(x, z, margin = 0) { let h = null; near(0, x, z, margin, (q) => { if (!h || q.d - q.w < h.d - h.w) h = q; }); return h; },
-    oldGone(x, z, margin = 0.5) { let g = 0; near(1, x, z, margin, (q) => { g = Math.max(g, q.gone); }); return g; },
+    // (and old paving: a car park of another year keeps today's trees and lamps off it until it went)
+    oldGone(x, z, margin = 0.5) {
+      let g = 0; near(1, x, z, margin, (q) => { g = Math.max(g, q.gone); });
+      for (const G of ground) if ((G.g || 0) > g && x > G.bb[0] && x < G.bb[2] && z > G.bb[1] && z < G.bb[3] && inRing(G.ring, x, z)) g = G.g;
+      return g;
+    },
   };
 }
 
@@ -265,7 +309,7 @@ function roadMaterial() {
           vec4 nz = texture2D(uNoise, wp / 60.0);
           if (code > 0.5 && code < 1.5 && uYear < 1951.0) discard;          // no Connector yet
           if (uYear < vYr - 0.5) discard;                                    // a walk to buildings not yet built
-          if (uYear >= vGone) discard;                                       // a street of the Sanborn maps, gone
+          if (uYear >= vGone - 0.01) discard;                                // a street of the Sanborn maps, gone (the margin: an interpolated year is not exact)
           float paved = smoothstep(1912.0, 1930.0, uYear);
           float paint = smoothstep(1948.0, 1955.0, uYear) * (1.0 - smoothstep(0.35, 0.7, fwidth(v) * 4.0));
           vec3 asph = texture2D(tRoad, wp / 4.0).rgb * mix(0.9, 1.15, nz.r);

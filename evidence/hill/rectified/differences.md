@@ -239,6 +239,14 @@ Each was looked at again on a crop (`tools/sheet_crop.py --ids`) before the mode
   51A in the preservation plan and the Fact Books). The USGS map of 1954 already draws the bar
   and the neck of the connector; it leaves the laboratory's high bay white, which the
   photograph of 1949 shows standing: the map is wrong there, not the model.
+- **Streets and paving** (later; guidebook 4.18). From the photograph of 1949: the car park
+  −171…−116 × −217…−100 with its eleven rows of cars (shown to 1958; Skiles, 1959, stands on
+  its southern half; the library of 1953 takes its north-east corner); the road from Fourth
+  Street's west end across today's Tech Green to Third Street (the USGS maps draw it through
+  1983; the northern curve to 2011, Clough Commons; the southern stretch to 2000, a car park
+  on that photograph); Cherry Street north of Fourth Street to 1952 (the Architecture
+  Building); the oval walk (1949 only). Plum Street north of Third Street is lawn and walks
+  on the photograph: ended in 1949. `sb78`, `sb110`, `sb73`: gone on the photograph.
 
 ## Still open
 
@@ -252,5 +260,9 @@ Each was looked at again on a crop (`tools/sheet_crop.py --ids`) before the mode
   north of z −238; the triangle Hemphill–Cherry–North Avenue; the water works west of Hemphill.
 - The white roof of 2000 west of Coon, the annex of the 1927 building, the court building of
   2000 north of Ferst Drive, ΠΚΦ in 2000.
-- Streets, paving and the car parks of 1949 (the model shows lawn where 250 cars stood).
+- Streets and paving, the rest: the smaller car parks and yards with parked cars of 1949
+  (two are noted at `sb22` and `sb9`), the drives between them, the walks across the lawn west of the
+  big car park; Fourth Street's line of 1949 east of x −89.5 (5 to 13 m off today's); a
+  building south of Third Street's west end, about −213…−196 × −86…−77, not in the model;
+  Hemphill Avenue; W. Kimball.
 - Undecided under trees: `sb57`, `sb51`, `sb48`, `sb45`, `map-t12`, `sb23`.

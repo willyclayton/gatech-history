@@ -109,6 +109,14 @@ All in `gatech/js/data/history.js` unless said otherwise. Records are made by `b
 - **A street's first year**: `STREET_FROM` (a box and the year, with `src`); its sidewalks wait
   with it. Paving and walks likewise (`GROUND_FROM`). West Campus and Sanborn-house crossings are
   handled already; read `history.js` around `STREET_FROM` before adding.
+- **Paving that is gone** (a car park, a yard, a drive's apron on a picture, lawn or a building
+  today): `OLD_GROUND` (guidebook 4.18): `ring` traced on the registered picture, `y` the
+  picture's year, `g` the first year a source shows it gone (or a recorded building on it),
+  `gt` and `src` in words, `rows` the lines of parked cars as the picture has them.
+- **A street or walk that is gone**: `OLD_STREETS` (`p` the centre line, `w`, `gone`, `why`;
+  `y` when a source shows it was not always there; `c: 'path'` with `s` for a walk;
+  `name: ''` unless a source letters it). A Sanborn street that a picture shows gone before a
+  building crossed it: `STREET_FIX` with a `box` for the stretch.
 - **Grant Field's stands**: dated pieces in `gatech/js/data/stadium.js`.
 - **A photograph for a card**: `gatech/data/photos.json` via the `gen_*` tools (never by hand).
 
@@ -202,6 +210,14 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     additions and annexes: look there before calling a wing undated.
 21. `stages`: a roof zone's edge is good to a metre or two, so slivers of a neighbour's roof
     are dropped (under 3 m); a unit with `nm` stands on its own ground (heights from there).
+22. Streets on a photograph need reading too: a Sanborn street runs on in the model until a
+    recorded building crosses it (Plum Street under a lawn until 1959). Compare the top view
+    with the sheet for streets, not only outlines.
+23. Regular black dashes on the 1949 photograph are ink on the print, not features.
+24. A top view for comparing: `fov` 12 from 1,300 m gives about 0.34 m a pixel at 1000 px;
+    calibrate on a known length before measuring on the render.
+25. Render the exact year something ends as well as the years either side: a street ending in
+    the year on screen was speckled until the shader's comparison got a margin.
 
 ## 9. Outstanding work, and which model it suits
 
@@ -215,8 +231,11 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
 - (done 3 December, guidebook 4.17) Dated parts for map buildings: `stages` in `catalog.js`;
   the Coon Building's units by year, Hinman as two buildings until 1951. Other candidates as
   they turn up on the sheets (a wing absent from an early map): data only now, Opus or Sonnet.
-- Old paving that no longer exists (the 1949 car parks and drives on the Hill): a dated
-  ground-cover mechanism, then tracing.
+- (done 3 December, guidebook 4.18) Old paving that no longer exists: `OLD_GROUND` and old
+  streets with a first year; the Hill's big car park of 1949, the road across today's Tech
+  Green, Cherry Street north of Fourth, Plum Street's end. Left, data only (Opus or Sonnet,
+  one sheet at a time): the smaller car parks and drives of 1949, the lawn's walks, the
+  other precincts.
 - (done 3 December, guidebook 4.16) Pitched roofs the photographs show where lidar/OSM give
   flat: fifteen buildings fitted to the lidar survey (`gen_roofs.py`, `pitched.json`); a table
   `roof` does not override the lidar, a measured roof replaces it, and the fraternity houses

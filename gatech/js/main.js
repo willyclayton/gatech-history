@@ -6,10 +6,10 @@ import * as THREE from 'three';
 import { SpotApp } from '../../shared/app/shell.js';
 import { loadTextures } from '../../shared/engine/materials.js';
 import { SITE, HEIGHTMAP, YEAR1 } from './data/site.js';
-import { STREET_FROM, OLD_STREETS, STREET_FIX, GROUND_FROM } from './data/history.js';
+import { STREET_FROM, OLD_STREETS, STREET_FIX, GROUND_FROM, OLD_GROUND } from './data/history.js';
 import { GROUPS, makePlaces, placeFor } from './data/places.js';
 import { Blueprint } from './blueprint.js';
-import { buildCatalog, inPolys, standing } from './catalog.js';
+import { buildCatalog, inPolys, inRing, standing } from './catalog.js';
 import { Terrain, LAND } from './ground.js';
 import { Grass } from './grass.js';
 import { buildFurniture } from './furniture.js';
@@ -139,7 +139,14 @@ class GaTech extends SpotApp {
     // (where a picture shows that today's paving was not there yet (GROUND_FROM), today's walks,
     // their lamps, benches, parked cars and passers-by wait for its year too)
     // (and the walks along a street that a map proves was not there yet come with the street)
-    const groundFrom = (x, z) => { for (const f of [...GROUND_FROM, ...STREET_FROM]) if (x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3]) return f.y; return 0; };
+    // (and where paving of another year lay (OLD_GROUND: a car park since built over), today's
+    // walks and what stands along them wait until it went)
+    const oldGround = OLD_GROUND.map((G) => ({ ...G, bb: G.ring.reduce((b, [x, z]) => [Math.min(b[0], x), Math.min(b[1], z), Math.max(b[2], x), Math.max(b[3], z)], [1e9, 1e9, -1e9, -1e9]) }));
+    const groundFrom = (x, z) => {
+      for (const f of [...GROUND_FROM, ...STREET_FROM]) if (x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3]) return f.y;
+      for (const G of oldGround) if (x > G.bb[0] && x < G.bb[2] && z > G.bb[1] && z < G.bb[3] && inRing(G.ring, x, z)) return G.g || 0;
+      return 0;
+    };
     const nearYear = (x, z, r = 30) => Math.max(this.nearYear(x, z, r), groundFrom(x, z));
 
     progress(0.38, 'Seeding Tech Green'); await this.nextFrame();
@@ -169,12 +176,31 @@ class GaTech extends SpotApp {
       return g;
     };
     // the old streets: the Sanborn maps' (with corrections), and those from other registered sources
-    const oldStreets = (sanborn?.streets || []).map((o) => {
+    // (a correction with a box is for the stretch inside it: the line is cut at the box's edge)
+    const cutStreet = (o, fix) => {
+      const inB = ([x, z]) => x > fix.box[0] && x < fix.box[2] && z > fix.box[1] && z < fix.box[3];
+      const runs = []; let cur = null;
+      for (let i = 0; i < o.p.length; i++) {
+        const a = o.p[i], ia = inB(a);
+        if (!cur || cur.in !== ia) {
+          const p = [];
+          if (cur) {
+            let lo = o.p[i - 1], hi = a;
+            for (let k = 0; k < 16; k++) { const m = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2]; if (inB(m) === cur.in) lo = m; else hi = m; }
+            cur.p.push(lo); p.push(lo);
+          }
+          runs.push(cur = { in: ia, p });
+        }
+        cur.p.push(a);
+      }
+      return runs.filter((r) => r.p.length > 1).map((r) => (r.in ? { ...o, p: r.p, gone: fix.gone, why: fix.why } : { ...o, p: r.p }));
+    };
+    const oldStreets = (sanborn?.streets || []).flatMap((o) => {
       const fix = STREET_FIX.find((f) => f.name === o.name && o.p.some(([x, z]) => Math.hypot(x - f.near[0], z - f.near[1]) < 30));
-      return fix ? { ...o, gone: fix.gone, why: fix.why } : o;
+      return !fix ? [o] : fix.box ? cutStreet(o, fix) : [{ ...o, gone: fix.gone, why: fix.why }];
     }).concat(OLD_STREETS);
-    this.roads = buildRoads(osm, terrain, nearYear, { streets: oldStreets, until: sbUntil });
-    this.oldStreets = oldStreets; this.streetUntil = sbUntil;
+    this.roads = buildRoads(osm, terrain, nearYear, { streets: oldStreets, until: sbUntil, ground: oldGround });
+    this.oldStreets = oldStreets; this.streetUntil = sbUntil; this.oldGround = oldGround;
     scene.add(this.roads);
     // the street names along the streets (map views)
     this.streetNames = new StreetNames(this, this.roads.userData.names, terrain);
@@ -187,10 +213,12 @@ class GaTech extends SpotApp {
 
     progress(0.78, 'Planting the oaks'); await this.nextFrame();
     // the streets as drawn, old ones too: no trunk or lamp post stands in one
-    const streets = streetIndex(osm, { streets: oldStreets });
+    const streets = streetIndex(osm, { streets: oldStreets, ground: oldGround });
     this.trees = buildTrees({ osm, terrain, quality, canopy, streets, blocked: (x, z) => this.anyFootprint(x, z), leafTex: await leafTex });
     scene.add(this.trees);
-    this.cars = buildCars({ osm, terrain, quality, blocked: (x, z) => this.anyFootprint(x, z), nearYear });
+    // (a stall of an old car park is free until a building goes up on it)
+    const freeUntil = (x, z, y) => { let u = 99999; for (const q of this.recordsAt(x, z)) { if (q.built <= y && q.gone > y) return 0; if (q.built > y && q.built < u) u = q.built; } return u; };
+    this.cars = buildCars({ osm, terrain, quality, blocked: (x, z) => this.anyFootprint(x, z), nearYear, oldLots: oldGround, freeUntil });
     scene.add(this.cars);
     this.lampPosts = buildLamps({ osm, terrain, streets, blocked: (x, z) => this.anyFootprint(x, z), nearYear });
     scene.add(this.lampPosts);

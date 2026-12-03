@@ -89,20 +89,24 @@ export const ERAS = [
   { model: 'now', from: 1985, to: 99999, palette: [[0.92, 0.92, 0.92, 26], [0.08, 0.08, 0.09, 22], [0.62, 0.63, 0.65, 18], [0.36, 0.37, 0.39, 14], [0.55, 0.08, 0.07, 7], [0.1, 0.2, 0.42, 8], [0.3, 0.42, 0.55, 3], [0.82, 0.78, 0.66, 2]] },
 ];
 
-function eraMaterial(from, to, extra = '') {
+// (gone: the instances also carry the year they went, aGone: cars on a car park since built over)
+function eraMaterial(from, to, extra = '', gone = false) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.5 });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uNight = BUILD.uNight;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float uYear; attribute float aYear;')
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n  if (uYear < max(aYear, ${from.toFixed(1)}) || uYear >= ${to.toFixed(1)}) transformed *= 0.0;`);
+      .replace('#include <common>', `#include <common>\nuniform float uYear; attribute float aYear;${gone ? ' attribute float aGone;' : ''}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n  if (uYear < max(aYear, ${from.toFixed(1)}) || uYear >= ${gone ? `min(aGone, ${to.toFixed(1)})` : to.toFixed(1)}) transformed *= 0.0;`);
     if (extra) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + extra);
   };
-  m.customProgramCacheKey = () => `gt-era-${from}-${to}-${extra.length}`;
+  m.customProgramCacheKey = () => `gt-era-${from}-${to}-${extra.length}-${gone}`;
   return m;
 }
 
-export function buildCars({ osm, terrain, blocked, quality, nearYear = () => 1955 }) {
+// oldLots: car parks of another year (history: OLD_GROUND), each with the rows a photograph shows
+// cars in ([x0, z0, x1, z1]: a line of stalls, the cars across it); freeUntil(x, z, y): the year
+// until which no building stands on a point from year y (0: one stands there in y)
+export function buildCars({ osm, terrain, blocked, quality, nearYear = () => 1955, oldLots = [], freeUntil = () => 99999 }) {
   const S = osm.scale, rnd = mulberry32(1955);
   // fewer cars than a real campus has: they got in the way of walking round it
   const fill = quality === 'low' ? 0.15 : quality === 'medium' ? 0.22 : 0.28;
@@ -127,6 +131,18 @@ export function buildCars({ osm, terrain, blocked, quality, nearYear = () => 195
           if (!inCore(cx, cz) && rnd() > 0.3) continue;      // thinner away from the campus
           spots.push([cx, cz, Math.atan2(-O.ex, -O.ez) + (dv ? Math.PI : 0) + (rnd() - 0.5) * 0.08, lotYear]);
         }
+      }
+    }
+  }
+  // the car parks of other years: along the rows of the photograph, about half the stalls taken
+  for (const lot of oldLots) {
+    for (const [x0, z0, x1, z1] of lot.rows || []) {
+      const L = Math.hypot(x1 - x0, z1 - z0), dx = (x1 - x0) / L, dz = (z1 - z0) / L;
+      for (let u = 1.4; u < L - 1.2; u += 2.75) {
+        if (rnd() > 0.5) continue;
+        const x = x0 + dx * u, z = z0 + dz * u, until = Math.min(lot.g || 99999, freeUntil(x, z, lot.y));
+        if (until <= lot.y) continue;
+        spots.push([x, z, Math.atan2(dx, dz) + (rnd() < 0.5 ? Math.PI : 0) + (rnd() - 0.5) * 0.08, lot.y, until]);
       }
     }
   }
@@ -157,11 +173,11 @@ export function buildCars({ osm, terrain, blocked, quality, nearYear = () => 195
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), sc = new THREE.Vector3(), col = new THREE.Color();
   for (const era of ERAS) {
     const geo = MODELS[era.model]();
-    const im = new THREE.InstancedMesh(geo, eraMaterial(era.from, era.to), spots.length);
-    const years = new Float32Array(spots.length);
+    const im = new THREE.InstancedMesh(geo, eraMaterial(era.from, era.to, '', true), spots.length);
+    const years = new Float32Array(spots.length), gone = new Float32Array(spots.length);
     const total = era.palette.reduce((s, c) => s + c[3], 0);
-    spots.forEach(([x, z, yaw, y0], i) => {
-      years[i] = y0;
+    spots.forEach(([x, z, yaw, y0, y1], i) => {
+      years[i] = y0; gone[i] = y1 ?? 99999;
       q.setFromAxisAngle(up, yaw + (rnd() - 0.5) * 0.04);
       const s = era.share && rnd() > era.share ? 0 : 0.95 + rnd() * 0.1;
       m4.compose(new THREE.Vector3(x, terrain.heightAt(x, z) + 0.05, z), q, sc.set(s, s ? 1 : 0, s));
@@ -171,6 +187,7 @@ export function buildCars({ osm, terrain, blocked, quality, nearYear = () => 195
       im.setColorAt(i, col.setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace));
     });
     im.geometry.setAttribute('aYear', new THREE.InstancedBufferAttribute(years, 1));
+    im.geometry.setAttribute('aGone', new THREE.InstancedBufferAttribute(gone, 1));
     im.castShadow = quality !== 'low'; im.receiveShadow = true;
     im.frustumCulled = false;
     group.add(im);

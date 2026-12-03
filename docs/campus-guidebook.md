@@ -1628,6 +1628,74 @@ with a court in its outline (a warning in the console, and the building is drawn
 Units are boxes: a slanted cut needs the clip extended to any convex ring (`clipHalf` takes
 any line). Choose a box edge a few centimetres off the outline's corners, never through them.
 
+### 4.18 Paving and streets that are gone (`OLD_GROUND`, old streets with a first year, December 2026)
+
+The ground is three land-cover textures and one mesh of streets and walks (5.1). Everything on
+them could say "from this year" (`STREET_FROM`, `GROUND_FROM`, 5.13) but nothing could say
+"until": a car park of 1949 under today's lawn had nowhere to go, and the Hill's sheets
+(4.14.2) listed "the model shows lawn where 250 cars stood" as open. A fourth texture with end
+years would cost phone memory (8.3); the old paving is geometry instead, in the mesh that already
+has a from-year and a gone-year on every vertex.
+
+**Old paving.** `OLD_GROUND` in `history.js`:
+
+    { id: 'lot49-hill', kind: 'parking', y: 1949, g: 1959, gt: 'by 1959, when …', src: '…',
+      ring: [[x, z], …],                 // the paved ground, traced on the registered picture
+      rows: [[x0, z0, x1, z1], …] }      // the lines of parked cars on it, likewise
+
+`buildRoads` triangulates the ring, splits edges longer than 6 m (so the slab follows the
+terrain), and adds it to the road mesh as a service surface (no kerbs, no paint) with `y` and
+`g` in the vertices' years; it lies 5 cm over the ground like every street. `streetIndex`
+answers `oldGone` for a point on it, so today's trees and lamps stay off it until it went,
+and `groundFrom` in `main.js` holds today's walks back for the same years. `buildCars` parks
+cars along `rows` (one per 2.75 m, half the places taken, a model of the year like every car)
+with an end year of their own (`aGone`): the paving's `g`, or the year a recorded building
+went up on the spot if that is earlier (the Price Gilbert Library, 1953, took the car park's
+north-east corner). The cars are scenery; the rows are the photograph's.
+
+**Old streets with a first year.** An entry of `OLD_STREETS` could only end (`gone`); it may
+now begin (`y`: the first year a source has it), and be a walk instead of a street
+(`c: 'path'`, with `s` its surface and `w` its width). Unnamed streets have `name: ''`: no
+source letters them, so nothing is written along them. A correction to a Sanborn street
+(`STREET_FIX`) may have a `box`: it then applies to the stretch inside the box and the line is
+cut at the box's edge (`cutStreet` in `main.js`).
+
+**The first tracing: the Hill in 1949** (aerial photograph of 1 March 1949, registered in
+`evidence/hill/rectified/`; the later years from the USGS maps of 1954–83 and the county's
+photographs of 2000 and 2022):
+
+- The car park west of the library's ground (−171…−116 × −217…−100, about 250 cars on the
+  photograph in eleven rows). Shown 1949–1958: the Skiles Building (1959) stands on its
+  southern half. No source between says when it was laid out or how long the northern half
+  lasted; the Sanborn-house convention (first evidence to first evidence gone).
+- The road that ran from Fourth Street's west end south-west across today's Clough Commons
+  and Tech Green and then south to Third Street (9 m wide, cars parked on both sides on the
+  photograph). The USGS maps draw it through 1983. The northern curve is still on the
+  photograph of 2000 and gone on that of 2022: shown until 2011 (Clough Commons stands
+  across it). The stretch south of z −165 is a car park on the photograph of 2000: shown
+  until 2000. Today's west end of Fourth Street and its turning loop wait until 2011
+  (`STREET_FROM`).
+- Cherry Street north of Fourth Street (z −300…−470): on the photograph; the Architecture
+  Building (1952) stands on it.
+- The oval walk on the lawn north of the road (a dirt path, the one year 1949: a
+  photograph-only trace, like the houses of 1949).
+- Plum Street north of Third Street (Sanborn 1911): a lawn crossed by walks on the
+  photograph, so it now ends in 1949, not with Skiles in 1959 (`STREET_FIX` with a box).
+- Three more sheds of 1911 that the photograph shows gone (`SB_GONE`): `sb78` (in the car
+  park), `sb110` (its edge), `sb73` (open ground south of it).
+
+**Checks.** `sheet_crop.py` on the photograph beside a top view of the same year
+(`tests/probe.js`, `fov` 12 from 1,300 m: playbook section 3); a view from 45 m for the cars;
+1954 and 1960 for the library's corner and the end.
+
+**Limits and what is not done.** The slab is flat-shaded asphalt like a service road: the
+photograph cannot say whether the car park was paved or cinders. The smaller car parks and
+yards with parked cars of 1949 (the `SB_GONE` table notes two, at `sb22` and `sb9`), the
+drives between them and the walks across the lawn west of the car park are not traced. Today's Fourth
+Street east of x −89.5 lies 5 to 13 m off the line the photograph shows and is drawn as
+today. A building stands on the photograph south of Third Street's west end (about
+−213…−196 × −86…−77) that the model does not have.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -3068,6 +3136,20 @@ Rendering and testing
 - **The USGS map of 1954 can be wrong about a single building**: it leaves Hinman's high bay
   white and draws its shadow side black. A photograph outranks it.
 
+- **A Sanborn street ends where a recorded building crosses it, and a car park or a lawn never
+  does** (4.18): Plum Street ran on to 1959 under a lawn. Read the streets on every registered
+  photograph, not only the buildings; correct a stretch with a boxed `STREET_FIX`.
+- **Black dashes on the photograph of 1949 are ink on the print** (a boundary drawn on the
+  survey's sheet, about x −187 on the Hill), not a kerb or a fence.
+- **Old paving needs the same years in four places**: the slab (`roads.js`), the trees and
+  lamps (`streetIndex.oldGone`), today's walks (`groundFrom`) and the cars (`aGone`). A new
+  kind of ground cover that forgets one shows 2020s walks or trees on a 1949 car park.
+- **A year compared in a fragment shader needs a margin**: a street whose `gone` equals the
+  year on screen came out speckled (the interpolated 1949 is 1948.9999 on some pixels). The
+  road shader tests `uYear >= vGone - 0.01`.
+- **`eraMaterial` is shared by cars and lamps**: an attribute only the cars have (`aGone`)
+  goes in behind a parameter, or the lamps' shader fails to compile.
+
 ## 11. Open items and changelog
 
 - **Yearbook cut-outs** (6.23.5): measure mid-tone against the page's own paper (beige pages);
@@ -3165,6 +3247,11 @@ Found while writing this guide (not fixed; this guide changes no code):
 - **`gen_aerial.py` positions**: the county's image server fits the requested box to the image's
   shape; a test tile came back covering 1,725 m north-south for 1,440 m asked. Check the mosaics
   before relying on `aerial.json` positions (`evidence/grant-field/rectified/README.md`).
+
+- **Old paving and streets not traced** (4.18): the smaller car parks and drives of 1949 on the
+  Hill, the walks across the lawn west of the big car park, Fourth Street's line of 1949 east
+  of x −89.5, the building south of Third Street's west end; every other precinct. The
+  mechanism is in; the tracing is data (`OLD_GROUND`, `OLD_STREETS`, playbook section 4).
 
 - **Pitched roofs still flat or not fitted** (4.16; `evidence/roofs/README.md`): the Alumni
   House (outline 3 m west of the survey's roof; its loggia), Harris Hall's main range, Old Civil
@@ -3322,3 +3409,9 @@ Append newest last, one line per change, with the date.
   hand over to the whole building without a demolition (`swap`, `show` in the shader). The Coon
   Building's front and west wing from 1911, Hinman's laboratory (1939) and the Calculator
   building (1947) apart until the connector of 1951.
+- **2026-12-03** (paving): 4.18 paving and streets that are gone: `OLD_GROUND` (a traced ring
+  with years, drawn in the road mesh; today's walks, trees and lamps wait; cars parked along
+  traced rows), old streets with a first year and as walks, `STREET_FIX` for a boxed stretch.
+  The Hill in 1949: the car park of 250 cars (to 1958), the road across today's Tech Green
+  (to 2000 and 2011), Cherry Street north of Fourth (to 1952), the oval walk; Plum Street
+  north of Third ends in 1949; three more Sanborn sheds end in 1949.
