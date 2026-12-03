@@ -13,7 +13,7 @@ own commit on `main` (guidebook sections in brackets):
    Left: sheet 58's west third (a second fit), sheets 65, 66, 73, 74.
 5. (part) Streets dated by the USGS maps, `gen_streets.py` (4.20, `c0f5ca6`): 56 stretches on no
    edition, four first drawn in 1983, Ferst Drive's corners by eye, the West Campus "from 1966"
-   rule removed. Left: 57 km read unclear; streets before 1954.
+   rule removed. Left: 53.9 km read unclear (the runs that matter looked at 3 December); streets before 1954.
 5. (part) **The audit of "random buildings" begun** (4.21, this commit): every record has an
    evidence class (`evidenceOf` in `catalog.js`); `node tools/dump_catalog.mjs gatech --audit`
    and `tools/gen_audit.py` write `tools/data/audit_report.md` (counts by precinct and era, the
@@ -53,6 +53,9 @@ dated wrongly by the photographs, one by one.
   structures of 2000 on the wings' ground (guidebook 4.17).
 - Sanborn ends from the 1949 photograph: 92 shapes looked at; 19 end by 1949 (`SB_GONE`), 7 stand
   to 1949 (`SB_SEEN`, new); 360 shown to 1954 lie outside the registered mosaics (guidebook 4.14.2).
+- The unclear streets: 80 runs where the map of 1954 reads empty looked at on the four editions;
+  22 dated in `HAND` (1968: the streets over Terminal Station's yards and others; 1983), 6 on no
+  edition (Atlantic Station). Unclear 57.0 to 53.9 km (guidebook 4.20).
 
 Scratch helpers from this session were in the container only (not committed): a sheet maker that
 puts the four USGS editions and the county photographs side by side round a record. Rebuild it

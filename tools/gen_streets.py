@@ -25,7 +25,7 @@ DRAWN; NONE where all four read NOT DRAWN (not on the maps through 1983: the mod
 from the first dated building beside it after 1983, like a walk); two stretches in a row at
 least, or a whole short street. A LATE stretch is a candidate: it is written only once it has
 been looked at on the sheets and entered in REVIEW (purple is not always a road). Streets
-dated by eye elsewhere (HAND) are left alone.
+dated by eye elsewhere (HAND) are left alone; a stretch read by eye in HAND counts as looked at.
 
 Writes gatech/data/streets.json { editions, late: [[year, name, [x, z, ... decimetres]]],
 none: [[name, [...]]] } and tools/data/streets_report.md. Motorways are left to the model's
@@ -73,6 +73,38 @@ HAND = {'gatech': [
     ('Tech Parkway', (-945, -300, -120, 137), None, ''),
     ('Ferst Drive', (-728, -205, -178, 24), None, ''),
     ('Ferst Drive', (-165, -615, -38, -484), None, ''),
+    # the unclear stretches of two pieces or more that the map of 1954 reads empty and a later
+    # edition draws, looked at on the four editions (3 December 2026); those drawn on 1954 after all
+    # (lettering, a faint casing, the tint) and those in a freeway interchange are left unclear
+    ('Marietta Street', (-1724, -823, -1666, -795), 1983, 'railway tracks on the maps of 1954-1973; a purple road on it on the revision of 1983'),
+    ('West Marietta Street Northwest', (-1816, -837, -1732, -804), 1983, 'contours only on the maps of 1954-1973 (the old road ran south of it); a purple road on it on the revision of 1983'),
+    ('Doctor Thomas Winston Cole Junior Way Southwest', (-1028, 2270, -915, 2295), 1968, 'not on the map of 1954 (diagonal streets crossed there); a purple double line on it on the revision of 1968'),
+    ('Northside Drive Northwest', (-1073, -589, -1040, -535), 1983, 'not on the maps of 1954-1973; the purple realigned road on it on the revision of 1983'),
+    ('Northside Drive Northwest', (-1162, -716, -1084, -616), 1983, 'not on the maps of 1954-1973; the purple realigned road on it on the revision of 1983'),
+    ('Centennial Olympic Park Drive Southwest', (-473, 2253, -399, 2357), 1968, 'not on the map of 1954; a purple double line on it on the revision of 1968'),
+    ('Centennial Olympic Park Drive Southwest', (-410, 2137, -360, 2248), 1968, 'not on the map of 1954; a purple double line on it on the revision of 1968'),
+    ('Martin Luther King Junior Drive Southwest', (-235, 1994, -128, 2041), 1968, 'the railway yards of Terminal Station on the map of 1954; a purple road on it on the revision of 1968'),
+    ('Martin Luther King Junior Drive Southwest', (-351, 1993, -269, 2017), 1968, 'the railway yards of Terminal Station on the map of 1954; a purple road on it on the revision of 1968'),
+    ('Martin Luther King Junior Drive Southwest', (-484, 2002, -434, 2042), 1968, 'the railway yards of Terminal Station on the map of 1954; a purple road on it on the revision of 1968'),
+    ('Elliott Street', (-351, 1967, -326, 2019), 1968, 'the railway yards of Terminal Station on the map of 1954; a purple road on it on the revision of 1968'),
+    ('Centennial Olympic Park Drive Northwest', (-352, 1901, -298, 1975), 1968, 'the railway yards of Terminal Station on the map of 1954; a purple road on it on the revision of 1968'),
+    ('Centennial Olympic Park Drive Northwest', (-303, 1768, -67, 1902), 1968, 'the railway yards of Terminal Station on the map of 1954; a purple road on it on the revision of 1968'),
+    ('Martin Luther King Jr Drive Southwest', (-126, 2032, -1, 2120), 1968, 'the railway yards of Terminal Station on the map of 1954; a purple road on it on the revision of 1968'),
+    ('Centennial Olympic Park Drive Northwest', (-38, 1703, 35, 1762), 1968, 'the railway yards of Terminal Station on the map of 1954; a purple road on it on the revision of 1968'),
+    ('McAfee Street Northwest', (7, 540, 32, 595), 1983, 'not on the maps of 1954-1973; a purple double line on it on the revision of 1983'),
+    ('Renaissance Parkway Northeast', (1506, 434, 1560, 458), 1983, 'not on the maps of 1954-1973; a purple double line on it on the revision of 1983'),
+    ('10th Street Northeast', (820, -992, 877, -968), 1968, 'mid-block on the map of 1954; a purple double line on it on the revision of 1968'),
+    ('10th Street Northeast', (659, -1002, 747, -972), 1968, 'mid-block on the map of 1954; a purple double line on it on the revision of 1968'),
+    ('10th Street Northeast', (662, -989, 746, -964), 1968, 'mid-block on the map of 1954; a purple double line on it on the revision of 1968'),
+    ('Juniper Street Northeast', (1154, -1535, 1178, -1452), 1983, 'not on the maps of 1954-1973; a purple double line on it on the revision of 1983'),
+    ('Glendale Terrace Northeast', (1685, -544, 1709, -459), 1968, 'not on the map of 1954; a purple double line on it on the revision of 1968'),
+    ('Glendale Terrace Northeast', (1685, -728, 1710, -643), 1968, 'not on the map of 1954; a purple double line on it on the revision of 1968'),
+    ('18th Street Northwest', (-626, -2168, -500, -2084), 'none', 'railway tracks on the map of 1954 and on the revision of 1983 (the Atlantic Steel works)'),
+    ('18th Street Northwest', (-908, -2020, -757, -1921), 'none', 'railway tracks on the map of 1954 and on the revision of 1983 (the Atlantic Steel works)'),
+    ('Tower Street Northwest', (-34, -2262, 45, -2238), 'none', 'open ground on the map of 1954; a purple building of the steel works on the revision of 1983'),
+    ('17 1/2 Street Northwest', (-31, -2138, 45, -2114), 'none', 'open ground on the map of 1954; a purple building of the steel works on the revision of 1983'),
+    ('17th Street Northwest', (433, -2162, 485, -2138), 'none', 'woods and open ground on the map of 1954; purple buildings on the revision of 1983'),
+    ('17th Street Northwest', (429, -2149, 480, -2123), 'none', 'woods and open ground on the map of 1954; purple buildings on the revision of 1983'),
 ]}
 
 
@@ -194,7 +226,7 @@ def main():
             key = 'old' if lab[j] == 0 else 'unclear' if lab[j] < 0 or not keep else 'none' if lab[j] == len(years) else years[lab[j]]
             if keep:
                 p = cut(w, a, b)
-                rv = (True, '') if lab[j] == len(years) else REVIEW.get(site, {}).get((w['name'], round(p[0][0]), round(p[0][1])))
+                rv = (True, '') if lab[j] == len(years) else (True, rec_hand) if (rec_hand := next((h for h in w['hand'][j:e] if h), None)) else REVIEW.get(site, {}).get((w['name'], round(p[0][0]), round(p[0][1])))
                 rec = dict(name=w['name'], c=w['c'], k=w['k'], L=round(L), p=p, hand=next((h for h in w['hand'][j:e] if h), None),
                            y=None if lab[j] == len(years) else years[lab[j]],
                            scores=[[round(float(np.mean([w['R'][ed][i][0] for i in range(j, e)])), 2), round(float(np.mean([w['R'][ed][i][1] for i in range(j, e)])), 2)] for ed in range(len(years))])

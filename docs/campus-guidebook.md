@@ -1890,6 +1890,24 @@ years before it (the Sanborn key maps of 1886–1911 are the sources: plan, 6.1)
 year (Ferst Drive's west side is labelled so in 1930); the county photograph of 2000 as the
 first source for the 56 stretches, which would replace "the first dated building beside it".
 
+**The unclear stretches looked at (3 December 2026).** The pieces read unclear were sorted by
+their scores: where the map of 1954 reads no road (road score under 0.35) and a later edition
+draws one, runs of two pieces or more (80 runs) were cut from all four editions (260 m, the
+line marked 7 m beside itself) and looked at. Most are on the map of 1954 after all (a faint
+casing, lettering over the line, a street widened in purple on its old line, Central Park
+Place on Fort Street's). 22 runs are not: entered in `HAND` with the year the sheets show
+(the streets laid over Terminal Station's yards, Centennial Olympic Park Drive (then Techwood
+Drive's extension) and Martin Luther King Jr. Drive, on the revision of 1968; 10th Street
+Northeast's middle block, Glendale Terrace and Dr. Thomas W. Cole Jr. Way, 1968; Northside
+Drive's realigned curve, McAfee Street, Juniper Street, Renaissance Parkway and West Marietta
+Street's realignment, 1983), and 6 on no edition (Atlantic Station's 18th, Tower and 17½
+Streets and 17th Street's extension: rail and steel-works buildings on the sheets).
+`gen_streets.py` now takes a `HAND` stretch as looked at (it needed a `REVIEW` entry
+before). Result: 1.88 km first drawn in 1968, 0.80 km in 1983, 4.86 km on none; unclear 53.9
+km. Left unclear on purpose: the freeway interchanges' purple (Freedom Parkway, Ellis Street),
+single pieces (about 30 m each), and pieces that read faintly drawn on 1954 (road score
+0.35–0.5) or empty on every edition (mostly lettering or the tint on old streets).
+
 ### 4.21 The audit: how each building is known (`gen_audit.py`, December 2026)
 
 The accuracy plan's section 8. Every record now has an evidence class, `evidenceOf(r)` in
@@ -3761,3 +3779,7 @@ Append newest last, one line per change, with the date.
   recorded end inside the registered 1949 mosaics looked at one by one (4.14.2): 19 end by 1949
   (`SB_GONE`), 7 stand until 1949 (`SB_SEEN`, new, read in `catalog.js`); the rest left. The
   360 others shown to 1954 are outside the registered mosaics.
+- **2026-12-03 (unclear streets read by eye)**: 80 runs of unclear street pieces looked at on
+  the four USGS editions (4.20): 22 dated in `HAND` (1968 or 1983), 6 on no edition;
+  `gen_streets.py` takes a `HAND` stretch as reviewed. `streets.json`: 23 dated stretches (was
+  4), 64 on none (was 56).
