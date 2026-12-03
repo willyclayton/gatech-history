@@ -24,12 +24,17 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   await page.goto('http://localhost:8123/gatech/?still=2&year=1945', { waitUntil: 'load' });
   await page.waitForFunction(() => window.__stillDone || window.__error, null, { timeout: 300000 });
   const out = [], ok = (n, p, i) => out.push(`${p ? 'PASS' : 'FAIL'} ${n}${i ? ' (' + i + ')' : ''}`);
-  await page.click('#ybBook'); await page.waitForSelector('.yk-item', { timeout: 30000 });
-  const i = await page.$$eval('.yk-item img', (ims) => ims.findIndex((im) => im.src.includes('bp1945_athletics194_p1_4_4')));
-  await page.click(`.yk-item[data-i] img[src*="bp1945_athletics194_p1_4_4"]`);
+  // the Yearbook opens on its Story view (which loads its own first pictures); the full-screen
+  // viewer is opened from there (the corner button, or F) at the 1945 athletics photograph
+  await page.click('#ybBook'); await page.waitForSelector('.yk-story', { timeout: 30000 });
+  await page.waitForTimeout(1500);
+  const i = await page.evaluate(() => { const yb = window.__app.yearbook; return yb.rows().findIndex((r) => r.src.includes('bp1945_athletics194_p1_4_4')); });
+  const full0 = full.length;
+  full.length = 0;
+  await page.evaluate((k) => { const yb = window.__app.yearbook; yb.idx = k; yb.fullScreen(); }, i);
   await page.waitForTimeout(600);
   const n = await page.$$eval('.lb-slide', (s) => s.length);
-  ok('the viewer opens with only the photograph in view and its neighbours asked for', full.length <= 3 && n > 10, `${full.length} of ${n}: ${full.join(', ')}`);
+  ok('the viewer opens with only the photograph in view and its neighbours asked for', i >= 0 && full.length <= 3 && n > 10, `at ${i}; ${full.length} of ${n}: ${full.join(', ')} (the Story view asked for ${full0} before)`);
   await page.waitForTimeout(2500);
   const st = await page.evaluate(() => { const s = [...document.querySelectorAll('.lb-slide')][Math.round(document.querySelector('.lb-track').scrollLeft / document.querySelector('.lb-track').clientWidth)];
     const im = s.querySelector('img'); return { src: im.getAttribute('src'), w: im.naturalWidth, state: im.dataset.state }; });

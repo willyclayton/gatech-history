@@ -3525,6 +3525,11 @@ Found while writing this guide (not fixed; this guide changes no code):
 - **The audit** (4.21): act on `CHECKED` in `gen_audit.py` (Neely, the five 1983 shapes, the
   church duplicates and the cross's stem); the switch "only what a source of this year shows".
 
+- **Street names on a phone in 2026** (6.18): at the Tech Tower, Tech Green and Tech Square
+  views no name shows, because each street has one label point and the buildings hide it (names
+  never go over buildings, `streetnames.js` `hidden`). Trying a few points along each street
+  would bring them back; a renderer choice, for the owner or Fable.
+
 ### 11.2 Changelog
 
 Append newest last, one line per change, with the date.
@@ -3706,3 +3711,7 @@ Append newest last, one line per change, with the date.
   2,421 standing by 2000 (was 2,287), 111 extra outlines (was 127); `roofs.json` 6,759 colours.
   The three bad "standing by 2000" claims of the spot check are gone. Audit report refreshed.
   Tests: tour, phone, waves (2000: 2,077 buildings) pass; phone heap 200.0 MB exact, 212 rounded.
+- **2026-12-03 (two tests mended)**: `yearbook_lb_test.js` opens the viewer from the Story view's
+  full-screen button (the grid of `.yk-item` is gone); `streets_test.js` asked for a view
+  `techtower` that never existed: desktop now names the shell's default view, the phone West
+  Campus (open item: no names on a phone round Tech Tower in 2026). Both pass.

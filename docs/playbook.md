@@ -327,8 +327,9 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
 - Yearbook caption and rights corrections in `evidence/grant-field/observations-repo.md` and
   `tools/data/yearbook_report.md` (the Lyman Hall picture captioned Carnegie, the Rose Bowl
   drawing, the 1974 copyright notice), through `gen_yearbook.py`'s review files.
-- Fixing `tests/yearbook_lb_test.js` (`.yk-item` renamed) and the phone case of
-  `tests/streets_test.js`.
+- (done 3 December) Fixing `tests/yearbook_lb_test.js` (now opens the viewer from the Story
+  view's full-screen button) and `tests/streets_test.js` (it asked for a view that never existed;
+  desktop now names the shell's default view, the phone West Campus).
 - (done 3 December) The facade enlargements live in `tools/.evidence-cache/facades/`.
 - Re-running `gen_commons.py` / `gen_openverse.py` from a network that does not throttle, then
   the caption review.

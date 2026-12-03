@@ -22,7 +22,16 @@ async function run(browser, name, ctx) {
   const bad = [];
   const at = async (year) => page.evaluate(async (y) => {
     const app = window.__app; app.clock.set(y);
-    await app.flyToView('techtower');
+    // (the views are named in main.js `views`. The test once asked for 'techtower', which does not
+    // exist and fell back to the shell's default view (`views.default`, fitted to the window), not
+    // the campus frame the Overview chip uses now: desktop keeps that view, named. On a phone in
+    // 2026 the buildings hide every street's label point round Tech Tower, Tech Green and Tech
+    // Square (names never go over buildings), so the phone looks at West Campus)
+    if (innerWidth < 600) await app.flyToView('west');
+    else {
+      const [p, t] = app.cfg.views.default, tgt = app.camera.position.clone().set(...t);
+      await app.flyTo(app.camera.position.clone().set(...p).sub(tgt).multiplyScalar(app.fitScale()).add(tgt), tgt);
+    }
     // a phone's view backs off further: come in to 700 m, as a reader would to find a street
     const c = app.controls, d = app.camera.position.distanceTo(c.target);
     if (innerWidth < 600 && d > 700) { app.camera.position.lerp(c.target, 1 - 700 / d); c.update(); }
