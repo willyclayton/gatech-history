@@ -64,6 +64,18 @@ dated wrongly by the photographs, one by one.
   gone, so each sheet keeps at most a corner of one surviving street (Marietta, McMillan north of
   z −515, Hemphill north-west of Ferst Drive). Fit them on the USGS 1954 grid or on the 1949 mosaic
   registered first (`evidence/west-hemphill/rectified/README.md`): Fable.
+- Greek houses from the Blue Prints' text (guidebook 4.9h, `evidence/greek-row/chronology.md`):
+  five map-dated houses moved earlier on the chapters' own records (Sigma Nu 1951, Delta Sigma Phi
+  1955, Kappa Sigma 1960, Sigma Phi Epsilon 1967, Phi Kappa Tau 1967–68); Theta Chi's old pool
+  house traced (1957–2002); Chi Psi, Delta Upsilon, Pi Kappa Phi, Phi Kappa Theta from 2000 and Phi
+  Mu from 2005 on the county's photographs; Alpha Sigma Phi's label fixed. **Left for Fable**:
+  Sigma Chi is shown from 1954 (USGS) though the 1972 map draws another shape (today's is later);
+  Kappa Sigma's floor of 1993–94 is drawn in every year (a height stage); Delta Upsilon's 1972 house
+  (`du72`) had an addition in 1976, so its outline after then is not known; Kappa Alpha's
+  "crumbling little manse at the corner of Fifth and Techwood" (1967) may be `ka72` (from 1954).
+- Openverse re-run: started, but the anonymous allowance (1,000 requests a day) was spent (6 left,
+  throttled about 4.6 hours); the cache had 23 queries. Re-run `gen_openverse.py` after the reset,
+  then review the new photographs before committing `openverse.json`.
 
 Scratch helpers from this session were in the container only (not committed): a sheet maker that
 puts the four USGS editions and the county photographs side by side round a record. Rebuild it

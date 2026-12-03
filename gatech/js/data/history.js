@@ -200,7 +200,7 @@ Object.assign(BY_NUM, {
   '315': { ...GREEK, y: 1962, yt: 'a chapter house here since 1962', note: 'Phi Gamma Delta (FIJI) at 841 Fowler Street: its house, Creighton-Vail Hall, was built here in 1962. The architects Hodges & Hicks later designed a new three-storey house of 46 beds for the chapter; its year is not recorded here.', src: 'Phi Gamma Delta graduates’ capital campaign (gtfijigrads.com)' },
   '316': { ...GREEK, y: 1972, note: 'Phi Kappa Sigma’s house at 783 Techwood Drive, built and opened in 1972; remodelled for the 1996 Olympics. The chapter’s page in the 1972 Blue Print, photographed in 1971, holds a mock funeral with a tombstone for the “Old House — R.I.P. 1948-1971”; where that house stood is not recorded here.', src: 'Phi Kappa Sigma housing corporation (gtskulls.org); the Blue Print 1972, p. 406' },
   '300': { ...GREEK, y: 1956, yt: 'a chapter house here since 1956', note: 'Alpha Epsilon Pi has had its house at 714 Techwood Drive since 1956. It was rebuilt after a fire in 1973, and in 2016 the chapter chose to rebuild again rather than renovate; the present building’s own year is not recorded here.', src: 'Atlanta Jewish Times' },
-  '328': { ...GREEK, y: 2003, note: 'Theta Chi’s house on Techwood Drive, built in 2003.', src: 'Theta Chi chapter page (Georgia Tech Engage)' },
+  '328': { ...GREEK, y: 2003, note: 'Theta Chi’s house on Techwood Drive, built in 2003. The county’s aerial photographs show its building site in 2003; the chapter’s earlier house, round a courtyard with a swimming pool, stood on this ground until then.', src: 'Theta Chi chapter page (Georgia Tech Engage); Fulton County aerial photographs of 2000 and 2003' },
   '334': { ...GREEK, y: 1995, yt: 'begun 1995', note: 'Alpha Delta Pi (Zeta Omicron) took its first house on campus, a house of 1932, in 1980, and began this new house in 1995.', src: 'Alpha Delta Pi, Zeta Omicron chapter history' },
   '335': { ...GREEK, y: 2018, note: 'Delta Chi’s house at 176 Fifth Street, finished in 2018 in place of the chapter’s house of 2005 on the same lot. Before 2005 the chapter lived in a house of 1920 that it bought in 1997.', src: 'Georgia Tech Delta Chi (gtdeltachi.com)' },
   '318': { ...GREEK, by: 2002, note: 'Phi Kappa Theta’s house at 800 Fowler Street.', src: 'reported by someone who knew the campus: the Fowler Street fraternity houses stood before 2003' },
@@ -214,6 +214,34 @@ const MAP72 = { by: 1972, src: 'Georgia Tech campus map of 1972 (Georgia Tech Ar
 for (const [n, who] of [['308', 'Delta Tau Delta'], ['307', 'Delta Sigma Phi'], ['311', 'Kappa Sigma'], ['312', 'Lambda Chi Alpha'], ['323', 'Sigma Alpha Epsilon'], ['326', 'Sigma Phi Epsilon'], ['317', 'Phi Kappa Tau'], ['321', 'Psi Upsilon']]) {
   BY_NUM[n] = { ...GREEK, ...MAP72, note: `${who}’s house. Georgia Tech’s campus map of 1972 draws it in today’s outline, so it stood by then; when it went up is not recorded here.` };
 }
+// The Blue Print yearbooks (SMARTech; the fraternity sections' text, read 3 December 2026) place
+// five of these chapters on their lots before 1972: the 1985 volume prints each chapter's
+// "Acquisition of present house", and earlier volumes the street. Where the chapter was on that
+// lot from then to 1985 and the 1972 map draws today's outline there, the house stood by the
+// earlier year (guidebook 4.9h). A chapter that moved, or a house rebuilt since, is left alone.
+const BP = 'the Blue Print yearbooks (Georgia Tech Library, SMARTech)';
+Object.assign(BY_NUM, {
+  '325': { ...GREEK, by: 1951, src: `${BP}, 1952, 1955 and 1985; Georgia Tech campus map of 1972`,
+    note: 'Sigma Nu’s house at 750 Fowler Street. The Blue Print of 1985 gives the chapter’s “acquisition of present house” as 1951, and those of 1952 and 1955 place the chapter at 750 Fowler Street; the USGS map of 1954 and Georgia Tech’s campus map of 1972 draw this courtyard house. Shown from 1951; when it was built is not recorded here.' },
+  '307': { ...GREEK, by: 1955, src: `${BP}, 1955, 1956, 1966, 1981 and 1985; Georgia Tech campus map of 1972`,
+    note: 'Delta Sigma Phi’s house on Fourth Street. The Blue Print of 1955 reports “the long-awaited opening of the new estate on Fourth Street” that winter (1954–55), that of 1956 the chapter’s first year in the new house, that of 1966 the chapter at 165 Fourth Street, that of 1981 the house’s 25th anniversary, and that of 1985 its acquisition in 1955. Georgia Tech’s campus map of 1972 draws today’s courtyard outline. Renovated in 1985–86.' },
+  '311': { ...GREEK, by: 1960, src: `${BP}, 1960, 1962, 1969, 1985 and 1994; Georgia Tech campus map of 1972`,
+    note: 'Kappa Sigma’s house at the corner of Sixth and Fowler Streets. The Blue Print of 1960 calls it the chapter’s new home on Sixth and Fowler, and that of 1985 gives the house’s acquisition as 1957; those of 1962 and 1969 place the chapter on the same corner, and Georgia Tech’s campus map of 1972 draws today’s outline. A floor was added in 1993–94 (the Blue Print of 1994): it is drawn at today’s height in every year.' },
+  '317': { ...GREEK, y: 1968, yt: 'built 1967–68', src: `${BP}, 1964, 1966, 1967, 1969, 1976 and 1985; Georgia Tech campus map of 1972`,
+    note: 'Phi Kappa Tau’s house on Fourth Street. The Blue Prints follow it going up: planned for 1967 (1964), the brothers rushing in tents on the site of the new chapter house (1967), and “well settled into their new chapter house” in the autumn of 1968, not yet finished (1969). The 1985 volume gives its acquisition as 1967, that of 1976 the chapter at 175 Fourth Street, and Georgia Tech’s campus map of 1972 draws today’s outline.' },
+  '326': { ...GREEK, by: 1967, src: `${BP}, 1956, 1964, 1967 and 1985; Georgia Tech campus map of 1972`,
+    note: 'Sigma Phi Epsilon’s house at Fifth and Fowler Streets. In the spring of 1964 the chapter was still waiting for its new house to be begun; the Blue Print of 1967 tells of a greeting painted on “the front wall of their new house”, and that of 1985 gives the house’s acquisition as 1964. Georgia Tech’s campus map of 1972 draws today’s outline. Shown from 1967.' },
+});
+// on the county's aerial photographs in today's outline, which the photograph comparison of
+// gen_aerial.py had left undated (compared by eye, 3 December 2026)
+const AIR = (y) => `Fulton County aerial photograph of ${y} (compared by eye)`;
+Object.assign(BY_NUM, {
+  '305': { ...GREEK, by: 2000, src: AIR(2000), note: 'Chi Psi’s house at 150 Fourth Street, on the county’s aerial photograph of 2000 in today’s outline. Before it the chapter had its lodge on Tenth Street (195 Tenth Street in 1954; a new lodge built there in 1967, the Blue Prints).' },
+  '309': { ...GREEK, by: 2000, src: AIR(2000), note: 'Delta Upsilon’s house at 154 Fifth Street, on the county’s aerial photograph of 2000 in today’s outline. The chapter has been on this corner of Techwood Drive and Fifth Street since 1959; the Blue Print of 1977 reports an addition to its house finished that autumn. A smaller house stood here on the campus map of 1972.' },
+  '336': { ...GREEK, by: 2000, src: AIR(2000), note: 'Pi Kappa Phi’s house at 220 Ferst Drive, on the county’s aerial photograph of 2000 in today’s outline. The ground was a playing field on the campus map of 1972; the Blue Print of 1978 reports a new house of the chapter dedicated that May, and that of 1993 plans for another: which of these this is is not recorded here.' },
+  '362': { ...GREEK, by: 2005, src: AIR(2005), note: 'Phi Mu’s house at 260 Ferst Drive: an empty lot on the county’s aerial photographs of 2000 and 2003, the house in today’s outline on that of 2005.' },
+  '318': { ...GREEK, by: 2000, src: `${AIR(2000)}; reported by someone who knew the campus`, note: 'Phi Kappa Theta’s house at 800 Fowler Street, on the county’s aerial photograph of 2000 in today’s outline. The ground was a playing field on the campus map of 1972; the chapter took a house in 1969 and was planning a new one in 1982 (the Blue Prints).' },
+});
 // on the county's aerial photograph of 2000 in today's outline (compared by eye; the photograph
 // comparison of gen_aerial.py had left them undated)
 for (const [n, who] of [['331', 'Alpha Chi Omega'], ['329A', 'Theta Xi']]) {
@@ -246,7 +274,7 @@ export const BY_NAME = {
   'Wardlaw Center': { y: 1988, lv: 4, look: 'brick', nm: 'Wardlaw Center', note: 'Finished in 1988 at the south end of the stadium, where the south stands stood until 1985.', src: 'History of the Georgia Institute of Technology (Wikipedia)' },
   'Hayes and Gray Houses': { lv: 3, look: 'brick' },
   'Glenn-Towers Connector': { lv: 2, look: 'modern' },
-  'Alpha Phi': GREEK, 'Phi Mu': GREEK,
+  'Alpha Phi': GREEK,   // (Phi Mu has a building number: BY_NUM['362'])
   'Kappa Alpha Theta': { ...GREEK, lv: 3, y: 2019, note: 'Kappa Alpha Theta’s three-storey house, completed in 2019.', src: 'Treanor (architects)' },
   'George Tower | Scheller Tower': { y: 2026, look: 'glass', nm: 'Scheller Tower', note: 'Part of the third phase of Technology Square, completed in 2026.' },
   'CODA': { y: 2019, lv: 21, look: 'glass', nm: 'Coda', note: 'Opened in May 2019: John Portman & Associates’ 21-storey tower for computing research and companies, keeping the front of the Crum & Forster Building.' },
@@ -303,6 +331,14 @@ export const LOST72 = [
     hole: [[272.5, -461.0], [280.0, -461.0], [280.0, -453.0], [272.5, -453.0]], roof: 'flat', g: 2000,
     gt: 'by 2000 (its ground is a car park and a smaller building on the county’s aerial photograph of 2000)',
     note: 'A large house round a courtyard at the corner of Fifth Street, on the lot of today’s Kappa Alpha house, drawn on Georgia Tech’s campus map of 1972. By the county’s aerial photograph of 2000 its northern half was a car park and a smaller building stood to the south-west. The map has no labels, so whose house it was is not recorded here, nor its height.' },
+  // (traced on the county's photograph of 2000, not on the map: the map's courtyard building here
+  // is the same house; `by`, `nm`, `src`: a record gives an earlier year and the name)
+  { id: 'thetachi', by: 1957, nm: 'ΘΧ', full: 'Theta Chi (former house)',
+    ring: [[206.5, -566.5], [231.0, -566.5], [231.0, -537.0], [206.5, -537.0]],
+    hole: [[214.5, -559.5], [222.5, -559.5], [222.5, -545.5], [214.5, -545.5]], roof: 'flat', g: 2002,
+    gt: 'before 2003 (a building site on the county’s aerial photograph of 2003; Theta Chi’s present house of 2003 stands on its ground)',
+    src: 'the Blue Print yearbooks of 1985 and 1993 (Georgia Tech Library, SMARTech); Georgia Tech campus map of 1972; Fulton County aerial photographs of 2000 and 2003 (outline traced on that of 2000, good to about 2 m)',
+    note: 'Theta Chi’s house on Techwood Drive before today’s: a flat-roofed house round a courtyard with a swimming pool in it, on the county’s aerial photograph of 2000. The Blue Print of 1985 gives the chapter’s “acquisition of present house” as 1957, and that of 1993 tells how the brothers threw each other into the pool when the house round it was finished; Georgia Tech’s campus map of 1972 draws the courtyard building here. Its height is not recorded here.' },
 ];
 
 // Buildings read off a registered picture of their years (evidence/<precinct>/rectified) that no

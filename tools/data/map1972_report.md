@@ -48,6 +48,9 @@ Phi Kappa Sigma (1972), Sigma Nu (USGS 1954: the same courtyard building on the 
 - **Theta Chi** (328) is dated 2003 by its chapter page ("built in 2003"), yet the 1972 map draws a
   courtyard building of the same outline on the lot. Either the 2003 house kept the old outline or
   the page means the chapter's move. Kept at 2003; worth a source.
+  **Settled 3 December 2026**: the county's photograph of 2000 shows a courtyard house with a pool
+  (the Blue Print of 1993 describes it), that of 2003 a building site. The map's building is the
+  old house, now traced (`LOST72` `thetachi`, 1957–2002; guidebook 4.9h); today's keeps 2003.
 - **The chapters' earlier houses.** Traced so far (2 December 2026, `LOST72` in `history.js`, each
   checked on the 2000 photograph; outlines taken 5.8 m west and 4.5 m north of the drawing):
   - the lot of today's Delta Upsilon (309): a house of about 13 x 21 m; on the 2000 photograph the

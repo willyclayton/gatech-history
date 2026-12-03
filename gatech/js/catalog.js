@@ -15,6 +15,9 @@ import { TECHWOOD_PLAN, TECHWOOD_GRID } from './data/techwood.js';
 import { CLARK_HOWELL_PLAN } from './data/clarkhowell.js';
 
 const BY_ID = {
+  // Alpha Sigma Phi's house: OpenStreetMap gives it Alpha Gamma Delta's letters and building number
+  // (333) as well as its own name (checked 3 December 2026); labelled by its name here
+  w42725972: { lv: 2, look: 'house', roof: 'hip', nm: 'ΑΣΦ' },
   // the "pencil building": the occupied shaft ends in a flat roof; landmarks.js adds the gilded
   // lattice pyramid and the 27 m gold-leaf obelisk above it (312 m in all). The roof height is
   // estimated from the total less the crown, as the article gives no figure for it.
@@ -403,15 +406,15 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   }
 
   // houses on the campus map of 1972 that stand no longer (LOST72): shown from 1972, when they
-  // stood, until the year they were gone by
+  // stood (or the earlier year a record gives, `by`), until the year they were gone by
   for (const L of LOST72) {
     const ring = L.ring.map(([x, z]) => [x, z]);
     if (ringArea(ring) < 0) ring.reverse();      // wound as OpenStreetMap's outlines (the eaves go outward)
     const [cx, cz] = centroid(ring);
     out.push({
-      id: 'map72-' + L.id, name: 'House', fullName: '', num: '', campus: false, built: 1972, gone: L.g, approx: false, undated: true,
-      seenBy: 1972, seenHow: 'record', goneText: L.gt, yt: '',
-      src: 'Georgia Tech campus map of 1972 (Georgia Tech Archives, Campus Map Collection VAC355); Fulton County aerial photograph of 2000',
+      id: 'map72-' + L.id, name: L.nm || 'House', fullName: L.full || '', num: '', campus: false, built: L.by || 1972, gone: L.g, approx: false, undated: true,
+      seenBy: L.by || 1972, seenHow: 'record', goneText: L.gt, yt: '',
+      src: L.src || 'Georgia Tech campus map of 1972 (Georgia Tech Archives, Campus Map Collection VAC355); Fulton County aerial photograph of 2000',
       // (a courtyard is a hole in the outline, wound the other way)
       polys: [L.hole ? [ring, ringArea(L.hole) > 0 ? L.hole.slice().reverse() : L.hole] : [ring]], minH: 0,
       h: 2 * STOREY.house + 1.2, levels: 2, storey: STOREY.house, look: 'house', roof: L.roof || 'hip', note: L.note,

@@ -1236,6 +1236,45 @@ shown); the Isolation House (c.1900) is not in the catalogue.
 - `gen_histphotos.py`'s cap per building is 20 (was 5). A full `main()` run re-reads Commons for
   `MANUAL`, which the cap had cut before.
 
+### 4.9h The Greek houses from the Blue Prints' text (December 2026)
+
+The Blue Print volumes on SMARTech carry a text layer (the `TEXT` bundle: one OCR file per section
+PDF, `<name>.pdf.txt`), which can be searched without opening the scans:
+
+```
+GET .../core/items/<uuid>/bundles?embed=bitstreams&size=60      # the TEXT bundle's files
+GET .../core/bitstreams/<uuid>/content                         # one section's text
+```
+
+All volumes 1950–1994 were fetched (521 files, 30 MB; a scratch folder, not committed) and the
+fraternity and Greek sections searched for street addresses and for "new house", "moved into",
+"construction", "dedicated", "acquisition of present house". What they say, chapter by chapter,
+is in `evidence/greek-row/chronology.md`.
+
+- **The 1985 volume prints each chapter's "Acquisition of present house"** (31 chapters). It
+  does not say built or bought, nor whether today's building is that house: it dates today's
+  house only where the chapter was on that lot all along (an address or a street corner in the
+  volumes of the time) **and** a map or photograph shows today's outline in between (the 1972
+  map). Done that way: Sigma Nu (1951), Delta Sigma Phi (1955), Kappa Sigma (1960), Sigma Phi
+  Epsilon (1967), Phi Kappa Tau (built 1967–68). Not where a chapter moved since, or the house was
+  rebuilt (the years before the 1996 Olympics saw many rebuilt).
+- **A courtyard with a pool** (Theta Chi, 1993: "When the Theta Chi house was completed with a
+  swimming area in its center") is the old house on the county's photograph of 2000; that of 2003
+  shows the building site of today's house (2003). The old house is traced from the 2000
+  photograph as a `LOST72` entry with `by` (the record's earlier year), `nm`, `full` and `src`.
+- **Houses dated 2009** only because Georgia Tech's data reached OpenStreetMap then, and which the
+  automatic photograph comparison had left undated, were compared by eye on the county's
+  photographs 2000–2007 (`au/ortho.py strip()` of the scratchpad: crops in the frame, the outline
+  drawn on): Chi Psi, Delta Upsilon, Pi Kappa Phi and Phi Kappa Theta stand in 2000, Phi Mu from
+  2005 (empty in 2003). Alpha Delta Chi is under trees (left at 2009).
+- A building number shared by two records (333: Alpha Gamma Delta's, copied onto Alpha Sigma
+  Phi's house in OpenStreetMap with its letters) labels the wrong house: a `BY_ID` entry with `nm`
+  puts the right letters on it.
+- Pitfall: `BY_NAME` wins over `BY_NUM` (`histOf0`): a bare `'Phi Mu': GREEK` hid the numbered
+  entry. Give a house a `BY_NAME` entry only when it has no number.
+- The volumes of 1978 and later are in copyright: take facts from them, quote a few words as the
+  source, copy nothing else.
+
 ### 4.10 Towers and landmarks the sources describe (`towers.js`)
 
 The skyline's towers are what people recognise. For each, take the material and the crown from
@@ -3802,3 +3841,10 @@ Append newest last, one line per change, with the date.
   grid inside Ferst Drive's loop is gone and each sheet keeps at most a corner of one street
   that still runs on its line, too little for the `lines` fit of 4.19. The way on is in
   `evidence/west-hemphill/rectified/README.md`.
+- **2026-12-03 (Greek houses from the Blue Prints' text)**: the text layer of the Blue Prints
+  1950–1994 searched (4.9h; `evidence/greek-row/chronology.md`). Sigma Nu shown from 1951 (was
+  1954), Delta Sigma Phi 1955, Kappa Sigma 1960, Sigma Phi Epsilon 1967 (were 1972), Phi Kappa Tau
+  built 1967–68 (was 1972); Theta Chi's old courtyard house with its pool traced from the
+  photograph of 2000 (`LOST72` `thetachi`, 1957–2002; today's house keeps 2003). By eye on the
+  county's photographs: Chi Psi, Delta Upsilon, Pi Kappa Phi, Phi Kappa Theta from 2000, Phi Mu
+  from 2005 (were 2009, 2002). Alpha Sigma Phi's house labelled ΑΣΦ (OpenStreetMap gives it ΑΓΔ).
