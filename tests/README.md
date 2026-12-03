@@ -14,6 +14,7 @@ writes its screenshots to the current folder, so run them from a scratch folder:
 | `tour_test.js main\|full\|stadium <prefix>` | Every tour stop: are the buildings it adds on screen, does the clock only go forward; a screenshot per stop |
 | `dir_test.js [from] [to]` | Walking directions: the steps, the route, the walk in street view |
 | `ride_test.js` | The scooter ride: the ride bar, 1x/2x/4x pace, pause, keys ignored, End |
+| `yearbook_test.js` | The Yearbook: shelf, tabs, Story and Grid, the year rolling on, the map following, keys, Esc; phone: no sideways scroll, 40 px controls |
 | `gallery_test.js` | A card's photographs full screen: tap, swipe, no links out, close |
 | `touch_test.js` | Map gestures with real multi-touch: drag, flick, pinch, twist, tilt, taps |
 | `tour_phone.js [width]` | Start the tour while walking a route: back to the map, route put away, everything on screen |
