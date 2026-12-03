@@ -57,7 +57,30 @@ Checks that were not used in the fit:
 
 ## Looked for and not done
 
-- **Sheets 65, 66, 73, 74** (north-west of Hemphill Avenue, the rest of West Hemphill): not fetched.
+- **Sheets 65, 66, 73, 74** (north-west of Hemphill Avenue, the rest of West Hemphill): fetched
+  3 December 2026 into `tools/.sanborn-cache/` (`01378_01_1911-00NN_0_0_W_H.jpg`, half
+  resolution, as `fetch()` names them; volume address `g01378191101`), **not fitted**. The
+  `lines` fit needs streets in two directions that still run on their lines, and these sheets
+  have almost none. Laid over today's streets on the USGS map of 1954 (registered, 5 m):
+  - 65 (West Third to Fifth Streets, Ezra, Hood Place, Oxford Avenue, McMillan, Marietta): the
+    ground of the Campus Recreation Center. Marietta Street on its south edge survives; McMillan
+    Street survives only north of z −515, off the sheet. One direction.
+  - 66 (Ponders Avenue to State Street, West Third to Fifth, Tumlin, Tifton, Guyton, Goldens
+    Alley, the State Street public school): State Street on its east edge is gone between
+    z −620 and the stretch near North Avenue; Wallace Street's corner is the piece sheet 57
+    already used. Nothing usable.
+  - 73 (McMillan, Exposition, McDonald, Union and Vernon Places, Sycamore, Gallatin, Royal):
+    McMillan Street runs down it, probably on today's line north of z −515; Hemphill Avenue
+    crosses its north-east corner only. One direction and a corner.
+  - 74 (Ponders Avenue to State Street, Exposition to West Fifth, Hemphill Avenue across it,
+    Clayton, Dalny, Leland, Tumlin): Hemphill Avenue survives only north-west of its junction
+    with Ferst Drive (−610, −640), at or just past the sheet's north-west corner; State Street
+    north of z −620 at most along the sheet's top. Two corners.
+  The way on: fit the four sheets together on the crossings of the old grid as the USGS map of
+  1954 draws them (5 m: say so on the cards), or first register the 1949 mosaic's region
+  `a1949_42ww` (in `tools/.evidence-cache/west-hemphill/gsu/`) on this ground and fit the sheets
+  to its streets and roofs; then replace the schematic West Hemphill houses. A registration
+  task (Fable).
 - **The photograph of 1949 fitted on this ground**, and a trace of what it shows.
 - **The county photographs of 2000 and 2022** west of x −320.
 

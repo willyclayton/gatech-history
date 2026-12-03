@@ -294,7 +294,9 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   Left, Fable high (`evidence/west-hemphill/rectified/differences.md`): a second fit for sheet
   58's west third (7 m out; needs numbers that survive a moved outline); the 1949 photograph
   fitted on this ground, then the houses it shows gone and Greybar's west addition as a dated
-  part. Left, Opus or Sonnet: sheets 65, 66, 73, 74 by the same `lines` method.
+  part. Sheets 65, 66, 73, 74 (fetched 3 December, not fitted: each keeps at most a corner of
+  one surviving street; `evidence/west-hemphill/rectified/README.md`): fit them together on the
+  USGS 1954 grid or on the 1949 mosaic registered first: Fable.
 - (street dating by the USGS maps done 3 December, guidebook 4.20) `gen_streets.py`: 56
   stretches on no edition and four first drawn in 1983 are dated, Ferst Drive's corners by
   eye, the West Campus rule removed. Left, Fable high: the streets of the map of 1954 in the

@@ -10,7 +10,8 @@ own commit on `main` (guidebook sections in brackets):
 1. Dated parts for map buildings; 3. pitched roofs (earlier commits).
 2. Paving and streets that are gone: the Hill's car park and old road of 1949 (`1a14134`).
 4. Sanborn sheet 57 registered: the houses and streets west of Plum Street, 1911 (`5c0b0ad`).
-   Left: sheet 58's west third (a second fit), sheets 65, 66, 73, 74.
+   Left: sheet 58's west third (a second fit), sheets 65, 66, 73, 74 (fetched 3 December; the
+   `lines` method cannot fit them: see `evidence/west-hemphill/rectified/README.md`).
 5. (part) Streets dated by the USGS maps, `gen_streets.py` (4.20, `c0f5ca6`): 56 stretches on no
    edition, four first drawn in 1983, Ferst Drive's corners by eye, the West Campus "from 1966"
    rule removed. Left: 53.9 km read unclear (the runs that matter looked at 3 December); streets before 1954.
@@ -59,6 +60,10 @@ dated wrongly by the photographs, one by one.
 - Facades (findings only, `evidence/facades/group-c.md`): the modern buildings' local pictures
   hold no `fac` record (ribbons, screens, renderings); the library's front is the west one but
   stays out (two storeys in 1955); Towers Hall and Tech Tower's attic row need a second picture.
+- Sanborn sheets 65, 66, 73, 74 fetched, not fitted: the 1911 grid inside Ferst Drive's loop is
+  gone, so each sheet keeps at most a corner of one surviving street (Marietta, McMillan north of
+  z −515, Hemphill north-west of Ferst Drive). Fit them on the USGS 1954 grid or on the 1949 mosaic
+  registered first (`evidence/west-hemphill/rectified/README.md`): Fable.
 
 Scratch helpers from this session were in the container only (not committed): a sheet maker that
 puts the four USGS editions and the county photographs side by side round a record. Rebuild it

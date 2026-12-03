@@ -3798,3 +3798,7 @@ Append newest last, one line per change, with the date.
 - **2026-12-03 (facades: the modern group and second readings)**: findings only, in
   `evidence/facades/group-c.md` (4.15.2): no modern building's local picture holds a `fac`
   record; the library's front settled as the west one but left out (two storeys in 1955).
+- **2026-12-03 (Sanborn sheets 65, 66, 73, 74)**: fetched into the cache, not fitted: the old
+  grid inside Ferst Drive's loop is gone and each sheet keeps at most a corner of one street
+  that still runs on its line, too little for the `lines` fit of 4.19. The way on is in
+  `evidence/west-hemphill/rectified/README.md`.
