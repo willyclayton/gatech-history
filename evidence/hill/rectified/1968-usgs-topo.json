@@ -1,0 +1,176 @@
+{
+ "year": 1968,
+ "source": "U.S. Geological Survey, 1:24,000 topographic map: Northwest Atlanta, Ga. (1954, photorevised 1968)",
+ "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/GA/GA_Northwest%20Atlanta_246559_1954_24000_geo.tif",
+ "rights": "Public domain (U.S. Geological Survey)",
+ "bounds": [
+  -320.0,
+  -490.0,
+  70.0,
+  170.0
+ ],
+ "m_per_px": 0.5,
+ "size": [
+  780,
+  1320
+ ],
+ "method": "tools/gen_topo.py's placement, reused: the GeoTIFF's projection (polyconic, NAD27) through pyproj, then a shift of (+1, +15) m fitted by gen_topo.py on the outlines of campus buildings sourced as standing; expressed here as an affine through nine grid points (exact to centimetres over 700 m). The control points are the projection, not a test.",
+ "control_points": [
+  {
+   "px": [
+    5035.21,
+    5656.93
+   ],
+   "world": [
+    -379.0,
+    -535.0
+   ],
+   "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-380, -550), then gen_topo.py's shift of (+1, +15) m onto the campus buildings sourced as standing",
+   "residual_m": 0.01,
+   "layer": 0
+  },
+  {
+   "px": [
+    5035.28,
+    5848.96
+   ],
+   "world": [
+    -379.0,
+    -145.0
+   ],
+   "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-380, -160), then gen_topo.py's shift of (+1, +15) m onto the campus buildings sourced as standing",
+   "residual_m": 0.01,
+   "layer": 0
+  },
+  {
+   "px": [
+    5035.36,
+    6041.0
+   ],
+   "world": [
+    -379.0,
+    245.0
+   ],
+   "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-380, 230), then gen_topo.py's shift of (+1, +15) m onto the campus buildings sourced as standing",
+   "residual_m": 0.0,
+   "layer": 0
+  },
+  {
+   "px": [
+    5160.82,
+    5656.88
+   ],
+   "world": [
+    -124.0,
+    -535.0
+   ],
+   "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-125, -550), then gen_topo.py's shift of (+1, +15) m onto the campus buildings sourced as standing",
+   "residual_m": 0.01,
+   "layer": 0
+  },
+  {
+   "px": [
+    5160.9,
+    5848.91
+   ],
+   "world": [
+    -124.0,
+    -145.0
+   ],
+   "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-125, -160), then gen_topo.py's shift of (+1, +15) m onto the campus buildings sourced as standing",
+   "residual_m": 0.01,
+   "layer": 0
+  },
+  {
+   "px": [
+    5160.98,
+    6040.95
+   ],
+   "world": [
+    -124.0,
+    245.0
+   ],
+   "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-125, 230), then gen_topo.py's shift of (+1, +15) m onto the campus buildings sourced as standing",
+   "residual_m": 0.0,
+   "layer": 0
+  },
+  {
+   "px": [
+    5286.44,
+    5656.83
+   ],
+   "world": [
+    131.0,
+    -535.0
+   ],
+   "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (130, -550), then gen_topo.py's shift of (+1, +15) m onto the campus buildings sourced as standing",
+   "residual_m": 0.0,
+   "layer": 0
+  },
+  {
+   "px": [
+    5286.52,
+    5848.86
+   ],
+   "world": [
+    131.0,
+    -145.0
+   ],
+   "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (130, -160), then gen_topo.py's shift of (+1, +15) m onto the campus buildings sourced as standing",
+   "residual_m": 0.01,
+   "layer": 0
+  },
+  {
+   "px": [
+    5286.6,
+    6040.9
+   ],
+   "world": [
+    131.0,
+    245.0
+   ],
+   "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (130, 230), then gen_topo.py's shift of (+1, +15) m onto the campus buildings sourced as standing",
+   "residual_m": 0.01,
+   "layer": 0
+  }
+ ],
+ "residual_m": {
+  "median": 0.01,
+  "max": 0.01
+ },
+ "layers": [
+  {
+   "image": "1968-usgs-crop.png",
+   "method": "affine",
+   "px_offset": [
+    5015,
+    5636
+   ],
+   "source_m_per_px": 2.0304,
+   "covers": 1.0,
+   "matrix": [
+    [
+     2.02995814,
+     -0.000828043935,
+     -419.996847
+    ],
+    [
+     0.000808352772,
+     2.03087946,
+     -577.519254
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  }
+ ],
+ "notes": "Scan about 2.0 m per pixel: resampled at 0.5 m. Residual error of the placement about 3 m (guidebook 4.7.4). In the built-up tint only landmark buildings are drawn; houses are omitted. A symbol map: do not take shapes from it.",
+ "image_urls": [
+  "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/GA/GA_Northwest%20Atlanta_246559_1954_24000_geo.tif"
+ ],
+ "credit": "U.S. Geological Survey, Historical Topographic Map Collection",
+ "year_how": "the edition note: Northwest Atlanta, Ga. (1954, photorevised 1968) (a photorevision adds buildings in purple and does not reliably remove demolished ones)"
+}

@@ -1,0 +1,650 @@
+{
+ "year": 1949,
+ "source": "Aerial Survey of Atlanta, Georgia, 1949, for the City Planning Commission (Abrams Aerial Survey Corporation), sheets 41 and 42; scale 1:2,400",
+ "url": "https://digitalcollections.library.gsu.edu/digital/collection/PlanATL/id/10846",
+ "rights": "In copyright or related rights, rights-holder not identified or not located (the Library's statement, RightsStatements.org InC-RUU): \"free to use in any way that is permitted by the copyright and related rights legislation that applies to your use\". Not redistributed here: the PNG is in the cache only.",
+ "bounds": [
+  -320,
+  -490,
+  70,
+  170
+ ],
+ "m_per_px": 0.25,
+ "size": [
+  1560,
+  2640
+ ],
+ "method": "The pilot's joint adjustment, reused unchanged (evidence/grant-field/rectified/1949-gsu-aerial.json: one affine per sheet, image px -> frame, fitted together on 34 roof-outline control points and 377 tie points between the four sheets): sheets 42 (south of z = -58) and 41 (north of it), each extended west and north with further regions of the same scans, which share the sheet's pixel grid. Nothing was refitted, so the sheet is the pilot's where they overlap (x -40...70). The pilot's control points inside these bounds are listed with their residuals; 18 more (two bounding-box corners each of nine roofs of buildings that still stand, read by eye on 4x zooms) are check points, not used in any fit.",
+ "control_points": [
+  {
+   "px": [
+    15650.9,
+    609.8
+   ],
+   "world": [
+    34.1,
+    1.2
+   ],
+   "what": "pilot control (used in the joint fit): Carnegie Building (1906), roof outline, NW corner of its bounding box (by eye against today's outline)",
+   "residual_m": 2.77,
+   "layer": 0
+  },
+  {
+   "px": [
+    15870.9,
+    872.6
+   ],
+   "world": [
+    56.5,
+    27.6
+   ],
+   "what": "pilot control (used in the joint fit): Carnegie Building (1906), roof outline, SE corner of its bounding box (by eye against today's outline)",
+   "residual_m": 2.72,
+   "layer": 0
+  },
+  {
+   "px": [
+    14720.5,
+    1063.7
+   ],
+   "world": [
+    -58.9,
+    45.7
+   ],
+   "what": "pilot control (used in the joint fit): Savant Building (1901), roof outline, NW corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.64,
+   "layer": 0
+  },
+  {
+   "px": [
+    14973.7,
+    1351.3
+   ],
+   "world": [
+    -33.1,
+    74.6
+   ],
+   "what": "pilot control (used in the joint fit): Savant Building (1901), roof outline, SE corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.69,
+   "layer": 0
+  },
+  {
+   "px": [
+    14746.0,
+    1393.3
+   ],
+   "world": [
+    -56.6,
+    78.6
+   ],
+   "what": "pilot control (used in the joint fit): Swann Building (1900), roof outline, NW corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.7,
+   "layer": 0
+  },
+  {
+   "px": [
+    14934.2,
+    1871.9
+   ],
+   "world": [
+    -37.7,
+    126.5
+   ],
+   "what": "pilot control (used in the joint fit): Swann Building (1900), roof outline, SE corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.78,
+   "layer": 0
+  },
+  {
+   "px": [
+    14109.6,
+    -21.3
+   ],
+   "world": [
+    -120.7,
+    -62.4
+   ],
+   "what": "check, by eye: Coon Building (1920), roof outline, NW corner of its bounding box against today's outline",
+   "residual_m": 0.71,
+   "layer": 0,
+   "check": true
+  },
+  {
+   "px": [
+    14523.5,
+    775.0
+   ],
+   "world": [
+    -79.0,
+    17.3
+   ],
+   "what": "check, by eye: Coon Building (1920), roof outline, SE corner of its bounding box against today's outline",
+   "residual_m": 0.7,
+   "layer": 0,
+   "check": true
+  },
+  {
+   "px": [
+    14237.2,
+    1029.0
+   ],
+   "world": [
+    -109.3,
+    41.4
+   ],
+   "what": "check, by eye: ESM Building (1938), roof outline, NW corner of its bounding box against today's outline",
+   "residual_m": 0.5,
+   "layer": 0,
+   "check": true
+  },
+  {
+   "px": [
+    14527.7,
+    1478.2
+   ],
+   "world": [
+    -79.9,
+    86.4
+   ],
+   "what": "check, by eye: ESM Building (1938), roof outline, SE corner of its bounding box against today's outline",
+   "residual_m": 0.5,
+   "layer": 0,
+   "check": true
+  },
+  {
+   "px": [
+    14252.9,
+    1638.9
+   ],
+   "world": [
+    -107.4,
+    102.7
+   ],
+   "what": "check, by eye: Guggenheim Building (1930), roof outline, NW corner of its bounding box against today's outline",
+   "residual_m": 1.0,
+   "layer": 0,
+   "check": true
+  },
+  {
+   "px": [
+    14529.2,
+    1868.4
+   ],
+   "world": [
+    -79.2,
+    125.8
+   ],
+   "what": "check, by eye: Guggenheim Building (1930), roof outline, SE corner of its bounding box against today's outline",
+   "residual_m": 1.0,
+   "layer": 0,
+   "check": true
+  },
+  {
+   "px": [
+    15277.9,
+    127.9
+   ],
+   "world": [
+    -5.0,
+    -48.1
+   ],
+   "what": "check, by eye: A. French Building (1898), roof outline, NW corner of its bounding box against today's outline (the roof leans east: the west wall (in shadow) shows inside the outline from -5 to -1)",
+   "residual_m": 4.13,
+   "layer": 0,
+   "check": true
+  },
+  {
+   "px": [
+    15747.7,
+    388.0
+   ],
+   "world": [
+    43.1,
+    -21.8
+   ],
+   "what": "check, by eye: A. French Building (1898), roof outline, SE corner of its bounding box against today's outline (the roof leans east: the west wall (in shadow) shows inside the outline from -5 to -1)",
+   "residual_m": 4.13,
+   "layer": 0,
+   "check": true
+  },
+  {
+   "px": [
+    15786.2,
+    27.6
+   ],
+   "world": [
+    47.0,
+    -57.2
+   ],
+   "what": "check, by eye: Lyman Hall (1906), roof outline, NW corner of its bounding box against today's outline (the roof leans east; the east eave is at the sheet's edge)",
+   "residual_m": 4.53,
+   "layer": 0,
+   "check": true
+  },
+  {
+   "px": [
+    16003.8,
+    377.0
+   ],
+   "world": [
+    69.0,
+    -22.2
+   ],
+   "what": "check, by eye: Lyman Hall (1906), roof outline, SE corner of its bounding box against today's outline (the roof leans east; the east eave is at the sheet's edge)",
+   "residual_m": 4.53,
+   "layer": 0,
+   "check": true
+  },
+  {
+   "px": [
+    14725.3,
+    7940.6
+   ],
+   "world": [
+    -50.7,
+    -85.0
+   ],
+   "what": "pilot control (used in the joint fit): Chapin Building (1910), roof outline, NW corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.44,
+   "layer": 2
+  },
+  {
+   "px": [
+    15015.6,
+    8103.5
+   ],
+   "world": [
+    -21.0,
+    -68.9
+   ],
+   "what": "pilot control (used in the joint fit): Chapin Building (1910), roof outline, SE corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.47,
+   "layer": 2
+  },
+  {
+   "px": [
+    15665.2,
+    7004.9
+   ],
+   "world": [
+    46.5,
+    -178.6
+   ],
+   "what": "pilot control (used in the joint fit): Hall Building (1924), roof outline, NW corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.26,
+   "layer": 2
+  },
+  {
+   "px": [
+    15751.5,
+    7512.2
+   ],
+   "world": [
+    54.0,
+    -128.2
+   ],
+   "what": "pilot control (used in the joint fit): Daniel Laboratory (1942), roof outline, NW corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.71,
+   "layer": 2
+  },
+  {
+   "px": [
+    15139.0,
+    6811.1
+   ],
+   "world": [
+    -7.4,
+    -197.7
+   ],
+   "what": "pilot control (used in the joint fit): Old Civil Engineering Building (1939), roof outline, NW corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.26,
+   "layer": 2
+  },
+  {
+   "px": [
+    15525.5,
+    7222.8
+   ],
+   "world": [
+    32.0,
+    -156.9
+   ],
+   "what": "pilot control (used in the joint fit): Old Civil Engineering Building (1939), roof outline, SE corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.29,
+   "layer": 2
+  },
+  {
+   "px": [
+    14753.5,
+    7494.5
+   ],
+   "world": [
+    -50.3,
+    -130.0
+   ],
+   "what": "check, by eye: D. M. Smith Building (1923), roof outline, NW corner of its bounding box against today's outline (three storeys: the roof leans east, the dark west wall shows inside the outline)",
+   "residual_m": 2.55,
+   "layer": 2,
+   "check": true
+  },
+  {
+   "px": [
+    15059.4,
+    7844.9
+   ],
+   "world": [
+    -19.2,
+    -95.3
+   ],
+   "what": "check, by eye: D. M. Smith Building (1923), roof outline, SE corner of its bounding box against today's outline (three storeys: the roof leans east, the dark west wall shows inside the outline)",
+   "residual_m": 2.55,
+   "layer": 2,
+   "check": true
+  },
+  {
+   "px": [
+    15106.9,
+    7943.7
+   ],
+   "world": [
+    -11.9,
+    -85.0
+   ],
+   "what": "check, by eye: Holland Building (1914), roof outline, NW corner of its bounding box against today's outline (low: no lean)",
+   "residual_m": 0.01,
+   "layer": 2,
+   "check": true
+  },
+  {
+   "px": [
+    15664.7,
+    8268.8
+   ],
+   "world": [
+    45.1,
+    -52.9
+   ],
+   "what": "check, by eye: Holland Building (1914), roof outline, SE corner of its bounding box against today's outline (low: no lean)",
+   "residual_m": 0.0,
+   "layer": 2,
+   "check": true
+  },
+  {
+   "px": [
+    14724.2,
+    6045.7
+   ],
+   "world": [
+    -50.0,
+    -273.9
+   ],
+   "what": "check, by eye: Hinman Research Building (1939), roof outline, NW corner of its bounding box against today's outline",
+   "residual_m": 0.71,
+   "layer": 2,
+   "check": true
+  },
+  {
+   "px": [
+    15312.3,
+    6717.2
+   ],
+   "world": [
+    9.8,
+    -207.4
+   ],
+   "what": "check, by eye: Hinman Research Building (1939), roof outline, SE corner of its bounding box against today's outline",
+   "residual_m": 0.71,
+   "layer": 2,
+   "check": true
+  },
+  {
+   "px": [
+    15341.3,
+    7466.3
+   ],
+   "world": [
+    12.6,
+    -133.0
+   ],
+   "what": "check, by eye: Georgia Tech Office of Information Technology Engineering Building (1927), roof outline, NW corner of its bounding box against today's outline",
+   "residual_m": 0.5,
+   "layer": 2,
+   "check": true
+  },
+  {
+   "px": [
+    15588.5,
+    7574.9
+   ],
+   "world": [
+    37.9,
+    -122.3
+   ],
+   "what": "check, by eye: Georgia Tech Office of Information Technology Engineering Building (1927), roof outline, SE corner of its bounding box against today's outline",
+   "residual_m": 0.5,
+   "layer": 2,
+   "check": true
+  }
+ ],
+ "residual_m": {
+  "median": 0.7,
+  "max": 4.53
+ },
+ "layers": [
+  {
+   "image": "a1949_42w.png",
+   "method": "matrix",
+   "clip": [
+    -10000.0,
+    -58.0,
+    10000.0,
+    10000.0
+   ],
+   "sheet": "Aerial Survey, Atlanta, Georgia, 1949 (42), PlanATL:10846",
+   "px_offset": [
+    11200,
+    0
+   ],
+   "source_m_per_px": 0.1014,
+   "covers": 0.11,
+   "matrix": [
+    [
+     0.103040155,
+     -0.00118401459,
+     -421.033031
+    ],
+    [
+     0.00079294774,
+     0.0996820864,
+     -63.085319
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "image": "a1949_42.png",
+   "method": "matrix",
+   "clip": [
+    -10000.0,
+    -58.0,
+    10000.0,
+    10000.0
+   ],
+   "sheet": "Aerial Survey, Atlanta, Georgia, 1949 (42), PlanATL:10846",
+   "px_offset": [
+    13400,
+    0
+   ],
+   "source_m_per_px": 0.1014,
+   "covers": 0.235,
+   "matrix": [
+    [
+     0.103040155,
+     -0.00118401459,
+     -194.34469
+    ],
+    [
+     0.00079294774,
+     0.0996820864,
+     -61.340834
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "image": "a1949_41w.png",
+   "method": "matrix",
+   "clip": [
+    -10000.0,
+    -10000.0,
+    10000.0,
+    -58.0
+   ],
+   "sheet": "Aerial Survey, Atlanta, Georgia, 1949 (41), PlanATL:10874",
+   "px_offset": [
+    11200,
+    3700
+   ],
+   "source_m_per_px": 0.101,
+   "covers": 0.226,
+   "matrix": [
+    [
+     0.102720829,
+     -0.000902754564,
+     -409.393976
+    ],
+    [
+     -0.000345558441,
+     0.0993305969,
+     -505.180925
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "image": "a1949_41nn.png",
+   "method": "matrix",
+   "clip": [
+    -10000.0,
+    -10000.0,
+    10000.0,
+    -58.0
+   ],
+   "sheet": "Aerial Survey, Atlanta, Georgia, 1949 (41), PlanATL:10874",
+   "px_offset": [
+    13400,
+    3700
+   ],
+   "source_m_per_px": 0.101,
+   "covers": 0.17,
+   "matrix": [
+    [
+     0.102720829,
+     -0.000902754564,
+     -183.408152
+    ],
+    [
+     -0.000345558441,
+     0.0993305969,
+     -505.941153
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "image": "a1949_41n.png",
+   "method": "matrix",
+   "clip": [
+    -10000.0,
+    -10000.0,
+    10000.0,
+    -58.0
+   ],
+   "sheet": "Aerial Survey, Atlanta, Georgia, 1949 (41), PlanATL:10874",
+   "px_offset": [
+    13400,
+    5600
+   ],
+   "source_m_per_px": 0.101,
+   "covers": 0.082,
+   "matrix": [
+    [
+     0.102720829,
+     -0.000902754564,
+     -185.123386
+    ],
+    [
+     -0.000345558441,
+     0.0993305969,
+     -317.213019
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "image": "a1949_41.png",
+   "method": "matrix",
+   "clip": [
+    -10000.0,
+    -10000.0,
+    10000.0,
+    -58.0
+   ],
+   "sheet": "Aerial Survey, Atlanta, Georgia, 1949 (41), PlanATL:10874",
+   "px_offset": [
+    13400,
+    6400
+   ],
+   "source_m_per_px": 0.101,
+   "covers": 0.177,
+   "matrix": [
+    [
+     0.102720829,
+     -0.000902754564,
+     -185.84559
+    ],
+    [
+     -0.000345558441,
+     0.0993305969,
+     -237.748542
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  }
+ ],
+ "notes": "Residuals: the pilot's control here 0.2-2.8 m; the new check points 0.5-1 m on six roofs (Coon, ESM, Guggenheim, Holland, Hinman, the 1927 building on Third Street) and 2.5-4.5 m on three (D. M. Smith, A. French, Lyman Hall), all three EAST. On those three, and on Carnegie (the pilot's 2.8 m), the dark west wall shows inside today's outline: the roofs lean east, the ground is where it should be. So: ground features and low roofs are good to about 1.5 m; a roof 10 m up or more can sit 2.5-4.5 m east of its walls in the strip x -50...70, z -130...30, and not at all west of Cherry Street or north of z -150 (the mosaic's photographs were not told apart). WEST OF x -120 NOTHING OF 1949 STILL STANDS inside the bounds: the two sheets, extrapolated, disagree in their overlap (z -60...70) by 0.5 m at x -100 growing to 1.2 m (at z -60) and 2.2 m (at z 20) at x -320; the Graybar building's foundations, under construction at x -383...-297 just beyond the bounds, sit within about 2 m of today's outline. Trust the west third to about 3 m. The seam between the sheets is at z = -58 (the pilot's): a step of up to 1.2 m at the far west, 0.5 m at Cherry Street. Sun from the south-east (shadows fall north-west).",
+ "image_urls": [
+  "https://digitalcollections.library.gsu.edu/iiif/2/PlanATL:10846/11200,0,<w>,<h>/full/0/default.jpg (sheet 42, the region that is a1949_42w.png; the server gives at most 1.3 megapixels a request: fetched as 1024 px tiles and stitched)",
+  "https://digitalcollections.library.gsu.edu/iiif/2/PlanATL:10846/13400,0,<w>,<h>/full/0/default.jpg (sheet 42, the region that is a1949_42.png; the server gives at most 1.3 megapixels a request: fetched as 1024 px tiles and stitched)",
+  "https://digitalcollections.library.gsu.edu/iiif/2/PlanATL:10874/11200,3700,<w>,<h>/full/0/default.jpg (sheet 41, the region that is a1949_41w.png; the server gives at most 1.3 megapixels a request: fetched as 1024 px tiles and stitched)",
+  "https://digitalcollections.library.gsu.edu/iiif/2/PlanATL:10874/13400,3700,<w>,<h>/full/0/default.jpg (sheet 41, the region that is a1949_41nn.png; the server gives at most 1.3 megapixels a request: fetched as 1024 px tiles and stitched)",
+  "https://digitalcollections.library.gsu.edu/iiif/2/PlanATL:10874/13400,5600,<w>,<h>/full/0/default.jpg (sheet 41, the region that is a1949_41n.png; the server gives at most 1.3 megapixels a request: fetched as 1024 px tiles and stitched)",
+  "https://digitalcollections.library.gsu.edu/iiif/2/PlanATL:10874/13400,6400,<w>,<h>/full/0/default.jpg (sheet 41, the region that is a1949_41.png; the server gives at most 1.3 megapixels a request: fetched as 1024 px tiles and stitched)"
+ ],
+ "credit": "Planning Atlanta - A New City in the Making, 1949 Aerial Mosaic and Photographs, Georgia State University Library",
+ "year_how": "the sheets say \"Photography flown 3-1-49\" (1 March 1949)",
+ "png": "tools/.evidence-cache/hill/rectified/1949-gsu-aerial.png (not committed: rights)"
+}

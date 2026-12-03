@@ -1,0 +1,176 @@
+{
+ "year": 1954,
+ "source": "U.S. Geological Survey, 1:24,000 topographic map: Bolton, Ga. (1954)",
+ "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/GA/GA_Bolton_245093_1954_24000_geo.tif",
+ "rights": "Public domain (U.S. Geological Survey)",
+ "bounds": [
+  -320.0,
+  -490.0,
+  70.0,
+  170.0
+ ],
+ "m_per_px": 0.5,
+ "size": [
+  780,
+  1320
+ ],
+ "method": "tools/gen_topo.py's placement, reused: the GeoTIFF's projection (polyconic, NAD27) through pyproj, then a shift of (-1, +7) m fitted by gen_topo.py on the outlines of campus buildings sourced as standing; expressed here as an affine through nine grid points (exact to centimetres over 700 m). The control points are the projection, not a test.",
+ "control_points": [
+  {
+   "px": [
+    5024.13,
+    5716.3
+   ],
+   "world": [
+    -381.0,
+    -543.0
+   ],
+   "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-380, -550), then gen_topo.py's shift of (-1, +7) m onto the campus buildings sourced as standing",
+   "residual_m": 0.0,
+   "layer": 0
+  },
+  {
+   "px": [
+    5024.21,
+    5908.33
+   ],
+   "world": [
+    -381.0,
+    -153.0
+   ],
+   "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-380, -160), then gen_topo.py's shift of (-1, +7) m onto the campus buildings sourced as standing",
+   "residual_m": 0.01,
+   "layer": 0
+  },
+  {
+   "px": [
+    5024.28,
+    6100.37
+   ],
+   "world": [
+    -381.0,
+    237.0
+   ],
+   "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-380, 230), then gen_topo.py's shift of (-1, +7) m onto the campus buildings sourced as standing",
+   "residual_m": 0.01,
+   "layer": 0
+  },
+  {
+   "px": [
+    5149.75,
+    5716.25
+   ],
+   "world": [
+    -126.0,
+    -543.0
+   ],
+   "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-125, -550), then gen_topo.py's shift of (-1, +7) m onto the campus buildings sourced as standing",
+   "residual_m": 0.01,
+   "layer": 0
+  },
+  {
+   "px": [
+    5149.83,
+    5908.28
+   ],
+   "world": [
+    -126.0,
+    -153.0
+   ],
+   "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-125, -160), then gen_topo.py's shift of (-1, +7) m onto the campus buildings sourced as standing",
+   "residual_m": 0.01,
+   "layer": 0
+  },
+  {
+   "px": [
+    5149.9,
+    6100.32
+   ],
+   "world": [
+    -126.0,
+    237.0
+   ],
+   "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-125, 230), then gen_topo.py's shift of (-1, +7) m onto the campus buildings sourced as standing",
+   "residual_m": 0.01,
+   "layer": 0
+  },
+  {
+   "px": [
+    5275.36,
+    5716.2
+   ],
+   "world": [
+    129.0,
+    -543.0
+   ],
+   "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (130, -550), then gen_topo.py's shift of (-1, +7) m onto the campus buildings sourced as standing",
+   "residual_m": 0.01,
+   "layer": 0
+  },
+  {
+   "px": [
+    5275.44,
+    5908.23
+   ],
+   "world": [
+    129.0,
+    -153.0
+   ],
+   "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (130, -160), then gen_topo.py's shift of (-1, +7) m onto the campus buildings sourced as standing",
+   "residual_m": 0.01,
+   "layer": 0
+  },
+  {
+   "px": [
+    5275.53,
+    6100.26
+   ],
+   "world": [
+    129.0,
+    237.0
+   ],
+   "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (130, 230), then gen_topo.py's shift of (-1, +7) m onto the campus buildings sourced as standing",
+   "residual_m": 0.02,
+   "layer": 0
+  }
+ ],
+ "residual_m": {
+  "median": 0.01,
+  "max": 0.02
+ },
+ "layers": [
+  {
+   "image": "1954-usgs-crop.png",
+   "method": "affine",
+   "px_offset": [
+    5004,
+    5696
+   ],
+   "source_m_per_px": 2.0304,
+   "covers": 1.0,
+   "matrix": [
+    [
+     2.02995813,
+     -0.000828050097,
+     -421.843991
+    ],
+    [
+     0.000835307504,
+     2.03089707,
+     -584.245153
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  }
+ ],
+ "notes": "Scan about 2.0 m per pixel: resampled at 0.5 m. Residual error of the placement about 3 m (guidebook 4.7.4). In the built-up tint only landmark buildings are drawn; houses are omitted. A symbol map: do not take shapes from it.",
+ "image_urls": [
+  "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/GA/GA_Bolton_245093_1954_24000_geo.tif"
+ ],
+ "credit": "U.S. Geological Survey, Historical Topographic Map Collection",
+ "year_how": "the edition note: Bolton, Ga. (1954)"
+}

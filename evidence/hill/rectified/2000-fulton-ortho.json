@@ -1,0 +1,108 @@
+{
+ "year": 2000,
+ "source": "Fulton County, Georgia: orthophotograph of 2000 (ArcGIS MapServer Imagery/Pictometry2000_NAIP)",
+ "url": "https://gismaps.fultoncountyga.gov/arcgispub/rest/services/Imagery/Pictometry2000_NAIP/MapServer/export",
+ "rights": "Not stated on the service (county imagery, Pictometry/EagleView): kept in the cache only, not redistributed here",
+ "bounds": [
+  -320,
+  -490,
+  70,
+  170
+ ],
+ "m_per_px": 0.25,
+ "size": [
+  1560,
+  2640
+ ],
+ "method": "exported by the county's server in lon/lat for the precinct's rectangle and a margin (about 0.22 m per pixel east-west, 0.27 north-south: the server keeps pixels square in degrees and stretches the requested rectangle to the image's shape, so the rectangle is asked with that shape and the extent it reports is used); pixels are then the frame's by construction; no fit",
+ "control_points": [
+  {
+   "px": [
+    0,
+    0
+   ],
+   "world": [
+    -440.05,
+    -510.0
+   ],
+   "what": "corner of the rectangle the server says it drew (the export's own `extent`, f=json): the frame is linear in lon/lat",
+   "residual_m": 0.0,
+   "layer": 0
+  },
+  {
+   "px": [
+    2400,
+    0
+   ],
+   "world": [
+    90.05,
+    -510.0
+   ],
+   "what": "corner of the rectangle the server says it drew (the export's own `extent`, f=json): the frame is linear in lon/lat",
+   "residual_m": 0.0,
+   "layer": 0
+  },
+  {
+   "px": [
+    0,
+    2721
+   ],
+   "world": [
+    -440.05,
+    210.0
+   ],
+   "what": "corner of the rectangle the server says it drew (the export's own `extent`, f=json): the frame is linear in lon/lat",
+   "residual_m": 0.0,
+   "layer": 0
+  },
+  {
+   "px": [
+    2400,
+    2721
+   ],
+   "world": [
+    90.05,
+    210.0
+   ],
+   "what": "corner of the rectangle the server says it drew (the export's own `extent`, f=json): the frame is linear in lon/lat",
+   "residual_m": 0.0,
+   "layer": 0
+  }
+ ],
+ "residual_m": {
+  "median": 0.0,
+  "max": 0.0
+ },
+ "layers": [
+  {
+   "image": "2000.jpg",
+   "method": "affine",
+   "source_m_per_px": 0.2418,
+   "covers": 1.0,
+   "matrix": [
+    [
+     0.220873594,
+     6.38363407e-15,
+     -440.048313
+    ],
+    [
+     -8.59350748e-15,
+     0.2646086,
+     -510.0
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  }
+ ],
+ "notes": "The modern control layer. Positional error is the orthophoto's own: tall roofs lean off their footprints, and the photograph can be shifted locally (guidebook 10.2): never judge a footprint by it alone. Residuals are zero by construction and say nothing.",
+ "image_urls": [
+  "https://gismaps.fultoncountyga.gov/arcgispub/rest/services/Imagery/Pictometry2000_NAIP/MapServer/export?bbox=-84.39952499112958,33.770735667661945,-84.39379738817803,33.777230521392426&bboxSR=4326&imageSR=4326&size=2400,2721&format=jpg"
+ ],
+ "credit": "Fulton County GIS",
+ "year_how": "the service's name (Pictometry2000_NAIP)",
+ "png": "tools/.evidence-cache/hill/rectified/2000-fulton-ortho.png (not committed: rights not stated by the county)"
+}
