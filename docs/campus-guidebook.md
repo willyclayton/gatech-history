@@ -1579,6 +1579,55 @@ tolerance that grows with the offset; near-collinear walls make that matching fl
 one line) and exactly collinear walls share a plane; `buffer(+e).buffer(-e)` with mitre joins
 can return nothing; a cut that ends inside the outline does not split it.
 
+### 4.17 A building that went up in parts (`stages`, December 2026)
+
+Today's outline of a building is the sum of everything ever added to it. Two findings of the
+Hill's sheets (4.14.2) could not be fixed without cutting one up: the Coon Building's front and
+west wing stand on the Sanborn sheet of 1911 (the model drew three anonymous Sanborn shapes,
+pulled them down in 1919 and raised Coon whole in 1920), and Hinman is two buildings with a
+yard between on the photograph of 1949 (the model drew today's joined outline from 1939).
+
+**The entry.** A history entry of a map building (`BY_NUM`, `BY_NAME`, `BY_ID`) may carry
+
+    stages: { whole: 1951, note: '…', units: [
+      { y: 1939, boxes: [[x0, z0, x1, z1], …] },
+      { y: 1947, nm: 'Calculator Building', boxes: […], src: '…', what: '…', later: '…' } ] }
+
+`whole`: the year from which the building is drawn as it stands (default: its own year `y`).
+Until then it is drawn unit by unit: each unit is the part of today's outline, and of the
+lidar's roofs, inside its `boxes` (rectangles in the frame), from its own year `y` (`by: true`:
+an evidence year, the unit stood by then; `how: 'sanborn'` for the card's wording). A unit
+with `nm` is a record in its own right (its own card, in the lists of its years; `what` is its
+description, `src` its source, `later` what became of it); `of: k` makes a unit part of unit
+`k`; any other unit is part of the building. `replaces` lists Sanborn shapes the unit stands
+for (they are left out). `note` is printed on the building's card as "Built in parts".
+
+**What happens.** `applyStages` (`catalog.js`, after the lidar roofs): `clipBox` cuts the
+outline and each roof zone by a unit's boxes (a half-plane clip that returns every piece, so a
+U cut across both arms gives two rings, not one with a bridge); a rim of a neighbour's roof
+thinner than 3 m is dropped (the survey's roof edges are good to a metre or two). Unit records
+have `gone` = `whole` and `swap`; the building and its roofs get `show` = `whole`. In the
+shader a negative end year means gone at once (no pull-down) and `show` means there at once
+(no rise), so the units hand over to the whole building between two frames, on the same walls.
+A unit standing in its own right gets its own ground level (the Calculator building stands
+3.7 m lower than Hinman's base; its tops stay where the survey measured them). Hand-overs are
+not "Gone" news and not on the Your-years lists. Tools: the dump has `show` and `stage`;
+`sheet_crop.py` draws a building from `show`.
+
+**The first two.** Coon (`'45'`): the front and the west wing, with the foundry's bay, from
+1911 as the New Shop Building (Sanborn 1911; the name from the school's Bulletin of 1911–13,
+`tools/data/histphotos_report.md`); the rest in 1920 (the preservation plan). Hinman
+(`r4578450`): the laboratory 1939; the building north of it 1947, identified as the Fact
+Books' "Calculator" (51B, 1947: the group's only other building that still stood when the Fact
+Books listed it; Georgia Power's network calculator came in 1947); whole from 1951, the
+"Hinman Connector Addition" of the preservation plan (51A). The card of each says how it is
+known.
+
+**Limits.** Not for a building drawn from OpenStreetMap parts, with a fitted roof (4.16) or
+with a court in its outline (a warning in the console, and the building is drawn as before).
+Units are boxes: a slanted cut needs the clip extended to any convex ring (`clipHalf` takes
+any line). Choose a box edge a few centimetres off the outline's corners, never through them.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -3013,6 +3062,12 @@ Rendering and testing
   dump and fits the host's ring, so the `--page` dump works with or without `pitched.json`
   (`dump_catalog.mjs --no-pitched` gives the catalogue as it was before the roofs).
 
+- **A building that grew is not pulled down and rebuilt** (4.17): when a map of an earlier year
+  draws part of today's outline, give the entry `stages` (units by boxes); do not end a Sanborn
+  shape at the building's year, which shows a demolition that never happened.
+- **The USGS map of 1954 can be wrong about a single building**: it leaves Hinman's high bay
+  white and draws its shadow side black. A photograph outranks it.
+
 ## 11. Open items and changelog
 
 - **Yearbook cut-outs** (6.23.5): measure mid-tone against the page's own paper (beige pages);
@@ -3262,3 +3317,8 @@ Append newest last, one line per change, with the date.
   survey of 2018 where a photograph shows the roof pitched: `tools/gen_roofs.py` (a hipped roof
   over any outline, gable ends, a deck; eaves and pitch fitted to the survey), `pitched.json`,
   `skelRoof()` in `buildings.js`, a Roof line on the card; sheets in `evidence/roofs/`.
+- **2026-12-03** (parts): 4.17 buildings that went up in parts: `stages` on a history entry cuts
+  today's outline and roofs into units with their own years (`applyStages`, `clipBox`); units
+  hand over to the whole building without a demolition (`swap`, `show` in the shader). The Coon
+  Building's front and west wing from 1911, Hinman's laboratory (1939) and the Calculator
+  building (1947) apart until the connector of 1951.

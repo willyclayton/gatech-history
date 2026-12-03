@@ -91,6 +91,12 @@ All in `gatech/js/data/history.js` unless said otherwise. Records are made by `b
   ending outside the outline), run `gen_roofs.py fit`, read `evidence/roofs/<id>.jpg` and the
   line in `tools/data/roofs_report.md`. The roof goes to `gatech/data/pitched.json`; a unit the
   survey does not show as pitched stays flat. A table `h` or `roof` still wins over it.
+- **A building that went up in parts** (an early map or photograph shows part of today's
+  outline, or two buildings where today's outline has one): `stages` on its entry (guidebook
+  4.17): `units` with `boxes` (rectangles in the frame, edges a few centimetres off the
+  outline's corners), each with its year `y` and source; `whole`, the year it is drawn as it
+  stands; `replaces` for the Sanborn shapes a unit stands for; `nm` when the source names the
+  unit. Check with `sheet_crop.py --ids` at the unit's year and a render either side of `whole`.
 - **A building that is gone**: `LOST` (`id`, `nm`, `y`, `g`, `ring` in metres, `parts` with their
   own `y`, `lv`, `roof`, `what`; `note` naming the sheet the ring came from). `g` may be
   fractional: the renderer pulls it down in the months before.
@@ -192,6 +198,10 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     mitre joins can return nothing; near-collinear walls must be put on one line first.
 19. The lidar roof is of 2018: a roof rebuilt since the photograph (a deck where a ridge was)
     is drawn as surveyed, and the card says the form is the photograph's, the heights the survey's.
+20. A building number's suffixes in the Fact Books and the preservation plan (51A, 51B) date
+    additions and annexes: look there before calling a wing undated.
+21. `stages`: a roof zone's edge is good to a metre or two, so slivers of a neighbour's roof
+    are dropped (under 3 m); a unit with `nm` stands on its own ground (heights from there).
 
 ## 9. Outstanding work, and which model it suits
 
@@ -202,8 +212,9 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
 (`docs/handoff.md`) and the precinct `differences.md` files hold the detail.
 
 **Fable high (evidence judgement, renderer mechanisms)**
-- Dated parts for map buildings (the Coon Building's units by year; Hinman as two buildings in
-  1949): a mechanism in `catalog.js`, then the data.
+- (done 3 December, guidebook 4.17) Dated parts for map buildings: `stages` in `catalog.js`;
+  the Coon Building's units by year, Hinman as two buildings until 1951. Other candidates as
+  they turn up on the sheets (a wing absent from an early map): data only now, Opus or Sonnet.
 - Old paving that no longer exists (the 1949 car parks and drives on the Hill): a dated
   ground-cover mechanism, then tracing.
 - (done 3 December, guidebook 4.16) Pitched roofs the photographs show where lidar/OSM give

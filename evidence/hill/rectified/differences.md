@@ -231,13 +231,24 @@ Each was looked at again on a crop (`tools/sheet_crop.py --ids`) before the mode
   shop (`sb12`, `sb49`) is named; `sb74`, `sb81`, `sb89` (marked D) are houses, not Georgia Tech
   buildings.
 
+- **5, 10** (later) The Coon Building and Hinman go up in parts (`stages`, guidebook 4.17). Coon:
+  the front and west wing from 1911 as the New Shop Building, on today's outline and roofs, in
+  place of `sb13`, `sb127`, `sb11`; nothing is pulled down in 1919; whole from 1920. Hinman: the
+  laboratory from 1939, the building north of it from 1947 as the Calculator building (the Fact
+  Books' 51B; it stands apart on the photograph), the whole from 1951 (the connector addition,
+  51A in the preservation plan and the Fact Books). The USGS map of 1954 already draws the bar
+  and the neck of the connector; it leaves the laboratory's high bay white, which the
+  photograph of 1949 shows standing: the map is wrong there, not the model.
+
 ## Still open
 
-- **5** The Coon Building still rises whole in 1920 on the ground of its own first units (they
-  come down in 1919 and go up again): its parts need their own years.
+- **5** Coon's middle (between the wings, north of the front) and its east wing both arrive in
+  1920; the photograph of 1949 still shows a small court between the wings. When it was filled
+  is not known. The west wing's roof is gabled and the front's east half hipped on that
+  photograph (flat in the model: candidates for `gen_roofs.py`).
 - **9** Caddell and the three fraternity houses on the photograph of 1949: the same buildings as
   today's? Needs a source.
-- **10** Hinman as two buildings in 1949; the houses of 1949 on Cherry Street (boxes above) and
+- **10** The houses of 1949 on Cherry Street (boxes above) and
   north of z −238; the triangle Hemphill–Cherry–North Avenue; the water works west of Hemphill.
 - The white roof of 2000 west of Coon, the annex of the 1927 building, the court building of
   2000 north of Ferst Drive, ΠΚΦ in 2000.

@@ -29,7 +29,16 @@ export const BY_NUM = {
   '36': { y: 1907, lv: 2, look: 'oldbrick', roof: 'hip', fac: { bay: 2.3, ww: 0.49, sill: 0.11, head: 0.68, top: 'flat', rows: 1, base: 0.27, span: true, on: 'a photograph of 1919' }, nm: 'Carnegie Building', note: 'The first library, paid for by Andrew Carnegie; the library until 1953, now the President’s office.' },
   '25': { y: 1910, lv: 2, look: 'oldbrick', fac: { bay: 3.2, ww: 0.4, sill: 0.28, head: 0.85, top: 'segmental', topUp: 'flat', on: 'photographs of 1917 and 1927' }, nm: 'Chapin Building', note: 'Built as the first campus infirmary.' },
   '74': { y: 1951, lv: 3, look: 'brick', nm: 'Bradley Building', src: 'GT Campus Historic Preservation Plan, 2009; Georgia Tech Archives' },
-  '45': { y: 1920, lv: 3, look: 'oldbrick', fac: { bay: 2.8, ww: 0.43, sill: 0.21, head: 0.78, top: 'flat', on: 'a photograph of 1920' }, nm: 'Coon Building', note: 'Built as the Mechanical Engineering Building, the home of the school’s first discipline.', src: 'GT Campus Historic Preservation Plan, 2009' },
+  '45': { y: 1920, lv: 3, look: 'oldbrick', fac: { bay: 2.8, ww: 0.43, sill: 0.21, head: 0.78, top: 'flat', on: 'a photograph of 1920' }, nm: 'Coon Building', note: 'Built as the Mechanical Engineering Building, the home of the school’s first discipline.', src: 'GT Campus Historic Preservation Plan, 2009',
+    // the building went up in parts: its front and west wing are on the Sanborn sheet of 1911 (lettered
+    // "Georgia School of Technology"), on today's outline to 1.5 m; two dwellings stand on the east wing's ground
+    stages: { note: 'Its front and its west wing stand on the Sanborn fire-insurance map of 1911, as the New Shop Building; two houses still stand there on the ground of the long east wing. The building is drawn whole from 1920, the year the preservation plan gives for it.',
+      units: [
+        { y: 1911, by: true, how: 'sanborn', nm: 'New Shop Building', boxes: [[-121.5, 3.25, -78.5, 17.8]], replaces: ['sb127', 'sb11'], src: 'Sanborn fire-insurance map of 1911 (Library of Congress)',
+          what: 'The front and west wing of what became the Coon Building. The Sanborn sheet of 1911 letters them “Georgia School of Technology”: in the front, offices and storage with lockers above in the west half, and an office and library, class rooms and a draughting room on three floors in the east half; in the one-storey west wing, the blacksmith shop and the foundry. Drawn as those parts of today’s building (the sheet’s outline agrees with it to 1.5 m), at the heights the lidar survey of 2018 measured.',
+          later: 'not gone: the front and west wing of the Coon Building, which the preservation plan dates 1920' },
+        { y: 1911, by: true, of: 0, boxes: [[-121.5, -50.5, -107.05, 3.25], [-107.05, -46.9, -102.9, -36.7]], replaces: ['sb13'] },
+      ] } },
   '24': { y: 1923, lv: 3, look: 'oldbrick', nm: 'D. M. Smith Building', note: 'Built in 1923; renovated for its hundredth year.' },
   '29B': { y: 1925, lv: 3, look: 'oldbrick', nm: 'Emerson Building', note: 'Added to the Lyman Hall chemistry laboratories; named for William Henry Emerson, head of chemistry. (The preservation plan of 2023 lists it under 1906, Lyman Hall’s year; the Sanborn map of 1911 still draws two wooden dormitories on its ground, and the Fact Books give 1925.)',
     overPlan: true, src: 'Georgia Tech Fact Books (1925); Sanborn fire-insurance map of 1911 (two frame dormitories on its ground)' },
@@ -383,10 +392,8 @@ export const SB_GONE = {
 };
 // Sanborn shapes the sheet itself letters (the tracing leaves them anonymous)
 export const SB_NAMED = {
-  // the first units of the Coon Building: "GEORGIA SCHOOL OF TECHNOLOGY" on the sheet of 1911
-  sb13: { nm: 'New Shop Building', campus: true, what: 'The sheet letters it “Georgia School of Technology”, with a blacksmith shop and a foundry: the west wing of the New Shop Building, which with its front on Cherry Street became the Coon Building (1920).' },
-  sb127: { nm: 'New Shop Building', campus: true, what: 'The sheet letters it “Georgia School of Technology”, with offices and storage below and lockers above: the west half of the New Shop Building’s front, which became the Coon Building (1920).' },
-  sb11: { nm: 'New Shop Building', campus: true, what: 'The sheet letters it “Georgia School of Technology”, with an office and library, class rooms and a draughting room on three floors: the east half of the New Shop Building’s front, which became the Coon Building (1920).' },
+  // (the first units of the Coon Building, sb13, sb127 and sb11 on the sheet of 1911, are drawn as
+  // units of the building itself: `stages` on its entry)
   sb12: { nm: 'Blacksmith Shop', what: 'The sheets of 1899 and 1911 letter it as the blacksmith shop.' },
   sb49: { nm: 'Blacksmith Shop', what: 'The sheet of 1911 letters it as the blacksmith shop (brick to 6 ft, frame above).' },
   // marked "D" (dwelling) on the sheet, inside the block the model takes for the campus

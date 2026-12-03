@@ -180,6 +180,11 @@ F. **The accuracy plan** (3 December 2026; `docs/accuracy-plan.md`, guidebook 4.
    out pitched; what stayed flat or unfitted is in `evidence/roofs/README.md` (the Alumni House
    first: its OpenStreetMap outline sits 3 m west of the roof the survey shows).
 
+   **Buildings in parts** (3 December, last; guidebook 4.17): `stages` on a history entry draws
+   a building unit by unit until the year it stood whole, without a demolition between. Coon:
+   front and west wing from 1911 (the New Shop Building); Hinman: laboratory 1939, Calculator
+   building 1947, joined 1951. More candidates will come from the sheets (data only).
+
 ## How to pick up
 
 Read `CLAUDE.md`, then `docs/playbook.md` (the method as a checklist, and the outstanding work

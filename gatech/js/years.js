@@ -75,9 +75,9 @@ export class TechYears {
     const C = this.campus();
     const byYear = (k) => (p, q) => p[k] - q[k] || p.name.localeCompare(q.name);
     const up = C.filter((r) => r.built > a && r.built <= y).sort(byYear('built'));
-    const down = C.filter((r) => r.gone > a && r.gone <= y).sort(byYear('gone'));
+    const down = C.filter((r) => !r.swap && r.gone > a && r.gone <= y).sort(byYear('gone'));
     const since = C.filter((r) => r.built > y && r.built <= YEAR1).sort(byYear('built'));
-    const gone = C.filter((r) => r.gone > y && r.gone <= YEAR1).sort(byYear('gone'));
+    const gone = C.filter((r) => !r.swap && r.gone > y && r.gone <= YEAR1).sort(byYear('gone'));
     const stood = C.filter((r) => r.built <= y - 2 && r.gone > y - 2).length;
     this.stats = { up: up.length, down: down.length, since: since.length, gone: gone.length, stood };
     const item = (r, k) => `<li><button type="button" data-rec="${esc(r.id)}">${esc(r.name)}</button><span>${Math.floor(r[k])}</span></li>`;

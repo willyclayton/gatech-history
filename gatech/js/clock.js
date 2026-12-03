@@ -21,7 +21,7 @@ export class YearClock {
       const key = r.name + r.built;
       if (r.techwood) continue;
       if (!seen.has(key)) { seen.add(key); this.ev(r.built).built.push(r.name); }
-      if (r.gone < 9999) this.ev(r.gone).gone.push(r.name);
+      if (r.gone < 9999 && !r.swap) this.ev(r.gone).gone.push(r.name);      // (swap: it became part of a larger building)
     }
     this.ev(1936).built.push('Techwood Homes'); this.ev(1996).gone.push('Techwood Homes');
     this.ev(1941).built.push('Clark Howell Homes');

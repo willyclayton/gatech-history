@@ -23,7 +23,18 @@ const BY_ID = {
     src: 'Bank of America Plaza (Atlanta), Wikipedia' },
   // drawn as stands by landmarks.js (BALLPARKS): the outline is the grandstand of 2002
   r3156682: { y: 2002, h: 11, look: 'concrete', nm: 'Russ Chandler Stadium', hide: true, note: 'Georgia Tech’s baseball stadium, on Rose Bowl Field (1930). Rebuilt in brick in 2002 (the aluminium grandstand of 1985 before it); renovated with Champions Hall in 2020 and renamed Mac Nease Baseball Park at Russ Chandler Stadium.', src: 'Russ Chandler Stadium, Wikipedia' },
-  r4578450: { y: 1939, lv: 2, look: 'brick', nm: 'Hinman Research Building', note: 'Built in 1939, paid for in part by the Works Progress Administration; designed by Paul M. Heffernan; enlarged in 1951.', src: 'Living New Deal; GT Campus Historic Preservation Plan, 2009' },
+  r4578450: { y: 1939, lv: 2, look: 'brick', nm: 'Hinman Research Building', note: 'Built in 1939, paid for in part by the Works Progress Administration; designed by Paul M. Heffernan; enlarged in 1951.', src: 'Living New Deal; GT Campus Historic Preservation Plan, 2009',
+    // today's outline joins three things: the laboratory (1939), the building north of it, and the
+    // connector between them. The aerial photograph of 1 March 1949 shows the two buildings apart, a
+    // yard with sheds between; the preservation plan and the Fact Books date the connector 1951 (51A)
+    stages: { whole: 1951, note: 'Today’s building is three: the laboratory of 1939, the Calculator building of 1947 north of it, and the connector addition of 1951 that joined them (the preservation plan and the Fact Books, building 51A). The aerial photograph of 1 March 1949 shows the two buildings apart, with a yard between; until 1951 they are drawn so.',
+      units: [
+        { y: 1939, boxes: [[-51, -251, -13.05, -206]] },
+        { y: 1947, nm: 'Calculator Building', full: 'Calculator (Georgia Tech Fact Books, building 51B)', boxes: [[-17.5, -275, 10.5, -261.05]],
+          src: 'Georgia Tech Fact Books (building 51B, “Calculator”, 1947)',
+          what: 'The Fact Books list a building “Calculator” of 1947 with the Hinman group (51B): the year Georgia Power gave the school its Westinghouse network calculator. It is taken to be the building that stands apart north of the Hinman laboratory on the aerial photograph of 1 March 1949: the group’s only other building that still stood when the Fact Books listed it. Drawn as that part of today’s outline, which the photograph’s roof matches.',
+          later: 'not gone: joined to the Hinman Research Building by the connector addition of 1951' },
+      ] } },
   r4578449: { y: 1955, lv: 2, look: 'buff', fac: { ww: 1, sill: 0.35, head: 0.72, top: 'flat', on: 'photographs of 1955 and 1956' }, nm: 'Rich Computer Center', note: 'The Rich Electronic Computer Center, dedicated in 1955 as a wing of the Hinman building; the first of its kind in the South.', src: 'Georgia Tech Archives; GTRI history' },
 };
 export const FOREVER = 99999;
@@ -247,6 +258,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       pit: PIT[b.id] && !H?.h && !H?.roof ? PIT[b.id] : null,
       roofC: ROOFC[b.id] && !H?.crown ? hex(ROOFC[b.id]) : null,
       pyr: H?.pyr || null, wallC: H?.wall ? hex(H.wall) : null, glassC: H?.glass ? hex(H.glass) : null, domeC: H?.domeC ? hex(H.domeC) : null, about: H?.about || '', fac: H?.fac || null,
+      stages: H?.stages || null,
     });
     return out[out.length - 1];
   };
@@ -446,11 +458,13 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   // draws them until the first evidence they were gone (a building recorded on their ground, a
   // housing project's cleared site, a map without them); without any, until the last evidence
   // they stood (a later map that draws them, or the 1954 USGS map's tint over their blocks)
+  // (a Sanborn shape that is a unit of a building still standing is drawn as that unit: `stages`)
+  const STAGED = new Set([...Object.values(BY_NUM), ...Object.values(BY_NAME), ...Object.values(BY_ID)].flatMap((H) => (H.stages?.units || []).flatMap((u) => u.replaces || [])));
   {
     const MAT = { frame: 'frame', brick: 'brick', fireproof: 'fireproof (concrete or steel)', stone: 'stone' };
     for (const L0 of SB.lost || []) {
       // shapes the sheet letters as something other than a building, or as part of one
-      if (SB_NOT_BUILDINGS[L0.id] === null) continue;
+      if (SB_NOT_BUILDINGS[L0.id] === null || STAGED.has(L0.id)) continue;
       let L = SB_NOT_BUILDINGS[L0.id] ? { ...L0, ...SB_NOT_BUILDINGS[L0.id] } : L0;
       // gone on a registered photograph before anything recorded took its ground
       const G = SB_GONE[L.id], NM = SB_NAMED[L.id];
@@ -593,6 +607,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   const byId = new Map(out.map((r) => [r.id, r]));
   for (const r of out) if (r.partOf) { const h = byId.get(r.partOf); r.base = h.base; r.low = Math.min(r.low, h.low); }
   applyLidar(out, LID_YEAR);
+  applyStages(out, groundOf);
   // 191 Peachtree's two crowns stand within its height (234.7 m to the roof): the towers under
   // them stop short by the crowns' height
   for (const r of out) {
@@ -685,6 +700,114 @@ function applyPitched(out, r, P) {
       roof: u.skel ? u.kind : 'flat', rise: u.skel ? Math.max(0.3, u.top - u.e) : undefined, skel: u.skel, plant: null, cx, cz, area: Math.abs(ringArea(u.ring)), hidden: false, tower: false, spire: false });
   });
   r.levels = r.levels || Math.max(1, Math.round(r.wallH / r.storey));
+}
+
+// The part of a ring on the inner side of a line (nx·x + nz·z <= c), as rings: a hollow or
+// U-shaped outline may be cut into several. Crossings are paired along the line in order.
+function clipHalf(ring, nx, nz, c) {
+  const n = ring.length, s = ring.map(([x, z]) => nx * x + nz * z - c), inn = s.map((v) => v <= 0);
+  if (inn.every(Boolean)) return [ring];
+  if (!inn.some(Boolean)) return [];
+  // chains of inside points, each from where the outline comes in to where it goes out
+  const cross = (i, j) => { const t = s[i] / (s[i] - s[j]); return [ring[i][0] + (ring[j][0] - ring[i][0]) * t, ring[i][1] + (ring[j][1] - ring[i][1]) * t]; };
+  const along = (p) => -nz * p[0] + nx * p[1];
+  const chains = [];
+  let start = 0;
+  while (inn[start] || !inn[(start + 1) % n]) start++;        // the last outside point before an entry
+  for (let k = 0, i = start; k < n; k++, i = (i + 1) % n) {
+    const j = (i + 1) % n;
+    if (!inn[i] && inn[j]) chains.push({ pts: [cross(i, j)] });
+    else if (inn[i] && !inn[j]) { const ch = chains[chains.length - 1]; ch.pts.push(ring[i], cross(i, j)); }
+    else if (inn[i]) chains[chains.length - 1].pts.push(ring[i]);
+  }
+  const ends = [];
+  chains.forEach((ch, k) => { ends.push({ t: along(ch.pts[0]), k, entry: true }, { t: along(ch.pts[ch.pts.length - 1]), k, entry: false }); });
+  ends.sort((a, b) => a.t - b.t);
+  ends.forEach((e, i) => { e.i = i; if (e.entry) chains[e.k].in = e; else chains[e.k].out = e; });
+  const rings = [], used = new Set();
+  for (let k0 = 0; k0 < chains.length; k0++) {
+    if (used.has(k0)) continue;
+    const r = [];
+    for (let k = k0, guard = 0; !used.has(k) && guard < 1000; guard++) {
+      used.add(k); r.push(...chains[k].pts);
+      const mate = ends[chains[k].out.i ^ 1];
+      if (!mate || !mate.entry) break;                        // (an outline touching the line: left as it is)
+      k = mate.k;
+    }
+    const clean = r.filter((p, i) => { const q = r[(i + r.length - 1) % r.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.02; });
+    if (clean.length >= 3 && Math.abs(ringArea(clean)) > 1) rings.push(clean);
+  }
+  return rings;
+}
+// the part of a ring inside a box [x0, z0, x1, z1], as rings
+function clipBox(ring, [x0, z0, x1, z1]) {
+  let rings = [ring];
+  for (const [nx, nz, c] of [[1, 0, x1], [-1, 0, -x0], [0, 1, z1], [0, -1, -z0]]) rings = rings.flatMap((r) => clipHalf(r, nx, nz, c));
+  return rings;
+}
+
+// A building that went up in parts (history: `stages`): until the year it stood whole it is
+// drawn unit by unit, each unit the part of today's outline and roofs inside its boxes, from
+// its own year. A unit hands over to the whole building without being pulled down (`swap`),
+// and the whole appears at once (`show`). A unit older than the building's own year stands in
+// its own right, under the name its source gives it (`nm`), or belongs to such a unit (`of`).
+function applyStages(out, groundOf) {
+  for (const host of out.filter((r) => r.stages && !r.partOf)) {
+    const S = host.stages;
+    delete host.stages;
+    const kids = out.filter((r) => r.partOf === host.id);
+    if (host.hidden || host.skel || kids.some((k) => k.skel || !k.zone) || host.polys.length !== 1 || host.polys[0].length !== 1) {
+      console.warn('stages: not applied to', host.id, '(drawn by parts, a fitted roof, or an outline with a court)');
+      continue;
+    }
+    const whole = S.whole ?? host.built;
+    const mains = [];
+    S.units.forEach((u, k) => {
+      if (!(u.y < whole)) return;
+      const own = !!u.nm, to = u.of !== undefined ? mains[u.of] : own ? null : host;
+      let n = 0;
+      const piece = (src, ring, extra) => {
+        const [cx, cz] = centroid(ring);
+        const rec = { ...src, id: `${host.id}~s${k}${n ? '.' + n : ''}`, built: u.y, gone: whole, swap: true, undated: u.by ? true : src.undated, polys: [[ring]], cx, cz,
+          area: Math.abs(ringArea(ring)), plant: null, stage: true, ...extra };
+        n++;
+        delete rec.show;
+        out.push(rec);
+        return rec;
+      };
+      for (const box of u.boxes) {
+        for (const ring of clipBox(host.polys[0][0], box)) {
+          if (!mains[k] && !to) {
+            // the unit's own record: what its source calls it, and what became of it
+            mains[k] = piece(host, ring, { name: u.nm, fullName: u.full || u.nm, yt: '', seenBy: u.by ? u.y : null, seenHow: u.by ? (u.how || 'record') : '', src: u.src || '',
+              note: u.what || '', goneText: u.later || `not gone: part of ${host.name} since ${whole}`, roofOn: undefined, arch: u.arch || '' });
+          } else piece(host, ring, { partOf: (to || mains[k]).id, name: (to || mains[k]).name, zone: false });
+        }
+        // (a roof's edge is known to a metre or two: a rim of a neighbouring unit's roof inside
+        // this box is that unit's, not a wall of this one)
+        for (const z of kids) {
+          for (const ring of clipBox(z.polys[0][0], box)) {
+            const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
+            const thin = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs));
+            if (thin < 3 || Math.abs(ringArea(ring)) < z.area * 0.12) continue;
+            piece(z, ring, { partOf: (to || mains[k] || host).id, name: (to || mains[k] || host).name });
+          }
+        }
+      }
+      if (!mains[k]) mains[k] = to;
+    });
+    // a unit that stands in its own right stands on its own ground: its heights are reckoned
+    // from there (the tops stay where the survey measured them)
+    for (const m of new Set(mains.filter((m) => m && m !== host && !m.partOf))) {
+      const group = out.filter((r) => r === m || r.partOf === m.id);
+      const g = groundOf(group.filter((r) => !r.zone).flatMap((r) => r.polys), whole), up = host.base - g.base;
+      for (const r of group) { r.base = g.base; r.low = Math.min(g.low, r.low); r.h += up; if (r.minH > 0) r.minH += up; }
+      m.zoneTop = Math.max(...group.map((r) => r.h + (r.rise || 0)));
+    }
+    host.show = whole;
+    for (const z of kids) z.show = whole;
+    host.inParts = S.note || '';
+  }
 }
 
 // is a record standing in `year` (fractional years: under construction in the year before)

@@ -58,7 +58,8 @@ def main():
         for r in cat:
             ring = r.get('ring')
             if not ring or r.get('hidden') or r.get('built') is None: continue
-            if r['built'] > yr or (r.get('gone') is not None and r['gone'] <= yr): continue
+            # (`show`: a building drawn unit by unit until that year, guidebook 4.17)
+            if (r.get('show') or r['built']) > yr or (r.get('gone') is not None and r['gone'] <= yr): continue
             if not (x0 - 30 < r['cx'] < x1 + 30 and z0 - 30 < r['cz'] < z1 + 30): continue
             pts = [(X(p[0]), Z(p[1])) for p in ring]
             d.line(pts + [pts[0]], fill=(255, 230, 0), width=1)

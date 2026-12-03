@@ -103,7 +103,8 @@ export function yearText(r) {
 export function placeFor(r, terrain) {
   const y = terrain.heightAt(r.cx, r.cz) + Math.min(r.h, 40) + 4;
   const facts = [['Built', yearText(r)]];
-  if (r.gone < 9999) facts.push(['Demolished', r.goneText || String(r.gone)]);
+  if (r.gone < 9999) facts.push([r.swap ? 'Later' : 'Demolished', r.goneText || String(r.gone)]);
+  if (r.inParts) facts.push(['Built in parts', r.inParts]);
   if (r.arch) facts.push(['Architects', r.arch]);
   // whose it is (the GT switch marks them on the map too)
   facts.push(['Georgia Tech’s', r.campus && !r.sanborn ? (r.num ? `Yes, building no. ${r.num}` : 'Yes') : r.techwood || r.clarkhowell ? 'No (Atlanta Housing Authority)' : 'No']);

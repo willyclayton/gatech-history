@@ -41,6 +41,12 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const norm = (v) => { const l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
 
 // a triangle facing `out` (or up when out is null)
+// a record's years as the shader reads them: x < 0, shown at once from |x| (no confirmed date,
+// or a building that takes over from its own earlier units: `show`); y < 0, gone at once at |y|
+// (a unit handing over to the whole building: `swap`), otherwise pulled down before y
+const lifeX = (r) => (r.show ? -r.show : r.undated ? -r.built : r.built);
+const lifeY = (r) => (r.swap ? -r.gone : r.gone);
+
 function tri(B, a, b, c, wa, wb, wc, life, look, out) {
   let n = norm(cross(sub(b, a), sub(c, a)));
   if (out ? n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 : n[1] < 0) { [b, c] = [c, b]; [wb, wc] = [wc, wb]; n = n.map((x) => -x); }
@@ -267,7 +273,7 @@ function domeRoof(B, ring, y, rise, life, look) {
 
 // one building record into the buffers
 function addRecord(B, r, idx, look) {
-  const life = [r.undated ? -r.built : r.built, r.gone, r.base, r.base + r.h];
+  const life = [lifeX(r), lifeY(r), r.base, r.base + r.h];
   const seed = look[1], selIdx = look[3];
   B.look = look;
   // walls down to below the lowest ground under them
@@ -417,7 +423,7 @@ export function buildBuildings(records, terrain = null) {
     const seed = ((Math.sin(hi * 12.9898 + records[hi].cx * 0.0137) * 43758.5453) % 1 + 1) % 1;
     const look = [LOOKS.indexOf(r.look), seed, r.storey, hi];
     const o = i * 16;
-    data.set([r.undated ? -r.built : r.built, r.gone, r.base, total[hi] || r.h], o);
+    data.set([lifeX(r), lifeY(r), r.base, total[hi] || r.h], o);
     data.set(look, o + 4);
     // the roof's colour on the county's latest aerial photograph, where measured
     const rc = r.roof === 'dome' && r.domeC ? r.domeC : r.roofC;
@@ -495,7 +501,7 @@ const GROW = /* glsl */`
   float gb = abs(L.x), gd = L.x < 0.0 ? 0.0005 : uGrowT;
   // (an undated building is whole from its year: a step, as float precision at ~2000 is 1e-4)
   float gk = L.x < 0.0 ? step(gb - 0.01, uYear) : clamp((uYear - (gb - gd)) / gd, 0.0, 1.0);
-  float gs = clamp((L.y - uYear) / 0.35, 0.0, 1.0);
+  float gs = L.y < 0.0 ? 1.0 - step(-L.y - 0.01, uYear) : clamp((L.y - uYear) / 0.35, 0.0, 1.0);
   float vis = min(gk, gs);
   vK = gk;
   float total = max(1.0, L.w), nF = max(1.0, ceil(total / max(2.8, K.z)));
@@ -925,7 +931,7 @@ function buildingMaterial() {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += gEmis;`);
   };
-  m.customProgramCacheKey = () => 'gt-buildings-11';
+  m.customProgramCacheKey = () => 'gt-buildings-12';
   return m;
 }
 
@@ -937,7 +943,7 @@ export function buildSkirts(records, terrain) {
   const W = 2.6;
   for (const r of records) {
     if (r.hidden || r.minH > 0.5 || r.look === 'deck' && r.minH > 0) continue;
-    const L = [r.undated ? -r.built : r.built, r.gone, r.base, r.base + r.h];
+    const L = [lifeX(r), r.gone, r.base, r.base + r.h];
     for (const poly of r.polys) {
       const ring = poly[0];
       const o = ringOrientation(ring);
