@@ -11,8 +11,8 @@
 <meta name="theme-color" content="#16120d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M26 6h12l4 10v42H22V16z' fill='%23b3a369'/%3E%3Cpath d='M22 16h20v6H22z' fill='%23003057'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../shared/ui.css?v=79b4836d06">
-<link rel="stylesheet" href="style.css?v=50823a0eb7">
-<script id="stamp">window.__dataV={"data/aerial.json":"0d6db8e66c","data/atlsurvey.json":"996796ccaa","data/canopy.json":"05adb935fb","data/commons.json":"5f36b2ea29","data/factbook.json":"e24f1efe5c","data/histphotos.json":"1f49acd83a","data/inventory.json":"f45b657eab","data/lidar.json":"44682cae33","data/openverse.json":"f7c9150e90","data/osm.json":"86107096d0","data/photos.json":"ecde823952","data/roofs.json":"d00f4aa9cc","data/sanborn.json":"096fc9a72f","data/stadium.json":"5ac55b9e3e","data/terrain.png":"7f8f105ed5","data/topo.json":"384315fc01","data/wiki.json":"88cec2f7f4","data/yearbook.json":"1ca153a8d0"};(function(){var V="ee49adb9e072";function check(){try{fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(!v||v===V)return;var k="stamp-reload-"+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.reload()}).catch(function(){})}catch(e){}}check();addEventListener("pageshow",function(e){if(e.persisted)check()})})();</script>
+<link rel="stylesheet" href="style.css?v=a3215c080f">
+<script id="stamp">window.__dataV={"data/aerial.json":"0d6db8e66c","data/atlsurvey.json":"996796ccaa","data/canopy.json":"05adb935fb","data/commons.json":"5f36b2ea29","data/factbook.json":"e24f1efe5c","data/histphotos.json":"1f49acd83a","data/inventory.json":"f45b657eab","data/lidar.json":"44682cae33","data/openverse.json":"f7c9150e90","data/osm.json":"86107096d0","data/photos.json":"ecde823952","data/roofs.json":"d00f4aa9cc","data/sanborn.json":"096fc9a72f","data/stadium.json":"5ac55b9e3e","data/terrain.png":"7f8f105ed5","data/topo.json":"384315fc01","data/wiki.json":"88cec2f7f4","data/yearbook.json":"1ca153a8d0"};(function(){var V="dd7e7b531c41";function check(){try{fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(!v||v===V)return;var k="stamp-reload-"+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.reload()}).catch(function(){})}catch(e){}}check();addEventListener("pageshow",function(e){if(e.persisted)check()})})();</script>
 <script type="importmap">
 { "imports": {
   "three": "../vendor/three/three.module.js",
@@ -20,7 +20,7 @@
   "polygon-clipping": "../vendor/polygon-clipping.js",
   "../shared/app/shell.js": "../shared/app/shell.js?v=7edbb6d8f5",
   "../shared/app/tour.js": "../shared/app/tour.js?v=d53f2ce751",
-  "../shared/app/ui.js": "../shared/app/ui.js?v=a84df4cf14",
+  "../shared/app/ui.js": "../shared/app/ui.js?v=b163df2da0",
   "../shared/engine/atmosphere.js": "../shared/engine/atmosphere.js?v=955a8194ac",
   "../shared/engine/fly.js": "../shared/engine/fly.js?v=aee880538b",
   "../shared/engine/geo.js": "../shared/engine/geo.js?v=94c399b798",
@@ -63,7 +63,7 @@
   "./js/streetview.js": "./js/streetview.js?v=7c005a7235",
   "./js/tour.js": "./js/tour.js?v=67c0e7453f",
   "./js/trees.js": "./js/trees.js?v=95ee7b12ee",
-  "./js/yearbook.js": "./js/yearbook.js?v=2d17f96878",
+  "./js/yearbook.js": "./js/yearbook.js?v=8fa5969652",
   "./js/years.js": "./js/years.js?v=69266c404d"
 } }
 </script>
@@ -268,20 +268,44 @@
 </button>
 
 <section id="yearbook" class="panel yearbook hidden" role="dialog" aria-label="Yearbook">
-  <header class="yk-head">
-    <span class="yk-kicker">Yearbook</span>
-    <div class="yk-nav">
-      <button class="yk-step yk-prev" type="button" aria-label="The year before">‹</button>
-      <span class="yk-year">2026</span>
-      <button class="yk-step yk-next" type="button" aria-label="The year after">›</button>
+  <div class="yk-shelf">
+    <div class="yk-eras"></div>
+    <div class="yk-books" role="slider" tabindex="0" aria-label="Years 1885 to 2026" aria-valuemin="1885" aria-valuemax="2026"></div>
+    <div class="yk-flag"></div>
+    <div class="yk-flag ghost" hidden></div>
+  </div>
+  <div class="yk-tabrow">
+    <nav class="yk-tabs" aria-label="Kinds of pictures"></nav>
+    <div class="yk-right">
+      <div class="yk-seg" role="group" aria-label="View">
+        <button type="button" class="yk-vstory on" aria-pressed="true" title="Story (S)"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg><span>Story</span></button>
+        <button type="button" class="yk-vgrid" aria-pressed="false" title="Grid (G)"><svg viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1"/><rect x="9" y="9" width="5.5" height="5.5" rx="1"/></svg><span>Grid</span></button>
+      </div>
+      <button type="button" class="yk-x yk-close" aria-label="Close the yearbook" title="Close (Esc)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
     </div>
-    <span class="yk-sub"></span>
-    <button class="icon-btn yk-close" type="button" aria-label="Close" title="Close (Esc)">×</button>
-  </header>
-  <ul class="yk-notes" aria-label="This year at Georgia Tech"></ul>
-  <nav class="yk-tabs" role="tablist" aria-label="Kinds of pictures"></nav>
-  <div class="yk-grid"></div>
-  <p class="yk-foot">Yearbook and magazine pages, newspapers, archive and today’s photographs: public domain or openly licensed, each with its source. Open one for its credit.</p>
+  </div>
+  <div class="yk-stage">
+    <div class="yk-view yk-story">
+      <div class="yk-bg"></div>
+      <div class="yk-pic"></div>
+      <div class="yk-prog"></div>
+      <div class="yk-corner"></div>
+      <div class="yk-tr">
+        <button type="button" class="yk-round yk-full" aria-label="Full screen" title="Full screen, to zoom"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg></button>
+        <button type="button" class="yk-round yk-play" aria-label="Play slideshow" title="Slideshow (Space)"></button>
+      </div>
+      <button type="button" class="yk-nav prev" aria-label="Previous picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="yk-nav next" aria-label="Next picture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="yk-cap"><span class="yk-dot"></span><span class="yk-capt"></span>
+        <button type="button" class="yk-ibtn" aria-label="Credit, licence and source" aria-expanded="false" title="Credit &amp; licence (I)">i</button></div>
+      <div class="yk-pop yk-info" hidden role="dialog" aria-label="About this picture"></div>
+      <div class="yk-hint"></div>
+      <div class="yk-endc" hidden></div>
+    </div>
+    <div class="yk-view yk-grid" hidden></div>
+    <div class="yk-view yk-msg" hidden></div>
+    <div class="yk-pop yk-notes" hidden role="dialog" aria-label="Notes for this year"></div>
+  </div>
 </section>
 
 <section id="years" class="panel years hidden" aria-label="Your Tech years">

@@ -57,6 +57,8 @@ pass: fixed-size year bar, quick and full tours, toolbar order, Fly without mous
    tab (News, Campus, Student life, Sports): Blue Print photographs cut out automatically
    (1908-1974), Technique front pages (1911-1977), Alumnus covers and photographs, the archives'
    photographs before 1906, the System Summary, and every dated building photograph.
+   Rebuilt the same day (6.25): a shelf with a spine for every year on top, index tabs, and the
+   year as a story (one picture at a time, rolling on to the next year with pictures) or a grid.
 
 9. **Georgia Tech only**: Giza, the Colosseum, the Eiffel Tower and Petra deleted (git history
    keeps them); the root page redirects to `gatech/`; the textures borrowed from the Colosseum

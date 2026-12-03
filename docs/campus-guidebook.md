@@ -2386,6 +2386,47 @@ switched on at every load. What changed:
   come in with the zoom, as on a road map: none beyond 1,300 m from the camera to what it looks at,
   the main streets only beyond 650 m, at most 18 at once (6 on a phone).
 
+### 6.25 The Yearbook rebuilt: shelf, tabs, story and grid (2 December 2026)
+
+The owner found the yearbook bland and asked for mockups. Five were built (a printed annual, a
+magazine issue, a corkboard; a shelf of years, stories); the owner chose a mix: the shelf ("it
+shows me what era it's coming from"), the printed annual's index tabs, stories with a grid beside,
+a sheet that takes most of the screen, less text, very easy to use. What the visitor sees:
+
+- **The sheet** fills the window between the header and the year bar (16 px margins; on a phone
+  the same compact sheet as before, never over the bar or the toolbar).
+- **The shelf** on top: a spine for every year 1885-2026 by decade, as tall and bright as the
+  year's picture count (square root of count over the largest), years without pictures a thin
+  grey line. The year in view is pulled out under a gold flag; hovering shows "1927 · 37" or
+  "none". Click or drag along it (desktop); on a phone it is a snap strip and the spine under the
+  notch becomes the year when it settles. Tapping an empty year goes to the nearest year with
+  pictures. Above it, the only eras marked are the school's two names (renamed 1948, the same
+  date the old panel used).
+- **Index tabs** (All, News, Campus, Student life, Sports, with counts; a colour each, the open one
+  joined to the stage by a rule in its colour; "Life" on a phone), a **Story | Grid** switch, ×.
+- **Story** (the default): one picture whole on a blurred copy of itself, progress segments, big
+  ‹ › (60 px; 44 on a phone), a tap on either half or a swipe; one caption line and an *i* for the
+  caption, credit, licence and source; ⤢ opens the shared full-screen viewer (to zoom); ▶ a
+  slideshow (4.5 s, off unless pressed). The year's highlights are behind a small "3 notes" chip.
+  Past the last picture, an end card: "Next: 1926 · 30 pictures ›" with thumbnails, "Skipping
+  1987-1995: no pictures", "See 1925 again", "All 34 as a grid". ‹ on the first picture goes to
+  the last picture of the year before with pictures. A tab filters the story and the skipping.
+- **Grid**: the tab's pictures as square thumbnails (a colour stripe for the tab); a tile opens
+  the story there; the scroll is kept per year and tab.
+- **A year without pictures** (the map can be on one: the bar steps every year): "No pictures from
+  1990 yet" and two big buttons to the nearest years with pictures, and the notes if any.
+- **The map follows**: every year change in the yearbook sets the clock (`clock.set(y, {quiet})`);
+  the clock moving (bar, `[ ]`, play) moves the yearbook (`follow`).
+- **Keys** while open (taken before the map's, capture phase): ←/→ picture, ↑/↓ year with
+  pictures, G grid, S story, I credit, F full screen, Space slideshow, Esc closes the innermost
+  (credit, notes, then the yearbook); W A S D do not pan the map behind. Y opens and closes.
+
+Code: `gatech/js/yearbook.js` (counts per year and tab are computed from `yearbook.json` on first
+open; the data file is unchanged), `#yearbook` in `index.html`, `.yk-*` at the end of `style.css`
+(the old panel's rules removed). Class names are all `yk-` prefixed: the map labels' `.lbl` rule
+(`shared/ui.css`) hid an unprefixed `.lbl` in the end card. Test: `tests/yearbook_test.js` (23
+checks, desktop and phone). The mockups are not in the repository (a private comparison page).
+
 ## 7. Testing
 
 The scripts are in `tests/` (see its README): run them from a scratch folder.
@@ -2757,6 +2798,13 @@ Rendering and testing
   ground already has a building in its first year is left out (a misfit of the maps); otherwise it
   is gone before the next building's work begins; a schematic West Hemphill house in a real
   building's way is left out.
+- **A full-screen viewer that starts every photograph at once.** Opening a Yearbook year put all
+  its 30-40 full-size pictures in the viewer and started them together; on a slow line one could
+  drop, and with no second try it stayed a broken image with only its caption (seen on 1945's
+  Grant Field stands, 2 December 2026: the file itself was fine). `openGallery` in
+  `shared/app/ui.js` now loads only the slide in view and its neighbours (`lbLoad`), tries a failed
+  load twice more (after 1 s and 4 s, with `?retry=n` so no cached failure is reused), then shows
+  "did not load, tap to try again" in the photograph's place. Test: `tests/yearbook_lb_test.js`.
 
 - **Pictures against the model** (4.14): on a vertical photograph the black strip north of a
   building is its shadow, not a wing (measure where the sun was: shadows of one length on every
@@ -2993,6 +3041,10 @@ Append newest last, one line per change, with the date.
   view, building clicks fly there, quieter card, street names never over buildings, GT off at load).
 - **2026-12-02**: 6.23.9 1978 to today from openly licensed photographs (Commons), every one
   reviewed; handoff E brought up to date.
+- **2026-12-02**: 10.2 the photograph viewer loads only the slides near the one in view and
+  retries a failed load (a broken Yearbook picture in 1945).
+- **2026-12-02**: 6.25 the Yearbook rebuilt: the shelf of years, index tabs, story and grid, the
+  map following both ways; `tests/yearbook_test.js`.
 - **2026-12-03**: 4.14 the accuracy plan's pilot at Grant Field: the evidence bank
   (`evidence/grant-field/`), `gen_rectify.py`, `photofit.py`, `tests/photo_match.js`; the stadium as
   dated pieces from the pictures of each era (`stadium.js`, `data/stadium.js`): the bleachers of
