@@ -312,13 +312,106 @@ export const TRACED = [
     ring: [[203, -85.5], [214.5, -85.5], [214.5, -77], [203, -77]],
     src: 'aerial photograph of 1 March 1949 (Aerial Survey of Atlanta, Georgia State University Library)',
     note: 'A low annex against the east side of the gymnasium’s swimming pool, on the aerial photograph of 1 March 1949. What it was and when it was built are not recorded here; it is shown from that photograph, and with the pool until 1995 (its own end is not recorded).' },
+  // (the Hill and the ground west of it: roofs on the aerial photograph of 1 March 1949 that no
+  // other record here has; evidence/hill/rectified/differences.md. None is identified. Heights
+  // are from the length of their shadows beside Hightower's (three storeys, 8 m of shadow))
+  { id: 'long49', map: 't7', y: 1949, g: 2001.4, gt: 'not recorded (on the county’s aerial photograph of 2000, not on that of 2022)', h: 6.5, lv: 1, roof: 'gable',
+    ring: [[9, -113], [47, -113], [47, -98], [9, -98]],
+    src: 'aerial photograph of 1 March 1949 (Aerial Survey of Atlanta, Georgia State University Library); Fulton County aerial photograph of 2000',
+    note: 'A long building under one gabled roof with two ventilators, north of the Holland plant, on the aerial photograph of 1 March 1949 and still on the county’s photograph of 2000; gone on that of 2022. The USGS maps of 1954 to 1983 draw it in one block with the building north of it. Its name and the years it was built and pulled down are not recorded here: it is shown from the photograph that first shows it through the last that does. Its height is estimated from its shadow.' },
+  { id: 'coonwest49', y: 1949, g: 1950.4, gt: 'not recorded (on the aerial photograph of 1949; not on the USGS map of 1954)', h: 8, lv: 2, roof: 'gable',
+    ring: [[-153, -57], [-131, -57], [-131, -25], [-153, -25]],
+    parts: [{ ring: [[-153, -25], [-128, -25], [-128, -9], [-153, -9]], lv: 1, h: 5, roof: 'flat' }],
+    src: 'aerial photograph of 1 March 1949 (Aerial Survey of Atlanta, Georgia State University Library)',
+    note: 'A large building west of the Coon Building on the aerial photograph of 1 March 1949: a dark roof of 22 by 34 m with a light line down its middle, and a lower flat-roofed part across its south end. The USGS map of 1954 does not draw it. What it was and the years it was built and pulled down are not recorded here: it is shown for the year of the photograph only, the one evidence that it stood. Its height is estimated from its shadow.' },
+  { id: 'shopeast49', y: 1949, g: 1950.4, gt: 'not recorded (on the aerial photograph of 1949; not on the USGS map of 1954)', h: 6.5, lv: 1, roof: 'hip',
+    ring: [[-26, -47], [-12, -47], [-12, -11], [-26, -11]],
+    src: 'aerial photograph of 1 March 1949 (Aerial Survey of Atlanta, Georgia State University Library)',
+    note: 'A long building under one hipped roof east of the Shop on the aerial photograph of 1 March 1949, on and beyond the ground of the blacksmith shop of the Sanborn maps (which was 3 m narrower and 10 m shorter). The USGS map of 1954 does not draw it. What it was and the years it was built and pulled down are not recorded here: it is shown for the year of the photograph only. Its height is estimated from its shadow.' },
+  { id: 'civilwest49', y: 1949, g: 1967.15, gt: 'before 1968 (Crosland Tower stands on its ground); it may have gone sooner', h: 8, lv: 2, roof: 'gable',
+    ring: [[-30.5, -200], [-13.5, -200], [-13.5, -167], [-30.5, -167]],
+    src: 'aerial photograph of 1 March 1949 (Aerial Survey of Atlanta, Georgia State University Library); USGS topographic map of 1954',
+    note: 'A hall of 17 by 33 m under one gabled roof with four ventilators, across a lane west of the Old Civil Engineering Building, on the aerial photograph of 1 March 1949; the USGS map of 1954 draws a building there too. Its name and the year it was built are not recorded here: it is shown from the photograph until Crosland Tower rose on its ground (1968). Its height is estimated from its shadow.' },
+  { id: 'hinmaneast49', y: 1949, g: 1950.4, gt: 'not recorded (on the aerial photograph of 1949; not on the USGS map of 1954)', h: 4.5, lv: 1, roof: 'flat',
+    ring: [[6, -224], [17, -224], [17, -206], [6, -206]],
+    src: 'aerial photograph of 1 March 1949 (Aerial Survey of Atlanta, Georgia State University Library)',
+    note: 'A small white flat-roofed building east of the Hinman laboratory on the aerial photograph of 1 March 1949. What it was is not recorded here; it is shown for the year of the photograph only. Its height is not measured.' },
+  { id: 'rich49', y: 1949, g: 1954.15, gt: 'before 1955 (the Rich Computer Center stands on its ground); it may have gone sooner', h: 6.5, lv: 1, roof: 'gable',
+    ring: [[-5, -314], [15, -320], [22, -295], [0, -289]],
+    src: 'aerial photograph of 1 March 1949 (Aerial Survey of Atlanta, Georgia State University Library); USGS topographic map of 1954',
+    note: 'A building of 21 by 26 m, turned like the fraternity house east of it, on the ground of the Rich Computer Center on the aerial photograph of 1 March 1949; the USGS map of 1954 draws a building there. What it was is not recorded here: it is shown from the photograph until the Rich Computer Center rose on its ground (1955). Its height is estimated from its shadow.' },
 ];
 
+// Houses north of Third Street on the aerial photograph of 1 March 1949, on blocks the Sanborn
+// map of 1911 letters "vacant beyond" and the USGS maps only tint: [id, roof, outline of the
+// roof]. Read at 10 px/m, good to about 2 m; none identified; only those read with fair
+// confidence (evidence/east-dorms/rectified has the rest). Shown from the photograph, and
+// while the USGS map of 1954 still shows their blocks built up.
+const HOUSES49 = [
+  // east side of Techwood Drive, Third to Fourth Street, and one on Fourth Street with its shed
+  ['tw-e1', 'hip', [[279.5, -268], [299.5, -268], [299.5, -251], [279.5, -251]]], ['tw-e2', 'gable', [[281.5, -250], [293, -250], [293, -236], [281.5, -236]]],
+  ['tw-e3', 'hip', [[281, -234], [300, -234], [300, -221], [281, -221]]], ['tw-e4', 'gable', [[283, -219], [294, -219], [294, -207], [283, -207]]],
+  ['tw-e5', 'hip', [[282, -203], [300, -203], [300, -192], [282, -192]]], ['tw-e6', 'hip', [[281, -190], [300, -190], [300, -179], [281, -179]]],
+  ['fourth', 'gable', [[330, -268], [347, -268], [347, -251], [330, -251]]], ['fourth-shed', 'flat', [[349.5, -247], [357, -247], [357, -230], [349.5, -230]]],
+  // west side of Techwood Drive
+  ['tw-w1', 'gable', [[227, -207], [240, -207], [240, -194], [227, -194]]], ['tw-w2', 'gable', [[228, -192], [240, -192], [240, -180], [228, -180]]],
+  ['tw-w3', 'gable', [[226, -178], [240, -178], [240, -163], [226, -163]]], ['tw-w4', 'gable', [[228, -237], [241, -237], [241, -223], [228, -223]]],
+  ['tw-w5', 'hip', [[229.5, -259], [241, -259], [241, -240], [229.5, -240]]],
+  // Brittain Drive, turned with the street
+  ['br-s1', 'gable', [[180, -171], [203, -177], [206, -162], [183, -157]]], ['br-s2', 'gable', [[176, -186], [198, -191], [200, -181], [178, -177]]],
+  ['br-s3', 'gable', [[180, -201], [199, -206], [201, -195], [182, -190]]],
+];
+for (const [id, roof, ring] of HOUSES49) {
+  const shed = roof === 'flat';
+  TRACED.push({ id: 'h49-' + id, y: 1949, g: 1955.4, gt: 'not recorded (on the aerial photograph of 1949; the USGS map of 1954 still shows its block built up)', house: !shed, lv: shed ? 1 : 2, look: 'house', roof, ring,
+    src: 'aerial photograph of 1 March 1949 (Aerial Survey of Atlanta, Georgia State University Library)',
+    note: `A ${shed ? 'low shed or row of garages' : 'house'} on the aerial photograph of 1 March 1949, on a block that the Sanborn map of 1911 shows vacant. Whose it was and the years it was built and pulled down are not recorded here: it is shown from the photograph, drawn in the outline of its roof, while the USGS map of 1954 still shows its block built up; it certainly stood before 1949 and may have stood longer. Its height is not measured.` });
+}
+
+// Buildings of the Sanborn map of 1911 that a registered photograph shows gone: [the year, what
+// stands on their ground in the picture]. (Without this a Sanborn house stays until a recorded
+// building takes its ground, which a car park never does.) Each was looked at on the photograph
+// of 1 March 1949: evidence/hill/rectified/differences.md.
+export const SB_GONE = {
+  sb126: [1949, 'a car park'], sb123: [1949, 'a car park'], sb118: [1949, 'a car park'], sb112: [1949, 'a car park'],
+  sb88: [1949, 'a car park'], sb83: [1949, 'a car park'], sb77: [1949, 'a car park'],
+  sb85: [1949, 'a car park'], sb79: [1949, 'a car park'], sb90: [1949, 'a car park'],
+  sb47: [1949, 'a larger building'], sb46: [1949, 'a larger building'],
+  sb131: [1949, 'the dormitories’ lawn and walks'], sb129: [1949, 'the dormitories’ lawn and walks'], sb132: [1949, 'the dormitories’ lawn'],
+  sb133: [1949, 'the dormitories’ lawn'], sb134: [1949, 'a walk'], sb142: [1949, 'a lawn'],
+  sb22: [1949, 'parked cars'], sb9: [1949, 'a yard with parked cars'], sb14: [1949, 'a paved forecourt'], sb64: [1949, 'a bare slope'],
+};
+// Sanborn shapes the sheet itself letters (the tracing leaves them anonymous)
+export const SB_NAMED = {
+  // the first units of the Coon Building: "GEORGIA SCHOOL OF TECHNOLOGY" on the sheet of 1911
+  sb13: { nm: 'New Shop Building', campus: true, what: 'The sheet letters it “Georgia School of Technology”, with a blacksmith shop and a foundry: the west wing of the New Shop Building, which with its front on Cherry Street became the Coon Building (1920).' },
+  sb127: { nm: 'New Shop Building', campus: true, what: 'The sheet letters it “Georgia School of Technology”, with offices and storage below and lockers above: the west half of the New Shop Building’s front, which became the Coon Building (1920).' },
+  sb11: { nm: 'New Shop Building', campus: true, what: 'The sheet letters it “Georgia School of Technology”, with an office and library, class rooms and a draughting room on three floors: the east half of the New Shop Building’s front, which became the Coon Building (1920).' },
+  sb12: { nm: 'Blacksmith Shop', what: 'The sheets of 1899 and 1911 letter it as the blacksmith shop.' },
+  sb49: { nm: 'Blacksmith Shop', what: 'The sheet of 1911 letters it as the blacksmith shop (brick to 6 ft, frame above).' },
+  // marked "D" (dwelling) on the sheet, inside the block the model takes for the campus
+  sb74: { nm: 'House', campus: false }, sb81: { nm: 'House', campus: false }, sb89: { nm: 'House', campus: false },
+};
+
 export const LOST = [
-  { id: 'shop1', map: 'Shop', nm: 'The Shop (1888)', y: 1888, g: 1892, at: [-46, -12], w: 58, d: 15, rot: 90, lv: 2, look: 'oldbrick', roof: 'gable', spire: true,
-    note: 'The workshop where students made goods that helped pay for the school. Its tower was the twin of the Academic Building’s; both burned with the Shop in 1892.' },
-  { id: 'shop2', map: 'Shop', nm: 'The Shop (1892)', y: 1892, g: 1968, at: [-46, -12], w: 58, d: 15, rot: 90, lv: 2, look: 'oldbrick', roof: 'gable',
-    note: 'Rebuilt in 1892 after the fire, without the spire; it burned again more than once and was demolished in 1968. Its site is Harrison Square.' },
+  // (the Shop: the outline of the Sanborn sheets of 1899 and 1911, which agree with each other and
+  // with the roofs on the aerial photograph of 1949 (evidence/hill/rectified): a two-storey
+  // machine shop on the south, the one-storey foundry running north from it with a head across
+  // its end, a boiler house on the west side. `map`: the USGS shape this replaces. The first
+  // Shop of 1888 is on no registered map: it is drawn on the outline of the one rebuilt on its site)
+  { id: 'shop1', map: 'Shop', nm: 'The Shop (1888)', y: 1888, g: 1892, lv: 2, look: 'oldbrick', roof: 'gable', spire: true,
+    ring: [[-54.5, 4.5], [-30.3, 4.5], [-30.3, 23.7], [-54.5, 23.7]],
+    parts: [{ ring: [[-54.3, -53.4], [-32.8, -53.4], [-32.8, 4.5], [-45.2, 4.5], [-45.2, -45], [-54.3, -45]], y: 1888, lv: 1, what: 'the foundry' }],
+    note: 'The workshop where students made goods that helped pay for the school. Its tower was the twin of the Academic Building’s; both burned with the Shop in 1892. No map registered here draws this first Shop: it is shown on the outline of the Shop rebuilt on its site (the Sanborn map of 1899).' },
+  { id: 'shop2', map: 'Shop', nm: 'The Shop (1892)', y: 1892, g: 1968, lv: 2, look: 'oldbrick', roof: 'gable',
+    ring: [[-54.5, 4.5], [-30.3, 4.5], [-30.3, 23.7], [-54.5, 23.7]],
+    parts: [
+      { ring: [[-54.3, -53.4], [-32.8, -53.4], [-32.8, 4.5], [-45.2, 4.5], [-45.2, -45], [-54.3, -45]], y: 1892, lv: 1, what: 'the foundry, one storey, running north from the machine shop (Sanborn maps of 1899 and 1911)' },
+      { ring: [[-52.3, -31.6], [-45.2, -31.6], [-45.2, -13.4], [-52.3, -13.4]], y: 1892, lv: 1, roof: 'flat', what: 'the boiler house on the west side (Sanborn map of 1899)' },
+      { ring: [[-57.8, -23.6], [-52.3, -23.6], [-52.3, -14.6], [-57.8, -14.6]], y: 1911, lv: 1, roof: 'flat', what: 'an addition to the boiler house (on the Sanborn map of 1911, not on that of 1899)' },
+      { ring: [[-57, -13.4], [-45.2, -13.4], [-45.2, 2], [-57, 2]], y: 1949, lv: 1, roof: 'flat', what: 'a lower addition along the west side (on the aerial photograph of 1949, not on the Sanborn map of 1911)' },
+    ],
+    note: 'Rebuilt in 1892 after the fire, without the spire; it burned again more than once and was demolished in 1968. Its site is Harrison Square. The Sanborn maps letter its parts: the machine shop on the first floor of the south block with the woodworking and pattern shop above, and the foundry in the long one-storey wing north of it. Its outline is from those maps (1899 and 1911), which the aerial photograph of 1949 bears out; its heights are not measured.' },
   // (Knowles: the outline of the Sanborn sheets of 1899 and 1911, registered on the brick buildings
   // that still stand (evidence/grant-field/rectified): the dormitory of 1897 with the wooden
   // gallery along its west side; by 1911 a dining hall at the north end and bath rooms at the
@@ -345,8 +438,12 @@ export const LOST = [
   { id: 'aaoffice', nm: 'Athletic Association Building', y: 1941, g: 2002, gt: 'by 2003 (it is on the county aerial photograph of 2000; the north stands of 2002-03 stand on its ground)', h: 8, lv: 2, look: 'concrete', roof: 'flat',
     ring: [[111.5, -123.5], [139.5, -123.5], [139.5, -106], [111.5, -106]],
     note: 'The Athletic Association (Athletic Office) Building, 190 Third Street, at the north-west corner of Grant Field on the corner of Fowler and Third: begun in 1940, its team rooms in use from the autumn of 1941 and its offices by early 1942. Two storeys of reinforced concrete: the upper floor, level with Third Street, held the business, ticket and coaches’ offices; the lower, level with the field, the visiting teams’ rooms and a rifle range (Georgia Tech Alumnus, November 1940 and March 1942). The year it was pulled down is not recorded here. Its outline is traced from an aerial photograph of 1949.' },
-  { id: 'hightower', map: 'Hightower', nm: 'Hightower Textile Building', y: 1949, g: 2002, at: [-236, -226], w: 82, d: 44, rot: 8, lv: 3, look: 'buff',
-    note: 'The Hightower Textile Engineering Building, finished in 1949. It flooded whenever it rained; it was demolished in 2002 to make Tech Green.' },
+  // (Hightower: traced on the aerial photograph of 1 March 1949 (roofed by then) and on the
+  // county's photograph of 2000, which agree to 2 m: a north block and a wider block across its
+  // south end. evidence/hill/rectified. `map`: the USGS shape this replaces, 36 m too long)
+  { id: 'hightower', map: 'Hightower', nm: 'Hightower Textile Building', y: 1949, g: 2002, lv: 3, look: 'buff',
+    ring: [[-273, -278], [-235, -278], [-235, -229], [-231, -229], [-231, -205], [-279, -205], [-279, -229], [-273, -229]],
+    note: 'The Hightower Textile Engineering Building, finished in 1949. It flooded whenever it rained; it was demolished in 2002 to make Tech Green. Its outline is traced from the aerial photograph of 1 March 1949, on which it is already roofed, and the county’s photograph of 2000; its height is not measured (shown as three storeys).' },
   { id: 'neely', map: 'Neely', nm: 'Neely Nuclear Research Center', y: 1963, g: 2000, at: [-350, -690], w: 46, d: 36, rot: 0, lv: 3, look: 'concrete', reactor: true,
     note: 'Georgia Tech’s research reactor, completed in 1963; it was shut down after the 1996 Olympics and the building demolished in 2000. The Marcus Nanotechnology Building stands on its site.' },
   { id: 'crum', nm: 'Crum & Forster Building (rear)', y: 1928, g: 2013, at: [605, -335], w: 34, d: 26, rot: 0, lv: 2, look: 'oldbrick',

@@ -140,6 +140,12 @@ Ranked by how many visitors look there and how wrong it is now.
 
 Each precinct is one run of the loop: about one session, with the agents above in parallel.
 
+Progress (3 December 2026): precinct 1 done (section 9). Precincts 2 and 3: the vertical sheets
+are registered and compared, and the findings that held up on a second look are in the model
+(`evidence/hill/rectified/differences.md`, `evidence/east-dorms/rectified/differences.md`, each
+with "Acted on" and "Still open"). Not yet done there: obliques and photo fits, streets and
+paving by year, heights, facades.
+
 ## 6. Streets, walks and open ground
 
 Streets get the same rule as buildings: **a street is shown from the first source that shows it**.

@@ -1,0 +1,132 @@
+{
+ "out": "evidence/hill/rectified/1983-usgs-topo",
+ "bounds": [
+  -320.0,
+  -490.0,
+  70.0,
+  170.0
+ ],
+ "m_per_px": 0.5,
+ "year": 1983,
+ "year_how": "the edition note: Northwest Atlanta, Ga. (1954, photorevised 1983) (a photorevision adds buildings in purple and does not reliably remove demolished ones)",
+ "source": "U.S. Geological Survey, 1:24,000 topographic map: Northwest Atlanta, Ga. (1954, photorevised 1983)",
+ "credit": "U.S. Geological Survey, Historical Topographic Map Collection",
+ "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/GA/GA_Northwest%20Atlanta_246553_1954_24000_geo.tif",
+ "image_urls": [
+  "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/GA/GA_Northwest%20Atlanta_246553_1954_24000_geo.tif"
+ ],
+ "rights": "Public domain (U.S. Geological Survey)",
+ "method": "tools/gen_topo.py's placement, reused: the GeoTIFF's projection (polyconic, NAD27) through pyproj, then a shift of (+3, +8) m fitted by gen_topo.py on the outlines of campus buildings sourced as standing; expressed here as an affine through nine grid points (exact to centimetres over 700 m). The control points are the projection, not a test.",
+ "notes": "Scan about 2.0 m per pixel: resampled at 0.5 m. Residual error of the placement about 3 m (guidebook 4.7.4). In the built-up tint only landmark buildings are drawn; houses are omitted. A symbol map: do not take shapes from it.",
+ "layers": [
+  {
+   "image": "tools/.evidence-cache/hill/usgs/1983-usgs-crop.png",
+   "px_offset": [
+    4989,
+    5682
+   ],
+   "method": "affine",
+   "control_points": [
+    {
+     "px": [
+      5009.65,
+      5702.49
+     ],
+     "world": [
+      -377.0,
+      -542.0
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-380, -550), then gen_topo.py's shift of (+3, +8) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5009.72,
+      5894.52
+     ],
+     "world": [
+      -377.0,
+      -152.0
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-380, -160), then gen_topo.py's shift of (+3, +8) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5009.79,
+      6086.55
+     ],
+     "world": [
+      -377.0,
+      238.0
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-380, 230), then gen_topo.py's shift of (+3, +8) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5135.26,
+      5702.44
+     ],
+     "world": [
+      -122.0,
+      -542.0
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-125, -550), then gen_topo.py's shift of (+3, +8) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5135.34,
+      5894.47
+     ],
+     "world": [
+      -122.0,
+      -152.0
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-125, -160), then gen_topo.py's shift of (+3, +8) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5135.42,
+      6086.5
+     ],
+     "world": [
+      -122.0,
+      238.0
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-125, 230), then gen_topo.py's shift of (+3, +8) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5260.88,
+      5702.38
+     ],
+     "world": [
+      133.0,
+      -542.0
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (130, -550), then gen_topo.py's shift of (+3, +8) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5260.96,
+      5894.42
+     ],
+     "world": [
+      133.0,
+      -152.0
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (130, -160), then gen_topo.py's shift of (+3, +8) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5261.04,
+      6086.45
+     ],
+     "world": [
+      133.0,
+      238.0
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (130, 230), then gen_topo.py's shift of (+3, +8) m onto the campus buildings sourced as standing"
+    }
+   ]
+  }
+ ]
+}

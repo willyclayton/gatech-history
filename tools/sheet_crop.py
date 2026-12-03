@@ -3,14 +3,14 @@
 outlines of each sheet's year, a 10 m grid and the frame's coordinates: the quick look that says
 whether the model and a map or photograph agree (guidebook 4.14.1).
 
-  node tools/dump_catalog.mjs gatech --full > /tmp/cat.json
-  python3 tools/sheet_crop.py out.jpg x0 z0 x1 z1 px_per_m --cat /tmp/cat.json SHEET[:YEAR] ...
+  node tools/dump_catalog.mjs gatech --page > /tmp/cat.json
+  python3 tools/sheet_crop.py out.jpg x0 z0 x1 z1 px_per_m --cat /tmp/cat.json [--ids] SHEET[:YEAR] ...
 
 SHEET is a rectified PNG made by tools/gen_rectify.py (its .json beside it, or under
 evidence/<precinct>/rectified/ when the picture itself is in tools/.evidence-cache/, gives the
 bounds); YEAR, if the model's year to compare is not the sheet's own. A record is drawn when
-built <= year < gone. Needs only Pillow. (The dump has no Sanborn houses and no inventory records:
-see evidence/grant-field/rectified/differences.md.)
+built <= year < gone. Needs only Pillow. (--page: the catalogue as the page builds it, Sanborn houses and
+inventory included; --full leaves both out.)
 """
 import sys, os, json, re
 from PIL import Image, ImageDraw
@@ -32,6 +32,8 @@ def main():
     if len(args) < 7 or '--cat' not in args:
         sys.exit(__doc__)
     i = args.index('--cat'); cat = json.load(open(args[i + 1])); del args[i:i + 2]
+    ids = '--ids' in args      # label with the records' ids (anonymous houses all read "House")
+    if ids: args.remove('--ids')
     out, (x0, z0, x1, z1, k), specs = args[0], map(float, args[1:6]), args[6:]
     tiles = []
     for sp in specs:
@@ -60,7 +62,7 @@ def main():
             if not (x0 - 30 < r['cx'] < x1 + 30 and z0 - 30 < r['cz'] < z1 + 30): continue
             pts = [(X(p[0]), Z(p[1])) for p in ring]
             d.line(pts + [pts[0]], fill=(255, 230, 0), width=1)
-            d.text((X(r['cx']) - 20, Z(r['cz']) - 5), (r.get('name') or r['id'])[:16], fill=(255, 120, 0))
+            d.text((X(r['cx']) - 20, Z(r['cz']) - 5), r['id'] if ids else (r.get('name') or r['id'])[:16], fill=(255, 120, 0))
         label = f'{os.path.basename(png)[:-4]} (model {yr:g})'
         d.rectangle([0, c.height - 16, 8 + 6 * len(label), c.height], fill=(0, 0, 0)); d.text((4, c.height - 14), label, fill=(255, 255, 255))
         tiles.append(c)

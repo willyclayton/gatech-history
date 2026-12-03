@@ -381,7 +381,8 @@ class GaTech extends SpotApp {
       if (!list) continue;
       for (const i of list) {
         const q = this.records[i];
-        if ((q.undated && !q.seenBy) || q.built >= best || q.techwood || q.clarkhowell) continue;
+        // (a lost building known only from a photograph says nothing about today's walks)
+        if ((q.undated && (!q.seenBy || q.from === 'traced')) || q.built >= best || q.techwood || q.clarkhowell) continue;
         const dx = Math.max(q.bb[0] - x, 0, x - q.bb[1]), dz = Math.max(q.bb[2] - z, 0, z - q.bb[3]);
         if (dx * dx + dz * dz <= r * r) best = q.built;
       }

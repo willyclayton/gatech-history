@@ -1,0 +1,272 @@
+[
+ {
+  "id": "lost-shop2",
+  "name": "Shops (lettered FOUNDRY; MACHINE SHOP 1st, WOODWORKING SHOP 2nd)",
+  "ring": [
+   [
+    -54.3,
+    -53.4
+   ],
+   [
+    -42.6,
+    -53.4
+   ],
+   [
+    -42.6,
+    -57.6
+   ],
+   [
+    -37.1,
+    -57.6
+   ],
+   [
+    -37.1,
+    -53.4
+   ],
+   [
+    -32.8,
+    -53.4
+   ],
+   [
+    -32.8,
+    4.5
+   ],
+   [
+    -30.3,
+    4.5
+   ],
+   [
+    -30.3,
+    23.7
+   ],
+   [
+    -54.5,
+    23.7
+   ],
+   [
+    -54.5,
+    4.5
+   ],
+   [
+    -45.2,
+    4.5
+   ],
+   [
+    -45.2,
+    -13.4
+   ],
+   [
+    -52.3,
+    -13.4
+   ],
+   [
+    -52.3,
+    -14.6
+   ],
+   [
+    -57.8,
+    -14.6
+   ],
+   [
+    -57.8,
+    -23.6
+   ],
+   [
+    -52.3,
+    -23.6
+   ],
+   [
+    -52.3,
+    -31.6
+   ],
+   [
+    -45.2,
+    -31.6
+   ],
+   [
+    -45.2,
+    -45.9
+   ],
+   [
+    -54.3,
+    -45.9
+   ]
+  ],
+  "sheet": "1911-sanborn",
+  "year": 1911,
+  "what": "brick: foundry head (with a cupola block on its north side), stem, machine shop two storeys; on the west side the brass foundry and boiler house with the stack block. Read at 12.8 px per metre.",
+  "confidence": "good to about 1.5 m"
+ },
+ {
+  "id": "sb13",
+  "name": "Georgia School of Technology: BL. SM. SHOP, FOUNDRY (as lettered; the west wing of the building whose outline today is the Coon Building)",
+  "ring": [
+   [
+    -121.0,
+    -49.0
+   ],
+   [
+    -107.5,
+    -49.0
+   ],
+   [
+    -107.5,
+    -45.5
+   ],
+   [
+    -103.5,
+    -45.5
+   ],
+   [
+    -103.5,
+    -36.0
+   ],
+   [
+    -107.5,
+    -36.0
+   ],
+   [
+    -107.5,
+    3.0
+   ],
+   [
+    -121.0,
+    3.0
+   ]
+  ],
+  "sheet": "1911-sanborn",
+  "year": 1911,
+  "what": "brick, one storey (\"30 ft to eaves\" at the foundry, wood roof on iron trusses), with the cupola block on its east side. Sits on the west wing of today's Coon outline (w42831047).",
+  "confidence": "good to about 1.5 m"
+ },
+ {
+  "id": "sb127+sb11",
+  "name": "Georgia School of Technology: OFFICE & STORAGE 1st, LOCKERS 2nd (west half, fire-proof construction); OFFICE & LIBRARY 1st, CLASS ROOMS 2nd, DRAUGHTING 3rd (east half)",
+  "ring": [
+   [
+    -121.0,
+    3.0
+   ],
+   [
+    -80.0,
+    3.0
+   ],
+   [
+    -80.0,
+    17.5
+   ],
+   [
+    -121.0,
+    17.5
+   ]
+  ],
+  "sheet": "1911-sanborn",
+  "year": 1911,
+  "what": "the front block on Cherry Street and West Kimball: west half brown (fire-proof), two storeys; east half brick, three storeys (\"fire proof constr'n except exposed steel in roof\"). Sits on the front of today's Coon outline. The long east wing of Coon (-99...-85 x -62...3) is NOT on the sheet: two dwellings (sb56, sb62) stand there.",
+  "confidence": "good to about 1.5 m"
+ },
+ {
+  "id": "sb49",
+  "name": "BL. SM. SHOP (as lettered: \"brick 6 ft, frame 10 ft\")",
+  "ring": [
+   [
+    -26.0,
+    -37.0
+   ],
+   [
+    -15.0,
+    -37.0
+   ],
+   [
+    -15.0,
+    -12.0
+   ],
+   [
+    -26.0,
+    -12.0
+   ]
+  ],
+  "sheet": "1911-sanborn",
+  "year": 1911,
+  "what": "yellow (frame) inside a pink border; one storey. In the model as sb49 and sb12 (both \"Georgia Tech building\").",
+  "confidence": "good to about 1.5 m"
+ },
+ {
+  "id": "hill-1911-plum-w-1",
+  "ring": [
+   [
+    -218.0,
+    -125.0
+   ],
+   [
+    -203.0,
+    -125.0
+   ],
+   [
+    -203.0,
+    -108.0
+   ],
+   [
+    -218.0,
+    -108.0
+   ]
+  ],
+  "sheet": "1911-sanborn",
+  "year": 1911,
+  "what": "frame dwelling (D) on the west side of Plum Street, cut by the sheet's margin; not in the model",
+  "confidence": "the east part only is on the sheet",
+  "name": null
+ },
+ {
+  "id": "hill-1911-plum-w-2",
+  "ring": [
+   [
+    -218.0,
+    -108.0
+   ],
+   [
+    -203.0,
+    -108.0
+   ],
+   [
+    -203.0,
+    -92.0
+   ],
+   [
+    -218.0,
+    -92.0
+   ]
+  ],
+  "sheet": "1911-sanborn",
+  "year": 1911,
+  "what": "frame dwelling (D), as above; not in the model",
+  "confidence": "the east part only is on the sheet",
+  "name": null
+ },
+ {
+  "id": "hill-1911-plum-w-3",
+  "ring": [
+   [
+    -220.0,
+    -65.0
+   ],
+   [
+    -207.0,
+    -65.0
+   ],
+   [
+    -207.0,
+    -55.0
+   ],
+   [
+    -220.0,
+    -55.0
+   ]
+  ],
+  "sheet": "1911-sanborn",
+  "year": 1911,
+  "what": "frame dwelling (D), as above; not in the model",
+  "confidence": "the east part only is on the sheet",
+  "name": null
+ }
+]

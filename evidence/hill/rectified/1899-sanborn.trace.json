@@ -1,0 +1,68 @@
+[
+ {
+  "id": "lost-shop2",
+  "name": "Shops (lettered SHOPS; FOUNDRY; MACHINE SHOP 1st, WOODWORK AND PATTERN SHOP 2nd)",
+  "ring": [
+   [
+    -55.0,
+    -53.5
+   ],
+   [
+    -33.0,
+    -53.5
+   ],
+   [
+    -33.0,
+    4.0
+   ],
+   [
+    -30.5,
+    4.0
+   ],
+   [
+    -30.5,
+    22.5
+   ],
+   [
+    -55.5,
+    22.5
+   ],
+   [
+    -55.5,
+    4.0
+   ],
+   [
+    -46.0,
+    4.0
+   ],
+   [
+    -46.0,
+    -16.5
+   ],
+   [
+    -52.0,
+    -16.5
+   ],
+   [
+    -52.0,
+    -33.0
+   ],
+   [
+    -46.0,
+    -33.0
+   ],
+   [
+    -46.0,
+    -45.0
+   ],
+   [
+    -55.0,
+    -45.0
+   ]
+  ],
+  "sheet": "1899-sanborn",
+  "year": 1899,
+  "what": "brick (pink): a foundry head across the north end, a stem 12.5 m wide, a two-storey machine shop across the south end, a boiler and engine annex on the west side; small frame lean-tos at the north end are left out. The model draws lost-shop2 as the 1954 map's blob (-52...-28 x -59...20).",
+  "confidence": "good to about 1.5 m (the sheet is fitted on these brick buildings)"
+ }
+]

@@ -13,10 +13,13 @@ const osm = JSON.parse(fs.readFileSync(path.join(root, site, 'data', 'osm.json')
 // --full: the catalogue as the site builds it (with the maps, photographs, lidar and the rest),
 // every outline included, but without the inventory's changes (it is what gen_inventory.py
 // reads; add --inventory to apply them, as the site does)
-const full = process.argv.includes('--full');
+// --page: the same with the inventory and the Sanborn houses, as the page itself builds it (what
+// tools/sheet_crop.py should be given when comparing the model with a registered sheet)
+const page = process.argv.includes('--page');
+const full = process.argv.includes('--full') || page;
 const opt = (f) => { try { return JSON.parse(fs.readFileSync(path.join(root, site, 'data', f))); } catch (e) { return null; } };
 const recs = full
-  ? buildCatalog(osm, { heightAt: () => 0 }, opt('topo.json'), { survey: opt('atlsurvey.json') || {}, aerial: opt('aerial.json'), lidar: opt('lidar.json'), roofs: opt('roofs.json'), wiki: opt('wiki.json') || {}, factbook: opt('factbook.json'), inventory: process.argv.includes('--inventory') ? opt('inventory.json') : null })
+  ? buildCatalog(osm, { heightAt: () => 0 }, opt('topo.json'), { survey: opt('atlsurvey.json') || {}, aerial: opt('aerial.json'), lidar: opt('lidar.json'), roofs: opt('roofs.json'), wiki: opt('wiki.json') || {}, factbook: opt('factbook.json'), inventory: process.argv.includes('--inventory') || page ? opt('inventory.json') : null, sanborn: page ? opt('sanborn.json') : null })
   : buildCatalog(osm, { heightAt: () => 0 }, null);
 if (full) {
   process.stdout.write(JSON.stringify(recs.map((r) => ({ id: r.id, partOf: r.partOf || '', name: r.name || '', num: r.num || '', campus: !!r.campus, built: r.built, gone: r.gone < 9999 ? r.gone : null,

@@ -1,0 +1,160 @@
+{
+ "out": "evidence/hill/rectified/1911-sanborn",
+ "bounds": [
+  -320,
+  -490,
+  70,
+  170
+ ],
+ "m_per_px": 0.25,
+ "year": 1911,
+ "source": "Sanborn Fire Insurance Map from Atlanta, Fulton County, Georgia, 1911, volume 1, sheets 58 and 48",
+ "url": "https://www.loc.gov/item/sanborn01378_006/",
+ "rights": "Public domain (Library of Congress, Geography and Map Division, Sanborn Maps Collection: \"in the public domain and free to use and reuse\")",
+ "credit": "Library of Congress, Geography and Map Division, Sanborn Maps Collection",
+ "image_urls": [
+  "https://tile.loc.gov/image-services/iiif/service:gmd:gmd392m:g3924m:g3924am:g3924am_g01378191101:01378_01_1911-0058/full/pct:50/0/default.jpg",
+  "https://tile.loc.gov/image-services/iiif/service:gmd:gmd392m:g3924m:g3924am:g3924am_g01378191101:01378_01_1911-0048/full/pct:50/0/default.jpg"
+ ],
+ "method": "tools/gen_sanborn.py's fit, reused (image px at half resolution -> frame): sheet 58 (Plum Street to Fowler Street, North Avenue to Third Street): affine on four street crossings of today (1.4 m); sheet 48 (south of North Avenue): affine on five crossings (2.1-4.4 m). Control px are in the half-resolution crop of each sheet (layer 0 = sheet 58, layer 1 = sheet 48).",
+ "notes": "Sheet 58 is the whole campus of 1911 and the houses west of Cherry Street to Plum Street (x about -218). Looked at here against today's outlines of the seven brick buildings of the sheet that still stand (Tech Tower, lettered ACADEMIC BLDG; A. French; Swann; Savant, lettered ELECTRICAL BLDG; Lyman Hall; Carnegie, lettered LIBRARY; Chapin, lettered HOSPITAL) and the front and west wing of the Coon Building: the drawn walls sit within about 1.5 m of today's outlines everywhere (by eye, no numbers). West of Plum Street (sheet 57, drawn turned to Hemphill Avenue) and north of about z -238 the atlas was not registered: transparent here.",
+ "layers": [
+  {
+   "image": "tools/.sanborn-cache/01378_01_1911-0058_150_80_6420_7700.jpg",
+   "method": "matrix",
+   "matrix": [
+    [
+     0.09981779532341292,
+     -0.00033292447871005826,
+     -212.04963471399753
+    ],
+    [
+     0.00072881870634648,
+     0.10071841598037524,
+     -237.8311089449555
+    ]
+   ],
+   "margin_px": 20,
+   "control_points": [
+    {
+     "px": [
+      1458.5,
+      930.0
+     ],
+     "world": [
+      -65.4,
+      -143.1
+     ],
+     "what": "Cherry Street Northwest at Bobby Dodd Way Northwest"
+    },
+    {
+     "px": [
+      3105.0,
+      930.0
+     ],
+     "world": [
+      96.2,
+      -141.9
+     ],
+     "what": "Fowler Street Northwest at Bobby Dodd Way Northwest"
+    },
+    {
+     "px": [
+      1458.5,
+      3783.5
+     ],
+     "world": [
+      -69.1,
+      144.3
+     ],
+     "what": "Cherry Street Northwest at North Avenue Northwest"
+    },
+    {
+     "px": [
+      3105.0,
+      3783.5
+     ],
+     "world": [
+      98.0,
+      145.5
+     ],
+     "what": "Fowler Street Northwest at North Avenue Northwest"
+    }
+   ]
+  },
+  {
+   "image": "tools/.sanborn-cache/01378_01_1911-0048_100_40_6450_7760.jpg",
+   "method": "matrix",
+   "matrix": [
+    [
+     0.09950499987409682,
+     0.0009668140529447676,
+     -221.22924990804353
+    ],
+    [
+     0.0010652294174736847,
+     0.10261556154018361,
+     140.58522510212873
+    ]
+   ],
+   "margin_px": 20,
+   "control_points": [
+    {
+     "px": [
+      957.5,
+      26.0
+     ],
+     "world": [
+      -126.7,
+      142.1
+     ],
+     "what": "Luckie Street Northwest at North Avenue Northwest"
+    },
+    {
+     "px": [
+      957.5,
+      2634.0
+     ],
+     "world": [
+      -121.9,
+      416.0
+     ],
+     "what": "Luckie Street Northwest at Merritts Avenue Northwest"
+    },
+    {
+     "px": [
+      2400.0,
+      2634.0
+     ],
+     "world": [
+      21.1,
+      416.3
+     ],
+     "what": "McAfee Street Northwest at Merritts Avenue Northwest"
+    },
+    {
+     "px": [
+      957.5,
+      3814.5
+     ],
+     "world": [
+      -123.0,
+      531.1
+     ],
+     "what": "Luckie Street Northwest at Pine Street Northwest"
+    },
+    {
+     "px": [
+      2400.0,
+      3814.5
+     ],
+     "world": [
+      20.3,
+      531.7
+     ],
+     "what": "McAfee Street Northwest at Pine Street Northwest"
+    }
+   ]
+  }
+ ]
+}

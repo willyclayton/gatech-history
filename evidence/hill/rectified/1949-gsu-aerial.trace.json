@@ -1,0 +1,628 @@
+[
+ {
+  "id": "lost-shop2",
+  "name": "The Shop (name from the model, not lettered)",
+  "ring": [
+   [
+    -55.0,
+    -57.0
+   ],
+   [
+    -31.0,
+    -57.0
+   ],
+   [
+    -31.0,
+    4.0
+   ],
+   [
+    -28.0,
+    4.0
+   ],
+   [
+    -28.0,
+    22.0
+   ],
+   [
+    -55.0,
+    22.0
+   ],
+   [
+    -55.0,
+    2.0
+   ],
+   [
+    -57.0,
+    2.0
+   ],
+   [
+    -57.0,
+    -32.0
+   ],
+   [
+    -44.0,
+    -32.0
+   ],
+   [
+    -44.0,
+    -46.0
+   ],
+   [
+    -55.0,
+    -46.0
+   ]
+  ],
+  "sheet": "1949-gsu-aerial",
+  "year": 1949,
+  "what": "roofs: a head across the north end (shadow 3 m north of it), a stem with a raised strip along its north half, a darker lean-to along the west side from z -32 to 2, a hipped block across the south end with a U-shaped monitor. The same plan as Sanborn 1911, the west annex longer. Low roofs: little lean.",
+  "confidence": "about 2 m"
+ },
+ {
+  "id": "hill-1949-east-of-shop",
+  "ring": [
+   [
+    -26.0,
+    -47.0
+   ],
+   [
+    -12.0,
+    -47.0
+   ],
+   [
+    -12.0,
+    -11.0
+   ],
+   [
+    -26.0,
+    -11.0
+   ]
+  ],
+  "sheet": "1949-gsu-aerial",
+  "year": 1949,
+  "what": "one long roof, ridge north-south, hipped at the south end; shadow 4 m to the north: one or two storeys. On and north of the ground of the 1911 blacksmith shop (-26...-15 x -37...-12), 3 m wider and 10 m longer. Not in the model. Not identified.",
+  "confidence": "about 2 m; the roof may lean up to 2 m east",
+  "name": null
+ },
+ {
+  "id": "map-t7",
+  "ring": [
+   [
+    9.0,
+    -113.0
+   ],
+   [
+    47.0,
+    -113.0
+   ],
+   [
+    47.0,
+    -98.0
+   ],
+   [
+    9.0,
+    -98.0
+   ]
+  ],
+  "sheet": "1949-gsu-aerial",
+  "year": 1949,
+  "what": "one long gabled roof, ridge east-west with two ventilators, shadow 4 m to the north; a lower grey part west of it (-3...9 x -112...-98) is yard or a shed. The model has \"map-t7 Building\" (11...41 x -131...-90, from 1954, to 1983), a blob of this roof and the 1927 building north of it. The same dark roof is on the county photograph of 2000 (8...45 x -113...-99) and gone in 2022. Not identified.",
+  "confidence": "about 1.5 m",
+  "name": null
+ },
+ {
+  "id": "hill-1949-oit-annex",
+  "ring": [
+   [
+    37.0,
+    -134.0
+   ],
+   [
+    44.0,
+    -134.0
+   ],
+   [
+    44.0,
+    -122.0
+   ],
+   [
+    37.0,
+    -122.0
+   ]
+  ],
+  "sheet": "1949-gsu-aerial",
+  "year": 1949,
+  "what": "a lower dark roof against the east end of the 1927 building (w42706681); also on the photograph of 2000 (37...45 x -133...-122). Not in the model.",
+  "confidence": "about 1.5 m",
+  "name": null
+ },
+ {
+  "id": "hill-1949-west-of-coon",
+  "ring": [
+   [
+    -153.0,
+    -57.0
+   ],
+   [
+    -131.0,
+    -57.0
+   ],
+   [
+    -131.0,
+    -25.0
+   ],
+   [
+    -128.0,
+    -25.0
+   ],
+   [
+    -128.0,
+    -9.0
+   ],
+   [
+    -153.0,
+    -9.0
+   ]
+  ],
+  "sheet": "1949-gsu-aerial",
+  "year": 1949,
+  "what": "a large dark roof 22 x 34 m with a light line down its middle (two parallel gables or a monitor), and a lower flat-roofed part across its south end (grey west, white east). Shadow 5 m north. Not in the model: it shows two Sanborn houses there instead (sb47, sb46). Blank on the USGS map of 1954. Not identified.",
+  "confidence": "about 2 m",
+  "name": null
+ },
+ {
+  "id": "hill-1949-west-of-civil",
+  "ring": [
+   [
+    -30.5,
+    -200.0
+   ],
+   [
+    -13.5,
+    -200.0
+   ],
+   [
+    -13.5,
+    -167.0
+   ],
+   [
+    -30.5,
+    -167.0
+   ]
+  ],
+  "sheet": "1949-gsu-aerial",
+  "year": 1949,
+  "what": "one gabled roof 17 x 33 m, ridge north-south with four ventilators, shadow 5 m north: two storeys or a high hall. West of the Old Civil Engineering Building, across a lane. Not in the model (it has only two sheds of 1911 there, sb108 and sb109). A black block about -22...-8 x -197...-165 on the USGS map of 1954. Not identified.",
+  "confidence": "about 1.5 m",
+  "name": null
+ },
+ {
+  "id": "hill-1949-east-of-hinman",
+  "ring": [
+   [
+    6.0,
+    -224.0
+   ],
+   [
+    17.0,
+    -224.0
+   ],
+   [
+    17.0,
+    -206.0
+   ],
+   [
+    6.0,
+    -206.0
+   ]
+  ],
+  "sheet": "1949-gsu-aerial",
+  "year": 1949,
+  "what": "a white flat roof, with a dark lower part west of it (-3...6 x -224...-212, a white round thing 3 m across on it: a tank?). Not in the model. Not identified.",
+  "confidence": "about 2 m",
+  "name": null
+ },
+ {
+  "id": "hill-1949-on-rich-ground",
+  "ring": [
+   [
+    -5.0,
+    -314.0
+   ],
+   [
+    15.0,
+    -320.0
+   ],
+   [
+    22.0,
+    -295.0
+   ],
+   [
+    0.0,
+    -289.0
+   ]
+  ],
+  "sheet": "1949-gsu-aerial",
+  "year": 1949,
+  "what": "a dark roof 21 x 26 m turned about 15 degrees (parallel to the fraternity house east of it), ridges along its length, four ventilators, shadow 4 m north. On the ground of the Rich Computer Center (1955 in the model). A black square about -8...10 x -308...-285 on the USGS maps of 1954 to 1983. Not in the model. Not identified.",
+  "confidence": "about 2 m",
+  "name": null
+ },
+ {
+  "id": "lost-hightower",
+  "name": "Hightower Textile Building (name from the model)",
+  "ring": [
+   [
+    -273.0,
+    -278.0
+   ],
+   [
+    -235.0,
+    -278.0
+   ],
+   [
+    -235.0,
+    -229.0
+   ],
+   [
+    -231.0,
+    -229.0
+   ],
+   [
+    -231.0,
+    -205.0
+   ],
+   [
+    -279.0,
+    -205.0
+   ],
+   [
+    -279.0,
+    -229.0
+   ],
+   [
+    -273.0,
+    -229.0
+   ]
+  ],
+  "sheet": "1949-gsu-aerial",
+  "year": 1949,
+  "what": "roofed in March 1949: a north block (shadow 8 m north of it: three storeys or so) and across its south end a block 4-6 m wider and a little higher (its shadow lies on the north block's roof), stair towers at the two inner corners. South of z -205 is bare ground and a site hut. The county photograph of 2000 shows the same two blocks (-272...-234 x -278...-228 and -280...-228 x -228...-205). The model's ring (-269...-221 x -269...-169) is the 1954 map's blob: 9 m short at the north, 36 m too long at the south.",
+  "confidence": "about 3 m on the 1949 sheet (the west third is extrapolated); the 2000 photograph agrees within 2 m"
+ },
+ {
+  "id": "r4578450",
+  "name": "Hinman Research Building (name from the model): the laboratory",
+  "ring": [
+   [
+    -50.0,
+    -250.0
+   ],
+   [
+    -13.0,
+    -250.0
+   ],
+   [
+    -13.0,
+    -207.0
+   ],
+   [
+    -50.0,
+    -207.0
+   ]
+  ],
+  "sheet": "1949-gsu-aerial",
+  "year": 1949,
+  "what": "the high bay (-45...-13 x -235...-208, three ventilators), a lower strip along its west side and a taller block at the north-west corner; the strip -37...-13 x -250...-235 is in the high bay's shadow and could not be read.",
+  "confidence": "about 1.5 m, the north edge east of x -37 not seen"
+ },
+ {
+  "id": "r4578450",
+  "name": "Hinman Research Building: the separate north building",
+  "ring": [
+   [
+    -17.0,
+    -273.0
+   ],
+   [
+    9.0,
+    -273.0
+   ],
+   [
+    9.0,
+    -262.0
+   ],
+   [
+    -17.0,
+    -262.0
+   ]
+  ],
+  "sheet": "1949-gsu-aerial",
+  "year": 1949,
+  "what": "a flat roof, shadow 5 m north. In 1949 it is NOT joined to the laboratory: between them (-13...9 x -262...-235) is a paved yard with small sheds and vehicles, where the model's outline (today's) has building.",
+  "confidence": "about 1.5 m"
+ },
+ {
+  "id": "w42706130",
+  "name": "(the model's Caddell Building outline)",
+  "ring": [
+   [
+    -197.0,
+    -470.0
+   ],
+   [
+    -186.0,
+    -470.0
+   ],
+   [
+    -186.0,
+    -440.0
+   ],
+   [
+    -188.0,
+    -440.0
+   ],
+   [
+    -188.0,
+    -432.0
+   ],
+   [
+    -197.0,
+    -432.0
+   ]
+  ],
+  "sheet": "1949-gsu-aerial",
+  "year": 1949,
+  "what": "a long dark gabled roof, ridge north-south, with a lower part at the south end, on today's Caddell outline (-200...-185 x -471...-432). The model dates Caddell 1955 (Fact Books): a building of this footprint stood on 1 March 1949.",
+  "confidence": "about 3 m (extrapolated part of the sheet)"
+ },
+ {
+  "id": "hill-1949-hemphill-third",
+  "ring": [
+   [
+    -216.0,
+    -87.0
+   ],
+   [
+    -199.0,
+    -87.0
+   ],
+   [
+    -199.0,
+    -71.0
+   ],
+   [
+    -197.0,
+    -70.0
+   ],
+   [
+    -197.0,
+    -53.0
+   ],
+   [
+    -212.0,
+    -53.0
+   ],
+   [
+    -212.0,
+    -71.0
+   ],
+   [
+    -216.0,
+    -71.0
+   ]
+  ],
+  "sheet": "1949-gsu-aerial",
+  "year": 1949,
+  "what": "a dark gabled roof (ridge east-west) with a lighter wing running south along Hemphill Avenue, turned a little to the avenue. Not in the model. Not identified.",
+  "confidence": "poor: about 3 m, the wing's shape is a guess at a rectangle",
+  "name": null
+ },
+ {
+  "id": "w42830020",
+  "name": "(on today's outline of the Delta Tau Delta house)",
+  "ring": [
+   [
+    -15.0,
+    -372.0
+   ],
+   [
+    4.0,
+    -378.0
+   ],
+   [
+    10.0,
+    -364.0
+   ],
+   [
+    -9.0,
+    -358.0
+   ]
+  ],
+  "sheet": "1949-gsu-aerial",
+  "year": 1949,
+  "what": "dark hipped roofs of a large house, turned like today's outline and on its southern two thirds; the outline's north-west part is a white flat rectangle (-15...3 x -392...-380: a low roof or a terrace). The model shows this house from 1972 only (undated).",
+  "confidence": "about 2.5 m"
+ },
+ {
+  "id": "w42830080",
+  "name": "(on today's outline of the Sigma Alpha Epsilon house)",
+  "ring": [
+   [
+    12.0,
+    -388.0
+   ],
+   [
+    30.0,
+    -393.0
+   ],
+   [
+    33.0,
+    -381.0
+   ],
+   [
+    15.0,
+    -376.0
+   ]
+  ],
+  "sheet": "1949-gsu-aerial",
+  "year": 1949,
+  "what": "a dark roof on today's outline, same turn. The model shows this house from 1972 only (undated).",
+  "confidence": "about 2.5 m"
+ },
+ {
+  "id": "w42706611",
+  "name": "(on today's outline of the Alpha Tau Omega house)",
+  "ring": [
+   [
+    49.0,
+    -404.0
+   ],
+   [
+    69.0,
+    -410.0
+   ],
+   [
+    70.0,
+    -398.0
+   ],
+   [
+    51.0,
+    -392.0
+   ]
+  ],
+  "sheet": "1949-gsu-aerial",
+  "year": 1949,
+  "what": "a dark roof on today's outline, cut by the sheet's east edge. The model shows this house from 1972 only (undated).",
+  "confidence": "about 3 m"
+ },
+ {
+  "id": "hill-1949-fourth-st-white-roof",
+  "ring": [
+   [
+    4.0,
+    -407.0
+   ],
+   [
+    21.0,
+    -412.0
+   ],
+   [
+    24.0,
+    -398.0
+   ],
+   [
+    7.0,
+    -393.0
+   ]
+  ],
+  "sheet": "1949-gsu-aerial",
+  "year": 1949,
+  "what": "a white flat roof with a lower grey part along its south side (ventilators), north of the Sigma Alpha Epsilon outline. Not in the model. Not identified.",
+  "confidence": "about 2.5 m",
+  "name": null
+ },
+ {
+  "id": "hill-1949-cherry-w-1",
+  "ring": [
+   [
+    -103.0,
+    -157.0
+   ],
+   [
+    -83.0,
+    -157.0
+   ],
+   [
+    -83.0,
+    -143.0
+   ],
+   [
+    -103.0,
+    -143.0
+   ]
+  ],
+  "sheet": "1949-gsu-aerial",
+  "year": 1949,
+  "what": "house, hipped roof, west side of Cherry Street. Not in the model in 1949 (its Sanborn house here, sb96, is gone earlier).",
+  "confidence": "about 2 m",
+  "name": null
+ },
+ {
+  "id": "hill-1949-cherry-w-2",
+  "ring": [
+   [
+    -103.0,
+    -170.0
+   ],
+   [
+    -83.0,
+    -170.0
+   ],
+   [
+    -83.0,
+    -158.0
+   ],
+   [
+    -103.0,
+    -158.0
+   ]
+  ],
+  "sheet": "1949-gsu-aerial",
+  "year": 1949,
+  "what": "house, hipped roof (it may be one building with the roof south of it). Not in the model.",
+  "confidence": "about 2 m",
+  "name": null
+ },
+ {
+  "id": "hill-1949-cherry-w-3",
+  "ring": [
+   [
+    -100.0,
+    -217.0
+   ],
+   [
+    -82.0,
+    -217.0
+   ],
+   [
+    -82.0,
+    -203.0
+   ],
+   [
+    -100.0,
+    -203.0
+   ]
+  ],
+  "sheet": "1949-gsu-aerial",
+  "year": 1949,
+  "what": "house, dark roof. Not in the model (the 1911 sheet has an empty lot).",
+  "confidence": "about 2.5 m, under trees",
+  "name": null
+ },
+ {
+  "id": "hill-1949-cherry-w-4",
+  "ring": [
+   [
+    -100.0,
+    -246.0
+   ],
+   [
+    -80.0,
+    -246.0
+   ],
+   [
+    -80.0,
+    -228.0
+   ],
+   [
+    -100.0,
+    -228.0
+   ]
+  ],
+  "sheet": "1949-gsu-aerial",
+  "year": 1949,
+  "what": "house, hipped roof with a front gable. Not in the model (north of the 1911 sheet).",
+  "confidence": "about 2 m",
+  "name": null
+ }
+]

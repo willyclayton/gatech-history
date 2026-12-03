@@ -1,0 +1,181 @@
+[
+ {
+  "id": "s11-williams-street",
+  "name": "Williams Street",
+  "ring": [
+   [
+    375.3,
+    -240
+   ],
+   [
+    389,
+    -240
+   ],
+   [
+    389,
+    137.5
+   ],
+   [
+    375.3,
+    137.5
+   ]
+  ],
+  "sheet": "1911-sanborn",
+  "year": 1911,
+  "what": "\"WILLIAMS\" (lettered at x 383..387, z -62..-35): the street along the sheet's east edge; its west line is drawn at x 375..375.6 from z -240 to North Avenue, the paper ends at x 389 (the east line is on the next sheet). Against the photograph of 1949 its west line is 3 m west at z -95, right at z 25, 1 m east at z 95.",
+  "confidence": "good on the west line (+-3 m in the frame)"
+ },
+ {
+  "id": "s11-third-street",
+  "name": "West Third Street",
+  "ring": [
+   [
+    102.5,
+    -151.5
+   ],
+   [
+    375.3,
+    -151.5
+   ],
+   [
+    375.3,
+    -136.5
+   ],
+   [
+    102.5,
+    -136.5
+   ]
+  ],
+  "sheet": "1911-sanborn",
+  "year": 1911,
+  "what": "\"W. 3RD ST.\" east of Fowler Street: two lines 15 m apart (z -150/-135.5 at x 105; -151.5/-136.5 at x 300..375). The photograph of 1949 has the street at z -146..-131 (walks' outer edges) east of Techwood Drive: the sheet is 5.5 m north of it there, 2.7 m at Fowler Street.",
+  "confidence": "lines read +-0.5 m on the sheet; the sheet itself up to 5.5 m north here"
+ },
+ {
+  "id": "s11-kimball-street",
+  "name": "West Kimball Street",
+  "ring": [
+   [
+    253,
+    11
+   ],
+   [
+    375.3,
+    11
+   ],
+   [
+    375.3,
+    27.5
+   ],
+   [
+    253,
+    27.5
+   ]
+  ],
+  "sheet": "1911-sanborn",
+  "year": 1911,
+  "what": "\"W. KIMBALL\" (lettered at x 300..326): the street from the athletic field's east fence (x 253) to Williams Street, between lines at z 11 and 27.5. In the model (sanborn.json, x 264..338, until 1928).",
+  "confidence": "good"
+ },
+ {
+  "id": "s11-fowler-street-north",
+  "name": "Fowler Street",
+  "ring": [
+   [
+    92.5,
+    -235
+   ],
+   [
+    102.5,
+    -235
+   ],
+   [
+    102.5,
+    -151.5
+   ],
+   [
+    92.5,
+    -151.5
+   ]
+  ],
+  "sheet": "1911-sanborn",
+  "year": 1911,
+  "what": "Fowler Street north of Third Street, drawn straight north 45 ft wide to the sheet's edge (the sheet letters it \"NOT OPENED\" north of about z -100 on the athletic field side). Today's Fowler Street leaves Third Street to the north-north-west (97, -141 to 62, -280), as it already does on the photograph of 1949.",
+  "confidence": "good for what the sheet draws"
+ },
+ {
+  "id": "s11-block-east-of-field",
+  "ring": [
+   [
+    253,
+    -136.5
+   ],
+   [
+    375.3,
+    -136.5
+   ],
+   [
+    375.3,
+    11
+   ],
+   [
+    253,
+    11
+   ]
+  ],
+  "sheet": "1911-sanborn",
+  "year": 1911,
+  "what": "the block between the athletic field and Williams Street, Third to Kimball: no street divides it from the field (no Techwood Drive) and it is blank but for one small frame outbuilding (sb142, 363..366 x -86..-81)",
+  "confidence": "good"
+ },
+ {
+  "id": "s11-blocks-north-of-third",
+  "ring": [
+   [
+    -18,
+    -235
+   ],
+   [
+    375.3,
+    -235
+   ],
+   [
+    375.3,
+    -151.5
+   ],
+   [
+    -18,
+    -151.5
+   ]
+  ],
+  "sheet": "1911-sanborn",
+  "year": 1911,
+  "what": "north of Third Street from x -18 to Williams Street: blank, lettered \"VACANT BEYOND\" along z -235 (x 165..280). No Techwood Drive, no Brittain Drive, no Fourth Street.",
+  "confidence": "good"
+ },
+ {
+  "id": "sb746",
+  "ring": [
+   [
+    388.4,
+    163.5
+   ],
+   [
+    397.6,
+    163.5
+   ],
+   [
+    397.6,
+    170
+   ],
+   [
+    388.4,
+    170
+   ]
+  ],
+  "sheet": "1911-sanborn",
+  "year": 1911,
+  "what": "NOT A BUILDING: the model's outline sb746 is traced from the hydrant, fire-alarm and pipe symbols at the corner of Williams Street and North Avenue on sheet 49 (black and red dots at x 387 and 395, z 164; \"12 W. PIPE\").",
+  "confidence": "good"
+ }
+]

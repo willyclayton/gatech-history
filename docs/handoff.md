@@ -156,6 +156,23 @@ F. **The accuracy plan** (3 December 2026; `docs/accuracy-plan.md`, guidebook 4.
    copyright notice), `observations-archives.md`.
    Also open: `tests/streets_test.js` fails on the phone layout ("few names in 2026": one name
    shown, two wanted); it failed the same way before this work (checked on the commit before it).
+   **Second and third precincts, first pass** (3 December, later; guidebook 4.14.2): the Hill
+   (`evidence/hill/rectified`: Sanborn 1899 and 1911, the 1949 photograph, USGS 1954–83, the
+   county's 2000 and 2022) and the blocks east and north of the stadium
+   (`evidence/east-dorms/rectified`, on the pilot's sheets). Each `differences.md` ends with
+   "Acted on" and "Still open": the model lost 22 phantom houses, got the Shop and Hightower on
+   their own outlines and 22 roofs of the 1949 photograph. Most useful next there: the streets
+   north of Third Street (drawn in 1911, when the sheet says "vacant beyond"; nothing registered
+   between 1911 and 1949 dates them: look for a map of the 1920s–30s), the car parks and drives
+   of 1949, the Coon Building's parts by year, Hinman as two buildings, the houses of 1949 read
+   with low confidence, Sanborn sheet 57 (not registered), and `yearbook_lb_test.js` (looks for
+   `.yk-item`, a class the rebuilt Yearbook no longer has).
+   **Facades** (plan section 7, guidebook 4.15): the mechanism is in (`fac` on a history entry:
+   bay width, window share, sill and head, arched heads, a different top storey). No records
+   yet: the next step is to count bays and read window shapes on the photographs
+   (`gatech/img/hist/`, `photos.json`) for the historic core first (Tech Tower, Carnegie, Lyman
+   Hall, French, Swann, Savant, Knowles, the Shop, Brittain, the dormitories of the 1920s), one
+   agent per group of buildings, each value with the photograph it was counted on.
 
 ## How to pick up
 

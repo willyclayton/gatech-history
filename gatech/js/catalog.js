@@ -8,7 +8,7 @@
 // topo (data/topo.json, from tools/gen_topo.py) is what the USGS topographic
 // maps of 1954–1983 show: which of today's buildings each edition draws
 // (`seen`) and the outlines of buildings since demolished (`lost`).
-import { BY_NUM, BY_NAME, LOST, LOST72, TRACED, TECHWOOD } from './data/history.js';
+import { BY_NUM, BY_NAME, LOST, LOST72, TRACED, TECHWOOD, SB_GONE, SB_NAMED } from './data/history.js';
 import { PLAN, PLAN_SRC } from './data/gtplan.js';
 import { TOWERS } from './data/towers.js';
 import { TECHWOOD_PLAN, TECHWOOD_GRID } from './data/techwood.js';
@@ -87,6 +87,10 @@ const STOREY = { oldbrick: 4.3, brick: 3.8, buff: 3.8, concrete: 4.0, modern: 4.
 // by stadium.js; of sb137 only the dressing rooms were a building.
 const SB_NOT_BUILDINGS = {
   sb136: null, sb141: null,
+  // inside the Shop's own walls (a frame strip in the foundry, the edge of its core oven)
+  sb55: null, sb8: null,
+  // the hydrant, fire-alarm and pipe symbols at Williams Street and North Avenue
+  sb746: null,
   sb137: { ring: [[106.5, 70.5], [110.5, 70.5], [110.5, 72], [119, 72], [119, 92], [111, 92], [111, 80.5], [106.5, 80.5]] },
 };
 
@@ -236,7 +240,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       // measured by lidar, unless the history table gives this building's height or shape itself
       lid: LID[b.id] && !H?.h && !H?.roof ? LID[b.id] : null,
       roofC: ROOFC[b.id] && !H?.crown ? hex(ROOFC[b.id]) : null,
-      pyr: H?.pyr || null, wallC: H?.wall ? hex(H.wall) : null, glassC: H?.glass ? hex(H.glass) : null, domeC: H?.domeC ? hex(H.domeC) : null, about: H?.about || '',
+      pyr: H?.pyr || null, wallC: H?.wall ? hex(H.wall) : null, glassC: H?.glass ? hex(H.glass) : null, domeC: H?.domeC ? hex(H.domeC) : null, about: H?.about || '', fac: H?.fac || null,
     });
     return out[out.length - 1];
   };
@@ -331,7 +335,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     const rec = {
       id: 'lost-' + L.id, name: L.nm, fullName: L.nm, num: '', campus: true, built: L.y, gone: L.g, goneText: L.gt || '', approx: false, yt: L.yt || '', polys: [[ring]], minH: 0,
       h: L.h ?? lv * storey + 1.2, levels: lv, storey, look, roof: M && !L.ring && M.ring.length > 4 ? 'flat' : L.roof || 'flat', note: L.note + (M && !L.ring ? ' (Its outline is from the USGS topographic maps.)' : ''), arch: '', from: 'lost', lost: true,
-      cx: L.at[0], cz: L.at[1], area: Math.abs(ringArea(ring)), base: 0, spire: !!L.spire, reactor: !!L.reactor, dome: !!L.dome,
+      cx: L.at[0], cz: L.at[1], area: Math.abs(ringArea(ring)), base: 0, spire: !!L.spire, reactor: !!L.reactor, dome: !!L.dome, fac: L.fac || null,
     };
     out.push(rec);
     // wings a later map adds to it: parts of the same building, each from the year of the map
@@ -364,10 +368,10 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     const look = T.look || 'brick', storey = STOREY[look] || 3.8, lv = T.lv ?? 2;
     // (`built`: a year a source gives for it; then only its outline is from the picture)
     const rec = {
-      id: 'seen-' + T.id, name: T.nm || 'Building', fullName: T.full || T.nm || '', num: T.num || '', campus: true, built: T.built ?? T.y, gone: gone ?? FOREVER, approx: false, undated: !T.built,
+      id: 'seen-' + T.id, name: T.nm || (T.house ? 'House' : 'Building'), fullName: T.full || T.nm || '', num: T.num || '', campus: !T.house && !/^h49-/.test(T.id), built: T.built ?? T.y, gone: gone ?? FOREVER, approx: false, undated: !T.built,
       seenBy: T.built ? null : T.y, seenHow: T.built ? '' : 'record', goneText, yt: '', src: T.src, polys: [[ring]], minH: 0,
       h: T.h ?? lv * storey + 1.2, levels: lv, storey, look, roof: T.roof || 'flat', note: T.note, arch: '', from: 'traced', lost: gone != null, maplost: !T.nm,
-      cx, cz, area: Math.abs(ringArea(ring)), base: 0,
+      cx, cz, area: Math.abs(ringArea(ring)), base: 0, fac: T.fac || null,
     };
     out.push(rec);
     (T.parts || []).forEach((p, k) => {
@@ -441,7 +445,11 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     for (const L0 of SB.lost || []) {
       // shapes the sheet letters as something other than a building, or as part of one
       if (SB_NOT_BUILDINGS[L0.id] === null) continue;
-      const L = SB_NOT_BUILDINGS[L0.id] ? { ...L0, ...SB_NOT_BUILDINGS[L0.id] } : L0;
+      let L = SB_NOT_BUILDINGS[L0.id] ? { ...L0, ...SB_NOT_BUILDINGS[L0.id] } : L0;
+      // gone on a registered photograph before anything recorded took its ground
+      const G = SB_GONE[L.id], NM = SB_NAMED[L.id];
+      const off = G && (!L.gone || G[0] < L.gone);
+      if (off) L = { ...L, gone: G[0], goneWhy: `not on the aerial photograph of ${G[0]}: ${G[1]}` };
       const ring = L.ring.map(([x, z]) => [x, z]);
       if (ringArea(ring) < 0) ring.reverse();      // wound as OpenStreetMap's outlines (the eaves go outward)
       const [cx, cz] = centroid(ring);
@@ -467,9 +475,11 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
         + (L.tint?.length && !L.usgs?.length ? ` The USGS map of 1954 still shows its blocks built up (it does not draw single houses there).` : '')
         + ` Its name, use and the years it was built and pulled down are not recorded here: it appears from ${first}`
         + (!L.gone ? `, and is shown until ${lastSeen}, the last evidence that it stood; it may have gone sooner.`
-          : named ? `, until ${successor} rose on its ground; it may have gone sooner.` : '.');
+          : named ? `, until ${successor} rose on its ground; it may have gone sooner.` : '.')
+        + (off ? ` The aerial photograph of 1 March ${G[0]} shows ${G[1]} in its place; when it went is not recorded.` : '')
+        + (NM?.what ? ' ' + NM.what : '');
       out.push({
-        id: L.id, name: campus ? 'Georgia Tech building' : house ? 'House' : 'Building', fullName: '', num: '', campus, built: first, gone, approx: false, undated: true,
+        id: L.id, name: NM?.nm || (campus ? 'Georgia Tech building' : house ? 'House' : 'Building'), fullName: '', num: '', campus: NM?.campus ?? campus, built: first, gone, approx: false, undated: true,
         seenBy: first, seenHow: 'sanborn', mapBy: null, mapAfter: 0, goneText, yt: '', src: `Sanborn fire-insurance ${eds} (Library of Congress)`,
         polys: [[ring]], minH: 0, h: lv * (house ? 3.1 : 3.8) + (house ? 0.4 : 1.2), levels: lv, storey: house ? 3.1 : 3.8,
         look: house ? 'house' : 'oldbrick', roof: house || (L.mat === 'frame' && area < 400) ? ((cx * 7 + cz * 13) % 2 > 1 ? 'gable' : 'hip') : 'flat',

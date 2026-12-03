@@ -332,6 +332,16 @@ function addRecord(B, r, idx, look) {
   }
 }
 
+// A facade record (history.js `fac`, guidebook 4.15) as one texel:
+// [bay width m, window width (share of the bay), sill*1000 + head (shares of the storey),
+//  head shape + 4 * the top storey's head shape + 16 * (style + 1)]. The style is there so the
+// rooftop plant keeps its own.
+export const HEADS = { flat: 0, round: 1, segmental: 2, pointed: 3 };
+function facTexel(f, style) {
+  const s0 = Math.round(Math.min(0.9, Math.max(0, f.sill ?? 0.2)) * 1000), s1 = Math.min(0.999, Math.max(0.05, f.head ?? 0.8));
+  return [f.bay, Math.min(1, Math.max(0.05, f.ww ?? 0.4)), s0 + s1, (HEADS[f.top] || 0) + 4 * (HEADS[f.topUp ?? f.top] || 0) + 16 * (style + 1)];
+}
+
 export function buildBuildings(records, terrain = null) {
   const B = new Buf(terrain ? (x, z) => terrain.heightAt(x, z) : null);
   const ranges = [];
@@ -345,6 +355,7 @@ export function buildBuildings(records, terrain = null) {
   // per building: [built, gone, base, whole height] [style, seed, storey, highlight index] [roof colour] [wall colour]
   const W = 1024, rows = Math.ceil((records.length * 4) / W);
   const data = new Float32Array(W * rows * 4);
+  const facRows = Math.ceil(records.length / W), fac = new Float32Array(W * facRows * 4);
   records.forEach((r, i) => {
     const hi = r.partOf ? idxOf.get(r.partOf) ?? i : i;
     // a building's parts share its colouring (seed) and its highlight when selected
@@ -360,6 +371,9 @@ export function buildBuildings(records, terrain = null) {
     data.set(rc ? [rc[0], rc[1], rc[2], 1 + gtF] : [0, 0, 0, gtF], o + 8);
     // the facade's material where a source describes it (w = 1), or the tint of its glass (w = 2)
     if (r.wallC) data.set([...r.wallC, 1], o + 12); else if (r.glassC) data.set([...r.glassC, 2], o + 12);
+    // the facade as counted on a photograph (bay width, window width, sill and head, the head's
+    // shape): one texel, read through the host's index, so a building's parts share it
+    if (r.fac && !r.partOf) fac.set(facTexel(r.fac, look[0]), i * 4);
     if (r.hidden) return;
     const s = B.count;
     addRecord(B, r, i, look);
@@ -383,6 +397,9 @@ export function buildBuildings(records, terrain = null) {
   const tex = new THREE.DataTexture(data, W, rows, THREE.RGBAFormat, THREE.FloatType);
   tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.needsUpdate = true;
   REC.tRec.value = tex;
+  const facTex = new THREE.DataTexture(fac, W, facRows, THREE.RGBAFormat, THREE.FloatType);
+  facTex.magFilter = facTex.minFilter = THREE.NearestFilter; facTex.needsUpdate = true;
+  REC.tFac.value = facTex;
   const mat = buildingMaterial();
   const mesh = new THREE.Mesh(g, mat);
   mesh.castShadow = true; mesh.receiveShadow = true;
@@ -409,7 +426,7 @@ export { REC };
 export const BUILD = { uYear: { value: 2026 }, uSel: { value: -1 }, uDim: { value: 0 }, uNight: { value: 0 }, uGT: { value: 0 }, uWeather: { value: 1 } };   // (uWeather: how much the years show on the walls and roofs, 0–1)
 
 // the per-building texture, and reading it in a vertex shader
-const REC = { tRec: { value: null }, uGrowT: { value: 0.85 } };   // (uGrowT: how long a building takes to go up, in years)
+const REC = { tRec: { value: null }, tFac: { value: null }, uGrowT: { value: 0.85 } };   // (uGrowT: how long a building takes to go up, in years)
 const REC_GLSL = /* glsl */`
   attribute float aRec; attribute vec2 aMisc;
   uniform highp sampler2D tRec; uniform float uGrowT;
@@ -449,6 +466,16 @@ function depthMaterial() {
 const FRAG = /* glsl */`
   vec3 S2L(vec3 c) { return pow(c, vec3(2.2)); }
   float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  // the head of a window opening w wide and h high (metres from its centre line and its sill):
+  // 1 round, 2 segmental, 3 pointed; d widens (+) or narrows (-) the opening, a is a pixel
+  float headIn(float head, float lx, float ly, float w, float h, float d, float a) {
+    float hw = w * 0.5;
+    if (head < 0.5) return 1.0 - smoothstep(h + d - a, h + d + a, ly);
+    if (head < 1.5) { float yc = h - hw; return ly < yc ? 1.0 : 1.0 - smoothstep(hw + d - a, hw + d + a, length(vec2(lx, ly - yc))); }
+    if (head < 2.5) { float rise = w * 0.14, R = (hw * hw + rise * rise) / (2.0 * rise), yc = h - R; return ly < h - rise ? 1.0 : 1.0 - smoothstep(R + d - a, R + d + a, length(vec2(lx, ly - yc))); }
+    float yc = max(0.0, h - 0.866 * w);
+    return ly < yc ? 1.0 : 1.0 - smoothstep(w + d - a, w + d + a, max(length(vec2(lx - hw, ly - yc)), length(vec2(lx + hw, ly - yc))));
+  }
 `;
 
 // Facade parameters by style (index into LOOKS):
@@ -508,7 +535,7 @@ function buildingMaterial() {
         vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform sampler2D tBrick, tBrickN, tConc, uNoise; uniform float uSel, uYear, uDim, uNight, uGT, uWeather;
+        uniform sampler2D tBrick, tBrickN, tConc, uNoise; uniform highp sampler2D tFac; uniform float uSel, uYear, uDim, uNight, uGT, uWeather;
         varying vec4 vWall; varying vec4 vLook; varying float vK; varying float vNew; varying float vH; varying vec3 vWPos; varying float vGround; varying vec4 vTint; varying vec4 vWallC; varying float vLevel; varying float vAge;
         float gGlass = 0.0; float gRough = 0.86; vec3 gEmis = vec3(0.0);
         float gBump = 0.0; vec2 gBUV = vec2(0.0);
@@ -519,7 +546,16 @@ function buildingMaterial() {
         {
           int st = int(vLook.x + 0.5);
           styleOf(st);
+          // the facade counted on a photograph, where there is one (not for the rooftop plant)
+          float head = 0.0;
           float seed = vLook.y, storey = vLook.z;
+          { int fi = int(vLook.w + 0.5); vec4 F = texelFetch(tFac, ivec2(fi % 1024, fi / 1024), 0);
+            if (F.x > 0.0 && abs(floor(F.w / 16.0) - 1.0 - vLook.x) < 0.5) {
+              bay = F.x; ww = F.y; s0 = floor(F.z) / 1000.0; s1 = fract(F.z);
+              // (the top storey: the highest one whose whole window fits under the coping)
+              float topFl = floor((vH - 0.9) / storey - s1 + 0.001);
+              head = floor(vWall.y / storey) > topFl - 0.5 ? floor(mod(F.w, 16.0) / 4.0) : mod(F.w, 4.0);
+            } }
           float kind = vWall.w;
           float x = vWall.x, y = vWall.y, len = vWall.z;
           float H = vH;
@@ -558,9 +594,10 @@ function buildingMaterial() {
             // antialiased edges: everything is measured in metres and smoothed over a pixel
             float ax = max(fwidth(lx), 1e-4), ay = max(fwidth(ly), 1e-4);
             float inX = 1.0 - smoothstep(winW * 0.5 - ax, winW * 0.5 + ax, abs(lx));
-            float inY = smoothstep(-ay, ay, ly) * (1.0 - smoothstep(winH - ay, winH + ay, ly));
+            float aa = max(ax, ay);
+            float inY = smoothstep(-ay, ay, ly) * headIn(head, lx, ly, winW, winH, 0.0, head < 0.5 ? ay : aa);
             float inside = inX * inY * ok;
-            float inner = (1.0 - smoothstep(winW * 0.5 - fw - ax, winW * 0.5 - fw + ax, abs(lx))) * smoothstep(fw - ay, fw + ay, ly) * (1.0 - smoothstep(winH - fw - ay, winH - fw + ay, ly));
+            float inner = (1.0 - smoothstep(winW * 0.5 - fw - ax, winW * 0.5 - fw + ax, abs(lx))) * smoothstep(fw - ay, fw + ay, ly) * headIn(head, lx, ly, winW, winH, -fw, head < 0.5 ? ay : aa);
             float fr = inside * (1.0 - inner) * step(0.001, fw);
             float bar = 0.0;
             if (sash > 0.5) bar = 1.0 - smoothstep(0.035 - ay, 0.035 + ay, abs(ly - winH * 0.52));
@@ -660,6 +697,8 @@ function buildingMaterial() {
             if (st == 8) wc *= 1.0 - 0.12 * step(0.8, fract(x / 0.9)) * (1.0 - fade);                                        // ribbed metal
             float sill = stoneSill * ok * step(abs(lx), winW * 0.5 + 0.1) * step(-0.14, ly) * step(ly, 0.0);
             float lintel = stoneSill * ok * step(abs(lx), winW * 0.5 + 0.14) * step(winH, ly) * step(ly, winH + 0.24);
+            // an arched head has its arch (a ring of brick or stone over the opening) instead
+            if (head > 0.5) lintel = stoneSill * ok * step(abs(lx), winW * 0.5 + 0.24) * step(winH - (head < 1.5 ? 0.5 : head < 2.5 ? 0.14 : 0.866) * winW, ly) * headIn(head, lx, ly, winW, winH, 0.24, aa) * (1.0 - inX * inY);
             float qn = quoin * (step(x, 0.5) + step(len - 0.5, x)) * step(0.55, fract(y / 0.62)) * step(0.6, y) * 0.55;
             float plinth = step(gy, 0.7);
             float coping = step(H - 0.35, y);
@@ -825,7 +864,7 @@ function buildingMaterial() {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += gEmis;`);
   };
-  m.customProgramCacheKey = () => 'gt-buildings-9';
+  m.customProgramCacheKey = () => 'gt-buildings-10';
   return m;
 }
 

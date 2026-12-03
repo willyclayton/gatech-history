@@ -1,0 +1,122 @@
+[
+ {
+  "id": "lost-hightower",
+  "name": "Hightower Textile Building (name from the model)",
+  "ring": [
+   [
+    -272.0,
+    -278.0
+   ],
+   [
+    -234.0,
+    -278.0
+   ],
+   [
+    -234.0,
+    -228.0
+   ],
+   [
+    -228.0,
+    -228.0
+   ],
+   [
+    -228.0,
+    -205.0
+   ],
+   [
+    -280.0,
+    -205.0
+   ],
+   [
+    -280.0,
+    -228.0
+   ],
+   [
+    -272.0,
+    -228.0
+   ]
+  ],
+  "sheet": "2000-fulton-ortho",
+  "year": 2000,
+  "what": "a dark roof (north block) and a light roof across its south end (wider both sides). The model ends it in 2002: its last look.",
+  "confidence": "about 2 m (orthophotograph; roofs of three storeys can lean a metre or two)"
+ },
+ {
+  "id": "map-t7",
+  "ring": [
+   [
+    8.0,
+    -113.0
+   ],
+   [
+    45.0,
+    -113.0
+   ],
+   [
+    45.0,
+    -99.0
+   ],
+   [
+    8.0,
+    -99.0
+   ]
+  ],
+  "sheet": "2000-fulton-ortho",
+  "year": 2000,
+  "what": "the long dark gabled roof north of the Holland plant, as in 1949; cooling towers south of it (the model's 18...45 x -98...-90). The model has no record of it in 2000 (map-t7 ends in 1983). Gone on the photograph of 2022.",
+  "confidence": "about 1.5 m",
+  "name": null
+ },
+ {
+  "id": "hill-2000-west-of-coon",
+  "ring": [
+   [
+    -148.0,
+    -47.0
+   ],
+   [
+    -127.0,
+    -47.0
+   ],
+   [
+    -127.0,
+    -22.0
+   ],
+   [
+    -148.0,
+    -22.0
+   ]
+  ],
+  "sheet": "2000-fulton-ortho",
+  "year": 2000,
+  "what": "a white ribbed roof between the Weber buildings and the Coon Building. No model record. A car park on the photograph of 2022. Not identified.",
+  "confidence": "about 1.5 m",
+  "name": null
+ },
+ {
+  "id": "hill-2000-north-of-ferst",
+  "ring": [
+   [
+    -170.0,
+    -475.0
+   ],
+   [
+    -80.0,
+    -475.0
+   ],
+   [
+    -80.0,
+    -430.0
+   ],
+   [
+    -170.0,
+    -430.0
+   ]
+  ],
+  "sheet": "2000-fulton-ortho",
+  "year": 2000,
+  "what": "a large flat-roofed building with a court, where the model has nothing in 2000 (its Klaus Building outline of 2006 covers this ground). Box only: not traced.",
+  "confidence": "box to about 5 m",
+  "name": null
+ }
+]

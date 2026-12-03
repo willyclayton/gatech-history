@@ -1435,6 +1435,58 @@ Before adding a reading from someone else's list, look at the crop yourself: one
 left out. `tools/sheet_crop.py` cuts the same rectangle from several sheets with the catalogue's
 outlines of each year and a 10 m grid: the quickest check.
 
+#### 4.14.2 What a sheet takes away: phantoms, and the page's own catalogue (December 2026)
+
+A Sanborn house stays in the model until a recorded building takes its ground or a later map
+drops it. A car park never does, and the USGS maps leave single houses out, so houses of 1911
+stood in the model until 2010 where cars were parked in 1949. Three small tables in
+`data/history.js` and `catalog.js` carry what a registered sheet says against a traced shape:
+
+- `SB_GONE`: `id: [year, what the photograph shows on its ground]`. The house ends at that
+  year ("by 1949, not on the aerial photograph") and its card says that when it went is not
+  recorded. Only for shapes looked at on the crop one by one.
+- `SB_NAMED`: what the sheet itself letters (`nm`, a sentence for the card, `campus`): the
+  New Shop Building of 1911 that became the Coon Building, the blacksmith shop; and houses
+  marked "D" inside the block the code takes for the campus.
+- `SB_NOT_BUILDINGS` (in `catalog.js`): shapes the tracing took for buildings that are a
+  partition inside one, or the sheet's hydrant symbols.
+
+Houses a photograph shows on blocks no map draws (north of Third Street in 1949) go in as a
+compact list (`HOUSES49`: id, roof, the roof's outline) that fills `TRACED` with one shared note.
+A building on one photograph only is shown for that year only (`g: 1950.4`): the last evidence
+it stood. It looks abrupt on the year bar and it is what is known.
+
+To compare, dump the catalogue **as the page builds it**:
+`node tools/dump_catalog.mjs gatech --page > /tmp/cat.json` (with the Sanborn houses and the
+inventory; `--full` has neither), then `tools/sheet_crop.py ... --cat /tmp/cat.json --ids`
+(`--ids` labels records by id: anonymous houses all read "House").
+
+The USGS map of 1954 fuses neighbours into one block: `map-t7` was the building of 1927 and a
+long shed north of it; the Shop and Hightower were its blobs, 36 m too long in Hightower's
+case. Where a lost building's outline is "from the USGS maps", look for a Sanborn sheet or a
+photograph before believing it.
+
+### 4.15 Facade records: a building's windows as counted on a photograph (December 2026)
+
+Level 1 of `docs/accuracy-plan.md`, section 7: the mechanism is in, no building has a record
+yet. A history entry (`BY_NUM`, `LOST`, `TRACED`) may carry
+
+    fac: { bay: 3.2, ww: 0.42, sill: 0.2, head: 0.8, top: 'segmental', topUp: 'round' }
+
+`bay`: the width of one window bay in metres (a front's length on the outline divided by the
+bays counted on a photograph: the shader then puts `round(length / bay)` windows on each wall);
+`ww`: the window's width as a share of the bay; `sill`, `head`: where the opening starts and
+ends, as shares of the storey; `top`: the head's shape (`flat`, `round`, `segmental`,
+`pointed`); `topUp`: the top storey's, where it differs (Tech Tower's round-arched top floor).
+`catalog.js` passes it on as `rec.fac`; `buildings.js` packs it into one texel of a second
+per-building texture (`tFac`, read in the fragment shader through the host's index, so a
+building's parts share it and the rooftop plant does not), and draws arched heads with an arch
+ring in place of the lintel. It costs 16 bytes a record and no geometry.
+
+Every number is counted or measured on a named photograph and the entry says which
+(`gatech/img/hist/` has pictures of some fifty buildings, `photos.json` today's). A value that
+was not measured is left out: the style's default stays.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -3085,3 +3137,10 @@ Append newest last, one line per change, with the date.
   wooden dormitories of 1911 are back on its ground until then), the buildings on Fowler Street
   north of it from the 1949 photograph, the pool's annex, and the Edge Athletic Center (1982),
   which had no record at all; `TRACED`, `parts`, `overPlan`.
+- **2026-12-03** (later): the Hill and the blocks east and north of Grant Field against their
+  registered sheets (`evidence/hill/rectified`, `evidence/east-dorms/rectified`): 22 Sanborn houses
+  that were car park or lawn by 1949 end there (`SB_GONE`); the Shop and Hightower on their own
+  outlines; six campus buildings and sixteen houses of the 1949 photograph added; the New Shop
+  Building and the blacksmith shop named (4.14.2). `dump_catalog.mjs --page`, `sheet_crop.py --ids`.
+  The facade-record mechanism (4.15: arched window heads, bay width and window proportions per
+  building), without records yet.
