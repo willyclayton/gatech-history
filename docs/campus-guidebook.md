@@ -2273,6 +2273,25 @@ names another ground (a bowl game, Dublin, Knoxville, "at Duke"...). The year sh
 `main.js` fetches the file after the page is up and gives the `stadium` place `photoSets`; the shared
 card (`ui.js` `showInfo`) draws a switch over the strip for any place with two or more sets.
 
+#### 6.23.9 1978 to today: openly licensed photographs (2 December 2026)
+
+The Blue Print, the Technique and the Alumnus are copyrighted from 1978, so the later years come
+from Wikimedia Commons (and a few Flickr and National Archives pictures): `yearbook/sources/`
+says where and why (`wikimedia-commons.md`, `candidates-1978-2026.md`). A sources agent built
+`tools/.yb-cache/commons_candidates.json` (347 pictures with a year from the file's date or title,
+`date_basis`), the `commons` stage downloads each once (**Wikimedia answers originals with 429:
+ask its standard thumbnail widths, 960, else 500 or 330**, `wm_sizes`), and every one was then
+reviewed by eye like the rest (`review-1978-2026-commons*.tsv`): about 290 kept. Left out: other
+schools' players and coaches (the Commons categories hold whole games and tournaments), duplicates
+of the card photographs, repeats, a picture whose caption's year disagreed with its date.
+
+Pitfalls: a downloaded picture waits for its review (merge leaves out an unreviewed `cm_` picture,
+and its file is not committed); `clean`'s portrait-grid test is for printed pages only (a modern
+facade's rows of windows read as periodic: it deleted a kept photograph once); a cut-out's caption
+is replaced by the reviewer's note, a Commons picture's is not (its own was written for it);
+`yb_review.py` skips everything already in a review. Still empty: 1982, 1987-1995, 1997-2003
+(the Duke *Chronicle* scans, "PD US no notice 1989", fill 1981-1986 with basketball).
+
 ### 6.24 The navigation cleanup (2 December 2026)
 
 The owner found the site clunky: too many buttons at once, a More pane with no way to close it,
@@ -2722,6 +2741,13 @@ Rendering and testing
   ground already has a building in its first year is left out (a misfit of the maps); otherwise it
   is gone before the next building's work begins; a schematic West Hemphill house in a real
   building's way is left out.
+- **A full-screen viewer that starts every photograph at once.** Opening a Yearbook year put all
+  its 30-40 full-size pictures in the viewer and started them together; on a slow line one could
+  drop, and with no second try it stayed a broken image with only its caption (seen on 1945's
+  Grant Field stands, 2 December 2026: the file itself was fine). `openGallery` in
+  `shared/app/ui.js` now loads only the slide in view and its neighbours (`lbLoad`), tries a failed
+  load twice more (after 1 s and 4 s, with `?retry=n` so no cached failure is reused), then shows
+  "did not load, tap to try again" in the photograph's place. Test: `tests/yearbook_lb_test.js`.
 
 ## 11. Open items and changelog
 
@@ -2915,5 +2941,9 @@ Append newest last, one line per change, with the date.
   between photograph sets on any card).
 - **2026-12-02**: 6.24 the navigation cleanup (menu drawer, slimmer toolbar, Buzz the one street
   view, building clicks fly there, quieter card, street names never over buildings, GT off at load).
+- **2026-12-02**: 6.23.9 1978 to today from openly licensed photographs (Commons), every one
+  reviewed; handoff E brought up to date.
+- **2026-12-02**: 10.2 the photograph viewer loads only the slides near the one in view and
+  retries a failed load (a broken Yearbook picture in 1945).
 - **2026-12-02**: 6.25 the Yearbook rebuilt: the shelf of years, index tabs, story and grid, the
   map following both ways; `tests/yearbook_test.js`.
