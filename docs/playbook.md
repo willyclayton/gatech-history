@@ -314,11 +314,13 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
 - Level 2 facade features (porticos, towers, loggias, bay windows) if wanted.
 
 **Opus or Sonnet (this playbook, one group at a time)**
-- Facade records for the remaining buildings with photographs (the modern group: 1955 on), by
-  section 6; then the three unmeasured old ones (Knowles, D. M. Smith, Hall) if a better
-  photograph turns up.
-- Second readings where the first was "fair": Towers Hall's bay (which wall is 30.8 m), the
-  library's front side, Tech Tower's attic row.
+- (looked at 3 December, `evidence/facades/group-c.md`: no record possible from the local
+  pictures) Facade records for the modern group need a band-of-glass `fac` and per-edge records
+  first (renderer: Fable); the three unmeasured old ones (Knowles, D. M. Smith, Hall) if a
+  better photograph turns up.
+- Second readings: the library's front is the west one (done; left out of the model for its two
+  storeys of 1955); Towers Hall's wall and Tech Tower's attic row still need a second picture
+  (fetch Wikimedia's at a quiet hour: it answered 429).
 - The Grant Field open items in `docs/accuracy-plan.md` section 9 that are tracing work.
 - (done 3 December, inside the registered mosaics) Ends for the Sanborn buildings shown through
   1911/1954 where the 1949 aerial covers them (`SB_GONE`, and `SB_SEEN` for those still

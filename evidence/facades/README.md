@@ -10,5 +10,7 @@ were read on are in `tools/.evidence-cache/facades/` (gitignored; remade with
 
 - `group-a`: the old campus (Tech Tower to the Hall Building), 3 December 2026.
 - `group-b`: the 1920s–50s (Brittain to O'Keefe), 3 December 2026.
+- `group-c`: the modern buildings (1955 on) and the second readings, 3 December 2026 (findings
+  only: nothing went into the model).
 
 What went into the model, and what did not, is in guidebook 4.15.1.

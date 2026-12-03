@@ -1539,6 +1539,18 @@ many storeys on 9, a loggia, a wing) are listed per building in the `.md` files 
 findings for the roof pass (`docs/playbook.md` section 9). The method for the next group, step
 by step, is the playbook's section 6.
 
+#### 4.15.2 The modern group and the second readings (3 December 2026, findings only)
+
+`evidence/facades/group-c.md`. The local pictures of the buildings of 1955 on (Van Leer, Skiles,
+Howey, Boggs, Cherry Emerson, Crosland, the Space Science buildings, Mason) gave no record: their
+walls are ribbons, screens, galleries and curtain walls, or the picture is a rendering; Boggs has
+one countable wing, on an outline that is one polygon. A modern facade needs a band-of-glass
+kind of `fac` and per-edge records (a renderer change). The library's photographed front is
+settled as the west one (module against storey height: about 31 m, the west side's length; ww
+0.55, head 0.86); it stays out of the model because the front of 1955 has two storeys and the
+record holds one facade for all years. Towers Hall's wall and Tech Tower's attic row need a
+second picture (none local; Wikimedia throttled the full-size file).
+
 ### 4.16 Pitched roofs measured on the lidar survey (`gen_roofs.py`, December 2026)
 
 The finding (4.15.1): the photographs show pitched roofs on fourteen old buildings that the
@@ -3783,3 +3795,6 @@ Append newest last, one line per change, with the date.
   the four USGS editions (4.20): 22 dated in `HAND` (1968 or 1983), 6 on no edition;
   `gen_streets.py` takes a `HAND` stretch as reviewed. `streets.json`: 23 dated stretches (was
   4), 64 on none (was 56).
+- **2026-12-03 (facades: the modern group and second readings)**: findings only, in
+  `evidence/facades/group-c.md` (4.15.2): no modern building's local picture holds a `fac`
+  record; the library's front settled as the west one but left out (two storeys in 1955).

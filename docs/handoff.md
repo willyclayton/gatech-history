@@ -56,6 +56,9 @@ dated wrongly by the photographs, one by one.
 - The unclear streets: 80 runs where the map of 1954 reads empty looked at on the four editions;
   22 dated in `HAND` (1968: the streets over Terminal Station's yards and others; 1983), 6 on no
   edition (Atlantic Station). Unclear 57.0 to 53.9 km (guidebook 4.20).
+- Facades (findings only, `evidence/facades/group-c.md`): the modern buildings' local pictures
+  hold no `fac` record (ribbons, screens, renderings); the library's front is the west one but
+  stays out (two storeys in 1955); Towers Hall and Tech Tower's attic row need a second picture.
 
 Scratch helpers from this session were in the container only (not committed): a sheet maker that
 puts the four USGS editions and the county photographs side by side round a record. Rebuild it
