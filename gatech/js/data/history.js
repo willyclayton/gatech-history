@@ -21,39 +21,39 @@
 // ---------------------------------------------- by Georgia Tech building number
 export const BY_NUM = {
   // the Hill: the original campus
-  '35': { y: 1888, lv: 4, look: 'oldbrick', roof: 'hip', parts: true, nm: 'Tech Tower', note: 'Built as the Academic Building, the first building of the school, with the Shop beside it. Now the Lettie Pate Whitehead Evans Administration Building.', arch: 'Bruce & Morgan' },
-  '30': { y: 1898, lv: 3, look: 'oldbrick', nm: 'A. French Building', note: 'Built for the A. French Textile School, which opened in 1899.' },
-  '38': { y: 1901, lv: 2, look: 'oldbrick', nm: 'Savant Building', note: 'Built as the Electrical Engineering Building; named for Domenico P. Savant.' },
+  '35': { y: 1888, lv: 4, look: 'oldbrick', roof: 'hip', parts: true, fac: { bay: 2.7, ww: 0.33, sill: 0.17, head: 0.79, top: 'flat', on: 'photographs of 1888 and about 1895' }, nm: 'Tech Tower', note: 'Built as the Academic Building, the first building of the school, with the Shop beside it. Now the Lettie Pate Whitehead Evans Administration Building.', arch: 'Bruce & Morgan' },
+  '30': { y: 1898, lv: 3, look: 'oldbrick', fac: { bay: 3.2, ww: 0.61, top: 'segmental', on: 'photographs of about 1900 and 1925' }, nm: 'A. French Building', note: 'Built for the A. French Textile School, which opened in 1899.' },
+  '38': { y: 1901, lv: 2, look: 'oldbrick', fac: { bay: 3.2, ww: 0.48, top: 'flat', on: 'a photograph of 1911' }, nm: 'Savant Building', note: 'Built as the Electrical Engineering Building; named for Domenico P. Savant.' },
   '39': { y: 1901, lv: 3, look: 'oldbrick', nm: 'Swann Building', note: 'The Janie Austell Swann Dormitory, given by James Swann in memory of his wife.' },
-  '29A': { y: 1906, lv: 2, look: 'oldbrick', nm: 'Lyman Hall', note: 'The Lyman Hall Laboratory of Chemistry, begun in 1905.' },
-  '36': { y: 1907, lv: 2, look: 'oldbrick', roof: 'hip', nm: 'Carnegie Building', note: 'The first library, paid for by Andrew Carnegie; the library until 1953, now the President’s office.' },
-  '25': { y: 1910, lv: 2, look: 'oldbrick', nm: 'Chapin Building', note: 'Built as the first campus infirmary.' },
+  '29A': { y: 1906, lv: 2, look: 'oldbrick', fac: { bay: 2.2, ww: 0.5, sill: 0.12, head: 0.72, top: 'flat', topUp: 'round', on: 'photographs of 1910 and 1911' }, nm: 'Lyman Hall', note: 'The Lyman Hall Laboratory of Chemistry, begun in 1905.' },
+  '36': { y: 1907, lv: 2, look: 'oldbrick', roof: 'hip', fac: { bay: 2.3, ww: 0.49, sill: 0.11, head: 0.68, top: 'flat', rows: 1, base: 0.27, span: true, on: 'a photograph of 1919' }, nm: 'Carnegie Building', note: 'The first library, paid for by Andrew Carnegie; the library until 1953, now the President’s office.' },
+  '25': { y: 1910, lv: 2, look: 'oldbrick', fac: { bay: 3.2, ww: 0.4, sill: 0.28, head: 0.85, top: 'segmental', topUp: 'flat', on: 'photographs of 1917 and 1927' }, nm: 'Chapin Building', note: 'Built as the first campus infirmary.' },
   '74': { y: 1951, lv: 3, look: 'brick', nm: 'Bradley Building', src: 'GT Campus Historic Preservation Plan, 2009; Georgia Tech Archives' },
-  '45': { y: 1920, lv: 3, look: 'oldbrick', nm: 'Coon Building', note: 'Built as the Mechanical Engineering Building, the home of the school’s first discipline.', src: 'GT Campus Historic Preservation Plan, 2009' },
+  '45': { y: 1920, lv: 3, look: 'oldbrick', fac: { bay: 2.8, ww: 0.43, sill: 0.21, head: 0.78, top: 'flat', on: 'a photograph of 1920' }, nm: 'Coon Building', note: 'Built as the Mechanical Engineering Building, the home of the school’s first discipline.', src: 'GT Campus Historic Preservation Plan, 2009' },
   '24': { y: 1923, lv: 3, look: 'oldbrick', nm: 'D. M. Smith Building', note: 'Built in 1923; renovated for its hundredth year.' },
   '29B': { y: 1925, lv: 3, look: 'oldbrick', nm: 'Emerson Building', note: 'Added to the Lyman Hall chemistry laboratories; named for William Henry Emerson, head of chemistry. (The preservation plan of 2023 lists it under 1906, Lyman Hall’s year; the Sanborn map of 1911 still draws two wooden dormitories on its ground, and the Fact Books give 1925.)',
     overPlan: true, src: 'Georgia Tech Fact Books (1925); Sanborn fire-insurance map of 1911 (two frame dormitories on its ground)' },
-  '26': { y: 1914, lv: 2, look: 'oldbrick', nm: 'Holland Building', note: 'The campus power plant, built in 1914; now the Archibald D. Holland Plant.', src: 'GT Campus Historic Preservation Plan, 2009' },
-  '22; 22A': { y: 1942, lv: 2, look: 'brick', nm: 'Daniel Laboratory', src: 'GT Campus Historic Preservation Plan, 2009' },
+  '26': { y: 1914, lv: 2, look: 'oldbrick', fac: { bay: 6.0, ww: 0.56, sill: 0.12, head: 0.74, top: 'flat', topUp: 'segmental', on: 'photographs of 1916 and 1920' }, nm: 'Holland Building', note: 'The campus power plant, built in 1914; now the Archibald D. Holland Plant.', src: 'GT Campus Historic Preservation Plan, 2009' },
+  '22; 22A': { y: 1942, lv: 2, look: 'brick', fac: { ww: 0.68, top: 'flat', on: 'a photograph of 1944' }, nm: 'Daniel Laboratory', src: 'GT Campus Historic Preservation Plan, 2009' },
   '23A': { lv: 2, look: 'brick' },
-  '58': { y: 1938, lv: 3, look: 'brick', nm: 'Old Civil Engineering Building', note: 'The Civil Engineering Building.' },
+  '58': { y: 1938, lv: 3, look: 'brick', fac: { bay: 3.6, ww: 0.6, top: 'flat', on: 'photographs of 1953 and 2010' }, nm: 'Old Civil Engineering Building', note: 'The Civil Engineering Building.' },
   '59': { lv: 3, look: 'brick', nm: 'Hall Building', note: 'The Stephen C. Hall Building, designed by the architecture faculty. (The archives also describe building work here in 1938–1939 for the Naval ROTC and Ceramic Engineering.)' },
-  '40': { y: 1931, lv: 3, look: 'oldbrick', nm: 'Guggenheim Building', note: 'The Daniel Guggenheim School of Aeronautics, founded with a grant of March 1930; the building was dedicated on 8 June 1931.' },
+  '40': { y: 1931, lv: 3, look: 'oldbrick', fac: { bay: 3.62, ww: 0.62, sill: 0.27, head: 0.91, top: 'flat', rows: 2, storey: 4.9, base: 0.17, on: 'photographs of 1939 and 1950' }, nm: 'Guggenheim Building', note: 'The Daniel Guggenheim School of Aeronautics, founded with a grant of March 1930; the building was dedicated on 8 June 1931.' },
   // its year is not recorded (a 1969 photograph of it was once taken for one); the 1954 USGS map already shows it
   '41': { lv: 3, look: 'concrete', nm: 'ESM Building', note: 'The Engineering Science and Mechanics Building.' },
   '101': { y: 1968, lv: 3, look: 'buff', nm: 'Knight Building', note: 'Completed in 1968 for aerospace engineering, joined to the Guggenheim Building; named for Montgomery Knight.' },
   '31': { y: 1996, lv: 3, look: 'brick', nm: 'Bill Moore Student Success Center', note: 'Built on the site of Knowles Dormitory (1897–1992) for the 1996 Olympics; it closes the west side of the stadium.' },
-  '3': { y: 1911, lv: 2, look: 'oldbrick', nm: 'Alumni and Faculty House', note: 'Built in 1911 as the YMCA, opened on 7 June 1912; now the L. W. Robert Alumni and Faculty House.', src: 'GT Campus Historic Preservation Plan, 2009' },
+  '3': { y: 1911, lv: 2, look: 'oldbrick', fac: { bay: 3.7, ww: 0.52, sill: 0.17, head: 0.76, top: 'flat', on: 'a photograph of 1918' }, nm: 'Alumni and Faculty House', note: 'Built in 1911 as the YMCA, opened on 7 June 1912; now the L. W. Robert Alumni and Faculty House.', src: 'GT Campus Historic Preservation Plan, 2009' },
   // East Campus residence halls
   '7': { y: 1925, lv: 3, look: 'oldbrick', nm: 'Brown Hall', note: 'The oldest residence hall still in use.' },
   '11': { y: 1926, lv: 4, look: 'oldbrick', nm: 'Harris Hall', src: 'Technique, 2023' },
-  '12': { y: 1928, lv: 3, look: 'oldbrick', roof: 'gable', nm: 'Brittain Dining Hall', arch: 'Bush-Brown & Gailey', note: 'The Collegiate Gothic dining hall of East Campus, built in 1928.', src: 'Georgia Tech News' },
-  '13': { y: 1931, lv: 4, look: 'oldbrick', nm: 'Cloudman Hall', arch: 'Bush-Brown & Gailey', note: 'Designed as the dormitory for co-op students.', src: 'SAH Archipedia' },
+  '12': { y: 1928, lv: 3, look: 'oldbrick', roof: 'gable', fac: { bay: 4.95, ww: 0.4, sill: 0.43, head: 0.89, top: 'flat', rows: 1, span: true, on: 'a photograph of 1928' }, nm: 'Brittain Dining Hall', arch: 'Bush-Brown & Gailey', note: 'The Collegiate Gothic dining hall of East Campus, built in 1928.', src: 'Georgia Tech News' },
+  '13': { y: 1931, lv: 4, look: 'oldbrick', fac: { bay: 3.23, ww: 0.41, top: 'flat', on: 'a photograph of 1939' }, nm: 'Cloudman Hall', arch: 'Bush-Brown & Gailey', note: 'Designed as the dormitory for co-op students.', src: 'SAH Archipedia' },
   '10': { y: 1939, lv: 3, look: 'brick', nm: 'Howell Hall' },
   '14': { y: 1939, lv: 3, look: 'brick', nm: 'Harrison Hall' },
-  '6': { y: 1947, lv: 4, look: 'brick', nm: 'Smith Hall', note: 'Built in 1947, first for athletes.' },
+  '6': { y: 1947, lv: 4, look: 'brick', fac: { bay: 4.4, top: 'flat', on: 'a photograph of 1954' }, nm: 'Smith Hall', note: 'Built in 1947, first for athletes.' },
   '15': { y: 1947, lv: 4, look: 'brick', nm: 'Towers Hall' },
-  '16': { y: 1947, lv: 4, look: 'brick', nm: 'Glenn Hall' },
+  '16': { y: 1947, lv: 4, look: 'brick', fac: { bay: 3.06, ww: 0.41, top: 'flat', on: 'a photograph of 1954' }, nm: 'Glenn Hall' },
   '93': { y: 1961, lv: 4, look: 'buff', nm: 'Hanson Hall' },
   '90': { y: 1961, lv: 4, look: 'buff', nm: 'Field Hall', src: 'GT Campus Historic Preservation Plan, 2009; Georgia Tech Housing' },
   '91': { y: 1961, lv: 4, look: 'buff', nm: 'Matheson Hall', src: 'GT Campus Historic Preservation Plan, 2009; Georgia Tech Housing' },
@@ -399,11 +399,11 @@ export const LOST = [
   // machine shop on the south, the one-storey foundry running north from it with a head across
   // its end, a boiler house on the west side. `map`: the USGS shape this replaces. The first
   // Shop of 1888 is on no registered map: it is drawn on the outline of the one rebuilt on its site)
-  { id: 'shop1', map: 'Shop', nm: 'The Shop (1888)', y: 1888, g: 1892, lv: 2, look: 'oldbrick', roof: 'gable', spire: true,
+  { id: 'shop1', map: 'Shop', nm: 'The Shop (1888)', y: 1888, g: 1892, lv: 2, look: 'oldbrick', roof: 'gable', spire: true, fac: { bay: 2.2, top: 'segmental', on: 'a photograph of 1888' },
     ring: [[-54.5, 4.5], [-30.3, 4.5], [-30.3, 23.7], [-54.5, 23.7]],
     parts: [{ ring: [[-54.3, -53.4], [-32.8, -53.4], [-32.8, 4.5], [-45.2, 4.5], [-45.2, -45], [-54.3, -45]], y: 1888, lv: 1, what: 'the foundry' }],
     note: 'The workshop where students made goods that helped pay for the school. Its tower was the twin of the Academic Building’s; both burned with the Shop in 1892. No map registered here draws this first Shop: it is shown on the outline of the Shop rebuilt on its site (the Sanborn map of 1899).' },
-  { id: 'shop2', map: 'Shop', nm: 'The Shop (1892)', y: 1892, g: 1968, lv: 2, look: 'oldbrick', roof: 'gable',
+  { id: 'shop2', map: 'Shop', nm: 'The Shop (1892)', y: 1892, g: 1968, lv: 2, look: 'oldbrick', roof: 'gable', fac: { bay: 2.4, ww: 0.49, top: 'flat', on: 'a photograph of about 1902' },
     ring: [[-54.5, 4.5], [-30.3, 4.5], [-30.3, 23.7], [-54.5, 23.7]],
     parts: [
       { ring: [[-54.3, -53.4], [-32.8, -53.4], [-32.8, 4.5], [-45.2, 4.5], [-45.2, -45], [-54.3, -45]], y: 1892, lv: 1, what: 'the foundry, one storey, running north from the machine shop (Sanborn maps of 1899 and 1911)' },
@@ -426,10 +426,10 @@ export const LOST = [
     note: 'The first permanent residence hall, finished in September 1897 and named for Clarence Knowles; no electricity or steam heat at first. The Sanborn maps letter its parts: dormitories and a gymnasium in 1899, and by 1911 a dining hall and kitchen at the north end and bath rooms at the south. Offices from 1947; demolished in 1992. The Bill Moore Student Success Center stands on its site.' },
   // (the four at the north end of Grant Field: outlines traced on the aerial photograph of
   // 1 March 1949, registered to 0.6 m: evidence/grant-field/rectified; map: the USGS shape they replace)
-  { id: 'armory', map: 'Naval Armory', nm: 'Naval Armory', y: 1934, g: 1980, h: 11, look: 'brick', roof: 'flat',
+  { id: 'armory', map: 'Naval Armory', nm: 'Naval Armory', y: 1934, g: 1980, h: 11, look: 'brick', roof: 'flat', fac: { bay: 2.45, ww: 0.47, top: 'flat', rows: 2, on: 'photographs of 1946 and 1954' },
     ring: [[221, -120], [248, -120], [248, -110], [244, -110], [244, -55.5], [220.5, -55.5], [220.5, -110], [221, -110]],
     note: 'The Naval Reserve Armory, built in 1934 with Civil Works Administration labour at the north-east corner of Grant Field: T-shaped, 88 ft across its two-storey front on Third Street and 236 ft long, with a drill hall of 200 by 60 ft that held a full-size basketball court (The Technique, 16 February 1934). It stood on the site of the old frame gymnasium, which had burned about 1930. Torn down in the summer of 1980 for the Edge Athletic Center. Its outline here is traced from an aerial photograph of 1949.' },
-  { id: 'heisman', map: 'Heisman', nm: 'Heisman Gymnasium', y: 1937, yt: 'under construction 1936, in use by October 1938', g: 1995, h: 14, look: 'concrete', roof: 'gable',
+  { id: 'heisman', map: 'Heisman', nm: 'Heisman Gymnasium', y: 1937, yt: 'under construction 1936, in use by October 1938', g: 1995, h: 14, look: 'concrete', roof: 'flat', fac: { bay: 5.2, ww: 0.38, sill: 0.23, head: 0.58, top: 'flat', rows: 1, span: true, on: 'photographs of 1939 and 1953' },
     ring: [[160, -118], [207, -118], [207, -87], [160, -87]],
     note: 'The Auditorium-Gymnasium, later named for coach John Heisman: a New Deal project planned in 1934 to face Third Street just west of the Naval Armory, a concrete-framed hall of 2,500 seats in a restrained classical style, where the first intercollegiate basketball game televised in the South was played. It stood at the north end of the stadium, where the North Stands and Callaway Plaza are now, until 1995. Its outline here is traced from an aerial photograph of 1949.' },
   { id: 'heismanpool', nm: 'Swimming pool (Heisman Gymnasium)', y: 1939, g: 1995, h: 8.5, look: 'concrete', roof: 'flat',
@@ -441,7 +441,7 @@ export const LOST = [
   // (Hightower: traced on the aerial photograph of 1 March 1949 (roofed by then) and on the
   // county's photograph of 2000, which agree to 2 m: a north block and a wider block across its
   // south end. evidence/hill/rectified. `map`: the USGS shape this replaces, 36 m too long)
-  { id: 'hightower', map: 'Hightower', nm: 'Hightower Textile Building', y: 1949, g: 2002, lv: 3, look: 'buff',
+  { id: 'hightower', map: 'Hightower', nm: 'Hightower Textile Building', y: 1949, g: 2002, lv: 3, look: 'buff', fac: { ww: 0.93, sill: 0.18, head: 0.78, top: 'flat', on: 'photographs of 1953 and 1955' },
     ring: [[-273, -278], [-235, -278], [-235, -229], [-231, -229], [-231, -205], [-279, -205], [-279, -229], [-273, -229]],
     note: 'The Hightower Textile Engineering Building, finished in 1949. It flooded whenever it rained; it was demolished in 2002 to make Tech Green. Its outline is traced from the aerial photograph of 1 March 1949, on which it is already roofed, and the county’s photograph of 2000; its height is not measured (shown as three storeys).' },
   { id: 'neely', map: 'Neely', nm: 'Neely Nuclear Research Center', y: 1963, g: 2000, at: [-350, -690], w: 46, d: 36, rot: 0, lv: 3, look: 'concrete', reactor: true,

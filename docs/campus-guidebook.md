@@ -1487,6 +1487,30 @@ Every number is counted or measured on a named photograph and the entry says whi
 (`gatech/img/hist/` has pictures of some fifty buildings, `photos.json` today's). A value that
 was not measured is left out: the style's default stays.
 
+#### 4.15.1 The first 22 records (3 December 2026, later)
+
+Two agents read 35 buildings on the local photographs (`evidence/facades/group-a.json`, `.md`:
+the old campus; `group-b`: 1920s–50s), each value with the picture, the pixel positions and a
+confidence; a poor value is null. Reviewed on the enlargements and on `tools/facade_sheet.py`
+(photograph beside the model from the same side), 22 went into the data: Tech Tower, Carnegie,
+Lyman, French, Savant, Chapin, Alumni House, Coon, Holland, both Shops, Brittain, Cloudman,
+Heisman, Guggenheim, the Armory, Old CE, Smith, Glenn, Daniel, Hightower, Rich. Nothing for
+Knowles, D. M. Smith, Hall, Harris, Hinman, Architecture East, O'Keefe, Brown, Towers (doubtful
+wall), Bradley and the President's House (a window wall or a wing one record cannot hold).
+
+The record grew for them: every field optional (what was not measured keeps the style's);
+`rows` (storeys of windows: none drawn above), `storey` (its height, where measured) or
+`span: true` (the rows fill the wall: a hall), `base` (a basement under the rows, in storeys),
+`on` (the photographs, printed on the card as "Windows: as counted on ..."). Packed in the same
+texel (`facTexel`): bay + 1000·rows; storey cm + ww; sill·1000 + head; heads + 16·style +
+1024·basement cm. Heisman's roof is flat (every photograph, one from above), not the gable the
+table had. The helpers the agents measured with are `tools/photo_measure.py`.
+
+Contradictions the readings found (pitched roofs where the model is flat on 14 buildings, too
+many storeys on 9, a loggia, a wing) are listed per building in the `.md` files and are
+findings for the roof pass (`docs/playbook.md` section 9). The method for the next group, step
+by step, is the playbook's section 6.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -3149,3 +3173,6 @@ Append newest last, one line per change, with the date.
   1934–36). A street held back by `STREET_FROM` now holds back its own pavements
   (`footway=sidewalk`, which were always shown), the walks inside its box and their paving in the
   ground map: before, pale strips marked the line of a street not yet opened.
+- **2026-12-03** (facades): 4.15.1 the first 22 facade records from the photographs, the record's
+  new fields, `tools/facade_sheet.py` and `tools/photo_measure.py`; `docs/playbook.md`, the method as
+  a checklist with the outstanding work sorted by model.

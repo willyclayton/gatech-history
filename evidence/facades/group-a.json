@@ -1,0 +1,1160 @@
+{
+ "_about": {
+  "what": "Facade measurements on historic photographs, group A (old campus), for the fac records of guidebook 4.15. Read on local files only; nothing here is in the model yet.",
+  "conventions": [
+   "Pixel numbers are x or y in the named source photograph at its stored size, unless an enlargement is named.",
+   "fac.bay = wall length on the outline / windows counted; fac.ww = opening width as a share of that bay (so that the drawn window has the measured width); where the windows stand closer than the bay between wide end piers, the share of the axis spacing is given in measured_on.",
+   "sill is given only where a floor line (threshold, porch floor, belt course) was seen; otherwise sill and head are null and opening_share = opening height / storey height.",
+   "A value rated poor is left null and, where a rough number exists, kept under \"indicative\" (not for the model).",
+   "Photo paths without a folder are in gatech/img/hist/. Enlargements with source-pixel rulers are in the scratch folder fac/a/ under the names listed."
+  ],
+  "enlargement_folder": "tools/.evidence-cache/facades/"
+ },
+ "w42706709": {
+  "name": "Tech Tower",
+  "front": "south (the tower and entrance front). Identified by: the Carnegie Library stands to its right (east) in 10cbb42ec266.jpg; the 1888 and 1895 views are taken from the south-west and show the west side on the left and the tower front on the right; the outline has the tower part on its south side.",
+  "storeys_seen": "raised stone basement + 3 full storeys + a low attic storey (a band of small square-headed windows directly under the eaves) = 4 rows of windows; tower rises 3 more stages. Agrees with model levels 4 only if the attic band is counted as a level.",
+  "segments": [
+   {
+    "edge": [
+     [
+      -4.4,
+      33.1
+     ],
+     [
+      -8.9,
+      33.1
+     ]
+    ],
+    "len": 4.5,
+    "bays": 2,
+    "note": "west pavilion of the south front: 2 axes on storeys 1-2 (ahc-athpc-298.jpg x=194.5, 217.5), one large round-arched window on storey 3"
+   },
+   {
+    "edge": [
+     [
+      3.1,
+      33.4
+     ],
+     [
+      -2.2,
+      33.1
+     ]
+    ],
+    "len": 5.3,
+    "bays": 2,
+    "note": "between west pavilion and tower: 2 axes (298: x=257.7, 275.6; archive-014837: x=938, 963)"
+   },
+   {
+    "edge": [
+     [
+      9.7,
+      34.5
+     ],
+     [
+      5.7,
+      34.4
+     ]
+    ],
+    "len": 4.0,
+    "bays": 1,
+    "note": "tower front: one triple window per storey over the entrance arch"
+   },
+   {
+    "edge": [
+     [
+      15,
+      33.3
+     ],
+     [
+      9.7,
+      33.3
+     ]
+    ],
+    "len": 5.3,
+    "bays": 2,
+    "note": "east of the tower: 2 axes (archive-014837: x=1055, 1078)"
+   },
+   {
+    "edge": [
+     [
+      24,
+      32.5
+     ],
+     [
+      15,
+      32.4
+     ]
+    ],
+    "len": 9.0,
+    "bays": 3,
+    "note": "east part: a pair and a single window on storey 3 (archive-014837: x=1125, 1135, 1157), gabled dormer over the pair; small and partly behind trees: fair to poor"
+   }
+  ],
+  "fac": {
+   "bay": 2.7,
+   "ww": 0.33,
+   "sill": 0.17,
+   "head": 0.79,
+   "top": "flat",
+   "topUp": null
+  },
+  "top_by_storey": [
+   "flat (stone lintel)",
+   "flat (stone lintel)",
+   "round (sections beside the tower; the tower has flat triple windows, the pavilions one large round-arched window)",
+   "flat (attic band, small)"
+  ],
+  "measured_on": {
+   "bay": "Counts above; 5.3 m / 2 = 2.65. Cross-check by the tower (7.9 m wide on the outline part w28951319): smartech-archive-014837.jpg tower south face x=985..1050 (65 px), arched-window axes 938/963 (25 px) = 3.0 m and 1055/1078 (23 px) = 2.8 m; ahc-athpc-298.jpg tower x=286..342 (56 px), axes 257.7/275.6 (17.9 px) = 2.5 m. bay 2.7 gives round(len/bay) = 2, 2, 1, 2, 3 on the five segments.",
+   "ww": "smartech-archive-014837.jpg storey 3 beside the tower: openings x=934-942 and 959-967 (8 px) on 25 px spacing = 0.32; x=1052-1059 and 1074-1081 (7 px) on 22.5 px = 0.31; ahc-athpc-298.jpg storey 1: x=254.3-261 and 272.7-278.5 (6.3 px mean) on 17.9 px = 0.35. Mean 0.33. Both views are oblique (about 40 degrees), so the far reveal hides some glass: true share may be a little larger.",
+   "sill": "ahc-athpc-298.jpg, 6x enlargement: storey-1 sill course y=364, top of the entrance steps (porch floor, taken as floor line) y=372; storey height (sill course 364 to sill course 318) 46 px: 8/46 = 0.17 (+-0.04).",
+   "head": "ahc-athpc-298.jpg: storey 1 opening y=336-364 (28 of 46 = 0.61), storey 2 y=292-318 (26 of 42 = 0.62), storey 3 crown 253 to sill 276 (23 of 35 = 0.66); smartech-archive-014837.jpg: storey 3 crown 469, sill course 499, attic sill course 454 (30/45 = 0.67), storey 2 lintel 519 to sill 554 on a 55 px storey (0.64). Opening share 0.62 for storeys 1-2: head = 0.17 + 0.62.",
+   "top": "ahc-athpc-298.jpg and smartech-archive-014837.jpg enlargements: white stone lintels over square heads on storeys 1 and 2; semicircular heads on storey 3 beside the tower; small square attic lights above."
+  },
+  "confidence": {
+   "bay": "fair",
+   "ww": "fair",
+   "sill": "fair",
+   "head": "fair",
+   "top": "good",
+   "topUp": "good (but see notes: the arched storey is the third of four rows)"
+  },
+  "features": [
+   "clock/bell tower over the entrance, 7 stages, pyramidal spire with four gabled dormers (52fce969f421.jpg, ahc-athpc-298.jpg)",
+   "arched entrance porch at the tower foot with a flight of stone steps (ahc-athpc-298.jpg; b4f2aa964c87.jpg shows only the crowd in front of it)",
+   "gabled pavilions at both ends of the south front, each with one large round-arched window on storey 3 (smartech-archive-014837.jpg)",
+   "round corner turret with a conical cap at the south-west pavilion (ahc-athpc-298.jpg x=177-189)",
+   "steep hipped slate roofs with gabled dormers and tall chimneys",
+   "white stone sill courses at every storey and stone lintels on red brick; rusticated light stone basement (ahc-athpc-298.jpg)",
+   "west side: gabled centre with a triple window in the gable, a pedimented side door (ahc-athpc-298.jpg x=100-130)"
+  ],
+  "enlargements": [
+   "w42706709-1895-south.jpg",
+   "w42706709-1895-west.jpg",
+   "w42706709-1888-sw.jpg",
+   "w42706709-1888-upper.jpg",
+   "w42706709-1888b-upper.jpg",
+   "w42706709-1910-front.jpg",
+   "w42706709-1905-whole.jpg",
+   "w42706709-1934-whole.jpg",
+   "w42706709-ahc298-whole.jpg"
+  ],
+  "notes": "No square-on photograph is sharp enough: 10cbb42ec266.jpg (1910) is frontal but a coarse halftone behind trees, the 1905 picture shows only the crowd, the 1934 one only the tower above trees. Everything is read on the two south-west obliques of 1888 and 1895. The round-arched windows are on the THIRD storey; the top row is a low attic band with flat heads. With 4 model levels topUp would put arches on the attic row, so topUp is left null: if the attic is not drawn as a level (3 levels + frieze), topUp would be \"round\". The west, north and east sides were not counted.",
+  "model_levels": 4
+ },
+ "w42706710": {
+  "name": "Carnegie Building",
+  "front": "south (portico front). Identified by 150706464943.jpg, taken from the south: Tech Tower at the left (west) edge, the pediment of Lyman Hall behind on the right (north-east), Knowles at the right (east) edge; the outline has the 7.2 m portico projection on its south side.",
+  "storeys_seen": "one tall main storey on a raised basement with small windows (model levels 2 = basement + main storey)",
+  "segments": [
+   {
+    "edge": [
+     [
+      41,
+      26.2
+     ],
+     [
+      34.1,
+      26.1
+     ]
+    ],
+    "len": 6.9,
+    "bays": 3,
+    "note": "west wing of the front: 3 windows (150706464943.jpg axes x=285, 331, 375; bp1919 x=184, 221, 255)"
+   },
+   {
+    "edge": [
+     [
+      48.8,
+      27.6
+     ],
+     [
+      41.6,
+      27.5
+     ]
+    ],
+    "len": 7.2,
+    "bays": 3,
+    "note": "portico: two columns between antae = 3 openings, door behind the middle one (edges 3.6 + 3.6 are collinear)"
+   },
+   {
+    "edge": [
+     [
+      56.3,
+      26.4
+     ],
+     [
+      49.4,
+      26.3
+     ]
+    ],
+    "len": 6.9,
+    "bays": 3,
+    "note": "east wing: 3 windows (150706464943.jpg axes x=634, 679, 727), 3 basement windows below"
+   }
+  ],
+  "fac": {
+   "bay": 2.3,
+   "ww": 0.49,
+   "sill": 0.11,
+   "head": 0.68,
+   "top": "flat",
+   "topUp": null
+  },
+  "measured_on": {
+   "bay": "6.9 m / 3 on both wings (150706464943.jpg; front corners x=248 and 778, 530 px for 22.2 m).",
+   "ww": "gatech/img/yb/1919/bp1919_vol_p12_48_65.jpg west wing (corner x=142, wing ends x=290: 148 px for 6.9 m): openings x=172-196, 208-232, 243-265 (24, 24, 22 px) = 1.1 m wide; as a share of the 2.3 m grid bay 0.49. The axes are only 35.5 px (1.65 m) apart, the corner piers are wide: opening / axis spacing = 0.66.",
+   "sill": "bp1919_vol_p12_48_65.jpg at x=184: belt course top (main floor line, level with the portico floor in bp1933_campusfacult_p12_354_6.jpg) y=233, window sill y=218, cornice top y=97: storey 136 px, sill 15/136 = 0.11.",
+   "head": "same column: opening top y=141: (233-141)/136 = 0.68 (opening 77 px = 0.57 of the storey; its upper third holds a transom panel).",
+   "top": "bp1919 enlargement: square heads with stone architraves."
+  },
+  "confidence": {
+   "bay": "good",
+   "ww": "fair",
+   "sill": "fair",
+   "head": "fair",
+   "top": "good"
+  },
+  "features": [
+   "Ionic portico in antis: two stone columns between brick antae, entablature with the name, cresting block and flagpole above (bp1919_vol_p12_48_65.jpg, bp1933_campusfacult_p12_354_6.jpg)",
+   "stone belt course, full entablature and cornice round the building; brick quoin-like corner piers",
+   "basement windows under each main window (bp1919: y=247-263)",
+   "broad stone steps with cheek walls and lamp standards (bp1919, bp1933)"
+  ],
+  "enlargements": [
+   "w42706710-1910-front.jpg",
+   "w42706710-1919-front.jpg"
+  ],
+  "notes": "The storey shares are for the main storey measured belt course to cornice top; the basement level has small windows only (16 of 37 px), which one fac record cannot give. West side (13.2 m) is in deep shade in the 1919 view: not counted. gatech/img/yb/1920/bp1920_vol_p13_50_93.jpg is captioned Carnegie Library in yearbook.json but shows Lyman Hall (pediment with medallion, paired round-arched upper windows).",
+  "model_levels": 2
+ },
+ "w42706703": {
+  "name": "Lyman Hall",
+  "front": "south (pedimented entrance front). Identified by: 150706464943.jpg (from the south) shows this pediment behind the Carnegie Library; 2a479435cbb6.jpg is taken from the south-west (west side left, entrance front right); the name panel is over the door.",
+  "storeys_seen": "2 storeys on a low base (rear wing shows a basement where the ground falls, yb 1920 p13)",
+  "segments": [
+   {
+    "edge": [
+     [
+      51.4,
+      -22.6
+     ],
+     [
+      47,
+      -22.7
+     ]
+    ],
+    "len": 4.4,
+    "bays": 2,
+    "note": "west end bay: one pair of windows = 2 lights"
+   },
+   {
+    "edge": [
+     [
+      64.4,
+      -22.2
+     ],
+     [
+      51.4,
+      -22.4
+     ]
+    ],
+    "len": 13.0,
+    "bays": 6,
+    "note": "pedimented centre: 3 bays of paired windows = 6 lights (ground floor centre bay is the arched door)"
+   },
+   {
+    "edge": [
+     [
+      68.8,
+      -22.4
+     ],
+     [
+      64.4,
+      -22.4
+     ]
+    ],
+    "len": 4.4,
+    "bays": 2,
+    "note": "east end bay: one pair"
+   },
+   {
+    "edge": [
+     [
+      47,
+      -22.7
+     ],
+     [
+      47.1,
+      -36.4
+     ]
+    ],
+    "len": 13.7,
+    "bays": 6,
+    "note": "west side of the front block: 3 pairs = 6 lights (2a479435cbb6.jpg)"
+   }
+  ],
+  "fac": {
+   "bay": 2.2,
+   "ww": 0.5,
+   "sill": 0.12,
+   "head": 0.72,
+   "top": "flat",
+   "topUp": "round"
+  },
+  "measured_on": {
+   "bay": "7bd7d77c05dd.jpg (square-on): corners x=232 and 903 (671 px for 21.8 m), five bays of paired windows, pair centres 122 px apart (3.96 m), 10 lights: 21.8/10 = 2.18. The windows are paired (lights 45 px = 1.46 m apart inside a pair, 77 px between pairs): a grid of 2.2 m spaces them evenly.",
+   "ww": "7bd7d77c05dd.jpg upper lights x=651-680 (profile, 29-31 px) on the 61 px mean light spacing = 0.49; 2a479435cbb6.jpg bay 1 ground floor openings x=586-634 (48) and 655-700 (45) with 67.5 px inside the pair, i.e. 91.5 px mean spacing = 0.51.",
+   "sill": "2a479435cbb6.jpg at the door (x=920): threshold y=748, belt course carrying the ground-floor sills y=726, storey there 180 px: 22/180 = 0.12.",
+   "head": "2a479435cbb6.jpg bay 1 (x=600): upper sill 478, ground head 582, ground sill 741: storey 263, opening 159 = 0.60; bay 4 (x=1000): 550, 617, 717: storey 167, opening 0.60. head = 0.12 + 0.60. Upper storey to the arch crown: 332 to 478 = 146/263 = 0.56.",
+   "top": "2a479435cbb6.jpg enlargement: ground floor square heads under flat stone hoods; upper floor semicircular heads with imposts."
+  },
+  "confidence": {
+   "bay": "good",
+   "ww": "good",
+   "sill": "fair",
+   "head": "good",
+   "top": "good",
+   "topUp": "good"
+  },
+  "features": [
+   "pediment with a round medallion over the three centre bays, bracketed cornice (7bd7d77c05dd.jpg)",
+   "round-arched entrance with the name panel above (2a479435cbb6.jpg)",
+   "brick pilasters between the bays, stone belt course at ground-floor sill level",
+   "windows in pairs throughout",
+   "low hipped roof behind the pediment (gatech/img/yb/1920/bp1920_vol_p13_50_93.jpg)"
+  ],
+  "enlargements": [
+   "w42706703-1910-front.jpg",
+   "w42706703-1911-south.jpg",
+   "w42706703-1911-bay1.jpg",
+   "w42706703-1911-door-bays45.jpg"
+  ],
+  "notes": "Model roof is flat; the photographs show a pedimented gable front and a low hipped roof with a deep bracketed cornice. The long rear wing (20.5 m sides) is not seen well enough to count; the east side of the front block is not seen.",
+  "model_levels": 2
+ },
+ "w42706702": {
+  "name": "A. French Building",
+  "front": "south (the long face with the name over the door). Identified by: smartech-archive-015349.jpg shows one unbroken 15-bay face; the outline is straight only on the south (47.9 m), the north side has stair projections; smartech-bp1925-campus_p10_1.jpg shows the same face from the south-east.",
+  "storeys_seen": "2 main storeys; a basement storey is exposed at the east end where the ground falls (3 rows there) = model levels 3 at that end",
+  "segments": [
+   {
+    "edge": [
+     [
+      42.9,
+      -21.8
+     ],
+     [
+      21.6,
+      -22.2
+     ]
+    ],
+    "len": 21.3,
+    "bays": 7,
+    "note": "east part of the one straight south face (the vertex at x=21.6 is not a corner)"
+   },
+   {
+    "edge": [
+     [
+      21.6,
+      -22.2
+     ],
+     [
+      -5,
+      -22.6
+     ]
+    ],
+    "len": 26.6,
+    "bays": 8,
+    "note": "west part; whole face: 15 bays counted, 8 west of the door bay, the door bay, 6 east of it"
+   }
+  ],
+  "fac": {
+   "bay": 3.2,
+   "ww": 0.61,
+   "sill": null,
+   "head": null,
+   "top": "segmental",
+   "topUp": null
+  },
+  "opening_share": 0.65,
+  "measured_on": {
+   "bay": "smartech-archive-015349.jpg: 15 window axes x=117, 166, 219, 275, 333, 394, 460, 524 (door), 601, 681, 760, 848, 943, 1044, 1153; a projective fit of equal spacing leaves residuals under 4 px; west corner x=70 (0.99 spacing before the first axis), east corner x=1205-1222 (0.46-0.6 after the last): 47.9 m / 15 = 3.19 (axis spacing 3.09 m). bay 3.2 gives 7 + 8.",
+   "ww": "same photo: openings 1119-1188 (69 px) on 110, 1011-1076 (65) on 105, 912.5-973.5 (61) on 97.5, 820-877 (57) on 91, and 53 on 88: 0.63, 0.62, 0.63, 0.63, 0.60 of the axis spacing; x 3.09/3.2 = 0.61 of the grid bay.",
+   "sill": "null: no string course; the door threshold (y=639 at x=523) is 51 px below the first-floor sills on a 115 px storey, so the door starts below the floor and gives no floor line.",
+   "head": "opening share only: at x=1150 upper head 342.5, upper sill 431, lower head 475, lower sill 576 (storey 145: lower 0.70, upper 0.61); at x=523 401.5, 472.5, 509, 587.5 (storey 115: 0.68, 0.62).",
+   "top": "enlargements of 015349 and smartech-bp1925-campus_p10_1.jpg: shallow brick arches on both storeys and on the basement windows."
+  },
+  "confidence": {
+   "bay": "good",
+   "ww": "good",
+   "sill": "not measured",
+   "head": "not measured (opening share good)",
+   "top": "good"
+  },
+  "features": [
+   "tall round-arched entrance in the ninth bay from the west, with the name panel and a raised stepped parapet above it (smartech-archive-015349.jpg, smartech-bp1925-campus_p10_1.jpg)",
+   "corbelled brick cornice and flat parapet",
+   "exterior steps to the door by 1925 (smartech-bp1925-campus_p10_1.jpg)",
+   "basement windows with segmental heads at the east end"
+  ],
+  "enlargements": [
+   "w42706702-1900-right-grid.jpg",
+   "w42706702-1900-left-grid.jpg",
+   "w42706702-1900-westend.jpg",
+   "w42706702-1925-whole.jpg"
+  ],
+  "notes": "Lower storey openings are taller (0.69) than upper (0.61). The north side with its projections (6.5 m and 8.7 m) and the end walls were not seen.",
+  "model_levels": 3
+ },
+ "w42830543": {
+  "name": "Savant Building",
+  "front": "east (door face) and north, both in 17caa859b9a2.jpg, taken from the north-east: the lit face with the door is on the left, the shaded face on the right, the Swann Dormitory behind on the left (south). loc-pan-6a03552.jpg (from the east across the quadrangle) shows the same door face.",
+  "storeys_seen": "3 rows of windows: 2 tall storeys and a low third storey under the eaves, above a sill course (model levels 2)",
+  "segments": [
+   {
+    "edge": [
+     [
+      -33.1,
+      46
+     ],
+     [
+      -33.4,
+      74.6
+     ]
+    ],
+    "len": 28.6,
+    "bays": 9,
+    "note": "east face: 9 axes, door in the fifth"
+   },
+   {
+    "edge": [
+     [
+      -58.5,
+      45.7
+     ],
+     [
+      -33.1,
+      46
+     ]
+    ],
+    "len": 25.4,
+    "bays": 8,
+    "note": "north face: 8 stone lintels per storey, in shade: fair"
+   }
+  ],
+  "fac": {
+   "bay": 3.2,
+   "ww": 0.48,
+   "sill": null,
+   "head": null,
+   "top": "flat",
+   "topUp": null
+  },
+  "opening_share": 0.6,
+  "measured_on": {
+   "bay": "17caa859b9a2.jpg east face axes x=199, 249, 306, 368, 436 (door), 512, 599, 698, 811 (projective fit residual under 1 px), corners x=170 and 880 = 9.17 spacings: 28.6/9 = 3.18. North face lintels at x=922, 960, 990, 1015, 1040, 1058, 1073, 1085: 25.4/8 = 3.18.",
+   "ww": "17caa859b9a2.jpg east face: bay 9 opening x=783-841 (58 px) on 120.7 px local spacing = 0.48; bay 8 673-723 (50) on 106 = 0.47; bay 7 575-621 (46) on 93 = 0.49.",
+   "sill": "null. The door threshold slab is at y=670 and the ground-floor sill line there at y=659 (10 px on a 138 px storey = 0.07), but the plinths of the door surround go down to y=695 (0.26): which is the floor is not clear.",
+   "head": "opening share only: bay 9 (x=811) top sill course 320, middle head 406, middle sill 513, ground head 583, ground sill 688: ground storey 175 px, opening 105 = 0.60 (bay 8: 0.58, bay 6: 0.64); middle storey 193 px, opening 107 = 0.55; top storey sill 320, head 250, eave 238.",
+   "top": "enlargement: square heads under stepped stone flat-arch lintels with keystones on the two tall storeys; plain square heads on the top row."
+  },
+  "confidence": {
+   "bay": "good",
+   "ww": "good",
+   "sill": "not measured",
+   "head": "not measured (opening share good)",
+   "top": "good"
+  },
+  "features": [
+   "door with a stone surround (pilasters, entablature) in the middle bay of the east face (17caa859b9a2.jpg)",
+   "stepped stone keystone lintels and stone sills",
+   "stone sill course under the top-storey windows",
+   "low hipped roof with wide overhanging eaves (17caa859b9a2.jpg, loc-pan-6a03552.jpg)",
+   "brick corner pilasters"
+  ],
+  "enlargements": [
+   "w42830543-1911-east.jpg",
+   "w42830543-1911-east-bays89.jpg",
+   "w42830543-1911-east-door.jpg",
+   "w42830543-1911-north.jpg"
+  ],
+  "notes": "Photo contradicts the model: three rows of windows (2 tall storeys + a low third), model levels 2; hipped roof with wide eaves, model roof flat. South and west faces not seen.",
+  "model_levels": 2
+ },
+ "w42830610": {
+  "name": "Swann Building",
+  "front": "east (portico front facing the quadrangle). Identified on loc-pan-6a03552.jpg, a panorama from the east: Swann, the Electrical Building, the Shop and Tech Tower follow from left (south) to right (north) as on the plan; the outline has the 9.7 m portico projection on the east side.",
+  "storeys_seen": "3 (2 storeys and a lower third storey above a string course) = model levels 3",
+  "segments": [
+   {
+    "edge": [
+     [
+      -40.2,
+      109.2
+     ],
+     [
+      -40.4,
+      126.5
+     ]
+    ],
+    "len": 17.3,
+    "bays": 4,
+    "note": "south wing of the east front: 4 axes"
+   },
+   {
+    "edge": [
+     [
+      -37.7,
+      99.6
+     ],
+     [
+      -37.8,
+      109.3
+     ]
+    ],
+    "len": 9.7,
+    "bays": 3,
+    "note": "portico: 4 columns = 3 openings, 3 third-storey windows above"
+   },
+   {
+    "edge": [
+     [
+      -39.9,
+      82.3
+     ],
+     [
+      -40.1,
+      99.6
+     ]
+    ],
+    "len": 17.3,
+    "bays": 4,
+    "note": "north wing: 4 axes"
+   },
+   {
+    "edge": [
+     [
+      -40.4,
+      126.5
+     ],
+     [
+      -56.6,
+      126.4
+     ]
+    ],
+    "len": 16.2,
+    "bays": 3,
+    "note": "south end (edges 5.6 + 10.6): 3 axes with a door and small porch in the middle, seen on fb94c85977d8.jpg; small picture: fair"
+   }
+  ],
+  "fac": {
+   "bay": 4.3,
+   "ww": 0.36,
+   "sill": null,
+   "head": null,
+   "top": "flat",
+   "topUp": null
+  },
+  "opening_share": 0.54,
+  "measured_on": {
+   "bay": "loc-pan-6a03552.jpg: south wing corner x=48, axes 64, 91, 117, 144, portico from x=160 (columns 163, 183, 203, 220; top-storey windows 172, 189, 208), north wing axes 234, 258, 284, 308. 17.3/4 = 4.33 (axis spacing 26.7 px = 4.1 m). bay 4.3 reproduces 4 + 4 on the wings; it gives 2 on the portico where 3 were counted and 4 on the south end where 3 were counted. Only 3.85-3.88 would give 4, 3, 4 on the east front, on the rounding edge.",
+   "ww": "loc-pan-6a03552.jpg, 6x enlargement, middle storey: openings x=84.8-94.7, 111.8-121.8, 139.7-149.7 (10 px each) = 1.55 m at 6.47 px/m: 0.36 of the 4.3 m bay (0.37 of the 26.7 px axis spacing). 10 px wide: +-15 %.",
+   "sill": "null: the porch floor is 2.5 px below the ground-floor sills at this scale: too coarse.",
+   "head": "opening share only: at x=91 middle storey lintel 210-212, opening 213-225.5; ground lintel 233-235, opening 236-248.5: storey 23 px, opening 12.5 = 0.54.",
+   "top": "enlargement: square heads under stone lintels on all three storeys."
+  },
+  "confidence": {
+   "bay": "fair",
+   "ww": "fair",
+   "sill": "not measured",
+   "head": "not measured (opening share fair)",
+   "top": "fair"
+  },
+  "features": [
+   "two-storey portico of four columns with entablature in the middle of the east front (loc-pan-6a03552.jpg; close view of the columns in gatech/img/yb/1914/bp1914_vol_p2_97_67.jpg)",
+   "string course under the third storey, bracketed eaves",
+   "hipped tile roof with chimneys (loc-pan-6a03552.jpg)",
+   "stone lintels and sills"
+  ],
+  "enlargements": [
+   "w42830610-1909-pan.jpg",
+   "w42830610-1909-pan-leftwing.jpg",
+   "w42830610-1908-pan.jpg"
+  ],
+  "notes": "Model roof is flat; the panoramas show a hipped roof. All numbers come from a panorama in which the building is about 300 px long. West face (44.2 m) and north end not seen.",
+  "model_levels": 3
+ },
+ "w42830641": {
+  "name": "Chapin Building",
+  "front": "west (five-bay front with the entrance porch). Identified on gatech/img/yb/1917/bp1917_vol_p18_51_73.jpg, taken from the south-west: five-bay front on the left, three-bay side on the right, the lower rear wing running on to the right (east) as on the outline.",
+  "storeys_seen": "2 = model levels 2",
+  "segments": [
+   {
+    "edge": [
+     [
+      -50.7,
+      -69
+     ],
+     [
+      -50.5,
+      -85
+     ]
+    ],
+    "len": 16.0,
+    "bays": 5,
+    "note": "west front: 5 axes, door in the middle"
+   },
+   {
+    "edge": [
+     [
+      -40.5,
+      -68.9
+     ],
+     [
+      -50.7,
+      -69
+     ]
+    ],
+    "len": 10.2,
+    "bays": 3,
+    "note": "south side of the front block: 3 axes (bp1917 x=405, 430, 452)"
+   }
+  ],
+  "fac": {
+   "bay": 3.2,
+   "ww": 0.4,
+   "sill": 0.28,
+   "head": 0.85,
+   "top": "segmental",
+   "topUp": "flat"
+  },
+  "measured_on": {
+   "bay": "bp1917_vol_p18_51_73.jpg: front corners x=197 and 382, upper axes 216, 248, 276, 308, 345. 16.0/5 = 3.2; 10.2/3 = 3.4.",
+   "ww": "smartech-bp1927-campus_p10_1.jpg ground floor, axes x=470, 572, (door 692), 852, 1086 fitted projectively; openings in units of the axis spacing: x=1032-1140 = 0.39, 815-890 = 0.40, 452-487 = 0.41.",
+   "sill": "smartech-bp1927-campus_p10_1.jpg: door bottom about 130 px below the sill line on a 437 px local storey = 0.30; smartech-bp1925-campus_p10_2.jpg: sill 900, porch floor 1040, arch crown 600: 0.47 of the opening = 0.27 of the storey. Mean 0.28.",
+   "head": "smartech-bp1927-campus_p10_1.jpg (pixels of the 1.3x enlargement w42830641-1927-front.jpg): bay 5 upper head 189, upper sill 525, ground crown 795, springing 840, ground sill 1128: storey 603, ground opening 0.55, upper 0.56; bay 4: 376, 648, 858, 1158: storey 510, ground 0.59, upper 0.53. head = 0.28 + 0.57.",
+   "top": "smartech-bp1927-campus_p10_1.jpg: ground floor shallow brick arches (rise 45 on a 150 px opening) with stone keystone and skewbacks; upper floor square heads with a stone keystone."
+  },
+  "confidence": {
+   "bay": "good",
+   "ww": "good",
+   "sill": "fair",
+   "head": "fair",
+   "top": "good",
+   "topUp": "good"
+  },
+  "features": [
+   "entrance porch of two fluted columns with entablature, iron balcony rail above, door with fanlight (smartech-bp1925-campus_p10_2.jpg, smartech-bp1927-campus_p10_1.jpg)",
+   "brick quoins at the corners, stone sill course under the upper windows, stone keystones and diamond panels under the eaves",
+   "hipped roof with wide bracketed eaves, tall chimney on the south side (bp1917_vol_p18_51_73.jpg)",
+   "lower two-storey rear wing"
+  ],
+  "enlargements": [
+   "w42830641-1927-front.jpg",
+   "w42830641-1917-whole.jpg"
+  ],
+  "notes": "Model roof is flat; photographs show a hipped roof with deep eaves. Rear wing not counted (small and oblique).",
+  "model_levels": 2
+ },
+ "w42706716": {
+  "name": "Alumni and Faculty House",
+  "front": "north (loggia front towards North Avenue) and west, both on smartech-bp1918-campus_p15_1.jpg, taken from the north-west: the loggia front on the left is in shade, the street side on the right is lit, the lower rear wing runs on behind it to the south as on the outline.",
+  "storeys_seen": "3 storeys on a stone basement (the third is low, above a stone band); model levels 2",
+  "segments": [
+   {
+    "edge": [
+     [
+      102.2,
+      161.5
+     ],
+     [
+      124.8,
+      161.5
+     ]
+    ],
+    "len": 22.6,
+    "bays": 5,
+    "note": "north front as a whole (outline edges 6.5 | 9.7 projecting | 6.4): 5 bays on storeys 2-3; ground floor = loggia across the three eastern bays, two arched windows in the western two"
+   },
+   {
+    "edge": [
+     [
+      102.3,
+      176.4
+     ],
+     [
+      102.2,
+      161.5
+     ]
+    ],
+    "len": 14.9,
+    "bays": 4,
+    "note": "west face of the main block (outline edges 3.0 + 4.0 + 4.8 and short links, one straight wall): 4 axes"
+   }
+  ],
+  "fac": {
+   "bay": 3.7,
+   "ww": 0.52,
+   "sill": 0.17,
+   "head": 0.76,
+   "top": "flat",
+   "topUp": null
+  },
+  "top_by_storey": [
+   "round (ground: semicircular fanlight over a three-light window)",
+   "flat",
+   "flat (low)"
+  ],
+  "measured_on": {
+   "bay": "smartech-bp1918-campus_p15_1.jpg west face: arched openings with axes x=882.5, 931.5, 973, 1009.5, corner 858, end of block 1035 = 4.24 spacings: 14.9/4 = 3.7 (axis spacing 3.5 m). North front: corners x=250 and 855, 5 bays (4.5 m). No single bay gives both: 3.7 reproduces the west face (4) and puts 2 + 3 + 2 on the three north edges where 5 bays were counted.",
+   "ww": "west face ground openings x=868-897, 919-944, 962-984, 1001-1018 = 0.55, 0.56, 0.56, 0.51 of the axis spacing, x 3.5/3.7 = 0.52 of the grid bay. (North front ground windows 641-698 and 732-797 on 96 px = 0.63; second storey 0.52.)",
+   "sill": "west bay 1 (x=882): ground sill 593, top of the stone basement 628, storey 193: 35/193 = 0.18; north front at x=765: sill 600, loggia floor 632, storey 203: 0.16.",
+   "head": "west bay 1: third head 150, third sill (stone band) 205, second head 318, second sill 400, ground crown 480, springing 505, ground sill 593: storeys 195 and 193 px; ground opening to the crown 0.59, second storey 0.42, third 0.28. head (ground) = 0.17 + 0.59.",
+   "top": "enlargements w42706716-1918-west.jpg and -north-right.jpg."
+  },
+  "confidence": {
+   "bay": "fair",
+   "ww": "fair",
+   "sill": "fair",
+   "head": "fair (ground storey only; the upper storeys have shorter openings)",
+   "top": "good (by storey)"
+  },
+  "features": [
+   "one-storey loggia on brick piers with a balcony above across the eastern three bays of the north front, stone steps at its east end (smartech-bp1918-campus_p15_1.jpg)",
+   "ground-floor windows: three lights under a semicircular fanlight, iron balcony fronts",
+   "stone basement, stone band under the third storey, small stone squares at the corners of the second-storey windows, stone V-shaped panels on the corner piers",
+   "low hipped roof with very wide eaves",
+   "lower rear wing to the south with tall windows"
+  ],
+  "enlargements": [
+   "w42706716-1918-whole.jpg",
+   "w42706716-1918-west.jpg",
+   "w42706716-1918-north-right.jpg",
+   "w42706716-1918-north-left.jpg",
+   "w42706716-1918-full-small.jpg"
+  ],
+  "notes": "Photo contradicts the model: 3 storeys (model 2); hipped roof with wide eaves (model flat); the loggia covers the eastern three of five bays (about 13 m) while the outline has a 9.7 m projection in the middle of the north side. Head shapes differ by storey (round, flat, flat): with 3 levels neither top nor topUp can give the ground-floor arches; with the model's present 2 levels top \"round\" and topUp \"flat\" would. Opening heights also differ by storey (0.59, 0.42, 0.28).",
+  "model_levels": 2
+ },
+ "w42831047": {
+  "name": "Coon Building",
+  "front": "east (the Cherry Street front of the three-storey south-east block), with the south side running off to the left, on smartech-bp1920-campus_p11_1.jpg taken from the south-east. Identified by geometry, not by the caption: the photographed end has two free corners and 5 bays; the three-storey side is 18-32 m long by its perspective (wall height 600 px at the near corner, 340 px at the far end) and a lower two-storey building follows it, which matches the south side (25 m of the 14 m high part, then the 10 m high part) and not the 62.9 m east wall of the north range. history.js: \"its front on Cherry Street\". Fair.",
+  "storeys_seen": "3 = model levels 3",
+  "segments": [
+   {
+    "edge": [
+     [
+      -79,
+      3.2
+     ],
+     [
+      -79,
+      17.3
+     ]
+    ],
+    "len": 14.1,
+    "bays": 5,
+    "note": "east front (edges 7.1 + 7.0, collinear): 5 windows on the third storey; second storey 3 openings (the middle one wide, over the door); ground floor window, arched door, window"
+   }
+  ],
+  "fac": {
+   "bay": 2.8,
+   "ww": 0.43,
+   "sill": 0.21,
+   "head": 0.78,
+   "top": "flat",
+   "topUp": null
+  },
+  "measured_on": {
+   "bay": "smartech-bp1920-campus_p11_1.jpg: corners x=565 and 1108; third-storey openings 680-733, 765-815, 842-893, 922-965, 995-1035 (axes 706.5, 790, 868, 943.5, 1015). 14.1/5 = 2.82. The windows stand closer than that (about 2.0 m apart) between wide corner piers that carry oval medallions.",
+   "ww": "openings 53, 50, 43, 40 px on local axis spacings 83.5, 80.8, 73.5, 71.5 = 0.63, 0.62, 0.59, 0.56 (mean 0.60 of a 2.0 m axis spacing = 1.2 m) = 0.43 of the 2.8 m grid bay.",
+   "sill": "top of the entrance steps y=650 at x=890, ground-floor sill line there y=609, storey 190 px: 0.21.",
+   "head": "bay 1 (x=706): third head 83, third sill (stone band) 203, second head 282, second sill 400: storey 197, openings 0.61 and 0.60; bay 5 (x=1015): 137, 241, 313, 420, ground head 508, ground sill 610: storeys 179 and 190, openings 0.58, 0.56, 0.54. head = 0.21 + 0.57.",
+   "top": "enlargements: square heads on all storeys; the door has a round arch."
+  },
+  "confidence": {
+   "bay": "fair (count good, which wall fair)",
+   "ww": "fair",
+   "sill": "fair",
+   "head": "fair",
+   "top": "good"
+  },
+  "features": [
+   "round-arched stone entrance with steps in the middle of the front, small iron balcony above it (smartech-bp1920-campus_p11_1.jpg)",
+   "stone band under the third storey, broad projecting cornice, oval stone medallions on the corner piers of the third storey, a cartouche over the middle second-storey window",
+   "rusticated brick (banded) on the two lower storeys",
+   "south side: windows in groups of three, stair windows at half levels"
+  ],
+  "enlargements": [
+   "w42831047-1920-whole.jpg",
+   "w42831047-1920-east.jpg",
+   "w42831047-1920-front-left.jpg",
+   "w42831047-1920-front-right.jpg",
+   "w42831047-1920-full-small.jpg"
+  ],
+  "notes": "If the reading is right, the 1920 photograph shows open sky to the right of the front where the model has the three-storey north range (62.9 m along x=-83.4): that range is not in the picture. South side (41.7 m) too oblique to count.",
+  "model_levels": 3
+ },
+ "lost-knowles": {
+  "name": "Knowles Dormitory",
+  "front": "only an end wall is seen. loc-pan-6a03552.jpg (1909) shows the south end: the one-storey hipped annex of the outline (part lost-knowles~2) stands in front of it. smartech-bp1908_p12_1.jpg shows an end wall with two windows per storey and no annex: which end is not certain. The 1968 close-up cannot be placed. The long east and west fronts are in no local photograph.",
+  "storeys_seen": "3 = model levels 3",
+  "segments": [
+   {
+    "edge": [
+     [
+      73.8,
+      53.5
+     ],
+     [
+      85.5,
+      53.5
+     ]
+    ],
+    "len": 11.7,
+    "bays": 2,
+    "note": "south end: 2 window axes close together in the middle of the wall (loc-pan-6a03552.jpg x=1289, 1313 on a wall x=1252-1350; smartech-bp1908_p12_1.jpg x=725, 812)"
+   }
+  ],
+  "fac": {
+   "bay": null,
+   "ww": null,
+   "sill": null,
+   "head": null,
+   "top": "flat",
+   "topUp": null
+  },
+  "opening_share": 0.56,
+  "indicative": {
+   "end_wall_axis_spacing_m": 2.9,
+   "ww_end_wall": 0.29
+  },
+  "measured_on": {
+   "bay": "null: only an end wall with two windows 2.9 m apart in an 11.7 m wall is seen; 11.7/2 would not describe the long fronts (44.6 and 52.5 m), which no local picture shows.",
+   "ww": "null for the same reason. End wall only: smartech-bp1908_p12_1.jpg opening x=712-737 (25 px) on 87 px = 0.29.",
+   "sill": "null: no floor line visible.",
+   "head": "opening share only, smartech-bp1908_p12_1.jpg: upper opening y=440-493, sill 497; middle 536-592, sill 594: storey 97 px, openings 53 and 56 = 0.55-0.58.",
+   "top": "smartech-technique1968-02-02_p6_1.jpg (close-up, 1968): square heads under flat splayed-brick arches, six-over-six sashes."
+  },
+  "confidence": {
+   "bay": "not measured",
+   "ww": "not measured",
+   "sill": "not measured",
+   "head": "not measured (opening share fair)",
+   "top": "fair"
+  },
+  "features": [
+   "hipped roof with a raised roof lantern (monitor) and chimneys (smartech-bp1908_p12_1.jpg, loc-pan-6a03552.jpg)",
+   "one-storey hipped annex at the south end by 1909 (loc-pan-6a03552.jpg)",
+   "fire escape on a wall in 1968 (smartech-technique1968-02-02_p6_1.jpg)"
+  ],
+  "enlargements": [
+   "lost-knowles-1908-end.jpg",
+   "lost-knowles-1909-pan.jpg",
+   "lost-knowles-1968.jpg"
+  ],
+  "notes": "gatech/img/yb/1925/alum50989_p14_21_44.jpg (\"Knowles Dormitory, remodelled\") is rotated and hidden by trees: nothing readable. The 1913 Bulletin picture is remote (not used).",
+  "model_levels": 3
+ },
+ "lost-shop2": {
+  "name": "The Shop (1892)",
+  "front": "south (pedimented front with the arched entrance). Identified on generalcatalo0104geor_p9_1.jpg: lit front on the left, dark side on the right, in the row Electrical Building - Shops - Academic Building seen from the south-east; a142f1b6fcc0.jpg and ahc-athpc-1664.jpg show it from the south-west.",
+  "storeys_seen": "2 = model levels 2",
+  "segments": [
+   {
+    "edge": [
+     [
+      -54.5,
+      23.7
+     ],
+     [
+      -30.3,
+      23.7
+     ]
+    ],
+    "len": 24.2,
+    "bays": 10,
+    "note": "south front: upper storey 3 + 4 + 3 lights (west wing, pedimented centre, east wing); ground floor 3, the wide arch, 3"
+   }
+  ],
+  "fac": {
+   "bay": 2.4,
+   "ww": 0.49,
+   "sill": null,
+   "head": null,
+   "top": "flat",
+   "topUp": null
+  },
+  "opening_share": 0.61,
+  "measured_on": {
+   "bay": "generalcatalo0104geor_p9_1.jpg: corners x=403 and 732 (329 px for 24.2 m); upper lights 413-428, 432-448, 452-467 | 511-527, 530-546, 549-565, 568-582 | 635-651, 656-672, 677-692. 24.2/10 = 2.42. The lights stand in groups (20.5 px = 1.5 m apart inside a group).",
+   "ww": "lights 16 px wide on the 32.9 px mean bay = 0.49 (0.78 of the spacing inside a group).",
+   "sill": "null: the foot of the wall is hidden by the crowd and fence; no floor line.",
+   "head": "opening share only: entablature 350-372, upper head 393, upper sill 433, ground head 458, ground sill 501.5: storey 68.5 px, upper 0.59, ground 0.63.",
+   "top": "generalcatalo0104geor_p9_1.jpg enlargement: square heads under a continuous lintel band (16 px lights in a halftone: fair)."
+  },
+  "confidence": {
+   "bay": "good",
+   "ww": "fair",
+   "sill": "not measured",
+   "head": "not measured (opening share fair)",
+   "top": "fair"
+  },
+  "features": [
+   "pediment over the middle four bays, full entablature across the front, brick pilasters between the groups (generalcatalo0104geor_p9_1.jpg)",
+   "wide brick arch entrance in the middle of the ground floor, with a flight of steps by 1925 (smartech-bp1925-campus_p12_1.jpg)",
+   "gable roof behind the pediment, long one-storey shop wings to the north (not measured)"
+  ],
+  "enlargements": [
+   "lost-shop2-1902-front.jpg",
+   "lost-shop2-1902-front-zoom.jpg",
+   "lost-shop2-1925-entrance.jpg"
+  ],
+  "notes": "East and west sides (19.2 m) and the one-storey wings were not counted: the east side is in deep shade in the 1902 view.",
+  "model_levels": 2
+ },
+ "lost-shop1": {
+  "name": "The Shop (1888)",
+  "front": "south, seen from the south-west on smartech-archive-014837.jpg (the Academic Building to its right = east; west gable end as a sliver on the left). The outline is a plain rectangle, but the photograph shows the front in three planes: a set-back west section, a gabled entrance pavilion and the clock tower.",
+  "storeys_seen": "2 storeys on a rusticated stone basement in the west section; the entrance pavilion has 3; tower above (model levels 2)",
+  "segments": [
+   {
+    "edge": [
+     [
+      -54.5,
+      23.7
+     ],
+     [
+      -30.3,
+      23.7
+     ]
+    ],
+    "len": 24.2,
+    "bays": 11,
+    "note": "whole south front, upper floor: west section 4 (x=233.6, 264.6, 294.3, 324.6), pavilion 2 + 3 (x=400, 419 | 448, 471, 496), tower 2 (a pair)"
+   }
+  ],
+  "fac": {
+   "bay": 2.2,
+   "ww": null,
+   "sill": null,
+   "head": null,
+   "top": "segmental",
+   "topUp": null
+  },
+  "opening_share": 0.65,
+  "indicative": {
+   "ww_west_section_axis": 0.56,
+   "sill_if_floor_at_basement_top": 0.29
+  },
+  "measured_on": {
+   "bay": "smartech-archive-014837.jpg: 11 window axes along the front (counts above): 24.2/11 = 2.2. The sections are in different planes and the outline has no steps, so only the total can be matched.",
+   "ww": "null: west section openings x=224.6-242.5, 255.7-272.9, 286.4-302 (17 px) on 30.5 px = 0.56 of the axis spacing there, but that spacing cannot be put in metres (different planes, no common scale), so the share of the 2.2 m grid bay is not known.",
+   "sill": "null: no floor line seen. The top of the stone basement is at y=637.5, 17 px below the ground-floor sill (0.29 of the storey) if the floor is there, which is not shown.",
+   "head": "opening share only: at x=233 upper head 528.6, upper sill 563.6, ground head 582, ground sill 620.7: sill to sill 57 px, upper 0.61, ground 0.68.",
+   "top": "enlargement lost-shop1-1888.jpg: shallow arched heads on both storeys of the west section; the pavilion and tower windows are square-headed."
+  },
+  "confidence": {
+   "bay": "fair",
+   "ww": "not measured",
+   "sill": "not measured",
+   "head": "not measured (opening share fair)",
+   "top": "fair"
+  },
+  "features": [
+   "clock tower at the east end of the front, with paired windows and a large arched belfry opening (smartech-archive-014837.jpg, ahc-athpc-13.jpg)",
+   "gabled three-storey entrance pavilion with an arched doorway and steps",
+   "rusticated stone basement, corbelled brick cornices",
+   "tall hipped roof with a gabled west end and a chimney stack at the west"
+  ],
+  "enlargements": [
+   "lost-shop1-1888.jpg",
+   "lost-shop1-1888b.jpg"
+  ],
+  "notes": "smartech-archive-06102.jpg is the retouched print of the same view: used only to confirm counts. The building burned in 1892; no other view.",
+  "model_levels": 2
+ },
+ "w42706690": {
+  "name": "Holland Building",
+  "front": "east (five tall arched bays with the door) and north (gable end with the giant window, then the west wing), on bulletinofgeorgi1916geor_p20_1.jpg and smartech-bp1920-campus_p13_1.jpg, both from the north-east. Identified by: the A. French Building and the spire of Tech Tower stand behind on the left (south); the gable end and the wing share one vanishing point (parallel walls), and the outline is straight on the north side.",
+  "storeys_seen": "one tall hall storey above a stone belt course, over a lower storey that is exposed where the ground falls to the north (2 levels = model levels 2)",
+  "segments": [
+   {
+    "edge": [
+     [
+      45.1,
+      -84.5
+     ],
+     [
+      44.7,
+      -52.9
+     ]
+    ],
+    "len": 31.6,
+    "bays": 5,
+    "note": "east face: 4 tall arched windows and the door bay (third, with an arched window over the door); wide blank piers at both ends"
+   },
+   {
+    "edge": [
+     [
+      24,
+      -84.9
+     ],
+     [
+      45.1,
+      -84.5
+     ]
+    ],
+    "len": 21.1,
+    "bays": 1,
+    "note": "north gable end: ONE giant arched window above the belt course; three openings below it (small, large group, small)"
+   },
+   {
+    "edge": [
+     [
+      -11.6,
+      -85
+     ],
+     [
+      24,
+      -84.6
+     ]
+    ],
+    "len": 35.6,
+    "bays": 6,
+    "note": "north face of the west wing: 6 upper windows; below them 5 tall round-arched windows and a small one at the corner bay (smartech-bp1920-campus_p13_1.jpg)"
+   }
+  ],
+  "fac": {
+   "bay": 6.0,
+   "ww": 0.56,
+   "sill": 0.12,
+   "head": 0.74,
+   "top": "flat",
+   "topUp": "segmental"
+  },
+  "measured_on": {
+   "bay": "bulletinofgeorgi1916geor_p20_1.jpg east face axes x=175.5, 234, 303, 390.5, 500.5 (projective fit under 1 px), far corner x=125-135, near corner x=666: the face is 6.0-6.2 axis spacings long, so the windows are 5.2 m apart between wide end piers. West wing (1920 photo): upper windows at x=937, 992, 1050, 1100, 1140, 1176, wing ends x=1205: 35.6/6 = 5.9. bay 6.0 reproduces 5 (east) and 6 (wing); it draws 4 on the gable end, where there is one giant window.",
+   "ww": "bulletinofgeorgi1916geor_p20_1.jpg east face: W5 x=459.6-543 (83 px) on 126 px local spacing = 0.66, W4 357.5-422 (64.5) on 98.75 = 0.65, W2 214-254 (40) on 63.75 = 0.63: 0.65 of the 5.2 m axis spacing = 3.4 m = 0.56 of the 6.0 m grid bay.",
+   "sill": "W5 column: top of the stone belt course (floor line of the hall) y=573, window sill y=531, eave soffit y=213: storey 360 px, 42/360 = 0.12.",
+   "head": "same column: arch crown y=307 (springing 342): (573-307)/360 = 0.74.",
+   "top": "lower storey: square heads directly under the belt course; hall storey: arches with stone keystone and skewbacks, rise 35 px on an 83 px opening seen at about 50 degrees, i.e. a shallow (segmental) arch in true proportion. The wing has tall semicircular-headed windows below and square ones above."
+  },
+  "confidence": {
+   "bay": "fair",
+   "ww": "fair",
+   "sill": "fair",
+   "head": "fair",
+   "top": "good",
+   "topUp": "fair (segmental rather than round rests on the estimated viewing angle)"
+  },
+  "features": [
+   "tall round brick chimney behind the gable end (smartech-bp1920-campus_p13_1.jpg)",
+   "gabled roof with stone-coped gable to the north, stone cornice and corner blocks with diamond panels",
+   "giant arched steel-sash window in the north gable end",
+   "stone-framed door in the middle bay of the east face, reached by a bridge and ramp with pipe railings",
+   "stone belt course; multi-pane steel sashes",
+   "west wing lower, with round-arched tall windows and a stone sill band under the upper windows"
+  ],
+  "enlargements": [
+   "w42706690-1916-east.jpg",
+   "w42706690-1916-east-bays45.jpg",
+   "w42706690-1916-northwing.jpg",
+   "w42706690-1920-whole.jpg"
+  ],
+  "notes": "sill and head are for the hall storey (the upper of the two levels), measured belt course to eave; the lower storey has large square-headed windows up to the belt course. Model roof is flat; the photographs show a gable roof on the east block (ridge north-south) and the chimney. A regular grid cannot give the gable end. South and west sides not seen.",
+  "model_levels": 2
+ },
+ "w42830677": {
+  "name": "D. M. Smith Building",
+  "front": "not identified. smartech-bp1925-campus_p9_1.jpg looks along the entrance front past a projecting quoined corner, under trees; gatech/img/yb/1950/bp1950_1college_p19_18_364.jpg (\"The Physics Building\") shows a gabled corner with two fronts running away from it. Neither picture has a neighbour or a shadow that fixes the compass side, and the fronts could not be matched to outline edges.",
+  "storeys_seen": "3 storeys on a raised basement with its own windows = model levels 3",
+  "segments": [],
+  "fac": {
+   "bay": null,
+   "ww": null,
+   "sill": null,
+   "head": null,
+   "top": "flat",
+   "topUp": null
+  },
+  "indicative": {
+   "ww_pair_as_one_opening": 0.5,
+   "opening_share": 0.51,
+   "source": "gatech/img/yb/1950/bp1950_1college_p19_18_364.jpg, 493 px wide, oblique: not for the model"
+  },
+  "measured_on": {
+   "bay": "null: no front seen from corner to corner and none matched to the outline. On the right-hand front of the 1950 picture the paired windows have axes x=377.3, 405.2, 428.9, 449 beyond the gabled corner bay; the far end is hidden.",
+   "ww": "null (small oblique picture). Indicative: glass of a pair x=369.4-385.1, 399.4-410.9, 423.4-434.4 on local bay spacings of about 30, 25.8, 21.9 px = 0.52, 0.45, 0.50.",
+   "sill": "null: no floor line (the doors are behind hedges).",
+   "head": "null. Indicative opening share on the 1950 picture: third storey glass y=128.3-158.7, second y=188-220.1, storey 60.5 px: 0.50 and 0.53.",
+   "top": "both photographs: square-headed stone-mullioned windows in stone surrounds on every storey."
+  },
+  "confidence": {
+   "bay": "not measured",
+   "ww": "not measured",
+   "sill": "not measured",
+   "head": "not measured",
+   "top": "good"
+  },
+  "features": [
+   "stone quoins at the corners and stone window surrounds with mullions (windows in pairs and threes) (smartech-bp1925-campus_p9_1.jpg)",
+   "canted two-storey oriel (bay window) on the entrance front, and an oriel at third-storey level in the gable end (1925 and 1950 pictures)",
+   "gabled stone entrance porch; a second small pedimented doorway on the other front (1950 picture)",
+   "gable ends with stone copings and finials; pitched roof",
+   "stone string courses, raised basement with a stone water table, downpipes with hopper heads"
+  ],
+  "enlargements": [
+   "w42830677-1925-whole.jpg",
+   "w42830677-1950-whole.jpg",
+   "w42830677-1950-right.jpg"
+  ],
+  "notes": "Nothing could be measured to the standard asked. Model roof is flat; both pictures show pitched roofs with gable ends. A square-on picture of the entrance front is needed.",
+  "model_levels": 3
+ },
+ "w42706679": {
+  "name": "Hall Building",
+  "front": "not identified: smartech-bp1927-campus_p9_1.jpg shows the entrance front obliquely with a gable end on the right, without neighbours. The front is sunlit (so probably not north). It cannot be matched to the outline, which is that of a larger, later building.",
+  "storeys_seen": "1 (a single storey under steep gabled roofs); model levels 3",
+  "segments": [],
+  "fac": {
+   "bay": null,
+   "ww": null,
+   "sill": 0.27,
+   "head": 0.76,
+   "top": "flat",
+   "topUp": null
+  },
+  "indicative": {
+   "ww_inside_a_pair": 0.59
+  },
+  "measured_on": {
+   "bay": "null: the windows stand in stone-framed pairs and threes with brick between, not in even bays, and the one-storey building of the photograph cannot be matched to an outline edge.",
+   "ww": "null as a share of a bay. Inside a pair: openings x=348-406 (58 px) and 445-498 (53 px), axes 94.5 px apart = 0.59; the pair further right (x=870.6-888.7, 911-928.7 on 40.3 px = 0.44) is seen more obliquely.",
+   "sill": "smartech-bp1927-campus_p9_1.jpg: eave and sill lines of the front meet at a vanishing point (1706, 961); the door threshold (760, 1227) carried along the wall to the window at x=471 gives a floor line y=1308; eave 748, sill 1153.5: storey (floor to eave) 560 px, sill 154.5/560 = 0.28. At x=880: floor 1193, eave 812, sill 1089.7: 0.27.",
+   "head": "same columns: head y=885 at x=471: (1308-885)/560 = 0.755; at x=880 head 903: 0.76.",
+   "top": "square heads in stone surrounds; the doorway alone is round-arched."
+  },
+  "confidence": {
+   "bay": "not measured",
+   "ww": "not measured",
+   "sill": "fair",
+   "head": "fair",
+   "top": "good"
+  },
+  "features": [
+   "gabled entrance bay with a round-arched stone doorway (moulded arch on pilasters), a round medallion in the gable, a hanging lantern (smartech-bp1927-campus_p9_1.jpg)",
+   "steep gabled roofs covered in slates or flat tiles, stone-coped gables",
+   "stone-framed windows in pairs and threes with nine-over-nine sashes, stone sill band and water table",
+   "red brick in a regular bond"
+  ],
+  "enlargements": [
+   "w42706679-1927-whole.jpg",
+   "w42706679-1927-front.jpg"
+  ],
+  "notes": "Photo contradicts the model: in 1927 the Ceramics Building is a one-storey building with steep gable roofs; the model has 3 levels and a flat roof on today's outline. sill and head are shares of that single storey (floor to eave) and should not be spread over three levels without checking what was built later.",
+  "model_levels": 3
+ }
+}

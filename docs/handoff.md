@@ -175,7 +175,8 @@ F. **The accuracy plan** (3 December 2026; `docs/accuracy-plan.md`, guidebook 4.
 
 ## How to pick up
 
-Read `CLAUDE.md`, then the guidebook's checklist (10.1) and pitfalls (10.2). Run
+Read `CLAUDE.md`, then `docs/playbook.md` (the method as a checklist, and the outstanding work
+sorted by which model suits it), then the guidebook's checklist (10.1) and pitfalls (10.2). Run
 `python3 tools/stamp.py gatech` before every commit; run the tests in `tests/README.md` from a
 scratch folder (at least `tour_test.js main tour`, `phone_ui.js`, `perf_phone.js`). Work on the
 session branch; the owner has authorized pushing to `main`.

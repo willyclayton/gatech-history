@@ -1,0 +1,1277 @@
+{
+ "w42706747": {
+  "name": "Brittain Dining Hall",
+  "front": "West front (towards Techwood Drive and the stadium). Identified by the tower: the ring has the 3.4 x 6 m tower knob on its west side between two walls of 20.1 and 19.6 m, and both photographs show a tower between two equal hall wings; the light-tower picture is catalogued as taken from the east stand looking at the west front.",
+  "storeys_seen": "2 tiers, not 3 storeys: a ground-level arcaded loggia (8 pointed arches per wing, two under each hall window) and above it one tall hall storey with one tall traceried window per bay; steep slate gable roof behind parapet gables. Tower: entrance arch, oriel, small windows, tall paired belfry lancets, battlemented top.",
+  "model_levels": 3,
+  "segments": [
+   {
+    "edge": [
+     [
+      309.2,
+      17.6
+     ],
+     [
+      309.1,
+      -2.5
+     ]
+    ],
+    "len": 20.1,
+    "bays": 4,
+    "what": "north hall wing: 4 hall windows (8 loggia arches)"
+   },
+   {
+    "edge": [
+     [
+      309.2,
+      43.2
+     ],
+     [
+      309.3,
+      23.6
+     ]
+    ],
+    "len": 19.6,
+    "bays": 4,
+    "what": "south hall wing: 4 hall windows (8 loggia arches)"
+   },
+   {
+    "edge": [
+     [
+      304.2,
+      23.5
+     ],
+     [
+      304.3,
+      20.3
+     ]
+    ],
+    "len": 3.2,
+    "bays": 1,
+    "what": "tower front: entrance arch with oriel above"
+   }
+  ],
+  "fac": {
+   "bay": 4.95,
+   "ww": 0.4,
+   "sill": null,
+   "head": null,
+   "top": "flat",
+   "topUp": null
+  },
+  "measured_on": {
+   "bay": "gatech/img/yb/1928/alum51014_p8_52_65.jpg (Alumnus 1928, near-frontal halftone): 4 hall windows on each wing, centres at x=87,161,233,301 (north wing) and 437,490,547,600 (south wing); tools/.evidence-cache/grant-field/gta-vac379-101.jpg (1939-43, from a light tower) shows the same windows (north wing 352,420,493 and a sliver of the fourth at 555 behind the tower). 20.1/4=5.03, 19.6/4=4.90; 4.95 gives round(20.1/4.95)=4 and round(19.6/4.95)=4.",
+   "ww": "1928 photo, north wing: opening widths 30,29,29,27 px on axis spacings 74,72,68 px = 0.40; light-tower photo, third window: glazing 27 px on a 73 px spacing = 0.37 (0.45 if the stone surround is counted).",
+   "sill_head": "Not given as storey shares: the wall is one tall hall above a loggia, not 3 storeys. 1928 photo, north wing: ground y=335, top stone band (eaves) y=180, hall window sill y=268, head y=197: the window runs from 0.43 to 0.89 of the wall height; loggia arches from the ground to 0.26 (apex y=295), loggia coping at 0.35-0.40 (y=272-282).",
+   "top": "Hall windows: rectangular stone frames holding three cusped lights and tracery (1928 photo and light-tower enlargement); loggia arches and the tower entrance are pointed (four-centred); belfry lancets pointed."
+  },
+  "confidence": {
+   "bay": "good",
+   "ww": "fair",
+   "sill": "not measured",
+   "head": "not measured",
+   "top": "fair (flat outline, pointed tracery inside it)",
+   "front": "good"
+  },
+  "features": [
+   "central tower about 5 stages, battlemented, with paired belfry lancets, an oriel over the pointed entrance arch and steps (light-tower photo; 1928 photo)",
+   "arcaded loggia with lean-to roof along both wings of the west front, 8 pointed arches each (1928 photo)",
+   "buttress-like piers with carved shields between the hall windows (light-tower photo)",
+   "steep slate gable roofs with stone-coped parapet gables; cross gables behind (light-tower photo)",
+   "brick with stone (limestone) trim, quoined window surrounds"
+  ],
+  "notes": "North and east fronts are not in any local picture. The window grid of the shader cannot draw this front: a fac with bay 4.95 and 3 levels would put three rows of windows where the photograph has an arcade and one tall window.",
+  "contradictions": [
+   "Model levels 3: the west front has two tiers (loggia + one tall hall storey)."
+  ],
+  "enlargements": [
+   "tools/.evidence-cache/facades/w42706747-west-1928.jpg",
+   "tools/.evidence-cache/facades/w42706747-west-lighttower.jpg"
+  ]
+ },
+ "w42706743": {
+  "name": "Harris Hall",
+  "front": "None measured. The building's own picture is a remote file. Two distant views show it between Brittain's tower and Brown Hall, from the west stand: tools/.evidence-cache/grant-field/gsu-lane-15412.jpg (1935) and tools/.evidence-cache/grant-field/gsu-lane-11310.jpg (1951); which wall of the many-cornered ring each visible face is could not be settled.",
+  "storeys_seen": "At least 2 storeys of windows above the top of the east stand, plus gables (1935, 1951); the lower part is hidden by the stand.",
+  "model_levels": 4,
+  "segments": [],
+  "fac": {
+   "bay": null,
+   "ww": null,
+   "sill": null,
+   "head": null,
+   "top": null,
+   "topUp": null
+  },
+  "measured_on": {
+   "all": "Nothing measured: no local picture of the building itself; in the two stadium views the windows are 8-15 px wide and the faces cannot be matched to ring edges."
+  },
+  "confidence": {
+   "bay": "not measured",
+   "ww": "not measured",
+   "sill": "not measured",
+   "head": "not measured",
+   "top": "not measured"
+  },
+  "features": [
+   "steep slate gable roofs with stone-coped gables facing west (1935, 1951 views)",
+   "a flat-topped stair tower block rising above the roofs, with a finial/urn on the parapet (1935 view, x=2210-2390 of the full frame; 1951 view)",
+   "rectangular windows with light stone surrounds in dark brick (both views)"
+  ],
+  "notes": "Identification of Harris in both views is by position only (south of Brittain's tower, north of Brown Hall) and is fair, not certain. What the views do show contradicts the model's flat roof.",
+  "contradictions": [
+   "Model roof flat: the 1935 and 1951 views show pitched slate roofs with gables (identification by position)."
+  ],
+  "enlargements": [
+   "tools/.evidence-cache/facades/w42706743-1935-roosevelt.jpg",
+   "tools/.evidence-cache/facades/w42706743-1951-lane11310.jpg"
+  ]
+ },
+ "w42706740": {
+  "name": "Brown Hall",
+  "front": "South end (towards North Avenue). The 1927 picture looks west-north-west past the building to the east stand arcade and Tech Tower, so the wall on the right, receding to the left, faces south; the ring's south end (11.9 m) has two 2.9 m canted bays either side of a 3.3 m centre, which is what both pictures show (two canted bay windows flanking an arched entrance).",
+  "storeys_seen": "3 storeys and a gable above (south end): ground floor with the entrance arch and tall transomed bay windows, second floor, third floor above the bay-window roofs, then a gable with a small opening.",
+  "model_levels": 3,
+  "segments": [
+   {
+    "edge": [
+     [
+      278.7,
+      126.8
+     ],
+     [
+      266.8,
+      126.7
+     ]
+    ],
+    "len": 11.9,
+    "bays": 3,
+    "what": "south end: canted bay window, entrance, canted bay window (ring vertices 277.3-274.4 and 271.1-268.2 are the two bays)"
+   }
+  ],
+  "fac": {
+   "bay": null,
+   "ww": null,
+   "sill": null,
+   "head": null,
+   "top": "flat",
+   "topUp": null
+  },
+  "measured_on": {
+   "bay": "Not given. Only the 11.9 m south end is seen (gatech/img/hist/smartech-bp1927-campus_p7_2.jpg, 1927; gatech/img/yb/1933/bp1933_campusfacult_p10_357_6.jpg, 1933, frontal): 3 axes = 3.97 m, but two of them are two-storey bay windows; the long east and west fronts (about 44 m each) are in no local close picture. In the 1951 stadium view tools/.evidence-cache/grant-field/gsu-lane-11310.jpg the west front shows about 10 window axes with gables near both ends, each window about 8 px wide: too small to use.",
+   "ww": "Not given: no regular grid on the south end. 1927 enlargement (1.4x): the window over the entrance is 78 px wide in a 200 px centre bay of 3.3 m, i.e. about 1.3 m; the bay windows are glazed across nearly their whole 2.9 m.",
+   "opening_height": "1927 enlargement (1.4x), centre axis: second-floor window head y=858, sill y=1025 (167 px); third-floor sill y=760 (storey, sill to sill, 265 px): opening 0.63 of the storey; third-floor window 625-760 = 0.51. Right bay window, ground floor: head 1118, sill 1375 on a 385 px storey (sill to sill) = 0.65.",
+   "sill": "null: the only floor line is the entrance threshold (y about 1400), and the ground storey is taller than the upper ones and the entrance lower than the rooms, so it does not fix the sills.",
+   "top": "All windows are rectangular stone-mullioned lights with transoms (1927 enlargement); the entrance is a four-centred (Tudor) arch."
+  },
+  "confidence": {
+   "bay": "not measured (end wall only)",
+   "ww": "not measured",
+   "sill": "not measured",
+   "head": "not measured",
+   "top": "good",
+   "front": "good"
+  },
+  "features": [
+   "two two-storey canted bay windows with their own sloped roofs on the south end (1927, 1933)",
+   "four-centred stone entrance arch with a carved panel and a cartouche above the window over it (1927)",
+   "gable over the south end; gables on the west front (1927 top right, under foliage; 1951 stadium view)",
+   "dark brick with stone quoined surrounds, mullions and a stone base course (1927)",
+   "open steel casements and top-hung transom lights (1927)"
+  ],
+  "notes": "The opening shares could serve the south end only. The 1951 view also shows pitched roofs along the whole building.",
+  "contradictions": [
+   "Model roof flat: the 1927 picture shows a gable above the south end and the 1951 view pitched roofs with gables."
+  ],
+  "enlargements": [
+   "tools/.evidence-cache/facades/w42706740-south-front.jpg",
+   "tools/.evidence-cache/facades/w42706740-south-1933.jpg",
+   "tools/.evidence-cache/facades/w42706740-gable.jpg",
+   "tools/.evidence-cache/facades/w42706740-west-1951-lane11310.jpg"
+  ]
+ },
+ "w42706752": {
+  "name": "Cloudman Hall",
+  "front": "South front (the long wing in the 1939 picture) and the south end of the west front (the gabled pavilion and tower on its left). A wall that recedes to the right with its near end on the left, joined on the left by a sunlit face, is a south wall seen from the south-west with the west face beside it. The light-tower picture (taken from the east stand looking east at Brittain) shows the same eaves wall with its east gable end, north of Brittain: the ring's 32.3 m south edge. The ring's west wall has a 7.5 m stretch standing 0.5 m proud at its south end, which fits the gabled pavilion.",
+  "storeys_seen": "3 storeys under the eaves on the south front, plus a window in the cross gable (attic). West pavilion: two-storey bay window, third-floor window, attic window in the gable. Tower: door and 3 windows at half levels (a stair), battlemented.",
+  "model_levels": 4,
+  "segments": [
+   {
+    "edge": [
+     [
+      308.4,
+      -6.2
+     ],
+     [
+      276.1,
+      -6.2
+     ]
+    ],
+    "len": 32.3,
+    "bays": 10,
+    "what": "south front, west to east: 1 window, 2 under a cross gable, 7 under the eaves"
+   },
+   {
+    "edge": [
+     [
+      276.1,
+      -6.2
+     ],
+     [
+      276.1,
+      -13.7
+     ]
+    ],
+    "len": 7.5,
+    "bays": 1,
+    "what": "west front, south pavilion: one axis (two-storey four-light bay window)"
+   }
+  ],
+  "fac": {
+   "bay": 3.23,
+   "ww": 0.41,
+   "sill": null,
+   "head": null,
+   "top": "flat",
+   "topUp": null
+  },
+  "measured_on": {
+   "bay": "gatech/img/hist/smartech-bp1939-college_p17_1.jpg (1939): top-floor windows of the south front at x=725 | 827, 911 (cross gable) | 973,1033,1087,1140,1186,1229,1263, ending at the east gable (x about 1272): 10 axes on 32.3 m = 3.23 m. The spacing is not even (the corner bay and the gable bays are wider). tools/.evidence-cache/grant-field/gta-vac379-101.jpg shows the eastern 6 of them. round(7.5/3.23)=2, but the pavilion has one axis.",
+   "ww": "1939 picture, 3x enlargement of the south front (oblique, so each opening is compared with its own spacing): openings 24,27,19,21,17 px on spacings 60,57,53,50,44 px = 0.40,0.47,0.36,0.42,0.39; cross-gable windows 38 and 32 px on 85 px = 0.41. Mean 0.41.",
+   "opening_height": "Same enlargement, cross-gable windows: top-floor opening y=340-437 and second-floor 518-608 (sill to sill 171 px): 0.55 and 0.53; second column 377-462 and 542-625 (163 px): 0.52 and 0.51. Mean 0.52.",
+   "sill": "null: no string course; the only threshold is the tower door, which is at grade below the room floors (the tower windows sit at half levels).",
+   "top": "Rectangular stone-framed casement windows throughout (1939); the tower door is a four-centred arch."
+  },
+  "confidence": {
+   "bay": "fair (count good, the match to the south edge fair)",
+   "ww": "fair",
+   "sill": "not measured",
+   "head": "not measured",
+   "top": "good",
+   "front": "fair"
+  },
+  "features": [
+   "battlemented stair tower on the west front north of the pavilion, with the arched entrance at its foot (1939)",
+   "gabled pavilion with a two-storey canted bay window on the west front (1939)",
+   "cross gable on the south front and stone-coped gable ends; steep slate roofs (1939; light-tower photo)",
+   "dark brick, stone quoined window surrounds, stone kneelers and copings",
+   "a wall of the same build continues north of the tower (1939 left edge; 1935 view)"
+  ],
+  "notes": "The west front north of the tower is not seen well enough to count. The ring has no tower on the west front (its only knob is 5.6 m on the north end).",
+  "contradictions": [
+   "Model roof flat: steep slate gable roofs in all three pictures.",
+   "Model levels 4: 3 storeys under the eaves and an attic in the gables.",
+   "The tower on the west front (between the pavilion and the wall further north) has no counterpart in the ring."
+  ],
+  "enlargements": [
+   "tools/.evidence-cache/facades/w42706752-wing.jpg",
+   "tools/.evidence-cache/facades/w42706752-south-windows.jpg",
+   "tools/.evidence-cache/facades/w42706752-lighttower.jpg",
+   "tools/.evidence-cache/facades/w42706752-1935-roosevelt.jpg"
+  ]
+ },
+ "lost-heisman": {
+  "name": "Heisman Gymnasium",
+  "front": "North front (the long face lettered AUDITORIUM at its east end and GYMNASIUM at its west end) and east front. Identified by the power-plant chimney, which stands behind the far end of the long face in both the 1939 and the 1953 picture: only a view from the north-east along a north wall has the chimney (south-west of the gymnasium) there. The 1954 picture shows the same north face with the west end, from the north-west, the gate sign pointing right (south) to the north stand.",
+  "storeys_seen": "No storeys of windows: a hall. North front: one tall window per bay. East front: one low window per bay under a tall blank recessed panel. The south block towards the field has 5 large gridded windows and three rows of small windows at its ends (light-tower picture).",
+  "model_levels": 4,
+  "segments": [
+   {
+    "edge": [
+     [
+      207,
+      -118
+     ],
+     [
+      160,
+      -118
+     ]
+    ],
+    "len": 47.0,
+    "bays": 9,
+    "what": "north front: entrance bay with GST grille (AUDITORIUM), 7 tall windows, entrance bay with GST grille (GYMNASIUM)"
+   },
+   {
+    "edge": [
+     [
+      207,
+      -87
+     ],
+     [
+      207,
+      -118
+     ]
+    ],
+    "len": 31.0,
+    "bays": 6,
+    "what": "east front: entrance bay with grille, 4 window bays, entrance bay with grille"
+   }
+  ],
+  "fac": {
+   "bay": 5.2,
+   "ww": 0.38,
+   "sill": null,
+   "head": null,
+   "top": "flat",
+   "topUp": null
+  },
+  "measured_on": {
+   "bay": "gatech/img/hist/publicbuildingss00unitrich_p353_1.jpg (1939): north front tall windows at x=948,1005,1052,1093,1130,1163,1190 between the two grille bays (9 bays); east front grille bay, windows at x=170,251,343,447, grille bay (6 bays). tools/.evidence-cache/grant-field/gta-va521.tif (1953) shows the same 7 tall windows. 47/9=5.22, 31/6=5.17; 5.2 gives round(47/5.2)=9 and round(31/5.2)=6.",
+   "ww": "gta-va521.tif, north front: glazing widths 130,108,98,87,69 px (full-size scan) on mean adjacent spacings 338,293,260,229,205 = 0.38,0.37,0.38,0.38,0.34. East front, 1939 picture: 34 and 39 px on 86.5 and 98 px = 0.39, 0.40; va521 east: 138 and 166 px on 389 = 0.39.",
+   "sill_head": "Not given as storey shares (the model has 4 levels, the walls one row of windows). gta-va521.tif, first tall window of the north front: terrace y=2682, sill 2271, head 1638, cornice line 1416, parapet top 871: the window runs from 0.23 to 0.58 of the wall height (terrace to parapet). East front: terrace 2681, sill 2471, head 2062, parapet 769: 0.11 to 0.32.",
+   "top": "All openings rectangular (all four pictures)."
+  },
+  "confidence": {
+   "bay": "good",
+   "ww": "good",
+   "sill": "not measured",
+   "head": "not measured",
+   "top": "good",
+   "front": "good for which faces are the long and the short one; fair for the compass side (rests on the chimney)"
+  },
+  "features": [
+   "cast-concrete grilles with the letters G S T over the four corner entrances, lettered friezes GYMNASIUM / AUDITORIUM (1939 pictures)",
+   "board-marked concrete walls with fluted reveals, a frieze band with square ornaments and a stepped parapet, higher over the corner bays",
+   "raised terrace with steps along the north and east fronts",
+   "south block with 5 large gridded windows and a scoreboard towards the field (light-tower picture gta-vac379-103.jpg)"
+  ],
+  "notes": "The west front (1954 picture) repeats the east front as far as it is seen (grille bay and low windows; the rest is behind a yard wall). The ring is a plain 47 x 31 m rectangle; the light-tower picture shows a lower south block and a separate lower building to the west.",
+  "contradictions": [
+   "Model roof gable: every picture shows a flat roof behind a stepped parapet (from above, in the light-tower picture, a flat roof with ventilators).",
+   "Model levels 4: no storeys on the north and east fronts (one row of windows each)."
+  ],
+  "enlargements": [
+   "tools/.evidence-cache/facades/lost-heisman-north-pwa.jpg",
+   "tools/.evidence-cache/facades/lost-heisman-east-pwa.jpg",
+   "tools/.evidence-cache/facades/lost-heisman-north-va521.jpg",
+   "tools/.evidence-cache/facades/lost-heisman-east-va521.jpg",
+   "tools/.evidence-cache/facades/lost-heisman-north-height.jpg",
+   "tools/.evidence-cache/facades/lost-heisman-east-height.jpg"
+  ]
+ },
+ "w42831083": {
+  "name": "Guggenheim Building",
+  "front": "South front. The pictures show a symmetrical front: a five-bay centre between two shaped-gable end pavilions of one axis each; the ring's south side is 5.1 + 18.1 + 5.0 m with the ends 0.2 m proud, its north side is not symmetrical (18.0 + 7.3).",
+  "storeys_seen": "2 tall storeys over a raised basement (basement windows at the ground in the 1950 picture), and an attic with 5 dormers behind a balustrade.",
+  "model_levels": 3,
+  "segments": [
+   {
+    "edge": [
+     [
+      -84.3,
+      125.6
+     ],
+     [
+      -102.4,
+      125.6
+     ]
+    ],
+    "len": 18.1,
+    "bays": 5,
+    "what": "centre: 5 window bays, the middle one over the arched portal"
+   },
+   {
+    "edge": [
+     [
+      -79.2,
+      125.8
+     ],
+     [
+      -84.3,
+      125.8
+     ]
+    ],
+    "len": 5.1,
+    "bays": 1,
+    "what": "east pavilion"
+   },
+   {
+    "edge": [
+     [
+      -102.4,
+      125.7
+     ],
+     [
+      -107.4,
+      125.7
+     ]
+    ],
+    "len": 5.0,
+    "bays": 1,
+    "what": "west pavilion"
+   }
+  ],
+  "fac": {
+   "bay": 3.62,
+   "ww": 0.62,
+   "sill": 0.27,
+   "head": 0.91,
+   "top": "flat",
+   "topUp": null
+  },
+  "measured_on": {
+   "bay": "gatech/img/hist/smartech-bp1950-college_p20_1.jpg (1950, near-frontal) and gatech/img/hist/smartech-bp1939-college_p16_1.jpg (1939, oblique): 5 three-light windows per floor between the pavilions, one per pavilion. 18.1/5=3.62; round(5.1/3.62)=1, round(5.0/3.62)=1.",
+   "ww": "1950 picture, 5x enlargement: stone-framed openings 253,270,295 px on spacings 429,472 px = 0.60; 1939 picture (oblique, each opening against its own spacings): 92/141.5, 78/114.5, 60/95.5 = 0.65,0.68,0.63. Mean 0.62.",
+   "sill_head": "1950 picture (source pixels), bay right of the portal: upper sill y=263, lower window head 306, lower sill 384 (storey, sill to sill, 121 px), top of the entrance steps (threshold) y=417: sill (417-384)/121=0.27, opening 78/121=0.64, head 0.91. Upper storey: opening 211-263 = 0.43 of the same storey height (its floor line is not visible).",
+   "top": "Rectangular three-light windows with stone surrounds on both storeys; only the portal is round-arched."
+  },
+  "confidence": {
+   "bay": "good",
+   "ww": "fair",
+   "sill": "fair (threshold and sill read to about 4 px on a 121 px storey)",
+   "head": "fair",
+   "top": "good",
+   "front": "good"
+  },
+  "features": [
+   "shaped (Flemish) gables with a round medallion on both end pavilions (1939, 1950)",
+   "stone portal: round arch between columns under an entablature with finials (1939, 1950)",
+   "stone frieze lettered DANIEL GUGGENHEIM SCHOOL OF AERONAUTICS (1939)",
+   "balustraded parapet and 5 gabled dormers with finials on a pitched slate roof (1939, 1950)",
+   "brick spandrel panels in stone quoined frames between the storeys; brick with stone trim",
+   "the upper windows are shorter than the lower ones (0.43 against 0.64 of the storey)"
+  ],
+  "notes": "sill and head are those of the main (lower) storey.",
+  "contradictions": [
+   "Model roof flat: pitched slate roof with dormers and shaped gables.",
+   "Model levels 3: basement + 2 storeys + dormered attic."
+  ],
+  "enlargements": [
+   "tools/.evidence-cache/facades/w42831083-south-1950.jpg",
+   "tools/.evidence-cache/facades/w42831083-centre-1950.jpg",
+   "tools/.evidence-cache/facades/w42831083-south-1939.jpg"
+  ]
+ },
+ "lost-armory": {
+  "name": "Naval Armory",
+  "front": "The entrance front of the two-storey head block: north by the ring (its 27 m head block is at the north end of the 54.5 m hall). The pictures agree with a head block in front of a longer, lower hall (1954), but they do not themselves give the compass side.",
+  "storeys_seen": "2 storeys of windows (a low rusticated ground storey and a taller upper storey with tall windows), then a blank zone with one small vent window in each wing, and a flat parapet.",
+  "model_levels": 3,
+  "segments": [
+   {
+    "edge": [
+     [
+      248,
+      -120
+     ],
+     [
+      221,
+      -120
+     ]
+    ],
+    "len": 27.0,
+    "bays": 11,
+    "what": "upper storey: 3 windows | 1, a group of 3 over the entrance, 1 | 3 windows (9 axes if the group counts as one; ground storey: 3 windows, door, 3 windows)"
+   }
+  ],
+  "fac": {
+   "bay": 2.45,
+   "ww": 0.47,
+   "sill": null,
+   "head": null,
+   "top": "flat",
+   "topUp": null
+  },
+  "measured_on": {
+   "bay": "gatech/img/yb/1946/bp1946_military1946_p6_154_353.jpg (1946) and gatech/img/hist/smartech-bp1954-colleges_p17_1.jpg (1954): 11 upper windows on the 27 m front = 2.45 m. The windows are not evenly spaced: with the 1946 picture rectified on the front's two ends and its centre (ends x=12 and 433, centre 251.5; the two piers then fall 6.9 and 7.05 m from the ends) they stand at 1.6, 3.5, 5.3 | 9.1 | 12.35, 13.5, 14.7 | 17.8 | 21.3, 23.0, 24.9 m.",
+   "ww": "Same rectification: a wing window is 22 px = 1.16 m wide; on a 2.45 m bay that is 0.47. Against the local spacing of the wing windows (1.85 m) it is 0.63; the 1954 picture gives the same local ratio (70 px on 110 px = 0.64).",
+   "sill_head": "Not given: the storeys are unequal and the ground line is behind shrubs. 1954 picture, 2.4x enlargement, right wing: parapet top y=135, upper window 360-532, belt course 597, ground window 640-720, ground about 800-830: upper windows from about 0.40 to 0.66 of the wall height, ground windows 0.12 to 0.24, belt course at 0.31-0.33.",
+   "top": "Rectangular windows on both storeys (1946, 1954)."
+  },
+  "confidence": {
+   "bay": "fair (count good; the spacing is uneven)",
+   "ww": "fair",
+   "sill": "not measured",
+   "head": "not measured",
+   "top": "good",
+   "front": "fair (from the ring, not from the pictures)"
+  },
+  "features": [
+   "stone entrance surround in the middle of the front with an eagle emblem and wing-like bars above it (1946, 1954)",
+   "ground storey in light horizontal bands (rusticated) under a belt course; dark brick above (1954)",
+   "three awning-shaded windows over the entrance; flagpole and mast on the roof",
+   "the hall behind the head block is lower (1954, right edge)"
+  ],
+  "notes": "The side of the head block has about 6 upper windows (1954), not counted reliably.",
+  "contradictions": [
+   "Model levels 3: two storeys of windows, the upper zone blank but for two vents.",
+   "The model gives the hall the same height as the head block; the 1954 picture shows the hall lower."
+  ],
+  "enlargements": [
+   "tools/.evidence-cache/facades/lost-armory-front-1946.jpg",
+   "tools/.evidence-cache/facades/lost-armory-front-1954.jpg"
+  ]
+ },
+ "w42706678": {
+  "name": "Old Civil Engineering Building",
+  "front": "South front: the entrance court between two gabled wing ends, behind a raised terrace. The ring has two wing ends of 7.7 and 8.1 m at z=-160.6 with a 14.5 m recess at z=-162 between them and a terrace outline 3.5 m further south; the 1953 picture is taken from the south-west (east wing end on the right), the 2010 one from the south-east.",
+  "storeys_seen": "2 storeys on the court wall above the terrace; the wing ends show a basement level below the terrace as well (1953: a pair of windows under the string course).",
+  "model_levels": 3,
+  "segments": [
+   {
+    "edge": [
+     [
+      3.1,
+      -162.2
+     ],
+     [
+      17.6,
+      -162
+     ]
+    ],
+    "len": 14.5,
+    "bays": 4,
+    "what": "recessed court wall (part ring): single, triple over the arched door, single, triple"
+   },
+   {
+    "edge": [
+     [
+      19.1,
+      -160.6
+     ],
+     [
+      27.2,
+      -160.7
+     ]
+    ],
+    "len": 8.1,
+    "bays": 1,
+    "what": "east wing gable end: one two-storey three-light stone bay"
+   },
+   {
+    "edge": [
+     [
+      0.3,
+      -160.5
+     ],
+     [
+      -7.4,
+      -160.7
+     ]
+    ],
+    "len": 7.7,
+    "bays": 1,
+    "what": "west wing gable end: one axis of narrow windows"
+   }
+  ],
+  "fac": {
+   "bay": 3.6,
+   "ww": 0.6,
+   "sill": null,
+   "head": null,
+   "top": "flat",
+   "topUp": null
+  },
+  "measured_on": {
+   "bay": "gatech/img/hist/smartech-bp1953-colleges_p27_1.jpg (1953) and gatech/img/yb/2010/cm_e73775921ee5.jpg (a present-day photograph, 2010): 4 window axes on the 14.5 m court wall = 3.6 m. No single value reproduces all three counts: 3.6 gives 2 on each wing end, where one axis was counted.",
+   "ww": "2010 photograph, 3.2x enlargement, rectified along the wall from its eaves and base lines: openings (with their stone frames) 0.89, 3.45, 0.97, 3.55 m = 8.9 m of 14.5 m: 0.61; without the frames about 0.58. The windows are of two kinds (narrow singles, wide triples), so this is the glazed share of the wall, not one window.",
+   "opening_height": "2010 enlargement: narrow windows, upper 275-455 and lower 620-755 on a 300 px storey (sill to sill) = 0.60 and 0.45; right triple, upper 420-568 and lower 678-808 on 240 px = 0.62 and 0.54.",
+   "sill": "null: the terrace hides the foot of the wall except at the door; taking the door threshold as the floor gives about 0.26 for the triple window, a poor number.",
+   "top": "Rectangular stone-framed windows; the door has a depressed (segmental) arch with a moulded stone surround (1953, 2010)."
+  },
+  "confidence": {
+   "bay": "fair (court wall only)",
+   "ww": "fair (present-day photograph; the 1953 picture shows the same arrangement but too small to measure)",
+   "sill": "not measured",
+   "head": "not measured",
+   "top": "good",
+   "front": "good"
+  },
+  "features": [
+   "two-storey stone window bay with spandrel panels on the east wing end, a vent in the gable (1953)",
+   "depressed-arch stone doorway in the court (1953, 2010)",
+   "raised terrace with a pierced brick parapet and steps in front of the court (1953, 2010)",
+   "pitched slate roofs with stone-coped gables (1953, 2010)",
+   "brick with stone surrounds, quoins and string course"
+  ],
+  "notes": "Other fronts (west 37 m, north) are not in a local historic picture. The record itself has h=2 (the terrace outline) and its parts carry the heights.",
+  "contradictions": [
+   "Model roof flat: pitched slate roofs with gables.",
+   "Model levels 3: two storeys on the court (three levels only where the basement is exposed)."
+  ],
+  "enlargements": [
+   "tools/.evidence-cache/facades/w42706678-south-1953.jpg",
+   "tools/.evidence-cache/facades/w42706678-south-2010.jpg"
+  ]
+ },
+ "r4578450": {
+  "name": "Hinman Research Building",
+  "front": "None: no local exterior picture (the building's own picture is a remote file).",
+  "storeys_seen": null,
+  "model_levels": 2,
+  "segments": [],
+  "fac": {
+   "bay": null,
+   "ww": null,
+   "sill": null,
+   "head": null,
+   "top": null,
+   "topUp": null
+  },
+  "measured_on": {
+   "all": "Nothing measured. The only local picture is an interior (gatech/img/yb/1941/alum51057_p7_42_50.jpg, Alumnus 1941, \"Experiment Station laboratory view\")."
+  },
+  "confidence": {
+   "bay": "not measured",
+   "ww": "not measured",
+   "sill": "not measured",
+   "head": "not measured",
+   "top": "not measured"
+  },
+  "features": [
+   "interior only: a high laboratory hall lit by large multi-pane steel windows reaching to the roof (1941 Alumnus picture)"
+  ],
+  "notes": "",
+  "contradictions": [],
+  "enlargements": []
+ },
+ "w42706741": {
+  "name": "Smith Hall",
+  "front": "South front on North Avenue (fair). The picture has a street with parked cars in front and, from left to right, a gabled pavilion, a pair of pointed entrance arches, a long three-storey wing and a gabled stair bay: the ring's south side has a 7.2 m projection (x 296-303.2), a 30.9 m wall set back at z=110 and a 4.9 m projection at its east end before the south wing.",
+  "storeys_seen": "3 storeys of windows on the long wing, under a pitched slate roof; the pavilion has a ground-floor bay window, one upper window and a gable vent.",
+  "model_levels": 4,
+  "segments": [
+   {
+    "edge": [
+     [
+      334.2,
+      110.1
+     ],
+     [
+      303.3,
+      109.9
+     ]
+    ],
+    "len": 30.9,
+    "bays": 7,
+    "what": "south wall: 2 arch bays (small windows above) and 5 window axes"
+   },
+   {
+    "edge": [
+     [
+      303.2,
+      112.7
+     ],
+     [
+      296,
+      112.6
+     ]
+    ],
+    "len": 7.2,
+    "bays": 1,
+    "what": "gabled pavilion: one axis (bay window, window, vent)"
+   }
+  ],
+  "fac": {
+   "bay": 4.4,
+   "ww": null,
+   "sill": null,
+   "head": null,
+   "top": "flat",
+   "topUp": null
+  },
+  "measured_on": {
+   "bay": "gatech/img/hist/smartech-bp1954-colleges_p13_1.jpg (1954), 2.15x enlargement: top-floor windows at x=745 and 798 (over the two arches), then 895, 990, 1085, 1180, 1275 between the downpipes at 855 and 1355: 7 axes on 30.9 m = 4.41 m. Axes 4 and 5 are behind bare trees on the upper floors and are read on the lower rows. round(7.2/4.4)=2, but the pavilion has one axis.",
+   "ww": "null: windows are about 15 source pixels wide; roughly 30-35 px on 95 px in the enlargement (0.33).",
+   "opening_height": "Enlargement rows: heads 247,335,430 and sills 297,385,475: about 0.56 of the storey (sill to sill 89 px), a poor number.",
+   "sill": "null: no floor line.",
+   "top": "Rectangular windows; the two entrance openings are pointed arches; the stair window at the east end is tall and arched."
+  },
+  "confidence": {
+   "bay": "fair",
+   "ww": "not measured",
+   "sill": "not measured",
+   "head": "not measured",
+   "top": "fair",
+   "front": "fair"
+  },
+  "features": [
+   "pair of pointed (Gothic) entrance arches at the west end of the long wing (1954)",
+   "gabled pavilion with a large ground-floor bay window under its own roof (1954)",
+   "gabled stair bay with a tall arched window at the east end (1954)",
+   "pitched slate roofs, chimneys, downpipes with hopper heads; brick with light stone trim",
+   "a lower two-storey part west of the pavilion (1954, left)"
+  ],
+  "notes": "The house-like two-storey wing at the far left of the picture may be a neighbour and was not matched to the ring.",
+  "contradictions": [
+   "Model roof flat: pitched slate roofs with gables.",
+   "Model levels 4: 3 storeys on the North Avenue side."
+  ],
+  "enlargements": [
+   "tools/.evidence-cache/facades/w42706741-1954.jpg"
+  ]
+ },
+ "w42706760": {
+  "name": "Glenn Hall",
+  "front": "East face of the north block, seen from the north-east (fair). Worked out from the ring: the sunlit wall recedes to the left to an inside corner where a pavilion stands forward by about one window spacing and more (the ring's 4.3 m projection at z=-111.7), the near end is an outside corner, and the shaded end wall steps back after 4.7 m to a short sunlit return (the ring's 1.9 m step at x=299.3). No other wall of the ring has that sequence.",
+  "storeys_seen": "4 storeys: a ground storey in horizontal bands under a stone string course and 3 above; pitched slate roof.",
+  "model_levels": 4,
+  "segments": [
+   {
+    "edge": [
+     [
+      304,
+      -127
+     ],
+     [
+      303.9,
+      -111.7
+     ]
+    ],
+    "len": 15.3,
+    "bays": 5,
+    "what": "east face of the north block"
+   },
+   {
+    "edge": [
+     [
+      304,
+      -127
+     ],
+     [
+      299.3,
+      -127
+     ]
+    ],
+    "len": 4.7,
+    "bays": 1,
+    "what": "north end wall, first stretch: one wide window per floor"
+   }
+  ],
+  "fac": {
+   "bay": 3.06,
+   "ww": 0.41,
+   "sill": null,
+   "head": null,
+   "top": "flat",
+   "topUp": null
+  },
+  "measured_on": {
+   "bay": "gatech/img/hist/smartech-bp1954-colleges_p15_1.jpg (1954), 2.5x enlargement: 5 windows per floor at x=341,422,524,638,785 between the inside corner (280) and the outside corner (845): 15.3/5=3.06 m. round(4.7/3.06)=2, but the end wall has one (wide) window.",
+   "ww": "Same enlargement, second-floor row: openings 53,48,35 px on mean adjacent spacings 130.5,108,91.5 px = 0.41,0.44,0.38.",
+   "opening_height": "Nearest column: third floor 370-525, second floor 625-778, ground 895-1005; sill to sill 253 and 227 px: 0.61, 0.64 (upper floors), 0.48 (ground storey).",
+   "sill": "null in the record. If the stone string course (y=838) is the second-floor line the second-floor sill stands 60 px above it: about 0.24 (head 0.86); a poor number from an oblique 750 px picture.",
+   "top": "Rectangular windows; the stair window of the far pavilion is tall and arched."
+  },
+  "confidence": {
+   "bay": "fair (count good, the match to the edge fair)",
+   "ww": "fair",
+   "sill": "not measured",
+   "head": "not measured",
+   "top": "good",
+   "front": "fair"
+  },
+  "features": [
+   "ground storey in horizontal bands (rusticated brick or stone courses) under a stone string course (1954)",
+   "projecting stair pavilion with a tall arched window (1954, far left)",
+   "pitched slate roof; downpipes with hopper heads; brick with stone sills"
+  ],
+  "notes": "The long 30.8 m bar faces are not in the picture.",
+  "contradictions": [
+   "Model roof flat: pitched slate roof."
+  ],
+  "enlargements": [
+   "tools/.evidence-cache/facades/w42706760-face-1954.jpg"
+  ]
+ },
+ "w42706762": {
+  "name": "Towers Hall",
+  "front": "West side, towards the Quadrangle between Glenn and Towers (the caption says so), seen from the south-west: a west wall that recedes to the left has its near end to the south. Sunlit faces look south, shaded ones west.",
+  "storeys_seen": "3 storeys of windows above a string course, with a low banded base (one vent) below it on this side; pitched slate roofs, the near block hipped, the stair bay and the far block gabled.",
+  "model_levels": 4,
+  "segments": [
+   {
+    "edge": [
+     [
+      337.6,
+      -73.5
+     ],
+     [
+      337.7,
+      -104.3
+     ]
+    ],
+    "len": 30.8,
+    "bays": 7,
+    "what": "long west face between the stair gable and the north end block (see notes: the match to this edge is doubtful)"
+   },
+   {
+    "edge": [
+     [
+      335.6,
+      -66.4
+     ],
+     [
+      335.7,
+      -73.5
+     ]
+    ],
+    "len": 7.1,
+    "bays": 2,
+    "what": "stair gable: a column of windows and the tall arched stair bay with the door"
+   },
+   {
+    "edge": [
+     [
+      337.5,
+      -61.6
+     ],
+     [
+      337.5,
+      -66.4
+     ]
+    ],
+    "len": 4.8,
+    "bays": 1,
+    "what": "shaded face right of the stair gable: one window per floor"
+   }
+  ],
+  "fac": {
+   "bay": 4.4,
+   "ww": null,
+   "sill": null,
+   "head": null,
+   "top": "flat",
+   "topUp": null
+  },
+  "measured_on": {
+   "bay": "gatech/img/hist/smartech-bp1955-school_p26_2.jpg (1955): 7 windows per floor on the long face, at x=328,341,355,371,391,411,434 (source pixels; also on the equalised 7x enlargement), from the far block (about 320) to the stair gable (457). 30.8/7=4.4 m, and 4.4 also reproduces the 2 and the 1. But the proportions in the picture do not fit the ring: the stair gable is 70 px wide against 137 px for the long face, and the storey heights at the two ends of the long face (about 490 and 340 px in the 2.7x enlargement) rule out strong foreshortening; with the gable taken as the ring's 7.1 m the long face would be about 16-17 m and the windows 2.4-2.7 m apart.",
+   "ww": "null: windows 10 px wide and blurred.",
+   "opening_height": "Near block, sunlit south face (nearly frontal), 2.7x enlargement: windows 305-435, 545-675, 785-915, string course 975: openings 0.54 of the storey (sill to sill 240 px); the lowest sill is 60 px above the string course.",
+   "sill": "null: the string course is the top of the base, not a floor line.",
+   "top": "Rectangular windows; the stair bay has a tall arched window over the door."
+  },
+  "confidence": {
+   "bay": "fair for the count of 7; poor for the match of the long face to the 30.8 m edge",
+   "ww": "not measured",
+   "sill": "not measured",
+   "head": "not measured",
+   "top": "fair",
+   "front": "good (caption), which edges fair"
+  },
+  "features": [
+   "gabled stair bay with a tall arched stair window and the door at its foot (1955)",
+   "hipped roof on the near (south) block, gabled far block with a door in its south flank (1955)",
+   "banded base under a string course; pitched slate roofs; downpipes with hopper heads; brick with light window surrounds"
+  ],
+  "notes": "Smith Hall, built in the same campaign, gives 4.41 m on its long wall; Glenn's north block gives 3.06 m. Treat the Towers bay as unsettled until a second picture is found.",
+  "contradictions": [
+   "Model roof flat: pitched slate roofs (hip and gables).",
+   "Model levels 4: 3 storeys above a low base on the quadrangle side.",
+   "Proportions: the long face is about twice the stair gable's width in the picture, 4.3 times in the ring (30.8 against 7.1 m)."
+  ],
+  "enlargements": [
+   "tools/.evidence-cache/facades/w42706762-west-1955.jpg",
+   "tools/.evidence-cache/facades/w42706762-longface-eq.jpg"
+  ]
+ },
+ "w179212361": {
+  "name": "Daniel Laboratory",
+  "front": "North front on Third Street (right, long) and east front on Fowler Street (left, short), from the north-east. The caption places it at Fowler and Third Streets and the power-plant chimney shows over the roof, to the south-west.",
+  "storeys_seen": "2 tall storeys over a basement (basement windows on the east face and a door at grade on the north); flat roof with a parapet.",
+  "model_levels": 2,
+  "segments": [
+   {
+    "edge": [
+     [
+      76.3,
+      -128
+     ],
+     [
+      54,
+      -127.9
+     ]
+    ],
+    "len": 22.3,
+    "bays": null,
+    "what": "north front west of the corner pavilion: entrance bay, one window, then 3 large laboratory windows per floor; the west end is outside the picture or behind branches, so the count is not complete"
+   }
+  ],
+  "fac": {
+   "bay": null,
+   "ww": 0.68,
+   "sill": null,
+   "head": null,
+   "top": "flat",
+   "topUp": null
+  },
+  "measured_on": {
+   "bay": "null: the count is incomplete (gatech/img/hist/smartech-alumnus1944-01_p1_1.jpg, 1944). The three laboratory windows seen are 156 and 139 px apart.",
+   "ww": "1944 picture (source pixels), upper laboratory windows: 103,108,92 px wide on spacings 156,147.5,139 px = 0.66,0.73,0.66.",
+   "opening_height": "1.9x enlargement, third laboratory window: upper 285-458, lower 548-712 (sill to sill 254 px): 0.68 and 0.65.",
+   "sill": "null: the light band under the lower windows is their sill course; the door is at grade, below the ground floor.",
+   "top": "Rectangular steel-sash windows; the entrance has a depressed arch in a stone surround."
+  },
+  "confidence": {
+   "bay": "not measured",
+   "ww": "fair (through bare branches)",
+   "sill": "not measured",
+   "head": "not measured",
+   "top": "good",
+   "front": "good"
+  },
+  "features": [
+   "corner pavilion with a tall stone-framed two-light window through the upper storey (1944)",
+   "stone entrance surround with a depressed arch, a three-light stair window above (1944)",
+   "large multi-pane steel windows; brick with a stone sill course and coping",
+   "east face: narrow windows in pairs on two storeys over a basement (1944, very oblique)"
+  ],
+  "notes": "",
+  "contradictions": [],
+  "enlargements": [
+   "tools/.evidence-cache/facades/w179212361-north-1944.jpg",
+   "tools/.evidence-cache/facades/w179212361-corner-1944.jpg"
+  ]
+ },
+ "w42706705": {
+  "name": "Bradley Building",
+  "front": "South front (fair). The face is in full sun, and the buildings behind it fit Lyman Hall with its chimney (right) and the A. French Building (left), both north of Bradley; the ring's south side has a 12.6 m wall on the west and a stretch standing forward on the east.",
+  "storeys_seen": "1 storey above a brick base: a blank brick wall on the west part, an entrance under a thin canopy on posts, and a floor-to-ceiling window wall behind a terrace with a pipe rail on the east part.",
+  "model_levels": 3,
+  "segments": [
+   {
+    "edge": [
+     [
+      26.6,
+      9.4
+     ],
+     [
+      14,
+      9.2
+     ]
+    ],
+    "len": 12.6,
+    "bays": 0,
+    "what": "blank brick wall with the name in metal letters"
+   },
+   {
+    "edge": [
+     [
+      34.2,
+      10.8
+     ],
+     [
+      29.5,
+      10.7
+     ]
+    ],
+    "len": 4.7,
+    "bays": null,
+    "what": "entrance and window wall (continuous glazing, not counted in bays)"
+   }
+  ],
+  "fac": {
+   "bay": null,
+   "ww": 1.0,
+   "sill": 0.0,
+   "head": 0.6,
+   "top": "flat",
+   "topUp": null
+  },
+  "measured_on": {
+   "bay": "null: no separate windows. gatech/img/hist/smartech-bp1954-colleges_p14_1.jpg (1954) and gatech/img/hist/smartech-bp1955-school_p22_1.jpg (1955) show the same view.",
+   "ww": "Window wall: glazing in a metal frame, three panes high, runs unbroken from the entrance to the right edge of both pictures (posts at uneven intervals). The west 12.6 m has no opening at all.",
+   "sill_head": "1954 picture, 2.6x enlargement, right part: glass from the terrace floor (y=720) to the underside of the brick fascia (470); fascia top 300: glass from 0 to 0.60 of the wall above the terrace. Under the canopy the glass reaches the soffit.",
+   "top": "Rectangular."
+  },
+  "confidence": {
+   "bay": "not measured",
+   "ww": "good as a description (window wall)",
+   "sill": "fair",
+   "head": "fair",
+   "top": "good",
+   "front": "fair"
+  },
+  "features": [
+   "thin flat entrance canopy on slender posts (1954, 1955)",
+   "metal letters BRADLEY BUILDING on the blank wall (1954, 1955)",
+   "raised terrace with a pipe railing and a stair along the glazed part",
+   "brick fascia above the glazing; flat roof"
+  ],
+  "notes": "One fac cannot hold a blank wall and a window wall; these values describe the glazed stretch only.",
+  "contradictions": [
+   "Model levels 3 (h 5 m): one storey above a base."
+  ],
+  "enlargements": [
+   "tools/.evidence-cache/facades/w42706705-glazing-1954.jpg"
+  ]
+ },
+ "lost-hightower": {
+  "name": "Hightower Textile Building",
+  "front": "Could not be told. Both pictures show one long face of ribbon windows with a blank brick end wall (lettered TEXTILE ENGINEERING) and the entrance canopy at the near corner, both in sun; that fits more than one wall of the T-shaped ring.",
+  "storeys_seen": "3 storeys of ribbon windows between light spandrel bands; flat roof slab projecting.",
+  "model_levels": 3,
+  "segments": [],
+  "fac": {
+   "bay": null,
+   "ww": 0.93,
+   "sill": 0.18,
+   "head": 0.78,
+   "top": "flat",
+   "topUp": null
+  },
+  "measured_on": {
+   "bay": "null: the ribbons are divided by thin white fins; 5 fin-to-fin bays are seen and the far end is outside both pictures (gatech/img/hist/smartech-bp1955-school_p27_1.jpg, 1955; gatech/img/hist/smartech-bp1953-colleges_p26_1.jpg, 1953).",
+   "ww": "1955 picture, 2.7x enlargement: fins 20-30 px wide in bays of 280-370 px: glazing 0.91-0.94 of the length. Ribbon windows.",
+   "sill_head": "Same enlargement, near end: top-floor glazing 232-385, spandrel band 390-440 with the projecting slab at its lower edge (floor line taken at 432), next glazing 478-640 (storey, sill to sill, 255 px): sill (432-385)/255=0.18, head (432-232)/255=0.78. Glazing heights 0.60, 0.64 and 0.56 of the storey on the three floors.",
+   "top": "Rectangular."
+  },
+  "confidence": {
+   "bay": "not measured",
+   "ww": "fair",
+   "sill": "fair",
+   "head": "fair",
+   "top": "good",
+   "front": "not identified"
+  },
+  "features": [
+   "continuous steel ribbon windows with thin white fins and projecting slab edges as sunshades (1953, 1955)",
+   "blank light-brick end wall with metal lettering (1953)",
+   "cantilevered entrance canopy at the corner on a round column; low brick planter and retaining walls (1953, 1955)"
+  ],
+  "notes": "",
+  "contradictions": [],
+  "enlargements": [
+   "tools/.evidence-cache/facades/lost-hightower-ribbons-1955.jpg"
+  ]
+ },
+ "w42796721": {
+  "name": "President's House",
+  "front": "South end with the portico, and the east side (fair). In the 1954 picture a long side wall with a chimney runs back on the right of the portico and a low wing shows on the left: the ring's east block is 10.6 m wide and about 23 m long with the wing on its west, so the portico is on the south end and the side is the east one. The 1953 picture shows another front (a two-storey gallery over an open ground-level loggia), not placed.",
+  "storeys_seen": "2 storeys under a hip roof (1954). The garden front in the 1953 picture has 3 levels: an open loggia at ground level, the main floor with a balcony, and the upper floor.",
+  "model_levels": 2,
+  "segments": [
+   {
+    "edge": [
+     [
+      -80,
+      -914.2
+     ],
+     [
+      -90.3,
+      -911.5
+     ]
+    ],
+    "len": 10.6,
+    "bays": 3,
+    "what": "south end: portico of 4 square piers, 3 bays"
+   },
+   {
+    "edge": [
+     [
+      -85.4,
+      -934.5
+     ],
+     [
+      -80,
+      -914.2
+     ]
+    ],
+    "len": 21.0,
+    "bays": null,
+    "what": "east side (several ring edges): 4 window axes and a chimney are seen, the north part is outside the picture"
+   }
+  ],
+  "fac": {
+   "bay": 3.53,
+   "ww": 0.55,
+   "sill": null,
+   "head": null,
+   "top": "flat",
+   "topUp": null
+  },
+  "measured_on": {
+   "bay": "gatech/img/hist/smartech-bp1954-colleges_p14_2.jpg (1954): 4 piers across the front (2.9x enlargement x=85-160, 260-340, 485-570, 710-800) = 3 bays on 10.6 m = 3.53 m.",
+   "ww": "Same enlargement, east side: openings 60,55,55 px on spacings 97,105 px = 0.60,0.54,0.52.",
+   "opening_height": "East side, first column: upper 355-540, lower 630-840 (sill to sill 300 px): 0.62 and 0.70; the lower sill is 25 px above the lawn (865).",
+   "sill": "null: white wall without a string course; the ground-floor windows reach almost to the ground.",
+   "top": "Rectangular."
+  },
+  "confidence": {
+   "bay": "fair",
+   "ww": "fair (windows about 20 source pixels wide)",
+   "sill": "not measured",
+   "head": "not measured",
+   "top": "good",
+   "front": "fair"
+  },
+  "features": [
+   "two-storey portico of 4 square piers under the main hip roof (1954)",
+   "hip roof with a deep plain cornice; white walls; chimney on the east side (1954)",
+   "garden front: tall square piers through two storeys, a balcony with a Chinese-lattice railing, an open loggia underneath (1953, gatech/img/hist/smartech-bp1953-colleges_p19_1.jpg)",
+   "low one-storey wing to the west (1954, left)"
+  ],
+  "notes": "",
+  "contradictions": [
+   "The 1954 picture shows the west wing as a low one-storey part; the model gives the whole ring 2 levels."
+  ],
+  "enlargements": [
+   "tools/.evidence-cache/facades/w42796721-south-east-1954.jpg"
+  ]
+ },
+ "w42829998": {
+  "name": "Architecture East",
+  "front": "Entrance front; compass side not determined. The building's own picture is a remote file; the only local historic view is a small snapshot on a 1955 yearbook page (gatech/img/yb/1955/bp1955_schoolanddep_p24_4_289.jpg, lower left), which a present-day photograph (gatech/img/yb/2014/cm_9e34c5606f2d.jpg) shows to be the same entrance.",
+  "storeys_seen": "Entrance block of 2 storeys with a two-storey glazed entrance; a long wing with a single ribbon of windows under the roof slab; a taller block with ribbon windows at the far left (1955 snapshot).",
+  "model_levels": 3,
+  "segments": [],
+  "fac": {
+   "bay": null,
+   "ww": null,
+   "sill": null,
+   "head": null,
+   "top": "flat",
+   "topUp": null
+  },
+  "measured_on": {
+   "all": "Nothing measured: the building is 330 px wide in the 1955 snapshot and a hedge hides the foot of the walls.",
+   "top": "Rectangular openings (1955 snapshot, 2014 photograph)."
+  },
+  "confidence": {
+   "bay": "not measured",
+   "ww": "not measured",
+   "sill": "not measured",
+   "head": "not measured",
+   "top": "fair"
+  },
+  "features": [
+   "two-storey glazed entrance bay beside a white horizontal panel (balcony front), flat roof with a deep overhang (1955, 2014)",
+   "long low brick wing with one continuous ribbon window under the roof slab (1955, 2014)",
+   "brick walls, flat roofs throughout"
+  ],
+  "notes": "",
+  "contradictions": [],
+  "enlargements": [
+   "tools/.evidence-cache/facades/w42829998-snapshot-1955.jpg"
+  ]
+ },
+ "r3178630": {
+  "name": "Price Gilbert Library",
+  "front": "West front (fair). By size: the front is two storeys of about 3.9 m (a door in it is half a storey high) and 3.3 times as long as it is high, about 26 m, which is the ring's west wall (25.7 m) and not its south side (over 40 m). By light: the front is sunlit from its left while the end wall on the right is in shade, which a west wall has late on a summer day.",
+  "storeys_seen": "2 storeys on this front, divided by a continuous balcony slab; a higher block set back behind it.",
+  "model_levels": 4,
+  "segments": [
+   {
+    "edge": [
+     [
+      -121.1,
+      -177.5
+     ],
+     [
+      -120.5,
+      -203.2
+     ]
+    ],
+    "len": 25.7,
+    "bays": 6,
+    "what": "6 two-storey window bays alternating with brick panels, a brick panel at each end"
+   }
+  ],
+  "fac": {
+   "bay": 4.28,
+   "ww": 0.47,
+   "sill": 0.0,
+   "head": 0.8,
+   "top": "flat",
+   "topUp": null
+  },
+  "measured_on": {
+   "bay": "gatech/img/hist/smartech-bp1955-school_p26_1.jpg (1955): 6 window bays (1.55x enlargement, left edges at x=150,285,447,635,860,1125). 25.7/6=4.28 m. Rectified on those edges the window-and-panel module is 3.7-4.0 m (the front is 6.5-6.95 modules long, depending on whether the dark recess at the left end is counted).",
+   "ww": "Same enlargement: window widths 77,93,110,130 px against the brick panels beside them (73,85,95,115,135 px): window/(window+panel) = 0.49,0.51,0.51,0.51, i.e. a window about 2.0 m wide; on the 4.28 m bay that is 0.47.",
+   "sill_head": "Nearest bay: ground-floor line y=622, lower glazing 410-620, balcony slab 360-400, upper glazing 150-355, roof soffit 150: glass from the floor (0.0) to 0.81 of the lower storey (262 px) and from 0.02 to 0.80 of the upper one.",
+   "top": "Rectangular."
+  },
+  "confidence": {
+   "bay": "fair (count good; rests on the front being the west wall)",
+   "ww": "fair",
+   "sill": "good",
+   "head": "fair",
+   "top": "good",
+   "front": "fair"
+  },
+  "features": [
+   "continuous cantilevered balcony or sunshade slab with a thin rail between the storeys (1955)",
+   "deep flat roof slab overhanging the front; a higher set-back block behind (1955)",
+   "floor-to-ceiling metal window walls with horizontal bars, alternating with plain brick panels",
+   "doors in the third bay from the left on the ground floor; a dark recess at the left end"
+  ],
+  "notes": "If the front were the south side instead, the bay would be about 7 m: check against a plan before use.",
+  "contradictions": [
+   "Model levels 4: 2 storeys on this front (the set-back block is higher)."
+  ],
+  "enlargements": [
+   "tools/.evidence-cache/facades/r3178630-front-1955.jpg"
+  ]
+ },
+ "r4578449": {
+  "name": "Rich Computer Center",
+  "front": "Could not be told. The 1955 picture shows a blank brick end wall with the name and two louvres, a ribbon-windowed side on its left and the glazed entrance link on its right; the 1956 picture shows the entrance (corrugated panel with the name over a recessed doorway) and the block to its right.",
+  "storeys_seen": "2 storeys, each with one ribbon of windows; flat roof with a plain coping.",
+  "model_levels": 2,
+  "segments": [],
+  "fac": {
+   "bay": null,
+   "ww": 1.0,
+   "sill": 0.35,
+   "head": 0.72,
+   "top": "flat",
+   "topUp": null
+  },
+  "measured_on": {
+   "bay": "null: ribbon windows; mullions every 55-70 px in gatech/img/hist/smartech-alumnus1956-09_p20_1.jpg (1956), 6 lights to the edge of the picture.",
+   "ww": "1956 picture: both ribbons run unbroken from the corner pier to the edge of the picture (mullions about 8 px in 68). The end wall in gatech/img/hist/smartech-alumnus1955-07_p9_1.jpg (1955) is blank brick with two louvred vents.",
+   "sill_head": "1956 picture (source pixels) at x=650: upper ribbon 80-188, lower ribbon 372-485 (sill to sill 297 px), foot of the wall on the entrance paving y=588: lower sill (588-485)/297=0.35, head (588-372)/297=0.73; the upper ribbon gives 0.35 and 0.71 from a floor line one storey up. Glazing 0.36-0.38 of the storey.",
+   "top": "Rectangular."
+  },
+  "confidence": {
+   "bay": "not measured",
+   "ww": "good as a description (ribbon windows)",
+   "sill": "fair",
+   "head": "fair",
+   "top": "good",
+   "front": "not identified"
+  },
+  "features": [
+   "entrance link: glazed upper part over a corrugated metal panel with the name, recessed doorway below (1956)",
+   "blank brick end wall with metal letters and two louvred vents (1955)",
+   "concrete head band over the lower ribbon; brick walls; roof plant with louvres (1956)"
+  ],
+  "notes": "",
+  "contradictions": [],
+  "enlargements": [
+   "tools/.evidence-cache/facades/r4578449-ribbons-1956.jpg"
+  ]
+ },
+ "w42726100": {
+  "name": "O'Keefe Building",
+  "front": "None: no local picture of the 1924 school building (its own picture is a remote file). The two local photographs are present-day views of the gymnasium wing (gatech/img/yb/2019/cm_4e353c6ad033.jpg, gatech/img/yb/2025/cm_f11746f7916e.jpg).",
+  "storeys_seen": null,
+  "model_levels": 3,
+  "segments": [],
+  "fac": {
+   "bay": null,
+   "ww": null,
+   "sill": null,
+   "head": null,
+   "top": null,
+   "topUp": null
+  },
+  "measured_on": {
+   "all": "Nothing measured: the gymnasium's large upper window panels are filled in today, and the school building appears only as a roof behind it."
+  },
+  "confidence": {
+   "bay": "not measured",
+   "ww": "not measured",
+   "sill": "not measured",
+   "head": "not measured",
+   "top": "not measured"
+  },
+  "features": [
+   "gymnasium wing: low-pitched gable roof, a row of 5 large high panels (former windows, now filled) on the end and on the side, small windows below (2019, 2025)",
+   "main building behind: hip roof in red tile with a tall chimney (2025)"
+  ],
+  "notes": "",
+  "contradictions": [],
+  "enlargements": []
+ }
+}

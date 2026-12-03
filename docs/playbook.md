@@ -1,0 +1,226 @@
+# The playbook: how a building is fixed, step by step
+
+For any model picking up this work, including smaller ones. It is the one method behind
+everything done on the campus since 3 December 2026 (the stadium, the Hill, the east blocks, the
+streets, the facades). Follow it literally; where it says "write it down", write it down. Longer
+reasons are in `docs/accuracy-plan.md` and the guidebook (`docs/campus-guidebook.md` 4.14, 4.15).
+
+**Keep this file current.** Every session that learns something new about how to do this work
+adds it here, as a new numbered line in the right section (never renumber, never delete; mark a
+superseded line "superseded by N"). Section 9 says which outstanding work suits which model.
+
+## 1. The three rules (not negotiable)
+
+1. **No guessed dates.** A year comes from a source, or the card says "stood by YEAR (map /
+   photograph)". Same for an end: shown through the last evidence it stood.
+2. **No guessed shapes.** Every outline, part, roof, stand, street, window count comes from a
+   registered map or photograph of its years, and the record names it. What no source shows is
+   not drawn. A thing placed from a text alone says `how: 'placed'`.
+3. **Say what you did not do.** A value you could not measure stays out (the style's default
+   remains); a finding you could not confirm goes under "Still open", not into the model.
+
+Plus the house rules in `CLAUDE.md`: `python3 tools/stamp.py gatech` before every commit, the
+generic User-Agent, allowed hosts only, downloads into their own folder and read with `python3 -I`,
+review an agent's output before committing it, commits end with the session's attribution lines.
+
+## 2. The loop (every building, street or stand goes through it)
+
+**Collect → Register → Trace → Model → Compare → Record.** One precinct at a time (a few blocks),
+one era at a time.
+
+1. **Collect.** Every picture of the precinct: Sanborn sheets 1899/1911, USGS 1954–83, the 1949
+   aerial, the county's 2000/2022 aerials, lidar 2018, obliques, ground photographs
+   (`gatech/img/hist/`, `gatech/data/photos.json`, the yearbook folders `gatech/img/yb/`).
+   Redistributable pictures go in `evidence/<precinct>/`; the rest in the gitignored
+   `tools/.evidence-cache/<precinct>/` with a note of where they came from.
+2. **Register.** Maps and vertical photographs into the frame (x east, z south, metres from Tech
+   Tower): `tools/gen_rectify.py` with control points on things that still stand (today's
+   building corners, street crossings). Write the fit's residuals in the sheet's `.json`. A sheet
+   with residuals over about 3 m on buildings is not used for shapes, only for presence.
+   Obliques: `tools/photofit.py` finds the camera; `tests/photo_match.js` renders the model
+   through it and makes the comparison sheet.
+3. **Trace.** On the registered sheet, trace the outline (metres, to 0.1) of each building of that
+   era; write the trace file in `evidence/<precinct>/rectified/` with the sheet it came from.
+4. **Model.** Put the trace into the data (section 4). Never alter a trace to look nicer.
+5. **Compare.** Render the model's year beside the sheet (section 5) and look at it. Every
+   difference is a finding: list them in `evidence/<precinct>/rectified/differences.md`.
+6. **Record.** Act on the findings you can confirm on a crop; move each to "Acted on" with the
+   commit; the rest to "Still open" with what evidence would settle it. Update the guidebook
+   (new subsection and a changelog line in 11.2), `docs/handoff.md`, and this file.
+
+## 3. The commands (copy them)
+
+    # the catalogue as the page builds it (needed by every tool below)
+    node tools/dump_catalog.mjs gatech --page > /tmp/cat.json
+
+    # the model beside one or more registered sheets, same rectangle, outlines of the year drawn
+    python3 tools/sheet_crop.py out.jpg x0 z0 x1 z1 px_per_m --cat /tmp/cat.json [--ids] SHEET.png[:YEAR] ...
+
+    # a photograph beside the model from the same side (facades, roofs, storeys)
+    python3 tools/facade_sheet.py /tmp/cat.json ID SIDE YEAR PHOTO out.jpg      # SIDE: N S E W NE NW SE SW
+
+    # measuring on a photograph: an enlargement with pixel rulers, an edge profile, a perspective fit
+    python3 tools/photo_measure.py crop SRC x0 y0 x1 y1 SCALE out.jpg [ac] [lines]
+    python3 tools/photo_measure.py prof SRC h|v a0 a1 b0 b1
+    python3 tools/photo_measure.py fit "x0,x1,x2,..." "cornerL,cornerR"
+
+    # before every commit
+    python3 tools/stamp.py gatech
+    # tests, from a scratch folder, NODE_PATH=$(npm root -g); WebGL renders need 150 s each
+    node tests/tour_test.js main tour; node tests/phone_ui.js; node tests/perf_phone.js   # heap about 198 MB
+
+Renders run one at a time (a render started in a background subshell gets killed). A still
+render of any view: `tests/probe.js 'gatech/?still=2&year=YYYY&ui=0' out.png "<js>" W H`, the
+js setting `app.camera.position`, `app.controls.target`, `app.state.labels=false`.
+
+## 4. Where a fact goes in the data
+
+All in `gatech/js/data/history.js` unless said otherwise. Records are made by `buildCatalog`
+(`gatech/js/catalog.js`); look there when a field does not seem to take effect.
+
+- **A building that OpenStreetMap has** (today's outline): `BY_NUM['<GT number>']` or `BY_NAME`:
+  `y` (year, with `src`), `lv` (storeys), `look`, `roof` (`hip`/`gable`/`flat`), `h`, `note`,
+  `fac` (section 6). Its lidar roof is kept unless the entry gives `h` or `roof`.
+- **A building that is gone**: `LOST` (`id`, `nm`, `y`, `g`, `ring` in metres, `parts` with their
+  own `y`, `lv`, `roof`, `what`; `note` naming the sheet the ring came from). `g` may be
+  fractional: the renderer pulls it down in the months before.
+- **A building seen only on a picture, unidentified**: `TRACED` (`id`, `y` = the picture's year,
+  `g`, `ring`, `src` the picture, `house: true` for a house). Shown only for the years the
+  pictures prove (`g: 1950.4` = the one year 1949). Its card says it is unidentified.
+- **A Sanborn house that a later picture shows gone**: `SB_GONE = { sb123: [1949, 'a car park'] }`.
+  A Sanborn name from the sheet's lettering: `SB_NAMED`. A Sanborn symbol that is not a building
+  (hydrants, slivers inside a shop): `SB_NOT_BUILDINGS` in `catalog.js`.
+- **A street's first year**: `STREET_FROM` (a box and the year, with `src`); its sidewalks wait
+  with it. Paving and walks likewise (`GROUND_FROM`). West Campus and Sanborn-house crossings are
+  handled already; read `history.js` around `STREET_FROM` before adding.
+- **Grant Field's stands**: dated pieces in `gatech/js/data/stadium.js`.
+- **A photograph for a card**: `gatech/data/photos.json` via the `gen_*` tools (never by hand).
+
+Every entry's `note`/`src` says the source in words a visitor can read ("traced from the aerial
+photograph of 1 March 1949"; "the Sanborn map of 1911 shows vacant ground").
+
+## 5. Comparing: what counts as a finding
+
+- Outline: a corner off by more than 2 m, a wing missing or extra, a building present on the
+  sheet and absent in the model (or the reverse) for that year.
+- Years: a building standing in the model in a year whose photograph shows lawn or cars.
+- Roof: flat in the model, pitched in every photograph (or the reverse); storeys in the
+  photograph against `levels`.
+- Streets and paving: a street drawn before its first evidence; a car park shown as lawn.
+Check each finding on an enlargement (`sheet_crop.py` at 4–6 px/m, or `photo_measure.py crop`)
+before changing the data. A finding you cannot confirm on the crop is "Still open".
+
+## 6. Facades: reading a photograph into `fac`
+
+`fac: { bay, ww, sill, head, top, topUp, rows, storey, span, base, on }` on the history entry.
+`bay`: a wall's length on the outline divided by the window axes counted on the photograph;
+check `round(len / bay)` on every wall you can count (say which walls it misses). `ww`: an
+opening's width over its own neighbouring axis spacings (three windows at least), scaled to the
+grid bay. `sill`, `head`: shares of the storey (sill to sill) above a floor line you can see
+(door threshold, belt course); if you cannot see a floor line leave them out and write the
+opening's share of the storey in the evidence file. `top`: `flat`, `round`, `segmental`,
+`pointed`; `topUp` the top storey's if different. `rows`: storeys of windows counted (nothing is
+drawn above them); `storey`: the storey height in metres if a picture gives it, or `span: true`
+to let the rows fill the wall's height (a hall); `base`: a basement under the rows, in storeys.
+`on`: the photographs, in words ("photographs of 1939 and 1950"); the card prints it.
+
+Method, per building (what the two facade agents did on 3 December): find a photograph whose
+side you can identify (name the landmarks that fix the compass side); enlarge it with rulers;
+count axes; fit the axes with `photo_measure.py fit` when the view is oblique (the fit says how
+many spacings long the wall is, whatever the angle); measure three openings; find a floor line;
+write every number with its pixel coordinates in `evidence/facades/group-X.json` and the
+reasons in `group-X.md`; mark confidence good/fair/poor; a poor value is null. Then the
+reviewer renders `facade_sheet.py` and only then puts values into `history.js`.
+
+Contradictions a facade reading turns up (roof shape, storeys, a wing missing) are findings for
+section 5: list them in the `.md`; do not fix a roof from a facade count alone.
+
+## 7. Agents: how to use them, how to check them
+
+- One agent per group of 10–20 buildings, local files only (no network), nothing under
+  `gatech/` touched, outputs to `evidence/...` and enlargements to the scratch folder.
+- The brief lists ids, outlines (`tools/dump_catalog.mjs --page`), photographs per building
+  (`photos.json`, `gatech/img/hist/`), the fields wanted, the confidence scale, and "null when
+  poor".
+- Review before anything reaches the model: open the agent's enlargements for a sample of
+  values (at least the ones marked fair), re-count one wall yourself, check the compass side
+  against the outline, check its file paths exist and its JSON parses. Agents reliably
+  over-trust a side identification: ask for the landmarks.
+- Review captions and URLs of anything an agent fetched (rights, attribution).
+
+## 8. Pitfalls found so far (add yours)
+
+1. A sheet is not to scale everywhere (Sanborn 1899): fit on buildings that still stand.
+2. The USGS maps omit houses; lidar does not date anything; absence on them proves nothing.
+3. The overlap rule that ends a Sanborn house at a successor ignores parts: use `SB_GONE`.
+4. When a map blob is replaced by a true outline, Sanborn slivers it covered reappear:
+   `SB_NOT_BUILDINGS`.
+5. Today's walks follow undated buildings: `nearYear` must ignore `from: 'traced'` records,
+   or photo-only houses bring 2020s pavements with them.
+6. Pale strips along unopened streets were `footway=sidewalk` ways, not walks: sidewalks use
+   the street's `until`.
+7. `sheet_crop.py` needs the `--page` dump (the `--full` dump lacks `cx`).
+8. Phone heap must stay about 198 MB exact (199 rounded); `perf_phone.js` after anything heavy.
+9. The label layer exists only after `build()`; the shell resets the camera after `build()`.
+10. Renders in a backgrounded subshell are killed: sequential only.
+11. HathiTrust page images sit behind Cloudflare; the Library of Congress has Sanborn Atlanta
+    only to 1911; the county assessor resets connections from the build machine.
+12. A facade `bay` cannot fit a wall with one wide window (a bay window, a gable end): record
+    the main wall's bay and list the walls it misses.
+13. A `fac` with `rows` draws no windows above them; for a hall use `rows: 1, span: true`.
+14. `facade_sheet.py`'s camera must stand on the terrain (`app.terrain.heightAt`): a fixed height
+    put it inside the Hill for Lyman Hall on the first run.
+15. `tests/streets_test.js` fails on the phone layout and `yearbook_lb_test.js` is stale
+    (`.yk-item`); both predate 3 December.
+
+## 9. Outstanding work, and which model it suits
+
+"Fable high" = the frontier model at high effort: judgement on evidence, new mechanisms in the
+renderer, anything where a wrong reading silently breaks the rules. "Opus/Sonnet" = a strong
+general model following this playbook with a named input and a named output. "Sonnet/Haiku" =
+mechanical, checkable work. Every task is picked up through sections 2–6 above; the handoff
+(`docs/handoff.md`) and the precinct `differences.md` files hold the detail.
+
+**Fable high (evidence judgement, renderer mechanisms)**
+- Dated parts for map buildings (the Coon Building's units by year; Hinman as two buildings in
+  1949): a mechanism in `catalog.js`, then the data.
+- Old paving that no longer exists (the 1949 car parks and drives on the Hill): a dated
+  ground-cover mechanism, then tracing.
+- Pitched roofs the photographs show where lidar/OSM give flat (Lyman, Savant, Swann, Chapin,
+  Holland, D. M. Smith, Guggenheim, Cloudman, Brown, Harris, Old CE, Smith, Glenn, Towers;
+  Alumni House with its loggia): deciding how a table `roof` should override a lidar `t` without
+  breaking the fraternity houses, then the data.
+- Registering Sanborn sheet 57 and the West Hemphill sheets (control points through the 1954
+  map; chamfer matching).
+- New precincts from scratch: Peters Park and the open ground, north of Third Street, West
+  Campus; campus-wide street dating; the audit of "random buildings" (plan section 8).
+- Photofit of the 1934–36 oblique to carry the 1949 houses back to 1936.
+- Level 2 facade features (porticos, towers, loggias, bay windows) if wanted.
+
+**Opus or Sonnet (this playbook, one group at a time)**
+- Facade records for the remaining buildings with photographs (the modern group: 1955 on), by
+  section 6; then the three unmeasured old ones (Knowles, D. M. Smith, Hall) if a better
+  photograph turns up.
+- Second readings where the first was "fair": Towers Hall's bay (which wall is 30.8 m), the
+  library's front side, Tech Tower's attic row.
+- The Grant Field open items in `docs/accuracy-plan.md` section 9 that are tracing work.
+- Ends for the 402 Sanborn buildings shown through 1911/1954, where the 1949 aerial covers them
+  (`SB_GONE` entries, each checked on a crop).
+- The low-confidence 1949 houses: re-read on the enlargement, keep or drop, say why.
+- The Greek houses from Blue Print addresses matched to OSM footprints.
+- The Fact Book disagreements (`tools/data/factbook_report.md`).
+
+**Sonnet or Haiku (mechanical, with a checklist)**
+- Yearbook caption and rights corrections in `evidence/grant-field/observations-repo.md` and
+  `tools/data/yearbook_report.md` (the Lyman Hall picture captioned Carnegie, the Rose Bowl
+  drawing, the 1974 copyright notice), through `gen_yearbook.py`'s review files.
+- Fixing `tests/yearbook_lb_test.js` (`.yk-item` renamed) and the phone case of
+  `tests/streets_test.js`.
+- (done 3 December) The facade enlargements live in `tools/.evidence-cache/facades/`.
+- Re-running `gen_commons.py` / `gen_openverse.py` from a network that does not throttle, then
+  the caption review.
+- Keeping the changelog (guidebook 11.2), `handoff.md` and this file in step after each commit.
+
+Never give a smaller model: anything that writes a year or a shape without a named sheet or
+photograph behind it; shader changes; anything touching `nearYear`, `STREET_FROM` or the Sanborn
+ending rules without the tests.
