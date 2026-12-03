@@ -34,6 +34,18 @@ CACHE = os.path.join(ROOT, 'tools', '.gt-cache', 'factbook')
 OUT = os.path.join(ROOT, 'gatech', 'data', 'factbook.json')
 REPORT = os.path.join(ROOT, 'tools', 'data', 'factbook_report.md')
 API = 'https://repository.gatech.edu/server/api'
+# what a look at the other evidence found for each disagreement (3 December 2026); the model
+# keeps its sourced year unless this says otherwise
+READING = {
+    '160': 'Fulton County\'s photographs: the natatorium and the flat block east of it stand in 2000; the east and south wings are a building site in 2003 and stand in 2005. Drawn so (history `stages`, whole from 2005); 2001 is neither.',
+    '22A': 'The Daniel Lab Addition is not a separate outline: today\'s outline matches the 1942 building on the photograph of 1949 to 3 m. Nothing to re-date.',
+    '29B': 'Resolved earlier: shown from the Fact Books\' 1925 (the Sanborn sheet of 1911 draws two dormitories on its ground); the plan\'s 1906 is Lyman Hall\'s.',
+    '31': 'No third source found; the photographs begin in 2000, too late. Kept at 1996.',
+    '51': 'A numbering clash, not a disagreement: OpenStreetMap gives the Rich Computer Center number 51; the Fact Books\' 51 is Hinman (1939, as modelled) and their 51C Rich (Old) is 1955, as modelled.',
+    '64': 'No third source found; the photographs begin in 2000, too late. Kept at 1996.',
+    '720': 'No third source found; both years are before the photograph of 1949. Kept at the plan update\'s 1946.',
+    '73': 'The Fact Books\' 1957 is Alexander Memorial Coliseum, modelled on its own (1956–2011); McCamish Pavilion is its rebuilding of 2012.',
+}
 UA = {'User-Agent': '3d-spots-history-tool/1.0 (static map research; generic client)'}
 ROW = re.compile(r'^\s*(?P<name>\S.*?\S)\s{2,}(?P<num>\d{1,3}[A-Z]?)\s+(?P<gsf>[\d,]+)\s+(?P<asf>[\d,]+)\s+(?P<year>1[89]\d\d|20[0-2]\d)\s*$')
 
@@ -147,8 +159,8 @@ def main():
         lines += [f'| {n} | {nm} | {y} | {i} | {b} |' for n, nm, y, i, b in dated]
         lines += ['', f'## Disagreeing with a year from another source by more than two years ({len(conflict)}; not changed)', '',
                   'The Fact Book\'s year may be when Georgia Tech acquired a building, or when it was rebuilt.', '',
-                  '| No. | Fact Book | Year | Model | Year | Source |', '| --- | --- | --- | --- | --- | --- |']
-        lines += [f'| {n} | {nm} | {y} | {m} | {b} | {s[:60]} |' for n, nm, y, m, b, s in conflict]
+                  '| No. | Fact Book | Year | Model | Year | Source | Reading |', '| --- | --- | --- | --- | --- | --- | --- |']
+        lines += [f'| {n} | {nm} | {y} | {m} | {b} | {s[:60]} | {READING.get(n, "not looked at yet")} |' for n, nm, y, m, b, s in conflict]
         lines += ['', f'## In the Fact Book, not in the model by number ({len(absent)})', '',
                   'Mostly off campus (Georgia Tech\'s sites elsewhere in the state) or since demolished.', '']
         lines += [', '.join(f'{n} {nm} ({y})' for n, nm, y in absent)]

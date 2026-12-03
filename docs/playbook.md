@@ -192,6 +192,8 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 1. A sheet is not to scale everywhere (Sanborn 1899): fit on buildings that still stand.
 2. The USGS maps omit houses; lidar does not date anything; absence on them proves nothing.
 3. The overlap rule that ends a Sanborn house at a successor ignores parts: use `SB_GONE`.
+   `SB_GONE` moves an unrecorded end *later* (from the sheet's year to the photograph's): check
+   nothing dated in between stands on the shape (Grant Field's two sheds keep 1912).
 4. When a map blob is replaced by a true outline, Sanborn slivers it covered reappear:
    `SB_NOT_BUILDINGS`.
 5. Today's walks follow undated buildings: `nearYear` must ignore `from: 'traced'` records,
@@ -317,11 +319,14 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
 - Second readings where the first was "fair": Towers Hall's bay (which wall is 30.8 m), the
   library's front side, Tech Tower's attic row.
 - The Grant Field open items in `docs/accuracy-plan.md` section 9 that are tracing work.
-- Ends for the 402 Sanborn buildings shown through 1911/1954, where the 1949 aerial covers them
-  (`SB_GONE` entries, each checked on a crop).
+- (done 3 December, inside the registered mosaics) Ends for the Sanborn buildings shown through
+  1911/1954 where the 1949 aerial covers them (`SB_GONE`, and `SB_SEEN` for those still
+  standing; guidebook 4.14.2). Left: 360 shown to 1954 outside the registered mosaics, which
+  first need more of sheets 41 and 42 registered (a registration task: Fable).
 - The low-confidence 1949 houses: re-read on the enlargement, keep or drop, say why.
 - The Greek houses from Blue Print addresses matched to OSM footprints.
-- The Fact Book disagreements (`tools/data/factbook_report.md`).
+- (done 3 December) The Fact Book disagreements (`tools/data/factbook_report.md`, Reading
+  column; the Recreation Center staged from the county's photographs, guidebook 4.17).
 
 **Sonnet or Haiku (mechanical, with a checklist)**
 - Yearbook caption and rights corrections in `evidence/grant-field/observations-repo.md` and

@@ -122,7 +122,14 @@ export const BY_NUM = {
   // a practice hall: one tall space under its roof, a band of windows high up
   '200': { h: 26, lv: 1, storey: 26, look: 'shed', nm: 'Brock Indoor Practice Facility' },
   '196': { lv: 2, look: 'brick', nm: 'Mewborn Field building' },
-  '160': { y: 1996, lv: 4, look: 'concrete', nm: 'Campus Recreation Center', note: 'Home of the Aquatic Center built for the swimming and diving of the 1996 Olympics.' },
+  // (the east wing, its north-east corner and the south wing: a building site on the county's
+  // photograph of 2003, standing on that of 2005, where a pyramid-roofed hall and an air dome stood
+  // in 2000 (TRACED crcnorth00, crcdome00); the natatorium and the flat-roofed block east of it
+  // stand on that of 2000. The Fact Books' 2001 for building 160 is neither. evidence: the
+  // photographs of 2000, 2003 and 2005 with today's outline and lidar roofs on them, 3 December 2026)
+  '160': { y: 1996, lv: 4, look: 'concrete', nm: 'Campus Recreation Center', note: 'Home of the Aquatic Center built for the swimming and diving of the 1996 Olympics.',
+    stages: { whole: 2005, note: 'The natatorium of 1996 and the flat-roofed block east of it stand on Fulton County’s aerial photograph of 2000. The east wing and the south wing are a building site on the photograph of 2003 and stand on that of 2005, on the ground of a pyramid-roofed hall and an air dome; the building is drawn whole from 2005. (The Fact Books give 2001 for building 160.)',
+      units: [{ y: 1996, boxes: [[-935, -385, -810, -297], [-810, -365, -805, -284], [-805, -349, -783, -284]] }] } },
   '162': { lv: 5, look: 'deck', nm: 'CRC Parking Deck' },
   '33': { lv: 3, look: 'oldbrick', nm: 'O’Keefe Building', note: 'Built as O’Keefe School and later taken over by Georgia Tech.' },
   '33A': { lv: 2, look: 'brick', nm: 'O’Keefe Gymnasium' },
@@ -304,6 +311,22 @@ export const LOST72 = [
 // the USGS map shape this replaces (data/topo.json), which then gives the years it was last seen;
 // `g`, `gt`: the year it was gone by and the evidence, where there is no such shape.
 export const TRACED = [
+  // (round the Campus Recreation Center: three structures on the county's photograph of 2000 that
+  // stand no longer, traced on it (the photographs are not registered by control points: good to
+  // about 2 m); each is shown from 2000, its earliest record here, and the photographs of 2003 and
+  // 2005 say when it went)
+  { id: 'crcnorth00', y: 2000, g: 2004, gt: 'between 2003 and 2005 (on the county’s photograph of 2003, not on that of 2005)', lv: 2, h: 9, roof: 'hip', look: 'concrete',
+    ring: [[-804.4, -413.4], [-741, -410.5], [-743.8, -346.3], [-807.8, -350.3]],
+    src: 'Fulton County aerial photograph of 2000 (outline); those of 2003 and 2005 for its end',
+    note: 'A square hall of about 64 m with a pyramid roof, north-east of the natatorium, on the county’s aerial photographs of 2000 and 2003; by 2005 the Campus Recreation Center’s east wing and its parking deck stood on its ground. What it was, how tall and when it was built are not recorded here: it is shown from 2000, its earliest record, and may be much older.' },
+  { id: 'crcsouth00', y: 2000, g: 2002, gt: 'before 2003 (cleared on the county’s photograph of 2003; Stamps Health Services, 2002, stands on part of its ground)', lv: 2, h: 8, roof: 'hip', look: 'concrete',
+    ring: [[-805.3, -283.8], [-768.1, -281.9], [-769.4, -244.4], [-808.1, -246]],
+    src: 'Fulton County aerial photograph of 2000 (outline); that of 2003 for its end',
+    note: 'A square hall of about 38 m with a pyramid roof, south-east of the natatorium, on the county’s aerial photograph of 2000; cleared on that of 2003. What it was, how tall and when it was built are not recorded here: it is shown from 2000, its earliest record, and may be much older.' },
+  { id: 'crcdome00', y: 2000, g: 2004, gt: 'between 2003 and 2005 (on the county’s photograph of 2003, not on that of 2005)', lv: 1, h: 10, roof: 'dome', look: 'concrete',
+    ring: [[-875, -295.6], [-820, -295.6], [-820, -261.3], [-875, -261.3]],
+    src: 'Fulton County aerial photograph of 2000 (outline); those of 2003 and 2005 for its end',
+    note: 'A white air-supported dome of about 55 by 34 m against the south side of the natatorium, on the county’s aerial photographs of 2000 and 2003; by 2005 the Campus Recreation Center’s south wing stood on its ground. When it went up and how tall it was are not recorded here: it is shown from 2000, its earliest record.' },
   // (the Edge Center: its year from the Fact Books; no outline of its own on today's map, where
   // it is inside the stadium's polygon: traced on the county's photographs of 2000 and 2022,
   // which are not registered by control points (good to about 2 m). Its west block has been
@@ -390,6 +413,23 @@ export const SB_GONE = {
   sb131: [1949, 'the dormitories’ lawn and walks'], sb129: [1949, 'the dormitories’ lawn and walks'], sb132: [1949, 'the dormitories’ lawn'],
   sb133: [1949, 'the dormitories’ lawn'], sb134: [1949, 'a walk'], sb142: [1949, 'a lawn'],
   sb22: [1949, 'parked cars'], sb9: [1949, 'a yard with parked cars'], sb14: [1949, 'a paved forecourt'], sb64: [1949, 'a bare slope'],
+  // (the rest of the Sanborn shapes of 1911 inside the registered photograph, looked at one by
+  // one on crops of it with the outline drawn, 3 December 2026; those that stand are in SB_SEEN,
+  // those it cannot settle (small sheds, a shape on a later roof) are left as they were)
+  sb125: [1949, 'parked cars at the side of a road'], sb111: [1949, 'parked cars at the side of a road'],
+  sb104: [1949, 'parked cars at the side of a road'], sb122: [1949, 'parked cars at the side of a road'],
+  sb119: [1949, 'parked cars at the side of a road'], sb99: [1949, 'parked cars and trees'], sb115: [1949, 'a road'],
+  sb100: [1949, 'a car park'], sb102: [1949, 'a car park'], sb94: [1949, 'a car park'], sb124: [1949, 'the edge of a car park'],
+  sb107: [1949, 'open ground at the edge of a car park'], sb97: [1949, 'open ground beside a car park'], sb106: [1949, 'open ground'],
+  sb91: [1949, 'open ground'], sb92: [1949, 'a yard'], sb95: [1949, 'a lawn'], sb87: [1949, 'a lawn crossed by walks'],
+  sb93: [1949, 'a lawn and a walk'],
+  // (sb140 and sb137, on Grant Field's ground, keep their end of 1912: the field was graded for
+  // the first concrete stand from 1913, evidence/grant-field/chronology.md)
+};
+// Sanborn shapes of 1911 that a registered photograph still shows, a roof in the sheet's outline:
+// shown until then, the last evidence that they stood (`id: [year]`; looked at one by one)
+export const SB_SEEN = {
+  sb121: [1949], sb96: [1949], sb72: [1949], sb42: [1949], sb32: [1949], sb34: [1949], sb50: [1949],
 };
 // Sanborn shapes the sheet itself letters (the tracing leaves them anonymous)
 export const SB_NAMED = {

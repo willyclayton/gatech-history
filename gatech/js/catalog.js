@@ -8,7 +8,7 @@
 // topo (data/topo.json, from tools/gen_topo.py) is what the USGS topographic
 // maps of 1954–1983 show: which of today's buildings each edition draws
 // (`seen`) and the outlines of buildings since demolished (`lost`).
-import { BY_NUM, BY_NAME, LOST, LOST72, TRACED, TECHWOOD, SB_GONE, SB_NAMED } from './data/history.js';
+import { BY_NUM, BY_NAME, LOST, LOST72, TRACED, TECHWOOD, SB_GONE, SB_SEEN, SB_NAMED } from './data/history.js';
 import { PLAN, PLAN_SRC } from './data/gtplan.js';
 import { TOWERS } from './data/towers.js';
 import { TECHWOOD_PLAN, TECHWOOD_GRID } from './data/techwood.js';
@@ -476,14 +476,15 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       const [cx, cz] = centroid(ring);
       const area = Math.abs(ringArea(ring));
       const first = L.eds[0], lastMap = L.eds[L.eds.length - 1];
-      const lastSeen = Math.max(lastMap, ...(L.usgs || []), ...(L.tint || []));
+      const seen = SB_SEEN[L.id]?.[0] || 0;
+      const lastSeen = Math.max(lastMap, ...(L.usgs || []), ...(L.tint || []), seen);
       // (with no recorded end: whole through the last year of evidence; the renderer takes a
       // building down in the months before its end)
       const gone = L.gone || lastSeen + 1.4;
       if (gone <= first) continue;
       const named = L.goneWhy && !/^(not on|its site)/.test(L.goneWhy);
       const successor = named ? (/^[wr]\d+$|^map-|^air-/.test(L.goneWhy) ? 'a later building' : L.goneWhy) : '';
-      const goneText = !L.gone ? `not recorded (last seen ${lastSeen > lastMap ? `on the USGS map of ${lastSeen}` : `on the Sanborn map of ${lastMap}`})`
+      const goneText = !L.gone ? `not recorded (last seen ${seen && seen >= lastSeen ? `on the aerial photograph of ${seen}` : lastSeen > lastMap ? `on the USGS map of ${lastSeen}` : `on the Sanborn map of ${lastMap}`})`
         : named ? `before ${L.gone} (${successor} stands on its ground)` : /^its site/.test(L.goneWhy) ? `by ${L.gone}: ${L.goneWhy}` : `by ${L.gone} (${L.goneWhy})`;
       const house = L.mat === 'frame' && area < 260;
       const lv = L.mat === 'frame' ? (area < 125 ? 1 : 2) : area < 120 ? 1 : 2;
@@ -494,6 +495,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       const note = `A ${MAT[L.mat]} building on the Sanborn fire-insurance ${eds} (Library of Congress), drawn in the outline the map gives.`
         + (L.usgs?.length ? ` The USGS topographic map of ${L.usgs[L.usgs.length - 1]} still draws a building in its place.` : '')
         + (L.tint?.length && !L.usgs?.length ? ` The USGS map of 1954 still shows its blocks built up (it does not draw single houses there).` : '')
+        + (seen ? ` The aerial photograph of 1 March ${seen} still shows its roof.` : '')
         + ` Its name, use and the years it was built and pulled down are not recorded here: it appears from ${first}`
         + (!L.gone ? `, and is shown until ${lastSeen}, the last evidence that it stood; it may have gone sooner.`
           : named ? `, until ${successor} rose on its ground; it may have gone sooner.` : '.')

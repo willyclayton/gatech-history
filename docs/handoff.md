@@ -46,6 +46,14 @@ commit): all 144 tiles fetched again, `analyse`, `decide`, `roofs`. 3,393 buildi
 claims of the spot check no longer claim 2000. Left (Fable): the 50 sourced buildings still
 dated wrongly by the photographs, one by one.
 
+**Done afterwards on Opus (3 December, while Fable was off; one commit each):**
+- The two broken tests mended (`yearbook_lb_test.js`, `streets_test.js`).
+- The Fact Book disagreements read (report's Reading column). The Campus Recreation Center now
+  goes up in stages from the county's photographs (1996 part, whole 2005), with three traced
+  structures of 2000 on the wings' ground (guidebook 4.17).
+- Sanborn ends from the 1949 photograph: 92 shapes looked at; 19 end by 1949 (`SB_GONE`), 7 stand
+  to 1949 (`SB_SEEN`, new); 360 shown to 1954 lie outside the registered mosaics (guidebook 4.14.2).
+
 Scratch helpers from this session were in the container only (not committed): a sheet maker that
 puts the four USGS editions and the county photographs side by side round a record. Rebuild it
 from `tools/gen_topo.py` (`fetch`, `resample`, `shifted`) and the corrected request in
@@ -175,7 +183,9 @@ E. **The Yearbook** (guidebook 6.23, the rebuild in 6.23.7-6.23.9, the working f
    houses it shows gone are recorded; the Greybar Electric Building's west 28 m are later than
    March 1949; today's car parks and drives there have no years.
 4. **Ends for 402 Sanborn buildings** shown only through 1911 or 1954 (1928/1949 aerials at Georgia
-   State, or the 1932/1950 Sanborn volumes if a scan turns up).
+   State, or the 1932/1950 Sanborn volumes if a scan turns up). 3 December: all 92 inside the
+   registered 1949 mosaics looked at (19 gone, 7 standing to 1949, guidebook 4.14.2); 360 shown to
+   1954 remain, outside them.
 5. **More photographs** (4.9g). First: run `python3 tools/gen_commons.py /tmp/cat.json` from a
    network Wikimedia does not throttle (categories matched for 48 buildings, 1,431 geotagged files
    over the campus are waiting), then `gen_openverse.py` again after its daily reset (the
@@ -192,8 +202,9 @@ E. **The Yearbook** (guidebook 6.23, the rebuild in 6.23.7-6.23.9, the working f
 6. **Storeys from the Sanborn sheets** need OCR; heights are by material and size now.
 7. **People**: traffic does not stop at signals or behind cars; walkers pass through each other.
    The owner said people are fine for now.
-8. **The Fact Book disagreements** (Bill Moore 1992 vs 1996, seven more in
-   `tools/data/factbook_report.md`).
+8. (done 3 December) **The Fact Book disagreements**: each read (`tools/data/factbook_report.md`,
+   Reading column). The Recreation Center now goes up in stages (guidebook 4.17); Bill Moore,
+   Nelson-Shell and Heffernan keep their sourced years for want of a third source.
 9. Smaller: the stadium's upper-deck corners end square; the Clark Howell rows by Gresham Street;
    weathering by age only (a `cleaned` year could reset it).
 

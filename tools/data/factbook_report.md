@@ -77,20 +77,19 @@ Editions read: 2001, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011; 273 b
 | 850 | 575 14th Street - Gatv/Vlp 1 | 1950 | w43329453 | 1968 |
 | 9 | Burge, Flippen D. Parking Deck | 1989 | w42706715 | 2009 |
 
-## Disagreeing with a year from another source by more than two years (8; not changed)
+## Disagreeing with a year from another source by more than two years (7; not changed)
 
 The Fact Book's year may be when Georgia Tech acquired a building, or when it was rebuilt.
 
-| No. | Fact Book | Year | Model | Year | Source |
-| --- | --- | --- | --- | --- | --- |
-| 160 | Campus Recreation Center | 2001 | Campus Recreation Center | 1996 | Georgia Tech’s histories (the National Register nomination o |
-| 22A | Daniel Lab Addition | 1994 | Daniel Laboratory | 1942 | GT Campus Historic Preservation Plan, 2009 |
-| 29B | Emerson, William Henry | 1925 | Emerson Building | 1906 | Georgia Tech Campus Historic Preservation Plan Update (2023) |
-| 31 | Moore, Bill Student Success Center | 1992 | Bill Moore Student Success Center | 1996 | Georgia Tech’s histories (the National Register nomination o |
-| 51 | Hinman, Thomas P. Research | 1939 | Rich Computer Center | 1955 | Georgia Tech Archives; GTRI history |
-| 64 | Nelson, Kurt S. (West), Carolyn & Earl Shell (North) Ulc | 1992 | Nelson-Shell Hall | 1996 | Georgia Tech’s histories (the National Register nomination o |
-| 720 | Heffernan, Paul H. House | 1927 | Heffernan House | 1946 | Georgia Tech Campus Historic Preservation Plan Update (2023) |
-| 73 | Mccamish Pavilion | 1957 | McCamish Pavilion | 2012 | Georgia Tech’s histories (the National Register nomination o |
+| No. | Fact Book | Year | Model | Year | Source | Reading |
+| --- | --- | --- | --- | --- | --- | --- |
+| 160 | Campus Recreation Center | 2001 | Campus Recreation Center | 1996 | Georgia Tech’s histories (the National Register nomination o | Fulton County's photographs: the natatorium and the flat block east of it stand in 2000; the east and south wings are a building site in 2003 and stand in 2005. Drawn so (history `stages`, whole from 2005); 2001 is neither. |
+| 22A | Daniel Lab Addition | 1994 | Daniel Laboratory | 1942 | GT Campus Historic Preservation Plan, 2009 | The Daniel Lab Addition is not a separate outline: today's outline matches the 1942 building on the photograph of 1949 to 3 m. Nothing to re-date. |
+| 31 | Moore, Bill Student Success Center | 1992 | Bill Moore Student Success Center | 1996 | Georgia Tech’s histories (the National Register nomination o | No third source found; the photographs begin in 2000, too late. Kept at 1996. |
+| 51 | Hinman, Thomas P. Research | 1939 | Rich Computer Center | 1955 | Georgia Tech Archives; GTRI history | A numbering clash, not a disagreement: OpenStreetMap gives the Rich Computer Center number 51; the Fact Books' 51 is Hinman (1939, as modelled) and their 51C Rich (Old) is 1955, as modelled. |
+| 64 | Nelson, Kurt S. (West), Carolyn & Earl Shell (North) Ulc | 1992 | Nelson-Shell Hall | 1996 | Georgia Tech’s histories (the National Register nomination o | No third source found; the photographs begin in 2000, too late. Kept at 1996. |
+| 720 | Heffernan, Paul H. House | 1927 | Heffernan House | 1946 | Georgia Tech Campus Historic Preservation Plan Update (2023) | No third source found; both years are before the photograph of 1949. Kept at the plan update's 1946. |
+| 73 | Mccamish Pavilion | 1957 | McCamish Pavilion | 2012 | Georgia Tech’s histories (the National Register nomination o | The Fact Books' 1957 is Alexander Memorial Coliseum, modelled on its own (1956–2011); McCamish Pavilion is its rebuilding of 2012. |
 
 ## In the Fact Book, not in the model by number (121)
 

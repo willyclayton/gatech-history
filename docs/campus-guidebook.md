@@ -1458,6 +1458,27 @@ stood in the model until 2010 where cars were parked in 1949. Three small tables
 - `SB_NOT_BUILDINGS` (in `catalog.js`): shapes the tracing took for buildings that are a
   partition inside one, or the sheet's hydrant symbols.
 
+- `SB_SEEN` (3 December 2026): `id: [year]`, a Sanborn shape that a registered photograph still
+  shows as a roof in the sheet's outline. It stands until then (the last evidence) instead of
+  the sheet's own year, and the card says "last seen on the aerial photograph of 1949". Only
+  where the roof fits the outline: a different or larger roof on the ground is not the same
+  building, and is left alone.
+
+**The sweep of 3 December 2026.** Every Sanborn shape with no recorded end inside the two
+registered 1949 mosaics (`evidence/hill/rectified`, `evidence/grant-field/rectified`: 92
+shapes) was looked at on a crop (45 m, then 36 m at 5 px a metre, the shape in yellow and the
+catalogue's 1949 records in cyan). 19 shapes of 1911 are car park, road, lawn or open ground
+(`SB_GONE`: the houses along Plum Street's line under the parked cars of 1949, the car park's
+ground, the lawn north of it), 7 still stand (`SB_SEEN`), and the rest are left: small sheds a
+crop cannot settle, shapes on a later or larger roof, and the 41 already shown to 1954 (none is
+clearly gone in 1949). The two shapes on Grant Field's ground (`sb137`, `sb140`) keep their end
+of 1912: `SB_GONE` moves an unrecorded end later (from the sheet's year to the photograph's),
+and the field was graded from 1913. Check that nothing dated between the sheet and the
+photograph stands on a shape before giving it a later end (a shapely intersection of the
+`--page` dump is enough). The other 360 of the 401 shown to 1954 lie outside the registered
+mosaics (west and north of them): the next step is registering more of sheets 41 and 42
+(the West Hemphill region `a1949_42ww` is in the cache, not fitted).
+
 Houses a photograph shows on blocks no map draws (north of Third Street in 1949) go in as a
 compact list (`HOUSES49`: id, roof, the roof's outline) that fills `TRACED` with one shared note.
 A building on one photograph only is shown for that year only (`g: 1950.4`): the last evidence
@@ -1634,6 +1655,19 @@ known.
 with a court in its outline (a warning in the console, and the building is drawn as before).
 Units are boxes: a slanted cut needs the clip extended to any convex ring (`clipHalf` takes
 any line). Choose a box edge a few centimetres off the outline's corners, never through them.
+
+**The third: from the county's photographs (3 December 2026).** The Campus Recreation Center
+(`'160'`, drawn from lidar levels, so `stages` applies): the natatorium of 1996 and the
+flat-roofed block east of it stand on Fulton County's photograph of 2000; the east wing (with
+its north-east corner) and the south wing are a building site on that of 2003 and stand on
+that of 2005, so one unit (1996, three boxes) and `whole: 2005`. Choose the boxes on a strip of
+the three photographs with today's outline and the lidar levels drawn on (the scratch helper
+`strip()` of 10.2's county pitfall: crops of the rectangle's own shape). What stood on the
+wings' ground in 2000 is three `TRACED` records (`crcnorth00`, `crcsouth00`, `crcdome00`: two
+pyramid-roofed halls and an air dome), shown from 2000 (their earliest record; their `src` says
+"aerial photograph of", so the card reads "standing by 2000 (aerial photograph)") to the
+photograph that no longer has them. This settled the Fact Books' 2001 for building 160
+(`tools/data/factbook_report.md`, the Reading column).
 
 ### 4.18 Paving and streets that are gone (`OLD_GROUND`, old streets with a first year, December 2026)
 
@@ -3715,3 +3749,15 @@ Append newest last, one line per change, with the date.
   full-screen button (the grid of `.yk-item` is gone); `streets_test.js` asked for a view
   `techtower` that never existed: desktop now names the shell's default view, the phone West
   Campus (open item: no names on a phone round Tech Tower in 2026). Both pass.
+- **2026-12-03 (the Fact Book disagreements read)**: each of the report's disagreements has a
+  reading (`READING` in `gen_factbook.py`, the report's last column). The Campus Recreation
+  Center goes up in stages from the county's photographs (4.17): 1996 for the natatorium and
+  the block east of it, whole from 2005; three structures on the wings' ground traced on the
+  photograph of 2000 and shown 2000 to 2002 or 2004. Rich/Hinman 51 is a numbering clash,
+  McCamish's 1957 is the Coliseum (modelled), Emerson was settled before, Daniel's addition is
+  not a separate outline; Bill Moore, Nelson-Shell and Heffernan keep their sourced years (no
+  third source).
+- **2026-12-03 (Sanborn ends from the photograph of 1949)**: the 92 Sanborn shapes with no
+  recorded end inside the registered 1949 mosaics looked at one by one (4.14.2): 19 end by 1949
+  (`SB_GONE`), 7 stand until 1949 (`SB_SEEN`, new, read in `catalog.js`); the rest left. The
+  360 others shown to 1954 are outside the registered mosaics.
