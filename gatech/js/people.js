@@ -333,7 +333,7 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0 }) {
       const a = p[i], b = p[i + 1];
       if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.2) continue;
       // a street through houses of the Sanborn maps came after them
-      const y0 = Math.max(until(a[0], a[1]), until(b[0], b[1]), until((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), r.c === 'motorway' ? 1952 : 0);
+      const y0 = Math.max(until(a[0], a[1], r.name), until(b[0], b[1], r.name), until((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, r.name), r.c === 'motorway' ? 1952 : 0);
       edges.push({ a, b, lane, y0, motor: r.c === 'motorway', oneway: !!r.oneway });
     }
   }

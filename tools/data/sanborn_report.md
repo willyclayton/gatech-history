@@ -5,6 +5,7 @@
 - 1911 01378_01_1911-0048: control residuals 2.3, 4.4, 3.0, 2.1, 3.0 m; 281 outlines (brick 9, frame 271, fireproof 1, stone 0)
 - 1911 01378_01_1911-0049: control residuals 0.0, 0.0 m; 166 outlines (brick 2, frame 164, fireproof 0, stone 0)
 - 1911 01378_01_1911-0050: control residuals 0.0, 0.0 m; 201 outlines (brick 13, frame 187, fireproof 0, stone 1)
+- 1911 01378_01_1911-0057: fitted on today's centre lines of its streets (similarity, 0.0997 m per px): State Street 1.6 m (max 4.4), State Street 0.5 m (max 1.0), North Avenue 2.1 m (max 2.5), North Avenue 2.4 m (max 3.4), Marietta Street 1.7 m (max 3.6); 97 outlines (brick 4, frame 93, fireproof 0, stone 0)
 - 1899 01378_1899-0109: control residuals 0.0, 0.0, 0.0 m; fitted on 01378_01_1911-0058's brick outlines: median 0.5 m (97% of the outline within 3 m); 18 outlines (brick 4, frame 13, fireproof 1, stone 0)
 
 ## Buildings of today on the maps (11 undated now dated "standing by"; 27 matches in all)
@@ -12,7 +13,7 @@
 - 1899: Knowles Dormitory (recorded 1897)
 - 1899: Tech Tower (recorded 1888)
 - 1899: A. French Building (recorded 1898)
-- 1899: The Shop (1892) (recorded 1892)
+- 1899: The Shop (1888) (recorded 1888)
 - 1911: Swann Building (recorded 1900)
 - 1911: Savant Building (recorded 1901)
 - 1911: Carnegie Building (recorded 1906)
@@ -20,7 +21,7 @@
 - 1911: Knowles Dormitory (recorded 1897)
 - 1911: A. French Building (recorded 1898)
 - 1911: Lyman Hall (recorded 1906)
-- 1911: The Shop (1892) (recorded 1892)
+- 1911: The Shop (1888) (recorded 1888)
 - 1911: Chapin Building (recorded 1910)
 - 1911: Building (undated: stood by 1911)
 - 1911: w269885871 (undated: stood by 1911)
@@ -50,19 +51,21 @@
 - 1911: Techwood Homes, Building 1, recorded 1936 (Burge and Stevens, site plan of Techwood Homes, November 193); the map's outline 191 m²
 - 1911: Techwood Homes, Building 1, recorded 1936 (Burge and Stevens, site plan of Techwood Homes, November 193); the map's outline 149 m²
 
-## Demolished buildings (749; 402 with no later building on their ground)
+## Demolished buildings (845; 486 with no later building on their ground)
 
 - (1899, 'frame'): 12
-- (1911, 'brick'): 26
+- (1911, 'brick'): 30
 - (1899, 'brick'): 1
-- (1911, 'frame'): 707
+- (1911, 'frame'): 799
 - (1911, 'fireproof'): 1
 - (1911, 'stone'): 2
 
-Their ends: not recorded: 381, its site was cleared for Clark Howell Homes (1941): 111, its site was cleared for Techwood Homes (1936): 70, Clark Howell Homes: 39, on a USGS map, then not recorded: 21, Techwood Homes: 16, Skiles Building: 10, Techwood Homes, Building 4: 8 (and the buildings recorded on their ground)
-On the USGS maps after 1911: 25; in blocks still tinted built-up: 341
+Their ends: not recorded: 466, its site was cleared for Clark Howell Homes (1941): 109, its site was cleared for Techwood Homes (1936): 70, Clark Howell Homes: 41, on a USGS map, then not recorded: 20, Techwood Homes: 16, Skiles Building: 10, Techwood Homes, Building 4: 8 (and the buildings recorded on their ground)
 
-## Streets of 1911 (30 gone since)
+Numbers: 845 buildings keep their numbers, 0 new
+On the USGS maps after 1911: 24; in blocks still tinted built-up: 428
+
+## Streets of 1911 (34 gone since)
 
 - 1911 Plum Street: gone by 1959 (Skiles Building)
 - 1911 West Third Street: gone by 1959 (Skiles Building)
@@ -95,3 +98,11 @@ On the USGS maps after 1911: 25; in blocks still tinted built-up: 341
 - 1911 Baltimore Place: still there (90% within 7 m of a street of today)
 - 1911 Spring Street: still there (100% within 7 m of a street of today)
 - 1911 Williams Street: still there (70% within 7 m of a street of today)
+- 1911 State Street: still there (100% within 7 m of a street of today)
+- 1911 West Third Street: shown while the buildings along it stand, to 1954
+- 1911 Plum Street: shown while the buildings along it stand, to 1954
+- 1911 West North Avenue: still there (100% within 7 m of a street of today)
+- 1911 Marietta Street: still there (100% within 7 m of a street of today)
+- 1911 Wallace Street: shown while the buildings along it stand, to 1954
+- 1911 Technical Place: gone by 1949 (Greybar Electric Building)
+- 1911 Hemphill Avenue: shown while the buildings along it stand, to 1911

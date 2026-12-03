@@ -107,17 +107,24 @@ E. **The Yearbook** (guidebook 6.23, the rebuild in 6.23.7-6.23.9, the working f
    the 2003–2008 photographs first (the 2000 photo shows buildings that are neither the 1972
    houses nor today's); TKE's 1972 house may be part of today's. `tools/data/map1972_report.md`, "Open"; then read
    the rest of the 1972 map (Home Park, Techwood).
-3. **More Sanborn sheets of 1911** (would replace the schematic West Hemphill houses). Looked
-   at on 2 December: volume 1 sheets **57, 65, 66, 73, 74** cover West Hemphill (Hemphill
-   Avenue, State Street, West Third to Fifth Streets, McMillan, Marietta), 56 lies south of them
-   and 79–80 north (Tenth Street, Home Park); 67–72 and 75–77 are west of Marietta Street
-   (Exposition Cotton Mills); 60 is east of the Connector. The IIIF images are at
-   `...g3924am_g0137819110` + `1:01378_01_1911-00NN` (image number = sheet number). The
-   difficulty: almost none of their streets survive under West Campus, so few crossings of
-   today's streets exist. The USGS 1954 map (fitted in the frame by `gen_topo.load`) still draws
-   the old grid and can supply control points, but reading crossings off it by eye disagreed
-   with the sheets' spacing by 10–40 m; a better way is needed (fit the sheet's street lines to
-   the 1954 map's street channels automatically, e.g. by chamfer matching).
+3. **More Sanborn sheets of 1911** (would replace the schematic West Hemphill houses). Volume 1
+   sheets **57, 65, 66, 73, 74** cover West Hemphill (Hemphill Avenue, State Street, West Third
+   to Fifth Streets, McMillan, Marietta), 56 lies south of them and 79–80 north (Tenth Street,
+   Home Park); 67–72 and 75–77 are west of Marietta Street (Exposition Cotton Mills); 60 is east
+   of the Connector. The IIIF images are at `...g3924am_g0137819110` + `1:01378_01_1911-00NN`
+   (image number = sheet number). **Sheet 57 is done** (3 December, guidebook 4.19): fitted on
+   the centre lines of three streets that still run where the sheet draws them (`lines` in the
+   sheet's entry; no crossing survives), 96 buildings and five streets. The others by the same
+   method: find two or three streets on each sheet that still run on their lines (State Street
+   north of Tech Parkway, Marietta Street, Hemphill Avenue north-west of Ferst Drive, Tenth
+   Street), or tie a sheet to its fitted neighbour by the street they share. The USGS map of
+   1954 is only a check (5 m).
+   **Left on sheet 57's ground** (`evidence/west-hemphill/rectified/differences.md`): sheet 58's
+   west third is 7 m out against the photograph of 1949 and needs a second fit (and Sanborn
+   numbers that survive a moved outline: today they are kept by identical outline); the
+   photograph of 1949 must be fitted on this ground (it is 7–16 m out west of x −300) before the
+   houses it shows gone are recorded; the Greybar Electric Building's west 28 m are later than
+   March 1949; today's car parks and drives there have no years.
 4. **Ends for 402 Sanborn buildings** shown only through 1911 or 1954 (1928/1949 aerials at Georgia
    State, or the 1932/1950 Sanborn volumes if a scan turns up).
 5. **More photographs** (4.9g). First: run `python3 tools/gen_commons.py /tmp/cat.json` from a
@@ -164,7 +171,7 @@ F. **The accuracy plan** (3 December 2026; `docs/accuracy-plan.md`, guidebook 4.
    their own outlines and 22 roofs of the 1949 photograph. Techwood and Brittain Drives north of
    Third Street now wait until 1936 (an oblique photograph of 1934–36; a map of the 1920s would
    say more). Most useful next there: the smaller car parks and drives of 1949 (the big one, Coon's parts and Hinman are done: below), the houses of 1949 read
-   with low confidence, Sanborn sheet 57 (not registered), and `yearbook_lb_test.js` (looks for
+   with low confidence, sheet 58's west third (7 m out: item 3), and `yearbook_lb_test.js` (looks for
    `.yk-item`, a class the rebuilt Yearbook no longer has).
    **Facades** (plan section 7, guidebook 4.15): the mechanism is in (`fac` on a history entry:
    bay width, window share, sill and head, arched heads, a different top storey). No records
@@ -190,6 +197,15 @@ F. **The accuracy plan** (3 December 2026; `docs/accuracy-plan.md`, guidebook 4.
    the library's ground (to 1958), the road across today's Tech Green (to 2000/2011), Cherry
    Street north of Fourth (to 1952); Plum Street north of Third ends in 1949. The smaller car
    parks and drives of 1949 are not traced.
+
+   **Sheet 57 and the streets west of Plum Street** (3 December, last; guidebook 4.19): the
+   Sanborn sheet of 1911 west of Plum Street is in, fitted on the lines of State Street, North
+   Avenue and Marietta Street: 96 buildings (the Randall Brothers planing mill and lumber sheds
+   named from the sheet) and Hemphill Avenue, Plum Street's last block, West Third Street,
+   Wallace Street and Technical Place, each shown through the last USGS map that draws it. Tech
+   Parkway and Ferst Drive's stretch there wait for 1973 (`STREET_FROM` with `name`). Today's
+   walks, drives and car parks are no longer dated by demolished neighbours' houses. What it
+   found and left: item 3 above, and `evidence/west-hemphill/rectified/differences.md`.
 
 ## How to pick up
 

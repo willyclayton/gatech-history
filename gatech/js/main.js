@@ -142,12 +142,29 @@ class GaTech extends SpotApp {
     // (and where paving of another year lay (OLD_GROUND: a car park since built over), today's
     // walks and what stands along them wait until it went)
     const oldGround = OLD_GROUND.map((G) => ({ ...G, bb: G.ring.reduce((b, [x, z]) => [Math.min(b[0], x), Math.min(b[1], z), Math.max(b[2], x), Math.max(b[3], z)], [1e9, 1e9, -1e9, -1e9]) }));
+    // (and along a street that came later by name (STREET_FROM with `name`): what lies within
+    // 22 m of its line, its own pavements and cycle tracks, waits with it)
+    const S0 = osm.scale;
+    const lateStreets = STREET_FROM.filter((f) => f.name).map((f) => ({ ...f, lines: osm.roads.filter((r) => (r.name || '').startsWith(f.name)).map((r) => r.p.map(([x, z]) => [x / S0, z / S0])) }));
+    const nearLine = (L, x, z, d) => {
+      for (let i = 1; i < L.length; i++) {
+        const [ax, az] = L[i - 1], bx = L[i][0] - ax, bz = L[i][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * bx + (z - az) * bz) / (bx * bx + bz * bz || 1)));
+        if (Math.hypot(x - ax - bx * t, z - az - bz * t) < d) return true;
+      }
+      return false;
+    };
+    const lateNear = (x, z) => {
+      for (const f of lateStreets) if (x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3] && f.lines.some((L) => nearLine(L, x, z, 22))) return f.y;
+      return 0;
+    };
     const groundFrom = (x, z) => {
-      for (const f of [...GROUND_FROM, ...STREET_FROM]) if (x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3]) return f.y;
+      for (const f of [...GROUND_FROM, ...STREET_FROM]) if (!f.name && x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3]) return f.y;
+      if (lateNear(x, z)) return lateNear(x, z);
       for (const G of oldGround) if (x > G.bb[0] && x < G.bb[2] && z > G.bb[1] && z < G.bb[3] && inRing(G.ring, x, z)) return G.g || 0;
       return 0;
     };
     const nearYear = (x, z, r = 30) => Math.max(this.nearYear(x, z, r), groundFrom(x, z));
+    this.groundFrom = groundFrom;   // (for the tests)
 
     progress(0.38, 'Seeding Tech Green'); await this.nextFrame();
     terrain.paint(osm, quality, nearYear, { streets: STREET_FROM, ground: GROUND_FROM });
@@ -169,10 +186,13 @@ class GaTech extends SpotApp {
     // the streets of the Sanborn maps since gone, and today's streets kept back where they cross a
     // house of those maps until it was gone
     // (and today's streets where a map proves they were not there yet: STREET_FROM)
-    const sbUntil = (x, z) => {
+    // (a STREET_FROM with a name is for the street of that name only: name, the street asking)
+    const sbUntil = (x, z, name) => {
       let g = 0;
       for (const q of this.recordsAt(x, z)) if (q.sanborn && q.gone > g) g = q.gone;
-      for (const f of STREET_FROM) if (x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3] && f.y > g) g = f.y;
+      for (const f of STREET_FROM) if ((!f.name || (name || '').startsWith(f.name)) && x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3] && f.y > g) g = f.y;
+      // (its pavements have no name: they wait with it by lying along it)
+      if (!name) g = Math.max(g, lateNear(x, z));
       return g;
     };
     // the old streets: the Sanborn maps' (with corrections), and those from other registered sources
@@ -193,11 +213,17 @@ class GaTech extends SpotApp {
         }
         cur.p.push(a);
       }
-      return runs.filter((r) => r.p.length > 1).map((r) => (r.in ? { ...o, p: r.p, gone: fix.gone, why: fix.why } : { ...o, p: r.p }));
+      return runs.filter((r) => r.p.length > 1).map((r) => (r.in ? { ...o, p: r.p, gone: fix.gone, why: fix.why, fixed: true } : { ...o, p: r.p }));
     };
+    // (every correction of a street's name near its line applies, in order: one with a box to the
+    // stretch inside it, one without to what no earlier one took)
     const oldStreets = (sanborn?.streets || []).flatMap((o) => {
-      const fix = STREET_FIX.find((f) => f.name === o.name && o.p.some(([x, z]) => Math.hypot(x - f.near[0], z - f.near[1]) < 30));
-      return !fix ? [o] : fix.box ? cutStreet(o, fix) : [{ ...o, gone: fix.gone, why: fix.why }];
+      let parts = [o];
+      for (const fix of STREET_FIX) {
+        if (fix.name !== o.name || !o.p.some(([x, z]) => Math.hypot(x - fix.near[0], z - fix.near[1]) < 30)) continue;
+        parts = parts.flatMap((q) => (q.fixed ? [q] : fix.box ? cutStreet(q, fix) : [{ ...q, gone: fix.gone, why: fix.why, fixed: true }]));
+      }
+      return parts;
     }).concat(OLD_STREETS);
     this.roads = buildRoads(osm, terrain, nearYear, { streets: oldStreets, until: sbUntil, ground: oldGround });
     this.oldStreets = oldStreets; this.streetUntil = sbUntil; this.oldGround = oldGround;
@@ -411,7 +437,9 @@ class GaTech extends SpotApp {
       for (const i of list) {
         const q = this.records[i];
         // (a lost building known only from a photograph says nothing about today's walks)
-        if ((q.undated && (!q.seenBy || q.from === 'traced')) || q.built >= best || q.techwood || q.clarkhowell) continue;
+        // (nor does a neighbour's house of the Sanborn maps, since gone: today's walks, drives
+        // and car parks on its ground came with what was built there afterwards)
+        if ((q.undated && (!q.seenBy || q.from === 'traced')) || q.built >= best || q.techwood || q.clarkhowell || (q.sanborn && !q.campus)) continue;
         const dx = Math.max(q.bb[0] - x, 0, x - q.bb[1]), dz = Math.max(q.bb[2] - z, 0, z - q.bb[3]);
         if (dx * dx + dz * dz <= r * r) best = q.built;
       }

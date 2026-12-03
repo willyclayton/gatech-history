@@ -158,7 +158,7 @@ export class Terrain {
       g3.strokeStyle = `rgb(${Math.round(Math.min(1, (f.y - 1880) / 150) * 255)},0,0)`;
       for (const r of osm.roads) {
         // (the walks along it too: their paving is in the same map)
-        if (r.tunnel || !ROADW[r.c]) continue;
+        if (r.tunnel || !ROADW[r.c] || f.name && !(r.name || '').startsWith(f.name)) continue;
         g3.lineWidth = Math.max(1, ((r.w > 0.8 && r.w < 15 ? r.w : ROADW[r.c]) + 3) * k);
         for (let i = 1; i < r.p.length; i++) {
           if (!inBox(r.p[i - 1]) && !inBox(r.p[i])) continue;
@@ -167,6 +167,23 @@ export class Terrain {
         }
       }
     }
+    // today's drives (service roads): the verge under them waits as the drives themselves do
+    // (roads.js), for the first dated building near them. The later year wins where a drive
+    // crosses a car park
+    g3.globalCompositeOperation = 'lighten'; g3.lineCap = 'round';
+    for (const r of osm.roads) {
+      if (r.c !== 'service' || r.tunnel) continue;
+      g3.lineWidth = Math.max(1, ((r.w > 0.8 && r.w < 15 ? r.w : ROADW[r.c]) + 3) * k);
+      for (let i = 1; i < r.p.length; i++) {
+        const a = r.p[i - 1], b = r.p[i];
+        const y = Math.max(nearYear(a[0] / S, a[1] / S), nearYear(b[0] / S, b[1] / S));
+        if (y <= 1880) continue;
+        g3.strokeStyle = `rgb(${Math.round(Math.min(1, (y - 1880) / 150) * 255)},0,0)`;
+        const [u0, v0] = P(a), [u1, v1] = P(b);
+        g3.beginPath(); g3.moveTo(u0, v0); g3.lineTo(u1, v1); g3.stroke();
+      }
+    }
+    g3.globalCompositeOperation = 'source-over';
     // the walks (land3 green): where the lawn's blades stop, and the worn edge beside them
     g3.globalCompositeOperation = 'lighter';
     g3.lineCap = 'round'; g3.lineJoin = 'round'; g3.strokeStyle = '#00ff00';

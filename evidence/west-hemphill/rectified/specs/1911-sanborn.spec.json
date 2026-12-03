@@ -1,0 +1,161 @@
+{
+ "out": "evidence/west-hemphill/rectified/1911-sanborn",
+ "bounds": [
+  -640,
+  -200,
+  -130,
+  290
+ ],
+ "m_per_px": 0.25,
+ "year": 1911,
+ "source": "Sanborn Fire Insurance Map from Atlanta, Fulton County, Georgia, 1911, volume 1, sheet 57",
+ "url": "https://www.loc.gov/item/sanborn01378_006/",
+ "rights": "Public domain (Library of Congress, Geography and Map Division, Sanborn Maps Collection: \"in the public domain and free to use and reuse\")",
+ "credit": "Library of Congress, Geography and Map Division, Sanborn Maps Collection",
+ "image_urls": [
+  "https://tile.loc.gov/image-services/iiif/service:gmd:gmd392m:g3924m:g3924am:g3924am_g01378191101:01378_01_1911-0057/0,0,6500,7796/pct:50/0/default.jpg"
+ ],
+ "method": "tools/gen_sanborn.py's fit, reused (image px at half resolution -> frame): a similarity (the sheet's own scale, a rotation and a shift) fitted on the centre lines of three streets that still run where the sheet draws them (State Street, North Avenue, Marietta Street: the sheet's centre lines, midway between the lot lines, found with a Hough transform, against today's centre lines of the same streets). The points listed are checks of that fit (the sheet's line ends against the nearest point of today's line), not point-to-point control.",
+ "notes": "The sheet is drawn turned to Hemphill Avenue (sheet-right is about azimuth 150 degrees). Scale 0.0997 m per half-resolution px against 0.1004 by its own scale bar. No crossing of the sheet is where it was (State Street is cut short, North Avenue is a divided road at Marietta Street), so lines were fitted, not points. Independent check: the nine houses of Plum Street's west side and the street's kerbs on the aerial photograph of 1 March 1949 agree within 1-2 m; the USGS map of 1954 within about 5 m (its own accuracy). Hemphill Avenue's line carried on south-east agrees with sheet 58's lot lines within 3.5 m.",
+ "layers": [
+  {
+   "image": "tools/.sanborn-cache/01378_01_1911-0057_0_0_6500_7796.jpg",
+   "method": "matrix",
+   "matrix": [
+    [
+     0.05386637972369078,
+     -0.08388664768243233,
+     -310.5121246665203
+    ],
+    [
+     0.08388664768243233,
+     0.05386637972369078,
+     -194.67278562519184
+    ]
+   ],
+   "margin_px": 20,
+   "control_points": [
+    {
+     "px": [
+      1322.0,
+      1961.0
+     ],
+     "world": [
+      -404.2,
+      21.9
+     ],
+     "check": true,
+     "what": "centre line of State Street on the sheet (midway between its lot lines), against the nearest point of today's centre line"
+    },
+    {
+     "px": [
+      2421.0,
+      2576.0
+     ],
+     "world": [
+      -391.9,
+      146.3
+     ],
+     "check": true,
+     "what": "centre line of State Street on the sheet (midway between its lot lines), against the nearest point of today's centre line"
+    },
+    {
+     "px": [
+      764.0,
+      1654.0
+     ],
+     "world": [
+      -408.8,
+      -41.4
+     ],
+     "check": true,
+     "what": "centre line of State Street on the sheet (midway between its lot lines), against the nearest point of today's centre line"
+    },
+    {
+     "px": [
+      1205.0,
+      1901.0
+     ],
+     "world": [
+      -405.2,
+      8.8
+     ],
+     "check": true,
+     "what": "centre line of State Street on the sheet (midway between its lot lines), against the nearest point of today's centre line"
+    },
+    {
+     "px": [
+      3153.0,
+      1277.0
+     ],
+     "world": [
+      -247.8,
+      141.1
+     ],
+     "check": true,
+     "what": "centre line of North Avenue on the sheet (midway between its lot lines), against the nearest point of today's centre line"
+    },
+    {
+     "px": [
+      2959.0,
+      1583.0
+     ],
+     "world": [
+      -283.9,
+      140.6
+     ],
+     "check": true,
+     "what": "centre line of North Avenue on the sheet (midway between its lot lines), against the nearest point of today's centre line"
+    },
+    {
+     "px": [
+      2773.0,
+      1941.0
+     ],
+     "world": [
+      -324.1,
+      140.7
+     ],
+     "check": true,
+     "what": "centre line of North Avenue on the sheet (midway between its lot lines), against the nearest point of today's centre line"
+    },
+    {
+     "px": [
+      2539.0,
+      2543.0
+     ],
+     "world": [
+      -387.3,
+      154.7
+     ],
+     "check": true,
+     "what": "centre line of North Avenue on the sheet (midway between its lot lines), against the nearest point of today's centre line"
+    },
+    {
+     "px": [
+      2308.0,
+      3607.0
+     ],
+     "world": [
+      -486.9,
+      191.5
+     ],
+     "check": true,
+     "what": "centre line of Marietta Street on the sheet (midway between its lot lines), against the nearest point of today's centre line"
+    },
+    {
+     "px": [
+      1056.0,
+      3761.0
+     ],
+     "world": [
+      -571.8,
+      98.9
+     ],
+     "check": true,
+     "what": "centre line of Marietta Street on the sheet (midway between its lot lines), against the nearest point of today's centre line"
+    }
+   ]
+  }
+ ]
+}

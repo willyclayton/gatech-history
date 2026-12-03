@@ -399,6 +399,13 @@ export const SB_NAMED = {
   sb49: { nm: 'Blacksmith Shop', what: 'The sheet of 1911 letters it as the blacksmith shop (brick to 6 ft, frame above).' },
   // marked "D" (dwelling) on the sheet, inside the block the model takes for the campus
   sb74: { nm: 'House', campus: false }, sb81: { nm: 'House', campus: false }, sb89: { nm: 'House', campus: false },
+  // the Randall Brothers yard between State, Marietta and West North Avenue (sheet 57 of 1911:
+  // "Randall Bros., m'f'rs of mill work, also coal & wood yard")
+  sb751: { nm: 'Randall Brothers Planing Mill', what: 'The sheet of 1911 letters it as the planing mill, warehouse and office of Randall Brothers, makers of mill work, with glazing and varnishing rooms; brick. The yard round it held about 1,500,000 feet of lumber, with a coal and wood yard beside the railroad siding.' },
+  sb780: { nm: 'Lumber Shed', what: 'Lettered “lumber shed” on the sheet of 1911, along the railroad siding of the Randall Brothers yard.' },
+  sb767: { nm: 'Lumber Shed', what: 'Lettered “lumber shed” on the sheet of 1911, in the Randall Brothers yard.' },
+  sb762: { nm: 'Lumber Shed', what: 'Lettered “lumber shed” on the sheet of 1911, in the Randall Brothers yard.' },
+  sb755: { nm: 'Blacksmith and Wagon Maker', what: 'The sheet of 1911 letters it “Bl. Sm. & wagon maker”, at 697 Marietta Street.' },
 };
 
 export const LOST = [
@@ -497,6 +504,15 @@ export const STREET_FROM = [
   // and 2000 show the road running on to the south-west on another line (OLD_STREETS), with no
   // loop; Clough Commons (2011) stands across that line
   { box: [-127, -310, -89.5, -245], y: 2011, src: 'the aerial photographs of 1949 and 2000 show the old road on another line; Clough Commons (2011) stands across it' },
+  // Tech Parkway (`name`: this street only, not the others in the box): the USGS map revised in
+  // 1968 still draws Hemphill Avenue through to North Avenue and, dashed, a road proposed on the
+  // parkway's line; the revision of 1973 draws the new road, from North Avenue to the older
+  // street it joins at about x -940, and Hemphill Avenue south-east of it no more
+  { name: 'Tech Parkway', box: [-945, -300, -120, 137], y: 1973, src: 'proposed (dashed) on the USGS map revised in 1968; built on the revision of 1973' },
+  // Ferst Drive from the old line of Hemphill Avenue west past State Street, north of the parkway:
+  // dashed (proposed) on the map revised in 1968, a road on the revision of 1973. (The rest of
+  // Ferst Drive is not dated here yet.)
+  { name: 'Ferst Drive', box: [-640, -135, -178, 24], y: 1973, src: 'proposed (dashed) on the USGS map revised in 1968; built on the revision of 1973' },
 ];
 // GROUND_FROM: today's paving (plazas, courts) inside a box, known from a picture of an earlier
 // year not to have been there: shown from the year given
@@ -553,6 +569,19 @@ export const STREET_FIX = [
   // a lawn crossed by walks on its line, beside the car park (OLD_GROUND). When it was closed
   // between 1911 and 1949 is not recorded here: shown until the photograph (box: this stretch only)
   { name: 'Plum Street', near: [-178, -160], box: [-190, -250, -165, -95], gone: 1949, why: 'a lawn with walks on the aerial photograph of 1949' },
+  // The streets west of Plum Street (Sanborn 1911, sheet 57), from the USGS maps (guidebook 4.19).
+  // Hemphill Avenue ran on south-east to North Avenue: on the maps of 1954 and 1968; the revision
+  // of 1973 draws Tech Parkway instead. Shown through 1968 (both sheets' stretches)
+  { name: 'Hemphill Avenue', near: [-217, -19], gone: 1969, why: 'last on the USGS map revised in 1968; Tech Parkway on the revision of 1973' },
+  // West Third Street west of Hemphill Avenue, and Wallace Street north-east of the stretch that
+  // is still there: on the map of 1954; the revision of 1968 draws neither. Shown through 1954
+  { name: 'West Third Street', near: [-320, -22], gone: 1955, why: 'last on the USGS map of 1954; not on the revision of 1968' },
+  { name: 'Wallace Street', near: [-480, -42], gone: 1955, why: 'last on the USGS map of 1954; not on the revision of 1968' },
+  // Plum Street's last block, from Hemphill Avenue to North Avenue: on the maps of 1954 and 1968;
+  // the revisions of 1973 and 1983 keep it only south of Tech Parkway (z 26); the county's
+  // photograph of 2000 has a lawn there
+  { name: 'Plum Street', near: [-221, 60], box: [-240, -30, -200, 26], gone: 1969, why: 'last on the USGS map revised in 1968; Tech Parkway on the revision of 1973' },
+  { name: 'Plum Street', near: [-221, 60], gone: 1984, why: 'last on the USGS map revised in 1983; a lawn on the aerial photograph of 2000' },
 ];
 
 // Grant Field / Bobby Dodd Stadium, built up and rebuilt stand by stand round

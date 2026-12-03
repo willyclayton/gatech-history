@@ -47,24 +47,29 @@ Traces (rings in frame metres, read off the sheets): `1899-sanborn.trace.json`,
 - **1949, the west third.** Nothing that stood in 1949 still stands west of x −120 inside the
   bounds, so the two sheets are extrapolated there from control 200 m away. Checks: the two sheets
   against each other in their overlap (z −60…70) differ by under 0.8 m east of x −120, growing to
-  1.2 m (z −60) and 2.2 m (z 20) at x −320; the foundations of the model's Greybar Electric
-  Building, being laid at x −383…−297 just outside the bounds, sit within about 2 m of today's
-  outline; Hightower's roofs on this sheet and on the county photograph of 2000 agree within 2 m.
+  1.2 m (z −60) and 2.2 m (z 20) at x −320; (the Greybar Electric Building's foundations were
+  first read here as within 2 m of today's outline: wrong, see the correction below: they are
+  63 m wide against today's 93 m, and 7–10 m too far west on the sheet); Hightower's roofs on this sheet and on the county photograph of 2000 agree within 2 m.
 - **1949, the seam** is the pilot's (z −58): it crosses the north ends of the Coon Building and
   the Shop with a step of about half a metre.
 - **1949, control by eye.** All 30 points are roof bounding boxes read against today's outlines on
   enlarged crops; an automatic edge match was tried and locked onto shadows (dropped).
 - **Sanborn.** Fitted on streets and brick buildings between Cherry and Fowler Streets; the houses
   west of Cherry Street (x −218…−80) have no control of their own. On the 1949 photograph the
-  houses of 1911 that survive sit on their Sanborn outlines within 2–3 m.
+  houses of 1911 that survive sit on their Sanborn outlines within 2–3 m as far west as about
+  x −110. **West of about x −125 they do not**: measured when sheet 57 was fitted (3 December),
+  sheet 58's outlines there sit about 7 m east and 4 m south of the roofs (less near North
+  Avenue); sheet 57, fitted independently on today's streets, agrees with the photograph at Plum
+  Street. `evidence/west-hemphill/rectified/README.md` and `differences.md`.
+- **The 1949 photograph west of x −300** is 7–16 m too far west (its control is on the Hill):
+  the "2 m at Greybar" of the first check does not hold. Not for tracing there.
 - **USGS.** Symbols about 3 m off and 5–10 m generalised: never a shape, only "something big stood
   here". Black squares for houses (the fraternities at z −390…−350) sit up to 10 m off the roofs.
 
 ## Looked for and not done
 
-- **Sanborn 1911, sheet 57** (west of Plum Street: Hemphill Avenue, State Street, the Randall
-  Brothers yard): looked at in a small preview; drawn turned to Hemphill Avenue; not fetched at
-  size and not registered (it was not campus in 1911). The atlas north of z −238 was not looked for.
+- **Sanborn 1911, sheet 57** (west of Plum Street): done since, on its own grid:
+  `evidence/west-hemphill/rectified/` (guidebook 4.19). The atlas north of z −238 was not looked for.
 - **The 1949 survey beyond these bounds**: regions of sheets 41 and 42 to x −400 are in the cache
   (`tools/.evidence-cache/hill/gsu/`); the index and the other sheets as the pilot left them.
 - **Other aerials, the campus maps, the 1928 atlas**: as in the pilot's list, not searched.

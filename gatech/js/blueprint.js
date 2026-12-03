@@ -67,7 +67,7 @@ export class Blueprint {
       else if (rd.c === 'motorway' || rd.c === 'motorway_link') y0 = 1951;
       else if (westCampus(mid[0], mid[1]) && !['primary', 'secondary', 'trunk'].includes(rd.c) && rd.name !== 'Hemphill Avenue Northwest') y0 = 1966;
       // (a stretch a map proves was not there yet: as in the 3D view)
-      if (!walk && app.streetUntil) y0 = Math.max(y0, app.streetUntil(mid[0], mid[1]));
+      if (!walk && app.streetUntil) y0 = Math.max(y0, app.streetUntil(mid[0], mid[1], rd.name));
       const path = new Path2D(); pts.forEach(([x, z], i) => (i ? path.lineTo(x, z) : path.moveTo(x, z)));
       this.roads.push({ path, w: WIDTH[rd.c], walk, y0, y1: 99999, name: NAMED.has(rd.c) ? rd.name : '', pts });
     }

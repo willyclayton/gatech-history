@@ -1696,6 +1696,90 @@ Street east of x −89.5 lies 5 to 13 m off the line the photograph shows and is
 today. A building stands on the photograph south of Third Street's west end (about
 −213…−196 × −86…−77) that the model does not have.
 
+### 4.19 A sheet fitted on street lines: Sanborn sheet 57 and the streets west of Plum Street (December 2026)
+
+Sheet 57 of the 1911 atlas (volume 1) is the ground from Hemphill Avenue south-west to Marietta
+Street, between Plum and Wallace Streets: houses, and the Randall Brothers lumber yard. It was
+the one sheet round the old campus the model lacked (4.14.2 listed it as "not done"). The record
+of the work, with the checks, is `evidence/west-hemphill/rectified/README.md`; what it found
+against the model, `differences.md` beside it.
+
+**Why it needed a new fit.** `gen_sanborn.py` fits a sheet on street crossings that still exist
+(4.9). This sheet is drawn turned to Hemphill Avenue (sheet-right is about azimuth 150°), and
+none of its crossings is where it was: State Street is cut short, North Avenue is a divided
+road at Marietta Street, Hemphill Avenue, Plum, Wallace and West Third Streets are gone. The
+USGS map of 1954 has the old streets but is 5 m out by itself. Three of the sheet's streets
+still run on their own lines, though, between the places where they were altered.
+
+**The `lines` fit.** A sheet's entry may carry `lines`: for each street, its name as
+OpenStreetMap has it and two points of its centre line on the fetched sheet (midway between the
+block edges: find the edges with a Hough transform on the dark pixels, they are the longest
+lines on the sheet). `fit_lines` starts from `ctrl` (two rough points are enough) and fits a
+similarity (scale, rotation, shift: a sheet is one drawing) by moving twelve points of each line
+onto the nearest point of today's centre line of the same name, repeatedly. Streets in two or
+more directions are needed: one direction leaves the sheet free to slide along it. Sheet 57:
+State Street (two stretches), North Avenue (two) and Marietta Street; 0.0997 m per pixel
+against 0.1004 by the sheet's own scale bar; mean residuals 0.5 to 2.4 m per line.
+
+**Checks that were not in the fit**: Plum Street's nine houses and kerbs on the photograph of
+1949 (1–2 m); Hemphill Avenue's lot line carried on 300 m along the avenue of the photograph and
+onto sheet 58's lot lines (0.6–3.5 m); the USGS map of 1954 (5 m, its own accuracy). A street
+called "Plum" on the sheet first pulled the fit to a scale of 0.114: it is not the Plum Street
+of sheet 58 but the block south of Hemphill Avenue, 43 m further west. Names on two sheets are
+not proof of one line.
+
+**What the tool learned** (all in `gen_sanborn.py`):
+
+- **Numbers that keep.** `history.js` names Sanborn buildings by number (`SB_GONE`, `SB_NAMED`,
+  `stages`). A building now keeps the number it had in the last `sanborn.json` (matched by its
+  outline); new ones are numbered on from the highest; the report says how many kept theirs and
+  lists any that are no longer made. Add a sheet at the end of `SHEETS`' 1911 entries.
+- **Re-running against today's catalogue.** The tool had last run before the Hill's work; run
+  again, it lost four buildings and the ends of two more, for three reasons, each now handled:
+  stage units and traced photographs are not buildings to match a Sanborn outline to; a lost
+  building drawn as parts is the union of its parts; where two records overlap the larger one
+  counts too (`Grid.under`). The grid's origin keeps its old fraction of a metre, or outlines a
+  few pixels wide pair up differently across the editions.
+- **`not_today`**: streets of the sheet that are gone although today's map has something on
+  their line (a car park's drives made West Third Street "75% still there"; Tech Parkway lies
+  on Hemphill Avenue's last 150 m).
+- A street tuple may end with a width in metres (Technical Place, 5 m).
+
+**Streets' years.** The tool ends an old street when a recorded building crosses it, or keeps it
+while the buildings along it stand; here the USGS maps say more, and `STREET_FIX` carries it
+(a street may now have several corrections: boxed ones for stretches, one without a box for
+the rest):
+
+| Street | Shown through | Because |
+|---|---|---|
+| Hemphill Avenue, sheet edge to North Avenue | 1968 | on the maps of 1954 and 1968; Tech Parkway on the revision of 1973 |
+| West Third Street west of Hemphill; Wallace Street's north-east part | 1954 | on the map of 1954, not on the revision of 1968 |
+| Plum Street, Hemphill to z 26 | 1968 | Tech Parkway crosses it on the revision of 1973 |
+| Plum Street, z 26 to North Avenue | 1983 | still on the revision of 1983; a lawn on the county photograph of 2000 |
+| Technical Place | 1948 | the Greybar Electric Building (1949) |
+
+**Today's streets that came later, by name.** A `STREET_FROM` entry may carry `name`: it then
+holds back only the street of that name inside the box (Tech Parkway and this stretch of Ferst
+Drive, both dashed as proposed on the revision of 1968 and built on that of 1973), not State
+Street or North Avenue which cross the same box. Its pavements and cycle track have no name:
+whatever of today's walks lies within 22 m of the named street's line waits with it
+(`lateNear` in `main.js`).
+
+**Demolished neighbours' houses no longer date today's walks.** `nearYear` gave today's walks,
+drives and car parks the year of the first dated building within 30 m, and a Sanborn house
+counted: with sheet 57 in, the drives and car parks round the Greybar building appeared in 1911
+among the houses. A Sanborn record outside the campus block no longer counts. The ground under
+a drive (the land-cover map's "street" channel) now waits for the same year as the drive (a
+red stroke in `land3`, `ground.js`), or the hidden drive left a paved trace. An old alley is
+there from its map, not from `nearYear` (it would have vanished with this change).
+
+**Found and not put right** (`differences.md`): sheet 58's west third sits about 7 m east and
+4 m south of the photograph of 1949 in the model (it has no control west of Cherry Street);
+the Greybar building's west 28 m are later than March 1949 (four houses still stand there on
+the photograph); five houses on West North Avenue are bare lots on the photograph; the
+photograph itself is 7–16 m out west of x −300 and must be fitted on this ground before
+anything is traced from it.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -3117,6 +3201,7 @@ Rendering and testing
   edge is near 198 MB). The real figure is the browser's own (CDP `Runtime.getHeapUsage`:
   `usedSize` + `backingStorageSize`), which `perf_phone.js` now prints first: 196.8 MB before the
   stadium's pieces, 199.9 MB with all of them built at load, 197.7 MB with them asleep.
+  (199.7 MB since Sanborn sheet 57's 96 buildings, 4.19: about 1 MB a hundred houses.)
 - **A piece of another year must cost nothing at load**: the stadium's dated pieces are made the
   first time their years are shown (`asleep` in `stadium.js`, woken by `userData.wake` in the
   landmarks' `update`), and an old field's paint is drawn then and its canvas let go once it is on
@@ -3149,6 +3234,28 @@ Rendering and testing
   road shader tests `uYear >= vGone - 0.01`.
 - **`eraMaterial` is shared by cars and lamps**: an attribute only the cars have (`aGone`)
   goes in behind a parameter, or the lamps' shader fails to compile.
+- **A generator run again after the catalogue changed changes old results** (4.19): compare the
+  new file with the old one record by record before trusting it (`gen_sanborn.py` dropped four
+  buildings that later work had turned into stage units or parts). Numbers that other tables
+  use must be kept from the last run, not counted afresh.
+- **Today's map on an old street's line does not mean the street is still there**: a car
+  park's drives, a parkway laid on an avenue's bed. Say so in the sheet's `not_today`.
+- **The same street name on two sheets is not the same line** (Plum Street north and south of
+  Hemphill Avenue are 43 m apart). A fit pulled to a strange scale is telling you this.
+- **A street line read off a small preview can be 14 m out** (Hemphill Avenue on sheet 58):
+  take centre lines midway between the lot lines on the fetched sheet.
+- **A registration holds only where its control is.** Sheet 58 (control between Cherry and
+  Fowler Streets) is 7 m out at Plum Street; the photograph of 1949 (control on the Hill) is
+  7–16 m out west of x −300. Check a sheet's far corners against another source before
+  tracing there.
+- **The USGS shifts' sign**: `gen_topo` prints (dx, dz) to ADD to the frame point before
+  sampling the map (1954: +1, −7). Used with the other sign, the 1954 map sat 14 m off.
+- **A hidden road still shows on the ground**: the land-cover map paints a street's bed under
+  every road; anything that hides a road by year must give the same year to `land3` red
+  (`ground.js`), as `STREET_FROM` and the drives do.
+- **Sidewalks are not walks** to `roads.js` (`isWalk` is false): they take their year from
+  `until`, which is asked without a name. A rule for a named street must reach its pavements
+  another way (`lateNear`).
 
 ## 11. Open items and changelog
 
@@ -3252,6 +3359,14 @@ Found while writing this guide (not fixed; this guide changes no code):
   Hill, the walks across the lawn west of the big car park, Fourth Street's line of 1949 east
   of x −89.5, the building south of Third Street's west end; every other precinct. The
   mechanism is in; the tracing is data (`OLD_GROUND`, `OLD_STREETS`, playbook section 4).
+
+- **West of Plum Street** (4.19; `evidence/west-hemphill/rectified/differences.md`): sheet 58's
+  west third is about 7 m out (a second fit, and numbers that survive a moved outline); the
+  Greybar building's west addition is undated and four houses stand on its ground in March
+  1949; the houses of sheet 57 that the photograph of 1949 shows gone are not recorded (the
+  photograph must first be fitted on this ground); today's car parks and drives there have no
+  years; sheets 65, 66, 73 and 74 (the rest of West Hemphill) are not fetched. Ferst Drive is
+  dated only from Hemphill's old line to x −640.
 
 - **Pitched roofs still flat or not fitted** (4.16; `evidence/roofs/README.md`): the Alumni
   House (outline 3 m west of the survey's roof; its loggia), Harris Hall's main range, Old Civil
@@ -3415,3 +3530,11 @@ Append newest last, one line per change, with the date.
   The Hill in 1949: the car park of 250 cars (to 1958), the road across today's Tech Green
   (to 2000 and 2011), Cherry Street north of Fourth (to 1952), the oval walk; Plum Street
   north of Third ends in 1949; three more Sanborn sheds end in 1949.
+
+- **2026-12-03 (sheet 57)**: 4.19 Sanborn sheet 57 fitted on the centre lines of three streets
+  (`lines`, `fit_lines`): 96 buildings west of Plum Street (the Randall Brothers yard named from
+  the sheet), five old streets with ends from the USGS maps; Sanborn numbers kept from run to
+  run; `not_today`; Plum Street and Hemphill Avenue corrected on sheet 58; `STREET_FROM` by
+  name (Tech Parkway and Ferst Drive from 1973) with their pavements; several `STREET_FIX` per
+  street; demolished neighbours' houses no longer date today's walks and drives; the ground
+  under a drive waits with it. `evidence/west-hemphill/`. Pitfalls and open items added.

@@ -50,8 +50,8 @@ material goes in as new subsections, never renumbering.
   6.23; bad cut-outs go in `tools/data/yearbook_reject.txt`; coverage in `tools/data/yearbook_report.md`.
 - Tests are headless Playwright scripts in `tests/` (see `tests/README.md`); run them from a
   scratch folder. Before a commit run at least `tour_test.js main tour`, `phone_ui.js`, and for
-  anything heavy `perf_phone.js` (phone JS heap: about 198 MB on its exact line; the rounded
-  line reads 199 or 212 MB, guidebook 10.2). WebGL screenshots are
+  anything heavy `perf_phone.js` (phone JS heap: about 200 MB on its exact line, 199.7 with
+  Sanborn sheet 57's buildings; the rounded line reads 199 or 212 MB, guidebook 10.2; budget 250 MB, 8.3). WebGL screenshots are
   slow: give them 150 s.
 - Phones: every control must stay tappable at 390 px; panels become compact sheets
   (`@media (max-width: 760px)`); never cover the year bar or the toolbar.

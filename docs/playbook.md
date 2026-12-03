@@ -109,14 +109,22 @@ All in `gatech/js/data/history.js` unless said otherwise. Records are made by `b
 - **A street's first year**: `STREET_FROM` (a box and the year, with `src`); its sidewalks wait
   with it. Paving and walks likewise (`GROUND_FROM`). West Campus and Sanborn-house crossings are
   handled already; read `history.js` around `STREET_FROM` before adding.
+  With `name`, the entry holds back only the street of that name in the box (Tech Parkway,
+  1973), and today's walks within 22 m of its line; use it wherever older streets cross the box.
 - **Paving that is gone** (a car park, a yard, a drive's apron on a picture, lawn or a building
   today): `OLD_GROUND` (guidebook 4.18): `ring` traced on the registered picture, `y` the
   picture's year, `g` the first year a source shows it gone (or a recorded building on it),
   `gt` and `src` in words, `rows` the lines of parked cars as the picture has them.
 - **A street or walk that is gone**: `OLD_STREETS` (`p` the centre line, `w`, `gone`, `why`;
   `y` when a source shows it was not always there; `c: 'path'` with `s` for a walk;
-  `name: ''` unless a source letters it). A Sanborn street that a picture shows gone before a
-  building crossed it: `STREET_FIX` with a `box` for the stretch.
+  `name: ''` unless a source letters it). A Sanborn street that a picture or map shows gone
+  before a building crossed it: `STREET_FIX` (`near` a point of its line; with a `box` for a
+  stretch, without for the rest; several may apply to one street, in order).
+- **A Sanborn sheet with no surviving crossing**: `lines` in its `SHEETS` entry
+  (`gen_sanborn.py`, guidebook 4.19): the centre lines of streets that still run where the
+  sheet draws them. `not_today` for its streets that are gone under something of today.
+  After any run: `git diff --stat gatech/data/sanborn.json` and the report's "Numbers" line
+  (every old building must keep its number).
 - **Grant Field's stands**: dated pieces in `gatech/js/data/stadium.js`.
 - **A photograph for a card**: `gatech/data/photos.json` via the `gen_*` tools (never by hand).
 
@@ -184,7 +192,9 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 6. Pale strips along unopened streets were `footway=sidewalk` ways, not walks: sidewalks use
    the street's `until`.
 7. `sheet_crop.py` needs the `--page` dump (the `--full` dump lacks `cx`).
-8. Phone heap must stay about 198 MB exact (199 rounded); `perf_phone.js` after anything heavy.
+8. Phone heap must stay about 200 MB exact (199.7 since sheet 57's 96 buildings; the rounded
+   line reads 199 or 212); `perf_phone.js` after anything heavy. Every building costs: a
+   sheet of a hundred houses is about 1 MB.
 9. The label layer exists only after `build()`; the shell resets the camera after `build()`.
 10. Renders in a backgrounded subshell are killed: sequential only.
 11. HathiTrust page images sit behind Cloudflare; the Library of Congress has Sanborn Atlanta
@@ -218,6 +228,18 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     calibrate on a known length before measuring on the render.
 25. Render the exact year something ends as well as the years either side: a street ending in
     the year on screen was speckled until the shader's comparison got a margin.
+26. Run a generator again only with the old output saved beside it, and compare record by
+    record: the catalogue it reads has changed since (stage units, traced houses, parts).
+27. A registration is good where its control is. Check the far corners of a sheet against
+    another source (sheet 58 is 7 m out at Plum Street, the 1949 photograph 7–16 m out west
+    of x −300) before tracing or measuring there.
+28. The same street name on two sheets may be two lines (Plum Street); a street line read off
+    a preview may be 14 m out (Hemphill on sheet 58). Take centre lines between lot lines.
+29. `gen_topo`'s shifts are (dx, dz) to add to the frame point before sampling the map.
+30. Hiding a road by year: give the same year to the ground under it (`land3` red) and reach
+    its unnamed pavements (`lateNear`), or a paved trace and two pale strips stay behind.
+31. A demolished neighbour's house does not date today's walks (`nearYear`); an old alley is
+    there from its map. Check both in a top view of the map's year after adding a sheet.
 
 ## 9. Outstanding work, and which model it suits
 
@@ -242,8 +264,13 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   are untouched. Left (`evidence/roofs/README.md`): the Alumni House (outline 3 m off the
   survey; its loggia), Harris's main range, Old CE's main block, Guggenheim's west strip,
   Cloudman's pavilion, Lyman's south pediment (a cross gable: needs the roof model extended).
-- Registering Sanborn sheet 57 and the West Hemphill sheets (control points through the 1954
-  map; chamfer matching).
+- (sheet 57 done 3 December, guidebook 4.19) Registering Sanborn sheet 57 and the West
+  Hemphill sheets: sheet 57 fitted on the lines of three surviving streets, 96 buildings and
+  five streets in the model, the streets' ends and Tech Parkway's start from the USGS maps.
+  Left, Fable high (`evidence/west-hemphill/rectified/differences.md`): a second fit for sheet
+  58's west third (7 m out; needs numbers that survive a moved outline); the 1949 photograph
+  fitted on this ground, then the houses it shows gone and Greybar's west addition as a dated
+  part. Left, Opus or Sonnet: sheets 65, 66, 73, 74 by the same `lines` method.
 - New precincts from scratch: Peters Park and the open ground, north of Third Street, West
   Campus; campus-wide street dating; the audit of "random buildings" (plan section 8).
 - Photofit of the 1934–36 oblique to carry the 1949 houses back to 1936.

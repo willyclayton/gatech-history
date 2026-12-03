@@ -83,7 +83,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
       const yOf = (x, z) => {
         let y0 = westCampus(x, z) && !['primary', 'secondary', 'trunk'].includes(r.c) && r.name !== 'Hemphill Avenue Northwest' ? 1966 : 0;
         if (r.from != null) y0 = r.from;
-        if (!r.gone) y0 = Math.max(y0, until(x, z));
+        if (!r.gone) y0 = Math.max(y0, until(x, z, r.name));
         return code === 1 ? Math.max(y0, 1951) : y0;
       };
       names.push({ name: r.name, major: !!major || code === 1, gone: r.gone || 99999, p: pts, y: pts.map(([x, z]) => yOf(x, z)) });
@@ -106,11 +106,12 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
         k = 1 / Math.max(0.5, m);
       }
       const dj = Math.min(...js.map((x) => Math.abs(x - s[i])));
-      let y0 = isWalk || code === 5 ? nearYear(P[i][0], P[i][1]) : (code === 0 || code === 5) && westCampus(P[i][0], P[i][1]) && !['primary', 'secondary', 'trunk'].includes(r.c) && r.name !== 'Hemphill Avenue Northwest' ? 1966 : 0;
+      let y0 = r.gone ? 0 : isWalk || code === 5 ? nearYear(P[i][0], P[i][1]) : (code === 0 || code === 5) && westCampus(P[i][0], P[i][1]) && !['primary', 'secondary', 'trunk'].includes(r.c) && r.name !== 'Hemphill Avenue Northwest' ? 1966 : 0;
+      // (an old street or alley is there from its map's year or its own first year, not from the buildings near it)
       if (r.from != null) y0 = r.from;
-      if (!r.gone && (code === 0 || code === 5)) y0 = Math.max(y0, until(P[i][0], P[i][1]));
+      if (!r.gone && (code === 0 || code === 5)) y0 = Math.max(y0, until(P[i][0], P[i][1], r.name));
       // (a street's own pavements wait with it)
-      if (r.fw === 'sidewalk') y0 = Math.max(y0, until(P[i][0], P[i][1]));
+      if (r.fw === 'sidewalk') y0 = Math.max(y0, until(P[i][0], P[i][1], r.name));
       // kerbs along the streets: a 15 cm face and an 18 cm top
       if (code === 0 && !r.bridge && !r.gone) {
         const kb = kPos.length / 3;

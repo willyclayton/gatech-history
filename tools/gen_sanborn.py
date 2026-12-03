@@ -6,7 +6,7 @@ insurers: its outline, its material by colour (pink brick, yellow frame, brown f
 stone), its storeys and its use. The Library of Congress has the Atlanta atlases of 1886, 1892,
 1899 and 1911 online (public domain; the volumes of 1924-1962 are catalogued but not scanned).
 Georgia Tech is on sheet 109 of 1899 (the campus alone) and on sheets 47-60 of 1911, volume 1
-(the campus and the blocks round it).
+(the campus and the blocks round it; sheet 57, west of Plum Street, is fitted on street lines).
 
   1. Each sheet panel is fetched from the Library's IIIF image server at half resolution
      (about 0.1 m a pixel; tools/.sanborn-cache).
@@ -14,7 +14,9 @@ Georgia Tech is on sheet 109 of 1899 (the campus alone) and on sheets 47-60 of 1
      the wall lines drawn on them, holes filled, outlines simplified. Porches and sheds are
      drawn uncoloured and are left out.
   3. Each panel is put on the frame by street crossings that still exist (affine, least squares),
-     then refined on the outlines of buildings that sources say stood then (ICP).
+     then refined on the outlines of buildings that sources say stood then (ICP); where the
+     crossings are gone but streets still run on their lines, by the streets' centre lines
+     (`lines`, a similarity).
   4. A map outline on a building of today (most of its area on it) is evidence that it stood
      by that edition; the others are buildings since demolished, written with their outlines.
 
@@ -59,10 +61,16 @@ SHEETS = [
                (3067, 7647, 'Cherry Street Northwest', 'North Avenue Northwest'),
                (6360, 7647, 'Fowler Street Northwest', 'North Avenue Northwest')],
          # the streets as the sheet draws them (centre lines, read off the 15% preview)
-         streets=[('Plum Street', 0.15, [(125, 0), (125, 1150)]),
+         # (Plum Street runs straight only to Third Street; from there it slants south-west to
+         # Hemphill Avenue, and its last block, south of Hemphill, is on sheet 57)
+         streets=[('Plum Street', 0.15, [(125, 0), (125, 470), (57, 639)]),
                   ('West Third Street', 0.15, [(0, 458), (448, 458)]),
                   ('West Kimball Street', 0.15, [(0, 800), (448, 800)]),
-                  ('Hemphill Avenue', 0.15, [(155, 812), (318, 1145)])]),
+                  # (Hemphill Avenue: midway between its two lot lines, found with a Hough transform on
+                  # the fetched sheet, 19 m apart; the sheet letters the street 60 feet wide)
+                  ('Hemphill Avenue', 0.5, [(81, 2244), (311, 2654), (905, 3703), (972, 3823)], 12)],
+         # (Tech Parkway, of 1973, took up the avenue's line here: history.js, STREET_FROM)
+         not_today=('Hemphill Avenue',)),
     # Fowler to Williams: the athletic field (Grant Field from 1913)
     dict(ed=1911, vol=V1911, name='01378_01_1911-0059', crop=(150, 80, 6400, 7700),
          # (Williams Street was moved for the Downtown Connector: not a control point)
@@ -111,6 +119,34 @@ SHEETS = [
                   ('Baltimore Place', 0.13, [(465, 868), (800, 868)]),
                   ('Spring Street', 0.13, [(465, 12), (465, 995)]),
                   ('Williams Street', 0.13, [(22, 12), (22, 995)])]),
+    # 1911, sheet 57: west of Plum Street, from Hemphill Avenue to Marietta Street (the Randall
+    # Brothers lumber yard), drawn turned to Hemphill Avenue. Appended after the other 1911 sheets
+    # so that their buildings keep their numbers. No two of its crossings are where they were
+    # (State Street is cut short, North Avenue is a divided road at Marietta Street), but three of
+    # its streets still run on their lines: `lines` are their centre lines on the sheet (two
+    # points each, fetched px, midway between the block edges, found with a Hough transform),
+    # fitted to today's centre lines of the same streets by a similarity; `ctrl` is the start.
+    # Check, not used in the fit: the nine houses of Plum Street's west side and the street's
+    # kerbs on the aerial photograph of 1949 (evidence/west-hemphill/rectified/README.md).
+    dict(ed=1911, vol=V1911, name='01378_01_1911-0057', crop=(0, 0, 6500, 7796), sim=True,
+         ctrl=[(5016, 5248, -390, 156), (4830, 7196, -474, 198)],
+         lines=[('State Street Northwest', (1322, 1961), (2421, 2576)), ('State Street Northwest', (764, 1654), (1205, 1901)),
+                ('North Avenue Northwest', (3153, 1277), (2959, 1583)), ('North Avenue Northwest', (2773, 1941), (2539, 2543)),
+                ('Marietta Street Northwest', (2308, 3607), (1056, 3761))],
+         # (the fetched px themselves: scale 0.5; Hemphill Avenue's line is its south-west block
+         # edge moved 9.1 m, half the 60 ft that sheet 58 draws it wide)
+         streets=[('State Street', 0.5, [(700, 1620), (1205, 1901), (1322, 1961), (2430, 2580)]),
+                  ('West Third Street', 0.5, [(1514, 219), (1288, 1823)]),
+                  ('Plum Street', 0.5, [(1975, 215), (2372, 464), (2902, 798), (3200, 985)]),
+                  ('West North Avenue', 0.5, [(3153, 1277), (2959, 1583), (2773, 1941), (2539, 2543), (2492, 2662), (2421, 3516)]),
+                  ('Marietta Street', 0.5, [(2308, 3607), (1056, 3761)]),
+                  # (Wallace Street as far as today's street of that name takes up its line)
+                  ('Wallace Street', 0.5, [(414, 1590), (359, 2399), (315, 2936)]),
+                  ('Technical Place', 0.5, [(1951, 1589), (1922, 2210)], 5),
+                  # (Hemphill Avenue: the sheet draws its south-west side only and letters it 60 (feet): 30 ft
+                     # from that line, ending where sheet 58's centre line starts)
+                     ('Hemphill Avenue', 0.5, [(70, 12), (2042, 140)], 12)],
+         not_today=('West Third Street', 'Plum Street', 'Wallace Street', 'Technical Place', 'Hemphill Avenue')),
     # 1899, sheet 109: the campus alone. Its Third Street is not to scale (the open ground north
     # of the buildings is shortened), so the panel is placed roughly by Cherry and Fowler Streets
     # and fitted on the 1911 outlines of the same brick buildings (ICP).
@@ -235,6 +271,33 @@ def similarity(src, dst):
     return M
 
 
+def fit_lines(M, lines, it=60, n=12):
+    """Refine M (a similarity, sheet px -> frame) so that points along the sheet's street centre
+    lines lie on today's centre lines of the same streets. -> M, [(street, mean, max m)]."""
+    ways = {}
+    for name in {l[0] for l in lines}:
+        ways[name] = [np.array([(x / SC, z / SC) for x, z in r['p']]) for r in OSM['roads'] if r.get('name') == name]
+        if not ways[name]: raise SystemExit('no street of today called ' + name)
+    def nearest(P, W):
+        best = (1e18, None)
+        for w in W:
+            a, b = w[:-1], w[1:]; ab = b - a
+            t = np.clip(((P - a) * ab).sum(1) / np.maximum((ab * ab).sum(1), 1e-9), 0, 1)
+            q = a + ab * t[:, None]; d = ((q - P) ** 2).sum(1); k = int(d.argmin())
+            if d[k] < best[0]: best = (d[k], q[k])
+        return best[1]
+    S = [(name, np.array([np.array(a, float) + (np.array(b, float) - np.array(a, float)) * t for t in np.linspace(0, 1, n)])) for name, a, b in lines]
+    src = np.vstack([p for _, p in S])
+    for _ in range(it):
+        dst = np.array([nearest(q, ways[name]) for name, p in S for q in apply(M, p)])
+        M = similarity(src, dst)
+    res = []
+    for name, p in S:
+        d = [math.hypot(*(q - nearest(q, ways[name]))) for q in apply(M, p)]
+        res.append((name, float(np.mean(d)), float(np.max(d))))
+    return M, res
+
+
 def icp(M, src_rings, dst_rings, it=30, reject=(8, 3)):
     """Refine M (sheet px -> frame) so the src outlines sit on the dst outlines."""
     P, Q = boundary(src_rings, 4), boundary(dst_rings)
@@ -264,9 +327,23 @@ class Grid:
         self.lo, self.res = np.asarray(lo, float), res
         self.W, self.H = int((hi[0] - lo[0]) / res) + 1, int((hi[1] - lo[1]) / res) + 1
         self.recs = recs
+        # a building drawn in parts (a lost building's wings) is all of them: its area too
+        for r in recs:
+            if r.get('more'):
+                r['area'] = float(self.union(r).sum() * res * res)
         self.lab = np.zeros((self.H, self.W), np.int32)       # one label per pixel: the smallest record wins
         for k in sorted(range(len(recs)), key=lambda k: -recs[k]['area']):
-            cv2.fillPoly(self.lab, [self.px(recs[k]['ring'])], k + 1)
+            cv2.fillPoly(self.lab, [self.px(q) for q in [recs[k]['ring']] + recs[k].get('more', [])], k + 1)
+        # and the largest (a lost building's outline lies inside the one that replaced it: both
+        # must be found on that ground)
+        self.lab2 = np.zeros((self.H, self.W), np.int32)
+        for k in sorted(range(len(recs)), key=lambda k: recs[k]['area']):
+            cv2.fillPoly(self.lab2, [self.px(q) for q in [recs[k]['ring']] + recs[k].get('more', [])], k + 1)
+
+    def union(self, r):
+        m = np.zeros((self.H, self.W), np.uint8)
+        cv2.fillPoly(m, [self.px(q) for q in [r['ring']] + r.get('more', [])], 1)
+        return m
 
     def px(self, ring):
         return np.round((np.asarray(ring, float) - self.lo) / self.res).astype(np.int32)
@@ -281,6 +358,14 @@ class Grid:
         m = self.mask(ring); n = max(1, int(m.sum()))
         ids, cnt = np.unique(self.lab[m], return_counts=True)
         return {int(i) - 1: c / n for i, c in zip(ids, cnt) if i > 0}
+
+    def under(self, ring):
+        """The same, counting the largest record on each pixel as well."""
+        m = self.mask(ring); n = max(1, int(m.sum())); out = self.overlaps(ring)
+        ids, cnt = np.unique(self.lab2[m], return_counts=True)
+        for i, c in zip(ids, cnt):
+            if i > 0: out[int(i) - 1] = max(out.get(int(i) - 1, 0), c / n)
+        return out
 
 
 TOPO, PROJECTS = [], []
@@ -336,6 +421,10 @@ def main():
         res = np.hypot(*(apply(M, src) - np.asarray(dst)).T)
         O = outlines(im)
         line = f"{sh['ed']} {sh['name']}: control residuals {', '.join(f'{v:.1f}' for v in res)} m"
+        if sh.get('lines'):
+            M, lres = fit_lines(M, sh['lines'])
+            line = (f"{sh['ed']} {sh['name']}: fitted on today's centre lines of its streets (similarity, {math.hypot(M[0, 0], M[1, 0]):.4f} m per px): "
+                    + ', '.join(f'{n.replace(" Northwest", "")} {a:.1f} m (max {b:.1f})' for n, a, b in lres))
         if sh.get('fit_to'):
             ref = done[sh['fit_to']]
             M, med, share = icp(M, [r for c, r, _ in O if c == 'brick'],
@@ -349,11 +438,24 @@ def main():
             draw(sh, cat, os.path.join(debug, sh['name'] + '.png'))
 
     # the catalogue's outlines (not parts, not the schematic neighbourhoods)
-    recs = [r for r in cat if not r['partOf'] and not r.get('hidden') and r.get('ring') and len(r['ring']) >= 3]
+    # (and not what was itself read off these sheets or off a later picture: the units of a
+    # building that went up in parts, the roofs traced on the photograph of 1949; matching a
+    # Sanborn outline to one of those would date a picture by the map)
+    recs = [r for r in cat if not r['partOf'] and not r.get('hidden') and r.get('ring') and len(r['ring']) >= 3
+            and not r.get('stage') and r.get('from') != 'traced']
+    byid = {r['id']: r for r in recs}
     for r in recs:
         r['area'] = area(r['ring'])
+    for q in cat:           # the parts of a lost or traced-from-a-map building (not the lidar's roof zones of a standing one)
+        h = byid.get(q.get('partOf'))
+        if h is not None and h.get('from') in ('lost', 'map') and q.get('ring') and len(q['ring']) >= 3 and not q.get('hidden'):
+            h.setdefault('more', []).append(q['ring'])
     allp = np.vstack([apply(sh['M'], o[1]) for sh in SHEETS for o in sh['O']])
-    G = Grid(recs, allp.min(0) - 50, allp.max(0) + 50)
+    # (the grid keeps the fraction of a metre its origin had before sheet 57 was added, so that
+    # outlines a few pixels wide rasterize as they did and pair up across the editions as before)
+    old = np.vstack([apply(sh['M'], o[1]) for sh in SHEETS for o in sh['O'] if not sh.get('lines')]).min(0) - 50
+    lo = old - np.ceil(old - (allp.min(0) - 50))
+    G = Grid(recs, lo, allp.max(0) + 50)
 
     eds = sorted({sh['ed'] for sh in SHEETS})
     seen, lost, conflicts, matched = {}, [], [], []
@@ -405,10 +507,11 @@ def main():
         last = L['eds'][-1]
         # gone: the first building recorded on its ground after the map (from its year), and
         # for a 1899 building on ground the 1911 map covers without it, by 1911
-        ov = G.overlaps(L['ring'])
-        later = [(recs[k]['built'], recs[k]['name'] or recs[k]['id']) for k, f in ov.items()
+        ov = G.under(L['ring']); small = G.overlaps(L['ring'])
+        # (of two recorded in the same year, the smaller names it: the hall, not the complex round it)
+        later = [(recs[k]['built'], k not in small, recs[k]['name'] or recs[k]['id']) for k, f in ov.items()
                  if f >= 0.2 and recs[k]['built'] > last and recs[k]['built'] < 9000 and not recs[k]['undated']]
-        gone, why = (min(later)[0], min(later)[1]) if later else (None, '')
+        gone, why = (min(later)[0], min(later)[2]) if later else (None, '')
         if last == 1899:
             m = G.mask(L['ring'])
             if m.sum() and covered1911[m].mean() > 0.8 and (gone is None or gone > 1911):
@@ -439,6 +542,23 @@ def main():
                     break                    # a house on clear ground: the map may leave it out
         out.append(dict(id=f"sb{len(out) + 1}", ring=L['ring'], eds=L['eds'], mat=L['mat'], area=L['area'],
                         gone=gone, goneWhy=why, usgs=usgs, tint=tinted, sheet=L['sheet']))
+    # a building keeps the number it had in the last run (history.js names buildings by it:
+    # SB_GONE, SB_NAMED, stages); new ones are numbered on from the highest; a number whose
+    # outline is no longer made is reported
+    renum = ''
+    if os.path.exists(OUT):
+        prev = {json.dumps(o['ring']): o['id'] for o in json.load(open(OUT))['lost']}
+        top = max([int(i[2:]) for i in prev.values()], default=0)
+        kept = set()
+        for o in out:
+            o['id'] = prev.get(json.dumps(o['ring']))
+            if o['id']: kept.add(o['id'])
+        for o in out:
+            if not o['id']: top += 1; o['id'] = f'sb{top}'
+        gone_ids = sorted(set(prev.values()) - kept, key=lambda i: int(i[2:]))
+        new_n = sum(1 for o in out if int(o['id'][2:]) > max([int(i[2:]) for i in prev.values()], default=0))
+        renum = f"{len(kept)} buildings keep their numbers, {new_n} new" + (f"; no longer made: {', '.join(gone_ids)}" if gone_ids else '')
+        print(renum, file=sys.stderr)
 
     # ---------------------------------------------------------------- old streets
     # today's streets (to leave out an old street still there)
@@ -453,11 +573,14 @@ def main():
     streets, srep = [], []
     for sh in SHEETS:
         x0c, y0c = sh['crop'][:2]
-        for name, k, pts in sh.get('streets', []):
+        for name, k, pts, *wid in sh.get('streets', []):
             px = [((x / k - x0c) * K, (y / k - y0c) * K) for x, y in pts]
             P = apply(sh['M'], px)
             line = np.vstack([P[i] + (P[i + 1] - P[i]) * t for i in range(len(P) - 1) for t in np.linspace(0, 1, 40)])
             d, _ = tq.query(line)
+            # (`not_today`: a street that is gone although streets of today cross or follow its
+            # line: a car park's drives, a road laid across it)
+            if name in sh.get('not_today', ()): d = np.full(len(line), 99.0)
             if (d < 7).mean() >= 0.7:
                 srep.append(f"- {sh['ed']} {name}: still there ({(d < 7).mean():.0%} within 7 m of a street of today)")
                 continue
@@ -481,7 +604,7 @@ def main():
             near = set(j for q in ctree.query_ball_point(line, 30) for j in q)
             along = max([ends[j][1] for j in near], default=sh['ed'] + 1)
             end = min(gone, along) if gone and along < gone and False else (gone or along)
-            w = 5 if 'Alley' in name else 12 if 'Avenue' in name else 10
+            w = wid[0] if wid else 5 if 'Alley' in name else 12 if 'Avenue' in name else 10
             # only the stretches away from today's streets (where it is still there, it is drawn)
             away = d >= 7
             runs, i = [], 0
@@ -513,6 +636,7 @@ def main():
     from collections import Counter
     rep += [f"- {k}: {v}" for k, v in Counter((o['eds'][0], o['mat']) for o in out).items()]
     rep += ['', 'Their ends: ' + ', '.join(f'{k}: {v}' for k, v in Counter(o['goneWhy'] or ('on a USGS map, then not recorded' if o['usgs'] else 'not recorded') for o in out).most_common(8)) + ' (and the buildings recorded on their ground)']
+    if renum: rep += ['', 'Numbers: ' + renum]
     rep += [f"On the USGS maps after 1911: {sum(1 for o in out if o['usgs'])}; in blocks still tinted built-up: {sum(1 for o in out if o['tint'] and not o['usgs'])}"]
     rep += ['', f'## Streets of 1911 ({len(streets)} gone since)', ''] + srep
     os.makedirs(os.path.dirname(REPORT), exist_ok=True)
