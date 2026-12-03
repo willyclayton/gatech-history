@@ -41,11 +41,10 @@ north–south about its middle row; a footprint 600 m from that row sat ~100 m o
 `aerial.json` (3,235 "first seen on the photograph of …" years) and `roofs.json` were made from
 those tiles. A spot check of 18 "standing by 2000" claims far from a tile's middle found three
 on a car park or bare ground in 2000; claims near the middle looked right. `fetch` is fixed in
-this commit (asks the rectangle's own shape, then stretches); the data are **not** re-run. Next:
-delete `tools/.aerial-cache/*`, run `gen_aerial.py gatech fetch`, `analyse`, `decide`, `roofs`
-(several hours of download, about 1 GB), compare with the old `aerial.json`, run the tests and
-`perf_phone.js` (the number of dated buildings changes the waves of 2000 and the heap), commit.
-This suits Opus or Sonnet; reading the doubtful cases suits Fable.
+this commit (asks the rectangle's own shape, then stretches). **Re-run the same day** (a later
+commit): all 144 tiles fetched again, `analyse`, `decide`, `roofs`. 3,393 buildings dated (2,421 standing by 2000) and 111 extra outlines; against the same catalogue's sourced years the old run was 70% right near the tiles' middle rows and 75% far from them, the new 72% and 86% (on 120 buildings far from the middle against 85). The three bad
+claims of the spot check no longer claim 2000. Left (Fable): the 50 sourced buildings still
+dated wrongly by the photographs, one by one.
 
 Scratch helpers from this session were in the container only (not committed): a sheet maker that
 puts the four USGS editions and the county photographs side by side round a record. Rebuild it

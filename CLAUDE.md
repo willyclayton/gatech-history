@@ -54,7 +54,7 @@ material goes in as new subsections, never renumbering.
   6.23; bad cut-outs go in `tools/data/yearbook_reject.txt`; coverage in `tools/data/yearbook_report.md`.
 - Tests are headless Playwright scripts in `tests/` (see `tests/README.md`); run them from a
   scratch folder. Before a commit run at least `tour_test.js main tour`, `phone_ui.js`, and for
-  anything heavy `perf_phone.js` (phone JS heap: about 200 MB on its exact line, 199.7 with
+  anything heavy `perf_phone.js` (phone JS heap: about 200 MB on its exact line, 200.0 since the aerial re-run of 3 December (199.7 before), with
   Sanborn sheet 57's buildings; the rounded line reads 199 or 212 MB, guidebook 10.2; budget 250 MB, 8.3). WebGL screenshots are
   slow: give them 150 s.
 - Phones: every control must stay tappable at 390 px; panels become compact sheets
@@ -69,6 +69,6 @@ material goes in as new subsections, never renumbering.
 - A map may not be to scale everywhere (Sanborn 1899): fit on buildings that still stand.
 - Lidar does not date buildings; the USGS maps omit houses (absence proves nothing for them).
 - Fulton County's image server keeps pixels square in degrees: ask for the rectangle's own shape
-  (the aerial dates in `aerial.json` came from squashed tiles and wait for a re-run, guidebook 10.2).
+  (`gen_aerial.py` tiles were squashed until 3 December 2026, then re-run; guidebook 10.2).
 - The Library of Congress has Atlanta's Sanborn atlases only to 1911; HathiTrust page images are
   behind a Cloudflare challenge.

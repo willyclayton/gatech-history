@@ -9,10 +9,10 @@ The classes are in the tool's head and in the accuracy plan, section 8. Parts of
 |---|---|
 | picture | 970 |
 | dated | 547 |
-| seen | 6,152 |
-| today | 137 |
+| seen | 6,192 |
+| today | 109 |
 | rule | 1,750 |
-| all | 9,556 |
+| all | 9,568 |
 
 ## By precinct and era
 
@@ -60,7 +60,7 @@ Records standing at some time in the era (a record counts in every era it stands
 | 1920–1945 | 12 | 5 | 0 | 0 | 0 |
 | 1946–1969 | 24 | 11 | 1 | 0 | 0 |
 | 1970–1999 | 0 | 12 | 1 | 0 | 0 |
-| 2000–2026 | 0 | 12 | 9 | 0 | 0 |
+| 2000–2026 | 0 | 12 | 8 | 0 | 0 |
 
 ### 5 North of Third Street
 
@@ -93,7 +93,7 @@ Records standing at some time in the era (a record counts in every era it stands
 | 1920–1945 | 2 | 2 | 0 | 0 | 1393 |
 | 1946–1969 | 5 | 14 | 2 | 0 | 1393 |
 | 1970–1999 | 5 | 48 | 2 | 0 | 0 |
-| 2000–2026 | 0 | 52 | 65 | 1 | 0 |
+| 2000–2026 | 0 | 52 | 67 | 0 | 0 |
 
 ### 8 The city round the campus
 
@@ -104,7 +104,7 @@ Records standing at some time in the era (a record counts in every era it stands
 | 1920–1945 | 534 | 155 | 10 | 0 | 357 |
 | 1946–1969 | 353 | 219 | 53 | 0 | 357 |
 | 1970–1999 | 99 | 280 | 75 | 0 | 357 |
-| 2000–2026 | 1 | 383 | 5991 | 135 | 357 |
+| 2000–2026 | 1 | 383 | 6030 | 108 | 357 |
 
 ## Map shapes without a name (checked first)
 
@@ -142,7 +142,7 @@ four editions and on the county's photographs of 2000–2022.
 - 1,393 schematic houses of the West Hemphill neighbourhood (pattern and years 1905–1965 from the neighbourhood's history, not from a picture of each house): to be replaced precinct by precinct, as on Sanborn sheet 57.
 - 357 houses of Home Park shown from 1925 (the neighbourhood was built up from 1901); each one's own first evidence is the year the switch "only what a source shows" uses.
 
-Home Park's houses by their own first evidence: 1954: 1, 2000: 83, 2003: 36, 2005: 4, 2014: 232, 2026: 1.
+Home Park's houses by their own first evidence: 1954: 1, 2000: 69, 2003: 21, 2005: 11, 2007: 2, 2010: 1, 2014: 251, 2017: 1.
 
 ## Georgia Tech's buildings without a recorded year (36)
 
@@ -165,24 +165,24 @@ Shown from the first map or photograph that has them; a year from the Fact Books
 | 5 | w42726152 | ΚΣ | 311 | 1972 | record |
 | 5 | w42830020 | ΔΤΔ | 308 | 1972 | record |
 | 5 | w42830080 | ΣΑΕ | 323 | 1972 | record |
-| 5 | w42706610 | ΦΚΘ | 318 | 2000 | aerial |
-| 5 | w42706778 | CCF | 332 | 2000 | aerial |
 | 5 | w42706780 | ΘΞ | 329A | 2000 | record |
 | 5 | w42706813 | Catholic Center | 341 | 2000 | aerial |
-| 5 | w42725899 | ΔΥ | 309 | 2000 | aerial |
+| 5 | w42725942 | Grace House | 343 | 2000 | aerial |
+| 5 | w42725972 | ΑΓΔ | 333 | 2000 | aerial |
+| 5 | w42726048 | ZBT | 330 | 2000 | aerial |
+| 5 | w42726110 | ΑΞΔ | 322 | 2000 | aerial |
 | 5 | w42726189 | Custodial Services | 33B | 2000 | aerial |
 | 5 | w42830320 | ΠΚΑ | 320 | 2000 | aerial |
-| 5 | w42706609 | ΠΚΦ | 336 | 2005 | aerial |
-| 5 | w42725972 | ΑΓΔ | 333 | 2007 | aerial |
+| 5 | w42706610 | ΦΚΘ | 318 | 2002 | record |
+| 5 | w42725860 | ΚΑ | 310 | 2003 | aerial |
+| 5 | w42706609 | ΠΚΦ | 336 | 2009 | gt |
+| 5 | w42706778 | CCF | 332 | 2009 | gt |
 | 5 | w42706791 | Tech Wesley | 344 | 2009 | gt |
 | 5 | w42706814 | ΑΔΧ | 337 | 2009 | gt |
-| 5 | w42725860 | ΚΑ | 310 | 2009 | gt |
-| 5 | w42725942 | Grace House | 343 | 2009 | gt |
+| 5 | w42725899 | ΔΥ | 309 | 2009 | gt |
 | 5 | w42725968 | ZTA | 338 | 2009 | gt |
 | 5 | w42725969 | ΑΓΔ | 333 | 2009 | gt |
 | 5 | w42726021 | TKE | 327 | 2009 | gt |
-| 5 | w42726048 | ZBT | 330 | 2009 | gt |
-| 5 | w42726110 | ΑΞΔ | 322 | 2009 | gt |
 | 5 | w42830212 | ΦΜ | 362 | 2009 | gt |
 | 7 | w42872500 | Whitehead - Pharmacy | 177J | 2003 | aerial |
 | 8 | w42726698 | GTRI Parking | 141B | 2009 | gt |

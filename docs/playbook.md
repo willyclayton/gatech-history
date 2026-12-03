@@ -258,7 +258,7 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 36. Keep a tool's printout short: a dump of every reading costs more than the overlay sheet.
 37. The county's image server keeps pixels square in degrees: ask for a picture in the
     rectangle's own shape (or read its `extent`), never a square in metres. `gen_aerial.py`'s
-    tiles were squashed until 3 December; its dates are not re-run yet (guidebook 10.2).
+    tiles were squashed until 3 December, and re-run that day (guidebook 10.2, 4.7.2).
 38. A map shape that "ends with the last map" (1983) can stand for decades after: look at the
     county's photographs of 2000 onwards before trusting the end (five did, guidebook 4.21).
 39. Check a lost building's shape is the right building: Neely's record sat on its neighbour.
@@ -303,8 +303,8 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
 - (the audit begun 3 December, guidebook 4.21) `evidenceOf`, `gen_audit.py`, the report; the
   unnamed USGS shapes looked at. Left, Fable high: act on `CHECKED` in `gen_audit.py` (Neely on
   the wrong building, five 1983 shapes ending decades early, the church duplicates); the switch
-  "only what a source of this year shows". Left, Opus or Sonnet: re-run `gen_aerial.py` on
-  unsquashed tiles (pitfall 37) and compare the new dates with the old.
+  "only what a source of this year shows". (`gen_aerial.py` re-run on unsquashed tiles the
+  same day, pitfall 37.)
 - New precincts from scratch: Peters Park and the open ground, north of Third Street, West
   Campus.
 - Photofit of the 1934–36 oblique to carry the 1949 houses back to 1936.

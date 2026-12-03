@@ -744,6 +744,10 @@ What worked, and what did not:
 - Result: 2,809 buildings dated (1,947 standing by 2000) and 100 outlines OSM lacked confirmed.
   Buildings standing in 2000 went from 694 to 2,464, in 2005 from 713 to 3,002. (The current
   `aerial.json`, re-run on the full map, holds 3,235 dated and 127 extra outlines.)
+- **Ask the server for the rectangle's own shape** (10.2): until 3 December 2026 every tile came
+  back squashed north–south. Re-run on unsquashed tiles: 3,393 buildings dated (2,421 standing by 2000) and 111 extra outlines; against the same catalogue's sourced years the old run was 70% right near the tiles' middle rows and 75% far from them, the new 72% and 86% (on 120 buildings far from the middle against 85); calibration on the sourced
+  buildings 187 right, 20 too early, 30 too late. Of the first years in both runs, 74% agree near
+  the middle rows and 58% far from them, as the squash predicts.
 - Demolitions are not detected yet (`gone` is always empty), though the catalog can draw them
   (4.8).
 
@@ -3394,7 +3398,8 @@ Rendering and testing
   neighbour (in a sample of 18 "standing by 2000" claims 400–720 m from the middle, three sat on
   a car park or bare ground in 2000). Ask for the rectangle's own shape
   (`size=W,round(W*mlon/MLAT)`) and stretch it, or read the `extent` (`f=json`) and use it, as
-  `gen_rectify.py` does. `fetch` is fixed; `analyse`, `decide` and `roofs` have not been re-run.
+  `gen_rectify.py` does. `fetch` is fixed, and `analyse`, `decide` and `roofs` were re-run on
+  the unsquashed tiles the same day (4.7.2, 11.2): 3,393 buildings dated (2,421 standing by 2000) and 111 extra outlines; against the same catalogue's sourced years the old run was 70% right near the tiles' middle rows and 75% far from them, the new 72% and 86% (on 120 buildings far from the middle against 85).
 
 ### 11.1 Open items
 
@@ -3514,9 +3519,9 @@ Found while writing this guide (not fixed; this guide changes no code):
   Hall's south pediment. Roofs with two eaves heights need units cut finer, or a roof model
   with a cross gable; dormers and pediments are Level 2 features.
 
-- **Re-date by the county's photographs** (10.2, the squashed tiles): delete
-  `tools/.aerial-cache/*` (old tiles and the `.npy` mosaics), `gen_aerial.py gatech fetch`, then
-  `analyse`, `decide`, `roofs`; compare the new `aerial.json` with the old before committing.
+- **Re-date by the county's photographs**: done 3 December 2026 (10.2, 11.2). Left: the 50
+  sourced buildings the photographs still date wrongly (20 too early, mostly an earlier building
+  on the same spot; 30 too late), to look at one by one.
 - **The audit** (4.21): act on `CHECKED` in `gen_audit.py` (Neely, the five 1983 shapes, the
   church duplicates and the cross's stem); the switch "only what a source of this year shows".
 
@@ -3696,3 +3701,8 @@ Append newest last, one line per change, with the date.
   unnamed USGS shapes checked on the maps and photographs (findings in `CHECKED`, not acted on
   yet). `gen_aerial.py fetch` asks the county's server for pictures of the rectangle's own shape
   (10.2); the data it made before are not re-run yet (11.1).
+- **2026-12-03 (the county's photographs re-read)**: `gen_aerial.py` `fetch`, `analyse`, `decide`
+  and `roofs` re-run on unsquashed tiles (10.2, 4.7.2): `aerial.json` 3,393 dated (was 3,235),
+  2,421 standing by 2000 (was 2,287), 111 extra outlines (was 127); `roofs.json` 6,759 colours.
+  The three bad "standing by 2000" claims of the spot check are gone. Audit report refreshed.
+  Tests: tour, phone, waves (2000: 2,077 buildings) pass; phone heap 200.0 MB exact, 212 rounded.
