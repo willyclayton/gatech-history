@@ -111,6 +111,7 @@ export function placeFor(r, terrain) {
   if (r.src) facts.push(['Date from', r.src]);
   if (r.about && r.about !== r.src) facts.push(['Described in', r.about]);
   if (r.fac?.on) facts.push(['Windows', `as counted on ${r.fac.on}`]);
+  if (r.roofOn != null) facts.push(['Roof', r.roofOn ? `pitched, as on ${r.roofOn}; drawn where the lidar survey of 2018 measures the pitch, at its eaves and ridge` : 'pitched, as the lidar survey of 2018 measured it']);
   if (r.lidar) facts.push(['Height', `${Math.round(r.zoneTop ?? r.h + (r.rise || 0))} m to the top of the roof, measured by USGS lidar (2018)`]);
   const undated = r.nbhd === 'homepark'
     ? 'A house in Home Park, the neighbourhood laid out from 1901 for the workers of the Atlantic Steel mill (incorporated 1909; its school opened in 1911; bungalows and cottages of the 1910s–20s). This house’s own date is not recorded; it is shown from 1925.'

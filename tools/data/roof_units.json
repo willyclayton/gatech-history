@@ -1,0 +1,18 @@
+{
+"_about": "Buildings whose pitched roofs tools/gen_roofs.py fits to the 2018 lidar survey. A building is here because photographs show its roof pitched (evidence/facades/group-a.md, group-b.md, 'Against the model') or because the survey itself shows the pitch (the sheet in evidence/roofs/). 'cuts': lines (x, z in the frame, metres) read off the survey's height picture where one roof stops and another begins (a lower wing, a flat infill); each piece is fitted on its own. 'on': the photographs that show the roof pitched, in words, printed on the card (empty: the survey alone shows it).",
+"w42706703": {"name": "Lyman Hall", "on": "photographs of 1910 and 1911", "cuts": [[[46, -36.3], [70, -36.3]]]},
+"w42830543": {"name": "Savant Building", "on": "a photograph of 1911"},
+"w42830610": {"name": "Swann Building", "on": "the panorama of 1909"},
+"w42830641": {"name": "Chapin Building", "on": "a photograph of 1917"},
+"w42831083": {"name": "Guggenheim Building", "on": "photographs of 1939 and 1950", "cuts": [[[-108.5, 119.5], [-78.5, 119.5]], [[-100.3, 101.5], [-100.3, 119.5]], [[-88.3, 101.5], [-88.3, 119.5]]]},
+"w42706752": {"name": "Cloudman Hall", "on": "a photograph of 1939", "cuts": [[[276.5, -18.6], [288.5, -18.6]], [[275.2, -9.8], [284.3, -9.8], [284.3, -18.6]]]},
+"w42706740": {"name": "Brown Hall", "on": "photographs of 1927 and 1951", "cuts": [[[265, 97], [281, 97]], [[265, 119.5], [281, 119.5]]]},
+"w42706743": {"name": "Harris Hall", "on": "far views of 1935 and 1951", "cuts": [[[266, 57.6], [280.2, 57.6], [280.2, 59.5]], [[305.3, 46.5], [305.3, 56]]]},
+"w42706759": {"name": "Harrison Hall", "on": "", "cuts": [[[349, -3.4], [366, -3.4]]]},
+"w42706760": {"name": "Glenn Hall", "on": "a photograph of 1954"},
+"w42706762": {"name": "Towers Hall", "on": "a photograph of 1955"},
+"w42706741": {"name": "Smith Hall", "on": "a photograph of 1954", "cuts": [[[337.5, 113.1], [348.5, 113.1]], [[322.9, 96.5], [336.8, 98.5], [336.8, 81]]]},
+"w42706690": {"name": "Holland Building", "on": "photographs of 1916 and 1920", "cuts": [[[23.3, -86.5], [23.3, -67.5]], [[37.2, -86.5], [37.2, -52]]]},
+"w42830677": {"name": "D. M. Smith Building", "on": "photographs of 1925 and 1950", "cuts": [[[-19, -121.5], [-36.5, -121.5], [-36.5, -104], [-19, -104]]]},
+"w42706678": {"name": "Old Civil Engineering Building", "on": "photographs of 1953 and 2010", "cuts": [[[-8.5, -181.3], [5.3, -181.3]], [[-1, -160.2], [20, -160.2]], [[-8.5, -166.2], [28.5, -166.2]], [[22.3, -182], [22.3, -166.2]]]}
+}

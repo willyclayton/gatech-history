@@ -173,6 +173,13 @@ F. **The accuracy plan** (3 December 2026; `docs/accuracy-plan.md`, guidebook 4.
    Hall, French, Swann, Savant, Knowles, the Shop, Brittain, the dormitories of the 1920s), one
    agent per group of buildings, each value with the photograph it was counted on.
 
+   **Pitched roofs** (3 December, last; guidebook 4.16): the fourteen roofs the facade readings
+   found flat against their photographs, and Harrison Hall, are fitted to the lidar survey of
+   2018 (`tools/gen_roofs.py`: a hipped roof over any outline, gable ends, a deck; eaves and pitch
+   by least squares; `gatech/data/pitched.json`; sheets in `evidence/roofs/`). 23 of 35 units came
+   out pitched; what stayed flat or unfitted is in `evidence/roofs/README.md` (the Alumni House
+   first: its OpenStreetMap outline sits 3 m west of the roof the survey shows).
+
 ## How to pick up
 
 Read `CLAUDE.md`, then `docs/playbook.md` (the method as a checklist, and the outstanding work

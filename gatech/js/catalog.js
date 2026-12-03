@@ -103,6 +103,9 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   // the 2018 lidar survey: each building's measured roof heights, roof levels and pitched roofs
   const LID = more.lidar?.b || {};
   const LID_YEAR = more.lidar?.year || 2018;
+  // pitched roofs over plans that are not plain rectangles, fitted to the same survey where a
+  // photograph or the survey itself shows the pitch (data/pitched.json, tools/gen_roofs.py)
+  const PIT = more.pitched?.b || {};
   // roof colours on the county's 2022 aerial photograph
   const ROOFC = more.roofs?.c || {};
   // years from Wikipedia articles about the buildings (completed or opened)
@@ -238,7 +241,10 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       levels: lv, storey, look: look2, roof: roof || 'flat', note: H?.note || '', arch: H?.arch || '', from: 'osm', type: b.type, crown: H?.crown || '',
       cx: b.cx, cz: b.cz, area: b.area, base: 0, ...extra,
       // measured by lidar, unless the history table gives this building's height or shape itself
-      lid: LID[b.id] && !H?.h && !H?.roof ? LID[b.id] : null,
+      lid: LID[b.id] && !H?.h && !H?.roof && !PIT[b.id] ? LID[b.id] : null,
+      // a roof fitted to the survey takes the place of the survey's flat levels; the table's own
+      // height or roof still wins (a building altered since, a roof the survey cannot trace)
+      pit: PIT[b.id] && !H?.h && !H?.roof ? PIT[b.id] : null,
       roofC: ROOFC[b.id] && !H?.crown ? hex(ROOFC[b.id]) : null,
       pyr: H?.pyr || null, wallC: H?.wall ? hex(H.wall) : null, glassC: H?.glass ? hex(H.glass) : null, domeC: H?.domeC ? hex(H.domeC) : null, about: H?.about || '', fac: H?.fac || null,
     });
@@ -253,12 +259,12 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     // mapped by hand (often storeys only, or one height for a whole tower), unless a source
     // keeps the parts (a dome lidar cannot trace)
     // (the same test as for `lid` below: a building whose height or roof the table gives keeps its parts)
-    if (b.partsOf.length && LID[b.id] && !H?.h && !H?.roof && !H?.parts) b.partsOf = [];
+    if (b.partsOf.length && (LID[b.id] || PIT[b.id]) && !H?.h && !H?.roof && !H?.parts) b.partsOf = [];
     if (b.partsOf.length) {
       // draw the parts, with the building's dates; the outline is hidden by them
       const rec = push(b, H, b.polys, { hidden: true });
       // its parts give its shape: no lidar roofs on top of them
-      rec.lid = null;
+      rec.lid = null; rec.pit = null;
       for (const p of b.partsOf) {
         if (p.part === 'dome') { rec.domePart = { cx: p.cx, cz: p.cz, r: Math.sqrt(p.area / Math.PI) }; continue; }
         const lv = p.levels ?? (p.h ? Math.round(p.h / 3.6) : rec.levels);
@@ -605,8 +611,9 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
 function applyLidar(out, surveyYear) {
   const n = out.length;
   for (let i = 0; i < n; i++) {
-    const r = out[i], L = r.lid;
-    delete r.lid;
+    const r = out[i], L = r.lid, P = r.pit;
+    delete r.lid; delete r.pit;
+    if (P && !r.hidden && !(r.undated ? r.seenBy && r.seenBy > surveyYear : r.built > surveyYear)) { applyPitched(out, r, P); continue; }
     // (an undated building first seen after the survey is newer than it too)
     if (!L || r.hidden || (r.undated ? r.seenBy && r.seenBy > surveyYear : r.built > surveyYear)) continue;
     const house = r.look === 'house';
@@ -646,6 +653,38 @@ function applyLidar(out, surveyYear) {
     }
     r.levels = r.levels || Math.max(1, Math.round(r.h / r.storey));
   }
+}
+
+// A roof fitted to the survey by tools/gen_roofs.py (data/pitched.json): one or more units,
+// each a piece of the outline with its own eaves and its roof's faces (heights in decimetres
+// above the building's base). One unit over the whole outline is the building's own roof;
+// several stand as parts on the outline, which rises to the lowest eaves (as the survey's
+// levels do).
+function applyPitched(out, r, P) {
+  const pairs = (a) => { const o = []; for (let k = 0; k < a.length; k += 2) o.push([a[k] / 10, a[k + 1] / 10]); return o; };
+  const triples = (a) => { const o = []; for (let k = 0; k < a.length; k += 3) o.push([a[k] / 10, a[k + 2] / 10, a[k + 1] / 10]); return o; };   // [x, height, z]
+  const U = P.u.map((u) => ({ kind: u.kind, e: Math.max(2.4, u.e / 10), top: u.top / 10, ring: pairs(u.ring),
+    skel: u.kind === 'flat' ? null : { eave: pairs(u.eave), e: u.e / 10, f: u.f.map(triples), g: u.g.map(triples) } }));
+  r.lidar = true; r.plant = null; r.roofOn = P.on || '';
+  // the walls' own height (the tallest eaves), for a facade whose rows fill the wall
+  r.wallH = Math.max(...U.map((u) => u.e));
+  if (U.length === 1) {
+    const u = U[0];
+    r.h = u.e;
+    if (u.skel) { r.roof = u.kind; r.rise = Math.max(0.3, u.top - u.e); r.skel = u.skel; } else r.roof = 'flat';
+    r.levels = r.levels || Math.max(1, Math.round(r.h / r.storey));
+    return;
+  }
+  const low = Math.min(...U.map((u) => u.e));
+  r.h = low; r.roof = 'flat';
+  r.zoneTop = Math.max(...U.map((u) => Math.max(u.e, u.top)));
+  U.forEach((u, k) => {
+    if (!u.skel && u.e - low < 0.6) return;
+    const [cx, cz] = centroid(u.ring);
+    out.push({ ...r, id: r.id + '~' + k, partOf: r.id, zone: true, polys: [[u.ring]], minH: low, h: u.e,
+      roof: u.skel ? u.kind : 'flat', rise: u.skel ? Math.max(0.3, u.top - u.e) : undefined, skel: u.skel, plant: null, cx, cz, area: Math.abs(ringArea(u.ring)), hidden: false, tower: false, spire: false });
+  });
+  r.levels = r.levels || Math.max(1, Math.round(r.wallH / r.storey));
 }
 
 // is a record standing in `year` (fractional years: under construction in the year before)

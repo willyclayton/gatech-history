@@ -19,7 +19,7 @@ const page = process.argv.includes('--page');
 const full = process.argv.includes('--full') || page;
 const opt = (f) => { try { return JSON.parse(fs.readFileSync(path.join(root, site, 'data', f))); } catch (e) { return null; } };
 const recs = full
-  ? buildCatalog(osm, { heightAt: () => 0 }, opt('topo.json'), { survey: opt('atlsurvey.json') || {}, aerial: opt('aerial.json'), lidar: opt('lidar.json'), roofs: opt('roofs.json'), wiki: opt('wiki.json') || {}, factbook: opt('factbook.json'), inventory: process.argv.includes('--inventory') || page ? opt('inventory.json') : null, sanborn: page ? opt('sanborn.json') : null })
+  ? buildCatalog(osm, { heightAt: () => 0 }, opt('topo.json'), { survey: opt('atlsurvey.json') || {}, aerial: opt('aerial.json'), lidar: opt('lidar.json'), pitched: process.argv.includes('--no-pitched') ? null : opt('pitched.json'), roofs: opt('roofs.json'), wiki: opt('wiki.json') || {}, factbook: opt('factbook.json'), inventory: process.argv.includes('--inventory') || page ? opt('inventory.json') : null, sanborn: page ? opt('sanborn.json') : null })
   : buildCatalog(osm, { heightAt: () => 0 }, null);
 if (full) {
   process.stdout.write(JSON.stringify(recs.map((r) => ({ id: r.id, partOf: r.partOf || '', name: r.name || '', num: r.num || '', campus: !!r.campus, built: r.built, gone: r.gone < 9999 ? r.gone : null,

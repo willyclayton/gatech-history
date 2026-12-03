@@ -64,6 +64,10 @@ one era at a time.
     python3 tools/photo_measure.py prof SRC h|v a0 a1 b0 b1
     python3 tools/photo_measure.py fit "x0,x1,x2,..." "cornerL,cornerR"
 
+    # a pitched roof for a building a photograph shows pitched (guidebook 4.16)
+    python3 tools/gen_roofs.py points gatech x0 z0 x1 z1         # the lidar returns over a box (once)
+    python3 tools/gen_roofs.py fit gatech /tmp/cat.json [ID ...]  # all of roof_units.json, or the ids
+
     # before every commit
     python3 tools/stamp.py gatech
     # tests, from a scratch folder, NODE_PATH=$(npm root -g); WebGL renders need 150 s each
@@ -81,6 +85,12 @@ All in `gatech/js/data/history.js` unless said otherwise. Records are made by `b
 - **A building that OpenStreetMap has** (today's outline): `BY_NUM['<GT number>']` or `BY_NAME`:
   `y` (year, with `src`), `lv` (storeys), `look`, `roof` (`hip`/`gable`/`flat`), `h`, `note`,
   `fac` (section 6). Its lidar roof is kept unless the entry gives `h` or `roof`.
+- **A pitched roof on a standing building** (not a plain house): never `roof` in the table.
+  Add it to `tools/data/roof_units.json` (`name`, `on` = the photographs that show the roof
+  pitched, `cuts` = polylines that divide it into units, read off the sheet's first panel and
+  ending outside the outline), run `gen_roofs.py fit`, read `evidence/roofs/<id>.jpg` and the
+  line in `tools/data/roofs_report.md`. The roof goes to `gatech/data/pitched.json`; a unit the
+  survey does not show as pitched stays flat. A table `h` or `roof` still wins over it.
 - **A building that is gone**: `LOST` (`id`, `nm`, `y`, `g`, `ring` in metres, `parts` with their
   own `y`, `lv`, `roof`, `what`; `note` naming the sheet the ring came from). `g` may be
   fractional: the renderer pulls it down in the months before.
@@ -172,6 +182,16 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     put it inside the Hill for Lyman Hall on the first run.
 15. `tests/streets_test.js` fails on the phone layout and `yearbook_lb_test.js` is stale
     (`.yk-item`); both predate 3 December.
+16. A table `roof: 'hip'` on an L, T or H plan draws one ridge across the courtyard at a guessed
+    height: pitched roofs on such buildings are fitted to the lidar (`gen_roofs.py`, section 4).
+17. `gen_roofs.py`: a cut that ends inside the outline does not split it (start and end outside
+    the walls); a unit that comes out flat against the photograph usually has two eaves heights
+    (cut it finer) or a parapet; believe the sheet, not the misfit number alone.
+18. Shapely/GEOS: a buffer simplifies its input by a hundredth of the distance (compare offset
+    edges to walls with a tolerance that grows with the offset); `buffer(+e).buffer(-e)` with
+    mitre joins can return nothing; near-collinear walls must be put on one line first.
+19. The lidar roof is of 2018: a roof rebuilt since the photograph (a deck where a ridge was)
+    is drawn as surveyed, and the card says the form is the photograph's, the heights the survey's.
 
 ## 9. Outstanding work, and which model it suits
 
@@ -186,10 +206,12 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   1949): a mechanism in `catalog.js`, then the data.
 - Old paving that no longer exists (the 1949 car parks and drives on the Hill): a dated
   ground-cover mechanism, then tracing.
-- Pitched roofs the photographs show where lidar/OSM give flat (Lyman, Savant, Swann, Chapin,
-  Holland, D. M. Smith, Guggenheim, Cloudman, Brown, Harris, Old CE, Smith, Glenn, Towers;
-  Alumni House with its loggia): deciding how a table `roof` should override a lidar `t` without
-  breaking the fraternity houses, then the data.
+- (done 3 December, guidebook 4.16) Pitched roofs the photographs show where lidar/OSM give
+  flat: fifteen buildings fitted to the lidar survey (`gen_roofs.py`, `pitched.json`); a table
+  `roof` does not override the lidar, a measured roof replaces it, and the fraternity houses
+  are untouched. Left (`evidence/roofs/README.md`): the Alumni House (outline 3 m off the
+  survey; its loggia), Harris's main range, Old CE's main block, Guggenheim's west strip,
+  Cloudman's pavilion, Lyman's south pediment (a cross gable: needs the roof model extended).
 - Registering Sanborn sheet 57 and the West Hemphill sheets (control points through the 1954
   map; chamfer matching).
 - New precincts from scratch: Peters Park and the open ground, north of Third Street, West

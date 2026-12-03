@@ -204,6 +204,50 @@ function pitchedRoof(B, ring, y, kind, base, life, look, rise, style) {
   }
 }
 
+// a roof fitted to the lidar survey (catalog.js, applyPitched): its faces as measured planes,
+// its gable walls, the ceiling under it and the soffit of its overhanging eaves
+function skelRoof(B, r, poly, y1, life, look) {
+  const S = r.skel, b0 = r.base;
+  const top = b0 + r.h + (r.rise || 0);
+  const lifeR = [life[0], life[1], life[2], top];
+  flatCap(B, poly, y1, KIND.flat, life, look);            // the ceiling, in case the roof leaves gaps
+  // the soffit: the roof's edge hangs below the wall's top, outside the walls
+  let edge = Infinity;
+  for (const f of S.f) for (const p of f) edge = Math.min(edge, p[1]);
+  if (edge < Infinity) flatCap(B, [S.eave], b0 + edge - 0.02, KIND.under, life, look, true);
+  const [cx, cz] = poly[0].reduce((a, p) => [a[0] + p[0] / poly[0].length, a[1] + p[1] / poly[0].length], [0, 0]);
+  for (const f of S.f) {
+    if (f.length < 3) continue;
+    let idx;
+    try { idx = THREE.ShapeUtils.triangulateShape(f.map((p) => new THREE.Vector2(p[0], p[2])), []); } catch (e) { continue; }
+    // a level face is a deck (membrane), a sloping one the roof's covering
+    const level = f.every((p) => Math.abs(p[1] - f[0][1]) < 0.02);
+    const w = (P) => level ? [P[0], P[2], 1, KIND.flat] : [P[0], P[2], P[1] - y1, KIND.pitched];
+    for (const [i, j, k] of idx) {
+      const P = [f[i], f[j], f[k]].map((p) => [p[0], b0 + p[1], p[2]]);
+      tri(B, P[0], P[1], P[2], w(P[0]), w(P[1]), w(P[2]), lifeR, look, [0, 1, 0]);
+    }
+  }
+  // gable walls: the wall carried up to the roof's line (the wall's two ends, then that line back)
+  for (const g of S.g) {
+    if (g.length < 3) continue;
+    const a = g[0], b = g[1], run = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1;
+    const ux = (b[0] - a[0]) / run, uz = (b[2] - a[2]) / run;
+    const along = (p) => (p[0] - a[0]) * ux + (p[2] - a[2]) * uz;
+    let idx;
+    try { idx = THREE.ShapeUtils.triangulateShape(g.map((p) => new THREE.Vector2(along(p), p[1])), []); } catch (e) { continue; }
+    const mid = [(a[0] + b[0]) / 2, (a[2] + b[2]) / 2];
+    const out = [mid[0] - cx, 0, mid[1] - cz];
+    // (outward: square to the wall, on the side away from the building's middle)
+    const nx = -uz, nz = ux, s = nx * out[0] + nz * out[2] < 0 ? -1 : 1;
+    const w = (P) => [along([P[0], 0, P[2]]), P[1] - b0, run, KIND.wall];
+    for (const [i, j, k] of idx) {
+      const P = [g[i], g[j], g[k]].map((p) => [p[0], b0 + p[1], p[2]]);
+      tri(B, P[0], P[1], P[2], w(P[0]), w(P[1]), w(P[2]), lifeR, look, [nx * s, 0, nz * s]);
+    }
+  }
+}
+
 // a dome over a ring: rings drawn in toward the centre, rising on a quarter circle
 function domeRoof(B, ring, y, rise, life, look) {
   const [cx, cz] = ring.reduce((a, p) => [a[0] + p[0] / ring.length, a[1] + p[1] / ring.length], [0, 0]);
@@ -240,6 +284,7 @@ function addRecord(B, r, idx, look) {
       domeRoof(B, poly[0], y1 - domeRise, domeRise, lifeD, look);
       continue;
     }
+    if (r.skel) { skelRoof(B, r, poly, y1, life, look); continue; }
     const pitched = ['hip', 'gable', 'pyramid'].includes(r.roof) && !holes && poly[0].length <= 60;
     const corniced = ['oldbrick', 'brick', 'buff', 'brickglass', 'concrete', 'brick30s'].includes(r.look) && r.area > 80 && !holes && poly[0].length <= 80;
     if (pitched) {
@@ -383,7 +428,7 @@ export function buildBuildings(records, terrain = null) {
     if (r.wallC) data.set([...r.wallC, 1], o + 12); else if (r.glassC) data.set([...r.glassC, 2], o + 12);
     // the facade as counted on a photograph (bay width, window width, sill and head, the head's
     // shape): one texel, read through the host's index, so a building's parts share it
-    if (r.fac && !r.partOf) fac.set(facTexel(r.fac, look[0], r.h, r.storey), i * 4);
+    if (r.fac && !r.partOf) fac.set(facTexel(r.fac, look[0], r.wallH || r.h, r.storey), i * 4);
     if (r.hidden) return;
     const s = B.count;
     addRecord(B, r, i, look);

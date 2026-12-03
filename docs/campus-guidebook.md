@@ -1511,6 +1511,74 @@ many storeys on 9, a loggia, a wing) are listed per building in the `.md` files 
 findings for the roof pass (`docs/playbook.md` section 9). The method for the next group, step
 by step, is the playbook's section 6.
 
+### 4.16 Pitched roofs measured on the lidar survey (`gen_roofs.py`, December 2026)
+
+The finding (4.15.1): the photographs show pitched roofs on fourteen old buildings that the
+model drew flat. The cause was not a flag. The lidar record of a building is one height (`t`)
+with, at best, one ridge on the outline's box (`r`), and `pitchedRoof()` in `buildings.js` has one
+ridge along the long axis: right for a house, wrong for an L, a T or an H, which is what Lyman
+Hall and the dormitories of the 1920s to 1940s are. Writing `roof: 'hip'` in the table would
+have drawn one ridge across a courtyard, at a guessed height. So the answer to "how should a
+table roof override the lidar" is: it does not; a pitched roof is **measured**.
+
+**The roof.** `tools/gen_roofs.py` builds the roof a hipped building of any plan has: every
+eave rises at one pitch, so the contour lines are the outline's inward mitred offsets (the roof
+of the straight skeleton). An end wall may be a **gable** (the outline is carried on past that
+wall by its length plus 2 m and cut off at the wall, so the ridge runs out to it), and the top
+may be cut off level (a **deck**, common on the dormitories). The eaves overhang 0.5 m.
+
+**The fit.** Three numbers are left: the eaves' height, the pitch and the deck's depth. They
+are fitted by trimmed least squares to the returns the USGS survey of 2018 classed as building
+(`gen_roofs.py points` fetches them over a box, into `tools/.osm-cache/lidar/`); each short end
+wall is tried as a gable and kept when the misfit falls by 6%, a deck when it falls by 7%. A
+unit is drawn pitched only when the pitched roof beats a flat one clearly (cost at most 0.72
+of the flat roof's), its pitch is at least 0.12 and half the returns lie within 0.5 m of it;
+otherwise it stays flat at the survey's median height. A building of several roofs is cut into
+units first (`tools/data/roof_units.json`, `cuts`: polylines read off the survey's height
+picture, ending outside the outline).
+
+**The source.** A building is fitted only when a photograph shows its roof pitched: the list
+is `tools/data/roof_units.json` (`on` names the photographs of `evidence/facades/group-a.md` and
+`group-b.md`; Harrison Hall, of the same build as its neighbours, is there on the survey alone
+and its card says so). The card's Roof line reads "pitched, as on photographs of 1910 and 1911;
+drawn where the lidar survey of 2018 measures the pitch, at its eaves and ridge". The form is
+the photograph's, every height is the survey's; nothing is guessed, and a unit the survey does
+not show as pitched stays flat even where a far view suggests a roof.
+
+**The data and the renderer.** `gatech/data/pitched.json` (24 KB; decimetres, heights above the
+building's base as `gen_lidar.py` reckons it): per building `on`, and units `u` with `kind`
+(`hip`, `gable`, `flat`), `e` (eaves), `top`, `ring` (the piece of the outline), `eave` (the
+roof's edge), `f` (the faces as x, z, height) and `g` (the gable walls above the eaves).
+`catalog.js`: a building in it loses its lidar record (`applyPitched` in place of `applyLidar`'s
+zones); one unit becomes the record's own roof (`rec.skel`), several become zone records
+(`id~k`, `partOf`) over a host at the lowest eaves. A table `h` or `roof` still wins over both
+(the fraternity houses' `GREEK` rule is untouched), and a building built after the survey is
+left alone. `buildings.js`: `skelRoof()` draws a record with `skel`: a ceiling at the eaves, a
+soffit under the overhang, each face triangulated in plan (`KIND.pitched`, or `KIND.flat` for a
+deck), the gable walls as wall. No new shader, no new texture; 199 MB on the phone as before.
+
+**The check.** `tools/data/roofs_report.md` has one line per roof (eaves, top, pitch, deck,
+gables, misfit against the survey and the misfit of a flat roof); `evidence/roofs/<id>.jpg` is
+the sheet per building: survey, fitted roof, difference. The tool checks itself: the faces'
+area against the outline's (1.000 on all fifteen) and each face's height against an independent
+depth by bisection (0.0 m). Then `facade_sheet.py` against the photographs (Lyman, Glenn).
+
+**Result** (15 buildings, 35 units, 23 pitched): Savant, Swann, Chapin, Glenn and Towers whole
+(misfit 0.47–0.57 m); Lyman (gabled north wing, hipped south block), Holland, Brown, Smith,
+Harrison, D. M. Smith (hipped U with a deck round a flat infill) by units; Harris, Cloudman,
+Guggenheim and Old Civil Engineering in part. Still open, in `evidence/roofs/README.md`:
+the Alumni House (its outline sits 3 m off the survey's roof), Harris's main range and Old
+CE's main block (flat in the fit: more than one eaves height each), Guggenheim's west strip,
+Cloudman's pavilion and dormers, Lyman's south pediment.
+
+**Geometry pitfalls** (the tool's, for whoever extends it): GEOS simplifies a buffer's input
+by a hundredth of the distance, so a wavefront's edges must be matched to their walls with a
+tolerance that grows with the offset; near-collinear walls make that matching flicker
+(thousands of false events, a hang on Brown Hall), so the outline is squared first
+(`square_up`: walls within 8° of the main directions, same-facing walls under 0.6 m apart on
+one line) and exactly collinear walls share a plane; `buffer(+e).buffer(-e)` with mitre joins
+can return nothing; a cut that ends inside the outline does not split it.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -2937,6 +3005,14 @@ Rendering and testing
   landmarks' `update`), and an old field's paint is drawn then and its canvas let go once it is on
   the graphics card. Do the same for any detailed piece that is not standing today.
 
+- **A pitched roof is measured, never switched on** (4.16): a table `roof: 'hip'` on a building
+  that is not a plain rectangle draws one ridge across its courtyard at a guessed height. Add the
+  building to `tools/data/roof_units.json` and run `gen_roofs.py fit`; read the sheet in
+  `evidence/roofs/` before believing the report's misfit.
+- **`gen_roofs.py` wants the outline, not the fitted pieces**: it skips `partOf` records in the
+  dump and fits the host's ring, so the `--page` dump works with or without `pitched.json`
+  (`dump_catalog.mjs --no-pitched` gives the catalogue as it was before the roofs).
+
 ## 11. Open items and changelog
 
 - **Yearbook cut-outs** (6.23.5): measure mid-tone against the page's own paper (beige pages);
@@ -3034,6 +3110,12 @@ Found while writing this guide (not fixed; this guide changes no code):
 - **`gen_aerial.py` positions**: the county's image server fits the requested box to the image's
   shape; a test tile came back covering 1,725 m north-south for 1,440 m asked. Check the mosaics
   before relying on `aerial.json` positions (`evidence/grant-field/rectified/README.md`).
+
+- **Pitched roofs still flat or not fitted** (4.16; `evidence/roofs/README.md`): the Alumni
+  House (outline 3 m west of the survey's roof; its loggia), Harris Hall's main range, Old Civil
+  Engineering's main block, Guggenheim's west strip, Cloudman's pavilion and dormers, Lyman
+  Hall's south pediment. Roofs with two eaves heights need units cut finer, or a roof model
+  with a cross gable; dormers and pediments are Level 2 features.
 
 ### 11.2 Changelog
 
@@ -3176,3 +3258,7 @@ Append newest last, one line per change, with the date.
 - **2026-12-03** (facades): 4.15.1 the first 22 facade records from the photographs, the record's
   new fields, `tools/facade_sheet.py` and `tools/photo_measure.py`; `docs/playbook.md`, the method as
   a checklist with the outstanding work sorted by model.
+- **2026-12-03** (roofs): 4.16 pitched roofs on fifteen old buildings, measured on the lidar
+  survey of 2018 where a photograph shows the roof pitched: `tools/gen_roofs.py` (a hipped roof
+  over any outline, gable ends, a deck; eaves and pitch fitted to the survey), `pitched.json`,
+  `skelRoof()` in `buildings.js`, a Roof line on the card; sheets in `evidence/roofs/`.
