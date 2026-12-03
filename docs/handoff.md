@@ -207,6 +207,15 @@ F. **The accuracy plan** (3 December 2026; `docs/accuracy-plan.md`, guidebook 4.
    walks, drives and car parks are no longer dated by demolished neighbours' houses. What it
    found and left: item 3 above, and `evidence/west-hemphill/rectified/differences.md`.
 
+   **Streets by the USGS maps** (3 December, last; guidebook 4.20): `tools/gen_streets.py`
+   reads the four editions along every street of today's map and writes `data/streets.json`.
+   Shown later than before: 56 stretches no edition draws (from the first dated building
+   beside them, not before 1984) and four first drawn on the revision of 1983; Ferst Drive's
+   south-west corner and north-east curve (1973, by eye). Shown earlier than before: West
+   Campus's old streets (the "from 1966" rule is gone; the map of 1954 draws them). A reading
+   "first drawn on a revision" is written only after a look at the sheet (`REVIEW` in the
+   tool). Left: the unclear quarter of the streets, the years before 1954, street names by year.
+
 ## How to pick up
 
 Read `CLAUDE.md`, then `docs/playbook.md` (the method as a checklist, and the outstanding work

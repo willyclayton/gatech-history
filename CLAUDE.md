@@ -42,6 +42,8 @@ material goes in as new subsections, never renumbering.
   raw downloads cache in `tools/.<name>-cache/` (gitignored). Dumps for tools:
   `node tools/dump_catalog.mjs gatech --full > /tmp/cat.json` (the raw catalogue, without the
   data the tool itself makes).
+- Today's streets by year: `tools/gen_streets.py` reads the USGS maps along them
+  (`data/streets.json`, guidebook 4.20); the campus's own new streets are in `STREET_FROM`.
 - Pictures to model (guidebook 4.14): `tools/gen_rectify.py` (maps and vertical photographs into
   the frame), `tools/photofit.py` and `tests/photo_match.js` (an oblique's camera, the model
   rendered through it, the comparison sheet). Grant Field's stands are dated pieces in

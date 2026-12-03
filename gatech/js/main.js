@@ -80,10 +80,10 @@ class GaTech extends SpotApp {
     // (each data file with its content hash, from tools/stamp.py: a changed one is fetched afresh)
     const ver = (u) => (window.__dataV?.[u] ? `${u}?v=${window.__dataV[u]}` : u);
     const opt = (u) => fetch(ver(u)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    const [osm, topo, survey, aerial, lidar, roofs, wiki, photos, canopy, hist, inventory, factbook, sanborn, commons, openverse, pitched] = await Promise.all([
+    const [osm, topo, survey, aerial, lidar, roofs, wiki, photos, canopy, hist, inventory, factbook, sanborn, commons, openverse, pitched, streetMaps] = await Promise.all([
       fetch(ver('data/osm.json')).then((r) => r.json()),
       opt('data/topo.json'), opt('data/atlsurvey.json'), opt('data/aerial.json'), opt('data/lidar.json'), opt('data/roofs.json'), opt('data/wiki.json'), opt('data/photos.json'), opt('data/canopy.json'), opt('data/histphotos.json'), opt('data/inventory.json'), opt('data/factbook.json'), opt('data/sanborn.json'),
-      opt('data/commons.json'), opt('data/openverse.json'), opt('data/pitched.json'),
+      opt('data/commons.json'), opt('data/openverse.json'), opt('data/pitched.json'), opt('data/streets.json'),
       loadTextures({ grass: ['grass_albedo.jpg', 'grass_normal.jpg'], soil: ['soil_albedo.jpg', 'soil_normal.jpg'], cobble: ['cobble_albedo.jpg', 'cobble_normal.jpg'], asphalt: ['asphalt_albedo.jpg', null], brick: ['oldbrick_albedo.jpg', 'oldbrick_normal.jpg'] }, mgr, renderer, 'textures/'),
     ]);
     // Georgia Tech's own: American brick, Southern lawn, road asphalt, sidewalk concrete
@@ -153,9 +153,35 @@ class GaTech extends SpotApp {
       }
       return false;
     };
+    // (and today's streets as the USGS maps date them (data/streets.json, tools/gen_streets.py):
+    // a stretch first drawn on a later edition waits for that edition's year; one drawn on none
+    // of them, for the first dated building beside it after the last edition. What lies within
+    // 14 m of such a stretch waits with it)
+    const mapLate = [];
+    if (streetMaps) {
+      const after = streetMaps.editions[streetMaps.editions.length - 1] + 1;
+      for (const [y, name, c] of [...streetMaps.late, ...streetMaps.none.map((n) => [0, ...n])]) {
+        const p = [], bb = [1e9, 1e9, -1e9, -1e9];
+        for (let i = 0; i < c.length; i += 2) {
+          const x = c[i] / 10, z = c[i + 1] / 10; p.push([x, z]);
+          bb[0] = Math.min(bb[0], x); bb[1] = Math.min(bb[1], z); bb[2] = Math.max(bb[2], x); bb[3] = Math.max(bb[3], z);
+        }
+        mapLate.push({ y, name, p, bb, after });
+      }
+    }
+    const mapYear = (f, x, z) => f.y || Math.max(f.after, this.nearYear(x, z, 40));
+    const mapLateAt = (x, z, d, name) => {
+      let g = 0;
+      for (const f of mapLate) {
+        if (x < f.bb[0] - d || x > f.bb[2] + d || z < f.bb[1] - d || z > f.bb[3] + d || (name != null && f.name !== name)) continue;
+        if (nearLine(f.p, x, z, d)) g = Math.max(g, mapYear(f, x, z));
+      }
+      return g;
+    };
     const lateNear = (x, z) => {
-      for (const f of lateStreets) if (x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3] && f.lines.some((L) => nearLine(L, x, z, 22))) return f.y;
-      return 0;
+      let g = 0;
+      for (const f of lateStreets) if (x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3] && f.lines.some((L) => nearLine(L, x, z, 22))) { g = f.y; break; }
+      return Math.max(g, mapLateAt(x, z, 14));
     };
     const groundFrom = (x, z) => {
       for (const f of [...GROUND_FROM, ...STREET_FROM]) if (!f.name && x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3]) return f.y;
@@ -167,7 +193,7 @@ class GaTech extends SpotApp {
     this.groundFrom = groundFrom;   // (for the tests)
 
     progress(0.38, 'Seeding Tech Green'); await this.nextFrame();
-    terrain.paint(osm, quality, nearYear, { streets: STREET_FROM, ground: GROUND_FROM });
+    terrain.paint(osm, quality, nearYear, { streets: STREET_FROM, ground: GROUND_FROM, late: mapLate.map((f) => ({ p: f.p, yAt: (x, z) => mapYear(f, x, z) })) });
     const t = terrain.build(quality);
     const gmat = terrain.material();
     const ground = new THREE.Mesh(t.geometry, gmat); ground.receiveShadow = true; ground.name = 'terrain';
@@ -193,6 +219,8 @@ class GaTech extends SpotApp {
       for (const f of STREET_FROM) if ((!f.name || (name || '').startsWith(f.name)) && x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3] && f.y > g) g = f.y;
       // (its pavements have no name: they wait with it by lying along it)
       if (!name) g = Math.max(g, lateNear(x, z));
+      // (a stretch the USGS maps date: the street of that name on its line)
+      else g = Math.max(g, mapLateAt(x, z, 2.5, name));
       return g;
     };
     // the old streets: the Sanborn maps' (with corrections), and those from other registered sources

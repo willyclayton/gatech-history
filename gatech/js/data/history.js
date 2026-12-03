@@ -509,10 +509,15 @@ export const STREET_FROM = [
   // parkway's line; the revision of 1973 draws the new road, from North Avenue to the older
   // street it joins at about x -940, and Hemphill Avenue south-east of it no more
   { name: 'Tech Parkway', box: [-945, -300, -120, 137], y: 1973, src: 'proposed (dashed) on the USGS map revised in 1968; built on the revision of 1973' },
-  // Ferst Drive from the old line of Hemphill Avenue west past State Street, north of the parkway:
-  // dashed (proposed) on the map revised in 1968, a road on the revision of 1973. (The rest of
-  // Ferst Drive is not dated here yet.)
-  { name: 'Ferst Drive', box: [-640, -135, -178, 24], y: 1973, src: 'proposed (dashed) on the USGS map revised in 1968; built on the revision of 1973' },
+  // Ferst Drive's south side, from the old line of Hemphill Avenue west past State Street and
+  // round the south-west corner to the street on the west side (x -720): dashed (proposed) on the
+  // map revised in 1968, a road on the revision of 1973
+  { name: 'Ferst Drive', box: [-728, -205, -178, 24], y: 1973, src: 'proposed (dashed) on the USGS map revised in 1968; built on the revision of 1973' },
+  // and its north-east curve, from the street on the north side (z -620) down to Fifth Street:
+  // the maps of 1954 and 1968 draw house blocks across it, the revision of 1973 the curve.
+  // (The west and north sides lie on streets the map of 1954 already draws; between x -590 and
+  // -400 the north side was straightened by 1973, which is not shown.)
+  { name: 'Ferst Drive', box: [-165, -615, -38, -484], y: 1973, src: 'not on the USGS maps of 1954 and 1968; on the revision of 1973' },
 ];
 // GROUND_FROM: today's paving (plazas, courts) inside a box, known from a picture of an earlier
 // year not to have been there: shown from the year given

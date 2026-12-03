@@ -12,8 +12,6 @@ const WIDTH = { motorway: 22, motorway_link: 8, trunk: 16, trunk_link: 7, primar
   tertiary: 10, tertiary_link: 6, residential: 8, unclassified: 7, living_street: 6, service: 4.5, pedestrian: 4, footway: 1.8, path: 1.5,
   cycleway: 1.8, steps: 1.8, track: 2.5 };
 const NAMED = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified']);
-// the streets of West Campus came with it (the old neighbourhood's grid is gone): as roads.js
-const westCampus = (x, z) => x < -575 && x > -1215 && z < 120 && z > -980 && !(x > -815 && z < -640 && (z + 640) / -340 > (x + 575) / -240);
 
 const C = {
   bg0: '#0b3560', bg1: '#082a4d', grid: 'rgba(160, 205, 255, 0.07)', grid2: 'rgba(160, 205, 255, 0.14)',
@@ -65,7 +63,6 @@ export class Blueprint {
       let y0 = 0;
       if (walk) y0 = app.nearYear ? app.nearYear(mid[0], mid[1]) : 0;
       else if (rd.c === 'motorway' || rd.c === 'motorway_link') y0 = 1951;
-      else if (westCampus(mid[0], mid[1]) && !['primary', 'secondary', 'trunk'].includes(rd.c) && rd.name !== 'Hemphill Avenue Northwest') y0 = 1966;
       // (a stretch a map proves was not there yet: as in the 3D view)
       if (!walk && app.streetUntil) y0 = Math.max(y0, app.streetUntil(mid[0], mid[1], rd.name));
       const path = new Path2D(); pts.forEach(([x, z], i) => (i ? path.lineTo(x, z) : path.moveTo(x, z)));

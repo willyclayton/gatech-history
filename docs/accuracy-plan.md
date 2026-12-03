@@ -164,6 +164,12 @@ Streets get the same rule as buildings: **a street is shown from the first sourc
 5. Open ground (Peters Park, the drill field, Rose Bowl Field, courts, car parks) becomes dated
    pieces like the stadium's: what it was, from when, from which source.
 
+Progress (3 December 2026): the USGS step of 6.1 is done by `tools/gen_streets.py` (guidebook
+4.20): the editions of 1954-1983 read along every street of today's map; what no edition draws
+and what a revision first draws is dated, the campus's own new streets by eye. Still to do: the
+Sanborn key maps and the bird's-eye view (the years before 1954), the 1972 campus map, the
+county photograph of 2000, and the table of last years for streets since closed.
+
 ## 7. Facades: how detailed, and in what order
 
 Four levels, each a step up in work for each building:

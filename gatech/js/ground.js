@@ -171,6 +171,17 @@ export class Terrain {
     // (roads.js), for the first dated building near them. The later year wins where a drive
     // crosses a car park
     g3.globalCompositeOperation = 'lighten'; g3.lineCap = 'round';
+    // (a stretch of street the USGS maps date (data/streets.json): its verge waits with it)
+    for (const f of from.late || []) {
+      g3.lineWidth = Math.max(1, 12 * k);
+      for (let i = 1; i < f.p.length; i++) {
+        const a = f.p[i - 1], b = f.p[i], y = f.yAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+        if (y <= 1880) continue;
+        g3.strokeStyle = `rgb(${Math.round(Math.min(1, (y - 1880) / 150) * 255)},0,0)`;
+        const [u0, v0] = P([a[0] * S, a[1] * S]), [u1, v1] = P([b[0] * S, b[1] * S]);
+        g3.beginPath(); g3.moveTo(u0, v0); g3.lineTo(u1, v1); g3.stroke();
+      }
+    }
     for (const r of osm.roads) {
       if (r.c !== 'service' || r.tunnel) continue;
       g3.lineWidth = Math.max(1, ((r.w > 0.8 && r.w < 15 ? r.w : ROADW[r.c]) + 3) * k);

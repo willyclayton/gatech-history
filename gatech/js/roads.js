@@ -64,8 +64,6 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
     if ((code === 2 || code === 4) && r.w > 0.8 && r.w < 15) w = r.w;
     // walks carry their surface where the streets carry their lanes
     const lanes = code === 2 || code === 4 ? (SURF[r.s] ?? 0) : r.lanes || (code === 1 ? 4 : major ? 2 : 2);
-    // the streets of West Campus came with it (the old neighbourhood's grid is gone)
-    const westCampus = (x, z) => x < -575 && x > -1215 && z < 120 && z > -980 && !(x > -815 && z < -640 && (z + 640) / -340 > (x + 575) / -240);
     const pts = r.p.map(([x, z]) => [x / S, z / S]);
     // subdivide so the ribbon follows the ground
     const P = [], J = [];
@@ -81,7 +79,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
     if (P.length < 2) continue;
     if (r.name && (code === 0 || code === 1)) {
       const yOf = (x, z) => {
-        let y0 = westCampus(x, z) && !['primary', 'secondary', 'trunk'].includes(r.c) && r.name !== 'Hemphill Avenue Northwest' ? 1966 : 0;
+        let y0 = 0;
         if (r.from != null) y0 = r.from;
         if (!r.gone) y0 = Math.max(y0, until(x, z, r.name));
         return code === 1 ? Math.max(y0, 1951) : y0;
@@ -106,7 +104,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
         k = 1 / Math.max(0.5, m);
       }
       const dj = Math.min(...js.map((x) => Math.abs(x - s[i])));
-      let y0 = r.gone ? 0 : isWalk || code === 5 ? nearYear(P[i][0], P[i][1]) : (code === 0 || code === 5) && westCampus(P[i][0], P[i][1]) && !['primary', 'secondary', 'trunk'].includes(r.c) && r.name !== 'Hemphill Avenue Northwest' ? 1966 : 0;
+      let y0 = r.gone ? 0 : isWalk || code === 5 ? nearYear(P[i][0], P[i][1]) : 0;
       // (an old street or alley is there from its map's year or its own first year, not from the buildings near it)
       if (r.from != null) y0 = r.from;
       if (!r.gone && (code === 0 || code === 5)) y0 = Math.max(y0, until(P[i][0], P[i][1], r.name));

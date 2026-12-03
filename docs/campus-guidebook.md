@@ -153,6 +153,7 @@ noticed at Georgia Tech, and what fixed it:
   osm.json                    footprints, parts, roads, areas, trees, furniture   (gen_osm.py)
   terrain.png                 elevation, 16 bits in R and G                      (gen_terrain.py)
   topo.json                   USGS maps: first edition showing each building, lost outlines (gen_topo.py)
+  streets.json                USGS maps: stretches of today's streets first drawn late, or on no edition (gen_streets.py)
   aerial.json                 first aerial photograph showing each building; extra outlines (gen_aerial.py decide)
   atlsurvey.json              city historic survey dates                         (gen_atlsurvey.py)
   wiki.json                   Wikipedia infobox years                            (gen_wiki.py)
@@ -340,7 +341,7 @@ tried for Overture and dropped: its extension server was blocked.)
 | `gen_osm.py`, `gen_wiki.py`, `gen_photos.py`, `gen_atlsurvey.py` | standard library + `curl` |
 | `gen_terrain.py`, `gen_textures.py` | numpy, pillow |
 | `gen_overture.py` | pyarrow, shapely |
-| `gen_topo.py` | numpy, pillow, pyproj, opencv |
+| `gen_topo.py`, `gen_streets.py` | numpy, pillow, pyproj, opencv |
 | `gen_aerial.py` | numpy, pillow, opencv; `node` (runs `dump_catalog.mjs`) |
 | `gen_lidar.py` | numpy, scipy, opencv, shapely, laspy with lazrs |
 | `gen_gtplan.py` | `pdftotext` (poppler-utils) + `curl` |
@@ -368,7 +369,7 @@ Run the tools with the venv's interpreter from the repository root, e.g.
 | `gen_overture.py` | the public S3 bucket `overturemaps-us-west-2` (region us-west-2, anonymous, through pyarrow's S3 client) |
 | `gen_lidar.py` | `s3-us-west-2.amazonaws.com` (`usgs-lidar-public`) |
 | `gen_aerial.py` | the county's ArcGIS server (Georgia Tech: `gismaps.fultoncountyga.gov`) |
-| `gen_topo.py` | `prd-tnm.s3.amazonaws.com` (the TNM API itself was blocked; the bucket was not) |
+| `gen_topo.py`, `gen_streets.py` | `prd-tnm.s3.amazonaws.com` (the TNM API itself was blocked; the bucket was not) |
 | `gen_atlsurvey.py` | the city's ArcGIS server (`gis.atlantaga.gov`) |
 | `gen_gtplan.py` | the university facilities site (`facilities.gatech.edu`) |
 | `gen_factbook.py`, `gen_map1972.py` | the university repository (`repository.gatech.edu`, DSpace REST API) |
@@ -418,6 +419,7 @@ site go in `.aerial-cache/<site>/`, so a second campus does not reuse Atlanta's.
 4.3 gen_terrain
 4.7.9 history.js research starts now (it feeds dump_catalog, which the next steps check against)
 4.7.4 gen_topo                      (osm.json, dump_catalog)
+4.20 gen_streets                    (osm.json; the same maps, read along the streets)
 4.7.2 gen_aerial fetch / analyse / decide   (osm.json, Overture extras, dump_catalog)
 4.5 gen_lidar fetch / grid / zones / stadium / canopy / trees   (osm.json, aerial.json extras)
 4.6 gen_aerial roofs                (needs aerial.json; uses lidar.json for heights)
@@ -1779,6 +1781,75 @@ the Greybar building's west 28 m are later than March 1949 (four houses still st
 the photograph); five houses on West North Avenue are bare lots on the photograph; the
 photograph itself is 7–16 m out west of x −300 and must be fitted on this ground before
 anything is traced from it.
+
+### 4.20 Streets by the USGS maps (`gen_streets.py`, December 2026)
+
+Today's streets were drawn in every year unless a Sanborn house lay on them, a `STREET_FROM`
+box said otherwise, or they lay in West Campus (a rule of thumb: "from 1966"). The four USGS
+editions that `gen_topo.py` registers (1954, revised 1968, 1973, 1983) draw every street, also
+inside the built-up tint, so they can say which of today's streets were not there yet.
+`tools/gen_streets.py` reads them along every street of today's map (1,543 ways, 207 km) and
+writes `gatech/data/streets.json` and `tools/data/streets_report.md`.
+
+**The reading.** Each way is cut into stretches of about 30 m. Along a stretch the map is
+sampled every 2 m at offsets of up to 14 m to the side (24 m for purple: a revision's plate
+lies up to 20 m off the black). Ink is read in three kinds: black in the red channel, against
+the local paper (contours and the tint stay light there; the map of 1954 prints its casings
+thin and brown, so black is read generously), the purple of a photorevision, the red fill of a
+main road. A stretch reads
+
+- **drawn** where two casings 6–14 m apart with clear paper or red fill between them run along
+  it, or a band of red fill, or a purple line or band (but not purple across more than 22 m of
+  the width: that is a building block or lettering);
+- **not drawn** where no line of any kind runs along it at any one offset;
+- unclear otherwise, which says nothing.
+
+Calibration (in the report): of 1,050 stretches of streets that are certainly old, none reads
+"not drawn" on any edition and 94% read "drawn" on the map of 1954 (100% on the later ones);
+of the same lines moved 38 m to the side (mid-block), 2.5–3.4% read "drawn".
+
+**What is written.**
+
+- A stretch on **none** of the editions (all four "not drawn"; two stretches in a row, or a
+  whole short street): 56 stretches, 4.2 km (Atlantic Station's streets, Centennial Place,
+  the realigned Williams Street, Northyards Boulevard, the new streets of the housing estates
+  rebuilt since). The model shows it from the first dated building within 40 m, and not before
+  1984: the year after the last edition that does not draw it. Ten of them were looked at on
+  the sheets; all were right.
+- A stretch **first drawn on a revision** is only a candidate. Of nine, five were something
+  else in purple (a freeway ramp beside the street, the hachures of a cutting, a ground
+  pattern), so each is looked at on the sheets (`--debug` writes them) and entered in the
+  tool's `REVIEW` table: kept, or left out with what the sheet shows. Four are kept, all of
+  1983 (McAfee Street, a block of Ted Turner Drive, West Marietta Street's new line, one
+  unnamed street); one not entered is not written.
+- Everything else (146 km drawn on the map of 1954; 57 km unclear) is left as it was: shown in
+  every year. "On the map of 1954" says nothing about the years before it.
+
+**Read by eye, in `history.js`.** The campus's own new streets are dated by hand, as sheet 57's
+were (4.19), and the tool leaves their boxes alone (`HAND`): Tech Parkway (1973); Ferst Drive's
+south side, now round the south-west corner as far as the street on the west side (dashed on
+the revision of 1968, a road on that of 1973); and Ferst Drive's north-east curve down to Fifth
+Street (house blocks on the maps of 1954 and 1968, the curve on the revision of 1973). The
+drive's west and north sides lie on streets the map of 1954 already draws.
+
+**The West Campus rule is gone.** `roads.js` and `blueprint.js` gave every street of West
+Campus the year 1966. The maps say otherwise: Eighth, Ninth, Curran, McMillan and Means
+Streets, Turner Place and the others are on the map of 1954 (the neighbourhood's grid), and
+the two streets that did come with the campus are dated above. They are now shown like the
+rest of the city's streets.
+
+**In the model.** `main.js` loads `streets.json` into `mapLate` (a line, a year or "after
+1983", the street's name). `sbUntil` holds back the street of that name within 2.5 m of the
+line (so a street crossing it is not cut); `lateNear` holds back what lies within 14 m of it
+(its pavements, lamps, parked cars, the walks beside it), and `ground.js` gives the ground
+under it the same year (`from.late`, `land3` red). The plan view follows through
+`app.streetUntil`.
+
+**Not done.** The 57 km that read unclear (a quarter of the streets: thin print, lettering
+over the line, streets that were realigned a few metres); the streets of the map of 1954 in the
+years before it (the Sanborn key maps of 1886–1911 are the sources: plan, 6.1); street names by
+year (Ferst Drive's west side is labelled so in 1930); the county photograph of 2000 as the
+first source for the 56 stretches, which would replace "the first dated building beside it".
 
 ## 5. Rendering realism
 
@@ -3257,6 +3328,19 @@ Rendering and testing
   `until`, which is asked without a name. A rule for a named street must reach its pavements
   another way (`lateNear`).
 
+- **Purple on a photorevision is not always a road**: a freeway ramp beside the street, the
+  hachures of a cutting, a ground pattern, lettering and building blocks all read as "a line
+  along the stretch". Of nine streets `gen_streets.py` read as first drawn on a revision, five
+  were one of these. Such a reading is a candidate until looked at on the sheet (`REVIEW`).
+- **The revision plates do not sit on the black**: Tech Parkway's purple line lies 15–20 m
+  south-west of the street on the revision of 1973 and 10–15 m off on that of 1983, while the
+  black streets round it fit to a few metres. Search wider for purple than for black.
+- **The map of 1954 prints its street casings thin and brown**: a threshold made for the later
+  editions' black took a stretch of North Avenue for "not drawn". Read black against the
+  local paper in the red channel, and check "not drawn" on streets that are certainly old.
+- **A rule of thumb for a precinct's streets is a guessed date.** "West Campus: from 1966" hid
+  Eighth, Ninth, Curran and McMillan Streets, which the map of 1954 draws. Read the maps.
+
 ## 11. Open items and changelog
 
 - **Yearbook cut-outs** (6.23.5): measure mid-tone against the page's own paper (beige pages);
@@ -3360,6 +3444,13 @@ Found while writing this guide (not fixed; this guide changes no code):
   of x −89.5, the building south of Third Street's west end; every other precinct. The
   mechanism is in; the tracing is data (`OLD_GROUND`, `OLD_STREETS`, playbook section 4).
 
+- **Streets by year** (4.20): 57 km of today's streets read unclear on the USGS maps and are
+  shown in every year, like the 146 km the map of 1954 draws; nothing yet says when a street of
+  the map of 1954 was laid out (the Sanborn key maps of 1886–1911 would: plan, 6.1); the 56
+  stretches on no edition wait for "the first dated building beside it, not before 1984"
+  where the county photograph of 2000 could be the source; street names are today's in every
+  year. West Campus still has no streets of its own lost grid (those inside Ferst Drive's loop,
+  on the maps of 1954 and 1968): they are on no sheet in the model yet.
 - **West of Plum Street** (4.19; `evidence/west-hemphill/rectified/differences.md`): sheet 58's
   west third is about 7 m out (a second fit, and numbers that survive a moved outline); the
   Greybar building's west addition is undated and four houses stand on its ground in March
@@ -3538,3 +3629,10 @@ Append newest last, one line per change, with the date.
   name (Tech Parkway and Ferst Drive from 1973) with their pavements; several `STREET_FIX` per
   street; demolished neighbours' houses no longer date today's walks and drives; the ground
   under a drive waits with it. `evidence/west-hemphill/`. Pitfalls and open items added.
+- **2026-12-03 (streets by the USGS maps)**: 4.20 `gen_streets.py` reads the four USGS editions
+  along every street of today's map: 56 stretches on no edition (4.2 km) wait for the first
+  dated building beside them after 1983, four stretches first drawn on the revision of 1983
+  wait for it (each such reading confirmed on the sheet: `REVIEW`); Ferst Drive's south-west
+  corner and north-east curve dated by eye (1973); the "West Campus streets from 1966" rule
+  removed (the map of 1954 draws most of them). `streets.json`, `mapLate` in `main.js`,
+  `from.late` in `ground.js`. Four pitfalls.

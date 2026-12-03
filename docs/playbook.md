@@ -68,6 +68,10 @@ one era at a time.
     python3 tools/gen_roofs.py points gatech x0 z0 x1 z1         # the lidar returns over a box (once)
     python3 tools/gen_roofs.py fit gatech /tmp/cat.json [ID ...]  # all of roof_units.json, or the ids
 
+    # today's streets by the USGS maps (guidebook 4.20): streets.json, and with --debug the four
+    # editions with every reading drawn on them (look at each candidate, enter it in REVIEW)
+    python3 tools/gen_streets.py gatech [--debug DIR]
+
     # before every commit
     python3 tools/stamp.py gatech
     # tests, from a scratch folder, NODE_PATH=$(npm root -g); WebGL renders need 150 s each
@@ -107,8 +111,10 @@ All in `gatech/js/data/history.js` unless said otherwise. Records are made by `b
   A Sanborn name from the sheet's lettering: `SB_NAMED`. A Sanborn symbol that is not a building
   (hydrants, slivers inside a shop): `SB_NOT_BUILDINGS` in `catalog.js`.
 - **A street's first year**: `STREET_FROM` (a box and the year, with `src`); its sidewalks wait
-  with it. Paving and walks likewise (`GROUND_FROM`). West Campus and Sanborn-house crossings are
-  handled already; read `history.js` around `STREET_FROM` before adding.
+  with it. Paving and walks likewise (`GROUND_FROM`). Sanborn-house crossings are handled
+  already, and so are the stretches the USGS maps date (`data/streets.json`, made by
+  `gen_streets.py`: never edited by hand; a correction goes in the tool's `REVIEW` or `HAND`).
+  Read `history.js` around `STREET_FROM` before adding; there is no rule for West Campus any more.
   With `name`, the entry holds back only the street of that name in the box (Tech Parkway,
   1973), and today's walks within 22 m of its line; use it wherever older streets cross the box.
 - **Paving that is gone** (a car park, a yard, a drive's apron on a picture, lawn or a building
@@ -240,6 +246,15 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     its unnamed pavements (`lateNear`), or a paved trace and two pale strips stay behind.
 31. A demolished neighbour's house does not date today's walks (`nearYear`); an old alley is
     there from its map. Check both in a top view of the map's year after adding a sheet.
+32. Purple on a photorevision is also a freeway ramp, the hachures of a cutting, a ground
+    pattern, lettering. A machine reading "first drawn on the revision" is a candidate: look
+    at the sheet before it is shown (five of nine were not roads).
+33. A revision's purple plate lies 10–20 m off the black (Tech Parkway, 1973 and 1983).
+34. Calibrate a reader on what is certain (streets drawn on three editions; the same lines
+    moved mid-block) and print both error rates in its report.
+35. A rule of thumb for a precinct ("West Campus streets: from 1966") is a guessed date:
+    the map of 1954 draws most of those streets.
+36. Keep a tool's printout short: a dump of every reading costs more than the overlay sheet.
 
 ## 9. Outstanding work, and which model it suits
 
@@ -271,8 +286,15 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   58's west third (7 m out; needs numbers that survive a moved outline); the 1949 photograph
   fitted on this ground, then the houses it shows gone and Greybar's west addition as a dated
   part. Left, Opus or Sonnet: sheets 65, 66, 73, 74 by the same `lines` method.
+- (street dating by the USGS maps done 3 December, guidebook 4.20) `gen_streets.py`: 56
+  stretches on no edition and four first drawn in 1983 are dated, Ferst Drive's corners by
+  eye, the West Campus rule removed. Left, Fable high: the streets of the map of 1954 in the
+  years before it (register the Sanborn key maps of 1886–1911: plan 6.1); the lost grid
+  inside Ferst Drive's loop (sheets 65, 66, 73, 74). Left, Opus or Sonnet: the 57 km that read
+  unclear, tile by tile on the `--debug` sheets, entered in `HAND`; the county photograph of
+  2000 as first source for the 56 stretches.
 - New precincts from scratch: Peters Park and the open ground, north of Third Street, West
-  Campus; campus-wide street dating; the audit of "random buildings" (plan section 8).
+  Campus; the audit of "random buildings" (plan section 8).
 - Photofit of the 1934–36 oblique to carry the 1949 houses back to 1936.
 - Level 2 facade features (porticos, towers, loggias, bay windows) if wanted.
 
