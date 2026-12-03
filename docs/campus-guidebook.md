@@ -1352,6 +1352,63 @@ against the university's own list and against the lidar, and keep the check as a
   foul lines at 45 degrees, the skin arc round the mound, bases, the warning track. The softball
   field the same at softball sizes.
 
+### 4.14 From pictures to the model: the evidence bank and the photo loop (December 2026)
+
+Dates alone do not make a year look right (the owner's review of 1952: four straight stands where
+the photograph shows a horseshoe). The second rule beside "never show a guessed date" is **never
+show a guessed shape**: an outline comes from a registered picture or map of its years, and where
+none has been measured yet the piece says so. The plan, the roles and the acceptance test are in
+`docs/accuracy-plan.md`; the pilot was Grant Field. The loop, per precinct and era:
+
+1. **Collect** into `evidence/<precinct>/` (layout and the catalogue's format in
+   `evidence/README.md`): `chronology.md` (what stood when, with the sources' words),
+   `catalog-*.json` (one file per finder: no two agents write one file), `img/` (only what may be
+   redistributed, at most 2000 px), and the originals in `tools/.evidence-cache/<precinct>/`
+   (gitignored). Georgia State University's aerial survey of 1949 and the Georgia Tech Archives'
+   aerial prints are the richest finds; the yearbooks' rights rules (6.23) apply to every copy.
+2. **Register** maps and vertical photographs with `tools/gen_rectify.py <spec.json>` (the specs
+   are kept in `rectified/specs/`): control points on corners that still stand, a similarity or
+   affine fit, the residuals written beside the PNG. Oblique photographs: a fit file of control
+   points (`px`, `xz`, and what the point is on: the ground, an eave, a ridge), heights filled in
+   from the model by `node tests/photo_match.js heights <fit.json>`, the camera solved by
+   `python3 tools/photofit.py fit <fit.json>` (pinhole, Levenberg-Marquardt from many starts).
+3. **Trace** on the rectified sheet with a metre grid over it; write rings and lines in frame
+   metres (`rectified/*.trace.json`), and the differences from the model per year
+   (`node tools/dump_catalog.mjs gatech --full` for the model's outlines).
+4. **Model**: lost buildings take a traced `ring` in `LOST` (`history.js`; it wins over the USGS
+   map's shape and over the rectangle); shapes the Sanborn tracing took for buildings are struck
+   or re-outlined in `SB_NOT_BUILDINGS` (`catalog.js`); a stadium is dated pieces in
+   `data/stadium.js` (below); streets and paving get first and last years in `STREET_FROM`,
+   `OLD_STREETS`, `STREET_FIX`, `GROUND_FROM` (`history.js`).
+5. **Compare**: `node tests/photo_match.js render <fit.json> model.png` draws the model through
+   the photograph's camera (its own projection matrix: roll and an off-centre principal point
+   included), and `python3 tools/photofit.py compare <fit> <photo> model.png sheet.png` lays
+   photograph, model and blend side by side. Keep the sheet in `fits/`.
+6. **Record** what is still different, in the plan's results and on the cards.
+
+**The stadium's pieces** (`gatech/js/stadium.js`, data in `gatech/js/data/stadium.js`). A stand is
+a stepped profile swept along the line of its front row; the line is points and arcs
+(`{ arc: [cx, cz, r, bearing0, bearing1] }`, bearings clockwise from north), so a straight stand,
+a mitred corner and a horseshoe are one routine. Its fields: `rows`, `tread`, `riser` (and
+`steeper: { from, riser }`), `y0` and `front` (the first row above the field), `walks`
+(cross-aisles), `aisle` and `mark` (the aisles' spacing and a point they are counted from),
+`voms` (vomitories: after which row, how deep, how far apart; wing walls and a lintel are built,
+the mouth is painted), `rim` (a line the back may not pass: rows stop there, so a curve squeezed
+against a street thins), `back` (arcade, wall, steel frame, boards, earth bank), `seat` (aluminium,
+concrete with plank benches, timber bleachers, dark-painted boards), `deck: true` (an upper deck:
+a fascia and a sloping soffit, columns below, only the back to the ground). Other kinds: `box` (a
+press level on a stand, with a floor where it overhangs), `roof` (a cover on posts), `track`
+(an oval of cinders), `strip` (cinders laid on the ground as it lies), `lights` (lattice tower,
+concrete pylon, a rack on a deck), `ramp`, `wall`. Every piece has `y`, `g`, `src` and `how`
+(measured, counted, placed). `GRANT_FIELD.fields` moves the gridiron's paint to where each era's
+photographs show the field. The builder returns outlines for the blueprint and the lamps'
+materials for the night.
+
+**The ground follows the years too**: `Terrain.addFlat` takes a `trim` per side (the cut stops at
+the foot of the first west stand, so Fowler Street stays on the hill); the land-cover map's
+third texture carries a first year in its red channel for parking lots, and now also for stretches
+of street (`STREET_FROM`) and for plazas (`GROUND_FROM`): before that year the shader draws yard.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -2701,6 +2758,35 @@ Rendering and testing
   is gone before the next building's work begins; a schematic West Hemphill house in a real
   building's way is left out.
 
+- **Pictures against the model** (4.14): on a vertical photograph the black strip north of a
+  building is its shadow, not a wing (measure where the sun was: shadows of one length on every
+  building). A photograph registered on ground points puts roofs and stand tops metres off (relief
+  displacement): trace feet, or correct by the height. An oblique's camera fitted to 2-3 m is for
+  comparing and counting, not for measuring. Two readers of one picture: keep both tracings, and
+  go back to the picture where they differ.
+- **A flag in a float**: never read a flag out of an interpolated number with `mod(a, 2.0)`: 2.0
+  arrives as 1.9999 on some chips and the test flips pixel by pixel (the black specks on roofs
+  without a measured colour, found in the 1952 comparison). Round first: `mod(floor(a + 0.5), 2.0)`.
+- **The land-cover map is today's**: streets (their verge), plazas and courts are painted in every
+  year unless a first year is written into the lots' map (`STREET_FROM`, `GROUND_FROM`). Hiding the
+  street's ribbon alone leaves a dirt road.
+  `GROUND_FROM` also holds back today's walks, lamps, benches, parked cars and passers-by in its
+  box (through `nearYear` in `main.js`), and the year is painted a little past a plaza's rim (its
+  soft edge otherwise stays as a faint outline on the grass).
+- **Stands on a slope**: the level cut for a field is one rectangle for all years; a stand set into
+  the hill needs the cut to stop at its foot (`trim`), or the street behind it sinks.
+- **Three.js modules do not load in Node** (`three` comes from the page's import map): check a
+  change to `stadium.js` by rendering (`tests/probe.js`), not by importing it.
+- **`performance.memory` is rounded into buckets** (about 6% apart: 199 MB, then 212 MB), so
+  `perf_phone.js` jumps a whole step for 1 MB more when the page sits at an edge (it does: the
+  edge is near 198 MB). The real figure is the browser's own (CDP `Runtime.getHeapUsage`:
+  `usedSize` + `backingStorageSize`), which `perf_phone.js` now prints first: 196.8 MB before the
+  stadium's pieces, 199.9 MB with all of them built at load, 197.7 MB with them asleep.
+- **A piece of another year must cost nothing at load**: the stadium's dated pieces are made the
+  first time their years are shown (`asleep` in `stadium.js`, woken by `userData.wake` in the
+  landmarks' `update`), and an old field's paint is drawn then and its canvas let go once it is on
+  the graphics card. Do the same for any detailed piece that is not standing today.
+
 ## 11. Open items and changelog
 
 - **Yearbook cut-outs** (6.23.5): measure mid-tone against the page's own paper (beige pages);
@@ -2786,6 +2872,18 @@ Found while writing this guide (not fixed; this guide changes no code):
 - **The Neely reactor photograph** (`Neely_Nuclear_Reactor.jpg`) is dated 1960 in `photos.json`
   (Commons says "1960s"); the reactor went critical in 1963. The yearbook leaves it out; the card's
   own date should become "1960s" or the evidence year.
+
+- **The accuracy plan** (`docs/accuracy-plan.md`, 4.14): Grant Field is the pilot; its results
+  table (section 9) lists what is still missing in 1952 (the curved gables of the North Avenue
+  front's towers, game-day north seats, the yard north of the west stand, a small building by the pool,
+  scoreboard, goalposts) and the pieces that are placed, not measured. Next: register the
+  vertical photograph of 1937-46 (`gta-vac369-04` in the cache) for the eras before 1947; the
+  precincts in the plan's order (the Hill is next: Knowles and Emerson are wrong on the maps of
+  1899, 1911 and 1949: `evidence/grant-field/rectified/differences.md`); streets map by map
+  (`STREET_FROM` has one entry); facade records (Level 1); the evidence-class audit.
+- **`gen_aerial.py` positions**: the county's image server fits the requested box to the image's
+  shape; a test tile came back covering 1,725 m north-south for 1,440 m asked. Check the mosaics
+  before relying on `aerial.json` positions (`evidence/grant-field/rectified/README.md`).
 
 ### 11.2 Changelog
 
@@ -2895,3 +2993,12 @@ Append newest last, one line per change, with the date.
   view, building clicks fly there, quieter card, street names never over buildings, GT off at load).
 - **2026-12-02**: 6.23.9 1978 to today from openly licensed photographs (Commons), every one
   reviewed; handoff E brought up to date.
+- **2026-12-03**: 4.14 the accuracy plan's pilot at Grant Field: the evidence bank
+  (`evidence/grant-field/`), `gen_rectify.py`, `photofit.py`, `tests/photo_match.js`; the stadium as
+  dated pieces from the pictures of each era (`stadium.js`, `data/stadium.js`): the bleachers of
+  1911, the first stand, the horseshoe with its arcade and track, the west stand of 1947, the decks;
+  the gymnasium, pool, armory and Athletic Association Building traced on the 1949 photograph;
+  Fowler Street, Techwood Drive from 1922, plazas from 2003; the blueprint draws what stood as
+  standing, with the stands and the track; black specks on roofs fixed. The North Avenue front
+  of 1925 (stucco wall of eleven gateways between two towers); pieces of other years are built
+  when first shown (the phone's memory as before).

@@ -1,0 +1,93 @@
+{
+ "year": 1899,
+ "source": "Sanborn Fire Insurance Map from Atlanta, Fulton County, Georgia, 1899, sheet 109",
+ "url": "https://www.loc.gov/item/sanborn01378_005/",
+ "rights": "Public domain (Library of Congress, Geography and Map Division, Sanborn Maps Collection: \"in the public domain and free to use and reuse\")",
+ "bounds": [
+  -40,
+  -280,
+  400,
+  170
+ ],
+ "m_per_px": 0.25,
+ "size": [
+  1760,
+  1800
+ ],
+ "method": "tools/gen_sanborn.py's fit, reused (image px at half resolution -> frame): sheet 109: placed roughly by Cherry and Fowler Streets, then fitted by ICP on the 1911 outlines of the same brick buildings (median 0.5 m, 97% of the outline within 3 m). The sheet is NOT to scale north of the buildings (the open ground to Third Street is shortened by about 55 m, guidebook 4.8b): trust it only at the buildings.",
+ "control_points": [
+  {
+   "px": [
+    189.0,
+    1090.0
+   ],
+   "world": [
+    -65.4,
+    -6.0
+   ],
+   "what": "rough placement (then ICP on the 1911 brick outlines)",
+   "residual_m": 3.15,
+   "layer": 0
+  },
+  {
+   "px": [
+    1817.0,
+    1090.0
+   ],
+   "world": [
+    96.2,
+    -6.0
+   ],
+   "what": "rough placement (then ICP on the 1911 brick outlines)",
+   "residual_m": 1.09,
+   "layer": 0
+  },
+  {
+   "px": [
+    189.0,
+    1590.0
+   ],
+   "world": [
+    -65.4,
+    43.6
+   ],
+   "what": "rough placement (then ICP on the 1911 brick outlines)",
+   "residual_m": 3.13,
+   "layer": 0
+  }
+ ],
+ "residual_m": {
+  "median": 3.13,
+  "max": 3.15
+ },
+ "layers": [
+  {
+   "image": "01378_1899-0109_0_0_4100_3950.jpg",
+   "method": "matrix",
+   "source_m_per_px": 0.1015,
+   "covers": 0.158,
+   "matrix": [
+    [
+     0.10156977,
+     -0.00077700316,
+     -86.4637292
+    ],
+    [
+     0.000777495831,
+     0.101505409,
+     -118.386469
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  }
+ ],
+ "notes": "sheet 109: placed roughly by Cherry and Fowler Streets, then fitted by ICP on the 1911 outlines of the same brick buildings (median 0.5 m, 97% of the outline within 3 m). The sheet is NOT to scale north of the buildings (the open ground to Third Street is shortened by about 55 m, guidebook 4.8b): trust it only at the buildings.",
+ "image_urls": [
+  "https://tile.loc.gov/image-services/iiif/service:gmd:gmd392m:g3924m:g3924am:g3924am_g013781899:01378_1899-0109/full/pct:50/0/default.jpg"
+ ],
+ "credit": "Library of Congress, Geography and Map Division, Sanborn Maps Collection"
+}

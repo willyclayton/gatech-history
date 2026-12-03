@@ -19,7 +19,7 @@ const C = {
   bg0: '#0b3560', bg1: '#082a4d', grid: 'rgba(160, 205, 255, 0.07)', grid2: 'rgba(160, 205, 255, 0.14)',
   road: '#2f6296', walk: '#1c4a78', park: 'rgba(120, 200, 170, 0.10)', water: 'rgba(110, 190, 255, 0.28)',
   fill: 'rgba(215, 235, 255, 0.10)', fillCampus: 'rgba(255, 255, 255, 0.20)', line: 'rgba(225, 240, 255, 0.85)', lineCity: 'rgba(190, 220, 255, 0.55)',
-  lost: 'rgba(255, 190, 150, 0.85)', fresh: '#f2d27a', sel: '#ffd76a', text: 'rgba(235, 245, 255, 0.92)', textDim: 'rgba(200, 225, 255, 0.6)',
+  fresh: '#f2d27a', sel: '#ffd76a', text: 'rgba(235, 245, 255, 0.92)', textDim: 'rgba(200, 225, 255, 0.6)',
 };
 
 export class Blueprint {
@@ -66,9 +66,22 @@ export class Blueprint {
       if (walk) y0 = app.nearYear ? app.nearYear(mid[0], mid[1]) : 0;
       else if (rd.c === 'motorway' || rd.c === 'motorway_link') y0 = 1951;
       else if (westCampus(mid[0], mid[1]) && !['primary', 'secondary', 'trunk'].includes(rd.c) && rd.name !== 'Hemphill Avenue Northwest') y0 = 1966;
+      // (a stretch a map proves was not there yet: as in the 3D view)
+      if (!walk && app.streetUntil) y0 = Math.max(y0, app.streetUntil(mid[0], mid[1]));
       const path = new Path2D(); pts.forEach(([x, z], i) => (i ? path.lineTo(x, z) : path.moveTo(x, z)));
-      this.roads.push({ path, w: WIDTH[rd.c], walk, y0, name: NAMED.has(rd.c) ? rd.name : '', pts });
+      this.roads.push({ path, w: WIDTH[rd.c], walk, y0, y1: 99999, name: NAMED.has(rd.c) ? rd.name : '', pts });
     }
+    // the streets of the old maps and photographs, since gone: until the year they went
+    for (const o of app.oldStreets || []) {
+      const path = new Path2D(); o.p.forEach(([x, z], i) => (i ? path.lineTo(x, z) : path.moveTo(x, z)));
+      this.roads.push({ path, w: o.w || 8, walk: false, y0: 0, y1: o.gone || 99999, name: o.name || '', pts: o.p });
+    }
+    // Grant Field's stands and track, era by era (landmarks.js: data/stadium.js)
+    this.stadium = (app.landmarks?.stadiumOutlines || []).map((o) => {
+      const path = new Path2D();
+      for (const ring of [o.ring, o.hole].filter(Boolean)) { ring.forEach(([x, z], i) => (i ? path.lineTo(x, z) : path.moveTo(x, z))); path.closePath(); }
+      return { ...o, path };
+    });
     // parks and water
     this.areas = [];
     for (const a of app.osm.areas) {
@@ -134,10 +147,19 @@ export class Blueprint {
     for (const a of this.areas) { ctx.fillStyle = a.kind === 'water' ? C.water : C.park; ctx.fill(a.path); }
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     for (const rd of this.roads) {
-      if (year < rd.y0) continue;
+      if (year < rd.y0 || year >= rd.y1) continue;
       ctx.strokeStyle = rd.walk ? C.walk : C.road;
       ctx.lineWidth = Math.max(rd.w, (rd.walk ? 0.7 : 1.1) * px);
       ctx.stroke(rd.path);
+    }
+    // Grant Field as it stood: the track, then the stands (an upper deck as an outline over them)
+    for (const pass of ['track', 'stand', 'ramp', 'deck']) for (const o of this.stadium) {
+      if (o.kind !== pass || year < o.from || year >= o.to) continue;
+      ctx.lineWidth = 1.0 * px;
+      if (pass === 'track') { ctx.fillStyle = C.walk; ctx.fill(o.path, 'evenodd'); continue; }
+      if (pass !== 'deck') { ctx.fillStyle = C.fillCampus; ctx.fill(o.path); }
+      ctx.strokeStyle = C.line;
+      ctx.stroke(o.path);
     }
     // the neighbourhood west of Hemphill (schematic) while it stood
     ctx.lineWidth = 0.8 * px;
@@ -153,11 +175,11 @@ export class Blueprint {
       ctx.fillStyle = r.campus ? (this.app.gtOn && !r.sanborn ? 'rgba(217, 189, 92, 0.55)' : C.fillCampus) : C.fill;
       ctx.fill(it.path, 'evenodd');
       const fresh = !r.undated && year - r.built < 1 && year >= r.built;
-      ctx.strokeStyle = r.id === sel ? C.sel : fresh ? C.fresh : r.lost ? C.lost : r.campus ? C.line : C.lineCity;
+      // a building that stood in this year is drawn as standing, whether or not it stands today
+      // (dashes for the ones since demolished read as "not there": the owner, December 2026)
+      ctx.strokeStyle = r.id === sel ? C.sel : fresh ? C.fresh : r.campus ? C.line : C.lineCity;
       ctx.lineWidth = (r.id === sel ? 2.4 : r.campus ? 1.15 : 0.8) * px;
-      if (r.lost) ctx.setLineDash([4 * px, 3 * px]);
       ctx.stroke(it.path);
-      if (r.lost) ctx.setLineDash([]);
     }
     ctx.restore();
     // street names along the larger streets, when close enough to read
@@ -165,7 +187,7 @@ export class Blueprint {
       ctx.font = '500 10.5px ui-monospace, SFMono-Regular, Menlo, monospace'; ctx.fillStyle = C.textDim; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const done = new Set();
       for (const rd of this.roads) {
-        if (!rd.name || year < rd.y0 || done.has(rd.name)) continue;
+        if (!rd.name || year < rd.y0 || year >= rd.y1 || done.has(rd.name)) continue;
         const p = rd.pts; if (p.length < 2) continue;
         const i = Math.floor((p.length - 1) / 2), a = p[i], b = p[i + 1];
         const [ax, ay] = this.toScreen(a[0], a[1]), [bx, by] = this.toScreen(b[0], b[1]);
@@ -194,7 +216,7 @@ export class Blueprint {
       const box = [x - w / 2 - 3, y - 8, x + w / 2 + 3, y + 8];
       if (!free(...box)) continue;
       taken.push(box);
-      ctx.fillStyle = r.lost ? C.lost : r.campus ? C.text : C.textDim;
+      ctx.fillStyle = r.campus ? C.text : C.textDim;
       ctx.fillText(name, x, y);
     }
     this.titleBlock(ctx, W, H, year, live.length);

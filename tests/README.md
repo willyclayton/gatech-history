@@ -23,6 +23,7 @@ writes its screenshots to the current folder, so run them from a scratch folder:
 | `stamp_test.js` | An old copy of the page reloads itself once; a current one does not |
 | `phone_ui.js` | The controls at phone size: every view chip takes a tap (the GT switch turns on), no sideways scroll, screenshots |
 | `buzz_test.js` | Dragging Buzz onto the map: street view, walking, the mini map |
+| `photo_match.js heights\|render\|rings <fit.json> [out]` | The model against a photograph (guidebook 4.14): control-point heights from the model; the scene through a fitted camera at the photograph's size; outlines for an overlay |
 | `perf_gc.js` / `perf_phone.js` | Load time, triangles by mesh, JS heap after GC (desktop / as an iPhone 13) |
 
 `perf_*` need `--js-flags=--expose-gc` (set in the scripts). See

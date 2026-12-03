@@ -1,0 +1,75 @@
+{
+ "out": "tools/.evidence-cache/grant-field/rectified/2000-fulton-ortho",
+ "json_out": "evidence/grant-field/rectified/2000-fulton-ortho.json",
+ "png": "tools/.evidence-cache/grant-field/rectified/2000-fulton-ortho.png (not committed: rights not stated by the county)",
+ "bounds": [
+  -40,
+  -280,
+  400,
+  170
+ ],
+ "m_per_px": 0.25,
+ "year": 2000,
+ "year_how": "the service's name (Pictometry2000_NAIP)",
+ "source": "Fulton County, Georgia: orthophotograph of 2000 (ArcGIS MapServer Imagery/Pictometry2000_NAIP)",
+ "credit": "Fulton County GIS",
+ "url": "https://gismaps.fultoncountyga.gov/arcgispub/rest/services/Imagery/Pictometry2000_NAIP/MapServer/export",
+ "image_urls": [
+  "https://gismaps.fultoncountyga.gov/arcgispub/rest/services/Imagery/Pictometry2000_NAIP/MapServer/export?bbox=-84.39541840788131,33.770916080265565,-84.39023114483084,33.775336189054364&bboxSR=4326&imageSR=4326&size=2400,2045&format=jpg"
+ ],
+ "rights": "Not stated on the service (county imagery, Pictometry/EagleView): kept in the cache only, not redistributed here",
+ "method": "exported by the county's server in lon/lat for the precinct's rectangle (0.2 m per pixel east-west, 0.24 north-south: the server keeps pixels square in degrees and stretches the requested rectangle to the image's shape, so the rectangle is asked with that shape and the extent it reports is used); pixels are then the frame's by construction; no fit",
+ "notes": "The modern control layer. Positional error is the orthophoto's own: tall roofs lean off their footprints, and the photograph can be shifted locally (guidebook 10.2): never judge a footprint by it alone. Residuals are zero by construction and say nothing.",
+ "layers": [
+  {
+   "image": "tools/.evidence-cache/grant-field/fulton/2000.jpg",
+   "method": "affine",
+   "control_points": [
+    {
+     "px": [
+      0,
+      0
+     ],
+     "world": [
+      -60.00697186153341,
+      -299.99999999894504
+     ],
+     "what": "corner of the rectangle the server says it drew (the export's own `extent`, f=json): the frame is linear in lon/lat"
+    },
+    {
+     "px": [
+      2400,
+      0
+     ],
+     "world": [
+      420.00697186234873,
+      -299.99999999894504
+     ],
+     "what": "corner of the rectangle the server says it drew (the export's own `extent`, f=json): the frame is linear in lon/lat"
+    },
+    {
+     "px": [
+      0,
+      2045
+     ],
+     "world": [
+      -60.00697186153341,
+      190.0000000010385
+     ],
+     "what": "corner of the rectangle the server says it drew (the export's own `extent`, f=json): the frame is linear in lon/lat"
+    },
+    {
+     "px": [
+      2400,
+      2045
+     ],
+     "world": [
+      420.00697186234873,
+      190.0000000010385
+     ],
+     "what": "corner of the rectangle the server says it drew (the export's own `extent`, f=json): the frame is linear in lon/lat"
+    }
+   ]
+  }
+ ]
+}

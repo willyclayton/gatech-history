@@ -1,0 +1,341 @@
+{
+ "year": 1911,
+ "source": "1911-sanborn (this folder's .json)",
+ "frame": "x east, z south, metres from Tech Tower",
+ "read": "lettering and outlines read by eye on the rectified sheet; sheet 59 is placed on two crossings of Fowler Street only",
+ "features": [
+  {
+   "what": "\"GRAND STAND\" (frame, yellow): the angled stand on the west side of the athletic field",
+   "kind": "stand",
+   "certainty": "the tool's outline of the yellow fill (sb137 in gatech/data/sanborn.json holds the exact ring, with the open seats and the dressing room)",
+   "ring": [
+    [
+     125,
+     33
+    ],
+    [
+     143,
+     33
+    ],
+    [
+     143,
+     72
+    ],
+    [
+     125,
+     72
+    ]
+   ]
+  },
+  {
+   "what": "\"OPEN SEATS\" south of the grandstand (a U of bleachers)",
+   "kind": "stand",
+   "certainty": "read \u00b11.5 m",
+   "ring": [
+    [
+     127,
+     70
+    ],
+    [
+     140,
+     70
+    ],
+    [
+     140,
+     92
+    ],
+    [
+     127,
+     92
+    ]
+   ]
+  },
+  {
+   "what": "\"DRESSING RM\" (frame, 1 storey) behind them, with a small building north of it",
+   "kind": "building",
+   "certainty": "read \u00b11.5 m",
+   "ring": [
+    [
+     104,
+     70
+    ],
+    [
+     121,
+     70
+    ],
+    [
+     121,
+     92
+    ],
+    [
+     104,
+     92
+    ]
+   ]
+  },
+  {
+   "what": "\"OPEN SEATS\" at the north end of the field",
+   "kind": "stand",
+   "certainty": "read \u00b11 m",
+   "ring": [
+    [
+     184,
+     9
+    ],
+    [
+     219,
+     9
+    ],
+    [
+     219,
+     19
+    ],
+    [
+     184,
+     19
+    ]
+   ]
+  },
+  {
+   "what": "\"PLATFORM 12' HIGH\" west of them",
+   "kind": "wall",
+   "certainty": "read \u00b11.5 m",
+   "ring": [
+    [
+     165,
+     11
+    ],
+    [
+     183,
+     11
+    ],
+    [
+     183,
+     14
+    ],
+    [
+     165,
+     14
+    ]
+   ]
+  },
+  {
+   "what": "\"OPEN SEATS\" on the east side",
+   "kind": "stand",
+   "certainty": "read \u00b11 m",
+   "ring": [
+    [
+     245,
+     41
+    ],
+    [
+     254,
+     41
+    ],
+    [
+     254,
+     82
+    ],
+    [
+     245,
+     82
+    ]
+   ]
+  },
+  {
+   "what": "small frame building on the field",
+   "kind": "building",
+   "certainty": "read \u00b11 m",
+   "ring": [
+    [
+     169,
+     22
+    ],
+    [
+     175,
+     22
+    ],
+    [
+     175,
+     27
+    ],
+    [
+     169,
+     27
+    ]
+   ]
+  },
+  {
+   "what": "\"GEORGIA SCHOOL OF TECHNOLOGY ATHLETIC FIELD. ENCLOSED WITHIN BOARD FENCE 12' HIGH\": the block",
+   "kind": "field",
+   "certainty": "the block's lines on the sheet; the fence's own line is not drawn; no track is drawn",
+   "ring": [
+    [
+     104,
+     29
+    ],
+    [
+     253,
+     29
+    ],
+    [
+     253,
+     145
+    ],
+    [
+     104,
+     145
+    ]
+   ],
+   "note": "the block north of West Kimball Street (z -137 to 12, x 104 to 378) is blank: no building, no lettering but the block number 3"
+  },
+  {
+   "what": "West Kimball Street, west stub (50 ft)",
+   "kind": "street",
+   "certainty": "read \u00b11.5 m",
+   "ring": [
+    [
+     104,
+     12
+    ],
+    [
+     140,
+     12
+    ],
+    [
+     140,
+     28
+    ],
+    [
+     104,
+     28
+    ]
+   ]
+  },
+  {
+   "what": "West Kimball Street east of the field, to Williams Street",
+   "kind": "street",
+   "certainty": "read \u00b11.5 m",
+   "ring": [
+    [
+     253,
+     12
+    ],
+    [
+     378,
+     12
+    ],
+    [
+     378,
+     28
+    ],
+    [
+     253,
+     28
+    ]
+   ]
+  },
+  {
+   "what": "West Third Street (50 ft)",
+   "kind": "street",
+   "certainty": "read \u00b11.5 m",
+   "ring": [
+    [
+     104,
+     -150
+    ],
+    [
+     378,
+     -150
+    ],
+    [
+     378,
+     -137
+    ],
+    [
+     104,
+     -137
+    ]
+   ]
+  },
+  {
+   "what": "Fowler Street: lettered \"NOT OPENED\" north of about z -100",
+   "kind": "street",
+   "certainty": "read off the lettering",
+   "line": [
+    [
+     96,
+     -137
+    ],
+    [
+     96,
+     -100
+    ]
+   ]
+  },
+  {
+   "what": "Knowles Dormitory row (brick): dining hall, kitchen, gymnasium, bath rooms",
+   "kind": "building",
+   "certainty": "read \u00b11.5 m",
+   "ring": [
+    [
+     71,
+     -14
+    ],
+    [
+     85,
+     -14
+    ],
+    [
+     85,
+     62
+    ],
+    [
+     71,
+     62
+    ]
+   ]
+  },
+  {
+   "what": "two frame dormitories north of it (yellow), on the ground of today's Emerson Building",
+   "kind": "building",
+   "certainty": "sb59 and sb67 in gatech/data/sanborn.json",
+   "ring": [
+    [
+     74,
+     -54
+    ],
+    [
+     85,
+     -54
+    ],
+    [
+     85,
+     -41
+    ],
+    [
+     74,
+     -41
+    ]
+   ],
+   "second": [
+    [
+     75,
+     -71
+    ],
+    [
+     91,
+     -71
+    ],
+    [
+     91,
+     -61
+    ],
+    [
+     75,
+     -61
+    ]
+   ]
+  }
+ ]
+}

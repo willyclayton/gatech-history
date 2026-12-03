@@ -1,0 +1,129 @@
+{
+ "out": "evidence/grant-field/rectified/1968-usgs-topo",
+ "bounds": [
+  -40,
+  -280,
+  400,
+  170
+ ],
+ "m_per_px": 0.5,
+ "year": 1968,
+ "year_how": "the edition note: Northwest Atlanta, Ga. (1954, photorevised 1968) (a photorevision adds buildings in purple and does not reliably remove demolished ones)",
+ "source": "U.S. Geological Survey, 1:24,000 topographic map: Northwest Atlanta, Ga. (1954, photorevised 1968)",
+ "credit": "U.S. Geological Survey, Historical Topographic Map Collection",
+ "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/GA/GA_Northwest%20Atlanta_246559_1954_24000_geo.tif",
+ "rights": "Public domain (U.S. Geological Survey)",
+ "method": "tools/gen_topo.py's placement, reused: the GeoTIFF's projection (polyconic, NAD27) through pyproj, then a shift of (+1, +15) m fitted on the outlines of campus buildings sourced as standing (fit 0.00); expressed here as an affine through nine grid points (exact to centimetres over 600 m)",
+ "notes": "Scan about 2.0 m per pixel: resampled at 0.5 m. Residual error of the placement about 3 m (guidebook 4.7.4). In the built-up tint only landmark buildings are drawn. The stadium is drawn as a symbol (an oval and the stands as solid blocks), not surveyed in detail.",
+ "layers": [
+  {
+   "image": "tools/.evidence-cache/grant-field/usgs/1968-usgs-crop.png",
+   "px_offset": [
+    5153,
+    5740
+   ],
+   "method": "affine",
+   "control_points": [
+    {
+     "px": [
+      5173.18,
+      5760.28
+     ],
+     "world": [
+      -99,
+      -325
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-100, -340), then gen_topo.py's shift of (+1, +15) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5173.24,
+      5900.61
+     ],
+     "world": [
+      -99,
+      -40.0
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-100, -55), then gen_topo.py's shift of (+1, +15) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5173.3,
+      6040.94
+     ],
+     "world": [
+      -99,
+      245
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-100, 230), then gen_topo.py's shift of (+1, +15) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5311.11,
+      5760.22
+     ],
+     "world": [
+      181.0,
+      -325
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (180, -340), then gen_topo.py's shift of (+1, +15) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5311.18,
+      5900.55
+     ],
+     "world": [
+      181.0,
+      -40.0
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (180, -55), then gen_topo.py's shift of (+1, +15) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5311.24,
+      6040.89
+     ],
+     "world": [
+      181.0,
+      245
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (180, 230), then gen_topo.py's shift of (+1, +15) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5449.05,
+      5760.16
+     ],
+     "world": [
+      461,
+      -325
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (460, -340), then gen_topo.py's shift of (+1, +15) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5449.11,
+      5900.49
+     ],
+     "world": [
+      461,
+      -40.0
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (460, -55), then gen_topo.py's shift of (+1, +15) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5449.18,
+      6040.82
+     ],
+     "world": [
+      461,
+      245
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (460, 230), then gen_topo.py's shift of (+1, +15) m onto the campus buildings sourced as standing"
+    }
+   ]
+  }
+ ]
+}

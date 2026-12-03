@@ -1,0 +1,129 @@
+{
+ "out": "evidence/grant-field/rectified/1954-usgs-topo",
+ "bounds": [
+  -40,
+  -280,
+  400,
+  170
+ ],
+ "m_per_px": 0.5,
+ "year": 1954,
+ "year_how": "the edition note: Bolton, Ga. (1954)",
+ "source": "U.S. Geological Survey, 1:24,000 topographic map: Bolton, Ga. (1954)",
+ "credit": "U.S. Geological Survey, Historical Topographic Map Collection",
+ "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/GA/GA_Bolton_245093_1954_24000_geo.tif",
+ "rights": "Public domain (U.S. Geological Survey)",
+ "method": "tools/gen_topo.py's placement, reused: the GeoTIFF's projection (polyconic, NAD27) through pyproj, then a shift of (-1, +7) m fitted on the outlines of campus buildings sourced as standing (fit 0.00); expressed here as an affine through nine grid points (exact to centimetres over 600 m)",
+ "notes": "Scan about 2.0 m per pixel: resampled at 0.5 m. Residual error of the placement about 3 m (guidebook 4.7.4). In the built-up tint only landmark buildings are drawn. The stadium is drawn as a symbol (an oval and the stands as solid blocks), not surveyed in detail.",
+ "layers": [
+  {
+   "image": "tools/.evidence-cache/grant-field/usgs/1954-usgs-crop.png",
+   "px_offset": [
+    5142,
+    5799
+   ],
+   "method": "affine",
+   "control_points": [
+    {
+     "px": [
+      5162.1,
+      5819.65
+     ],
+     "world": [
+      -101,
+      -333
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-100, -340), then gen_topo.py's shift of (-1, +7) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5162.16,
+      5959.98
+     ],
+     "world": [
+      -101,
+      -48.0
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-100, -55), then gen_topo.py's shift of (-1, +7) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5162.22,
+      6100.31
+     ],
+     "world": [
+      -101,
+      237
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-100, 230), then gen_topo.py's shift of (-1, +7) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5300.04,
+      5819.59
+     ],
+     "world": [
+      179.0,
+      -333
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (180, -340), then gen_topo.py's shift of (-1, +7) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5300.1,
+      5959.92
+     ],
+     "world": [
+      179.0,
+      -48.0
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (180, -55), then gen_topo.py's shift of (-1, +7) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5300.16,
+      6100.25
+     ],
+     "world": [
+      179.0,
+      237
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (180, 230), then gen_topo.py's shift of (-1, +7) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5437.97,
+      5819.53
+     ],
+     "world": [
+      459,
+      -333
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (460, -340), then gen_topo.py's shift of (-1, +7) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5438.03,
+      5959.86
+     ],
+     "world": [
+      459,
+      -48.0
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (460, -55), then gen_topo.py's shift of (-1, +7) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5438.1,
+      6100.19
+     ],
+     "world": [
+      459,
+      237
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (460, 230), then gen_topo.py's shift of (-1, +7) m onto the campus buildings sourced as standing"
+    }
+   ]
+  }
+ ]
+}

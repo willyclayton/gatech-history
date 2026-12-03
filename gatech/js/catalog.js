@@ -81,6 +81,15 @@ const STOREY = { oldbrick: 4.3, brick: 3.8, buff: 3.8, concrete: 4.0, modern: 4.
 // more: { survey (data/atlsurvey.json: the City of Atlanta's survey of historic buildings,
 // id -> [year, name, address]), aerial (data/aerial.json: the first of Fulton County's aerial
 // photographs, 2000-2022, that shows each building) }
+// Shapes on the Sanborn sheets that the tracing took for buildings and the sheet's own lettering
+// says are not (null: not drawn here), or that are only partly a building (a new outline).
+// The athletic field on the sheet of 1911: "Open Seats" and the "Grand Stand" are drawn as stands
+// by stadium.js; of sb137 only the dressing rooms were a building.
+const SB_NOT_BUILDINGS = {
+  sb136: null, sb141: null,
+  sb137: { ring: [[106.5, 70.5], [110.5, 70.5], [110.5, 72], [119, 72], [119, 92], [111, 92], [111, 80.5], [106.5, 80.5]] },
+};
+
 export function buildCatalog(osm, terrain, topo = null, more = {}) {
   const S = osm.scale;
   const survey = more.survey || {};
@@ -293,7 +302,14 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     let ring;
     const M = L.map && mapLost.find((m) => m.kind === L.map);
     const F = !M && L.fp && out.find((r) => r.id === L.fp);
-    if (F) {
+    if (L.ring) {
+      // an outline traced from a photograph or a map of its years (the note says which); the
+      // USGS maps' shape of the same building is not drawn a second time
+      ring = L.ring.map(([x, z]) => [x, z]);
+      if (ringArea(ring) < 0) ring.reverse();
+      L.at = centroid(ring);
+      if (M) usedMap.add(M.id);
+    } else if (F) {
       ring = F.polys[0][0].map(([x, z]) => [x, z]);
       L.at = centroid(ring);
     } else if (M) {
@@ -312,7 +328,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     const lv = L.lv ?? Math.max(1, Math.round((L.h || 8) / storey));
     out.push({
       id: 'lost-' + L.id, name: L.nm, fullName: L.nm, num: '', campus: true, built: L.y, gone: L.g, goneText: L.gt || '', approx: false, yt: L.yt || '', polys: [[ring]], minH: 0,
-      h: L.h ?? lv * storey + 1.2, levels: lv, storey, look, roof: M && M.ring.length > 4 ? 'flat' : L.roof || 'flat', note: L.note + (M ? ' (Its outline is from the USGS topographic maps.)' : ''), arch: '', from: 'lost', lost: true,
+      h: L.h ?? lv * storey + 1.2, levels: lv, storey, look, roof: M && !L.ring && M.ring.length > 4 ? 'flat' : L.roof || 'flat', note: L.note + (M && !L.ring ? ' (Its outline is from the USGS topographic maps.)' : ''), arch: '', from: 'lost', lost: true,
       cx: L.at[0], cz: L.at[1], area: Math.abs(ringArea(ring)), base: 0, spire: !!L.spire, reactor: !!L.reactor, dome: !!L.dome,
     });
   }
@@ -376,7 +392,10 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   // they stood (a later map that draws them, or the 1954 USGS map's tint over their blocks)
   {
     const MAT = { frame: 'frame', brick: 'brick', fireproof: 'fireproof (concrete or steel)', stone: 'stone' };
-    for (const L of SB.lost || []) {
+    for (const L0 of SB.lost || []) {
+      // shapes the sheet letters as something other than a building, or as part of one
+      if (SB_NOT_BUILDINGS[L0.id] === null) continue;
+      const L = SB_NOT_BUILDINGS[L0.id] ? { ...L0, ...SB_NOT_BUILDINGS[L0.id] } : L0;
       const ring = L.ring.map(([x, z]) => [x, z]);
       if (ringArea(ring) < 0) ring.reverse();      // wound as OpenStreetMap's outlines (the eaves go outward)
       const [cx, cz] = centroid(ring);

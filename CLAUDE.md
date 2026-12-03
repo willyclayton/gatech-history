@@ -16,6 +16,9 @@ material goes in as new subsections, never renumbering.
   preservation plans, the Fact Books, OSM tags, Wikipedia, the city survey) or is evidence that it
   stood by then (a map, a photograph, lidar), and the card says which. Same for demolitions:
   shown through the last evidence it stood, and the card says the end is not recorded.
+- **Never show a guessed shape.** An outline, a stand, a street comes from a registered picture or
+  map of its years (`evidence/<precinct>/`, guidebook 4.14); a piece placed from a text alone says
+  so (`how: 'placed'`), and what no source shows is not drawn. The plan: `docs/accuracy-plan.md`.
 - **Run `python3 tools/stamp.py gatech` before every commit** that touches gatech code, styles
   or data (content-hashed URLs and the page's version check; phones keep old files otherwise).
 - **Privacy**: never put the user's name or email in requests; tools use the generic
@@ -37,11 +40,16 @@ material goes in as new subsections, never renumbering.
   raw downloads cache in `tools/.<name>-cache/` (gitignored). Dumps for tools:
   `node tools/dump_catalog.mjs gatech --full > /tmp/cat.json` (the raw catalogue, without the
   data the tool itself makes).
+- Pictures to model (guidebook 4.14): `tools/gen_rectify.py` (maps and vertical photographs into
+  the frame), `tools/photofit.py` and `tests/photo_match.js` (an oblique's camera, the model
+  rendered through it, the comparison sheet). Grant Field's stands are dated pieces in
+  `gatech/js/data/stadium.js`; streets and paving get years in `history.js` (`STREET_FROM`...).
 - The Yearbook (year bar's book button): `tools/gen_yearbook.py`, runbook and rights in guidebook
   6.23; bad cut-outs go in `tools/data/yearbook_reject.txt`; coverage in `tools/data/yearbook_report.md`.
 - Tests are headless Playwright scripts in `tests/` (see `tests/README.md`); run them from a
   scratch folder. Before a commit run at least `tour_test.js main tour`, `phone_ui.js`, and for
-  anything heavy `perf_phone.js` (phone JS heap budget: about 199 MB). WebGL screenshots are
+  anything heavy `perf_phone.js` (phone JS heap: about 198 MB on its exact line; the rounded
+  line reads 199 or 212 MB, guidebook 10.2). WebGL screenshots are
   slow: give them 150 s.
 - Phones: every control must stay tappable at 390 px; panels become compact sheets
   (`@media (max-width: 760px)`); never cover the year bar or the toolbar.

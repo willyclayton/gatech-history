@@ -139,6 +139,22 @@ E. **The Yearbook** (guidebook 6.23, the rebuild in 6.23.7-6.23.9, the working f
 9. Smaller: the stadium's upper-deck corners end square; the Clark Howell rows by Gresham Street;
    weathering by age only (a `cleaned` year could reset it).
 
+F. **The accuracy plan** (3 December 2026; `docs/accuracy-plan.md`, guidebook 4.14). The owner
+   compared 1952 with a photograph and found the stadium wrong ("I can't turn this in"). The
+   answer is a method, piloted on Grant Field: collect every picture into `evidence/<precinct>/`,
+   register it to the frame, trace it, model from the trace, and render the model through the
+   photograph's own camera to compare. Done for Grant Field: the stadium of every era from its
+   pictures, four neighbours, three street rules, the blueprint. The sheet to show the owner:
+   `evidence/grant-field/fits/bp1952-p6-aerial.sheet.jpg`. What is left there is in the plan's
+   section 9; the order of the other precincts in section 5 (the Hill next); streets, open ground
+   (Peters Park), facades and the audit of "random buildings" in sections 6-8. The agents' reports
+   that nobody has acted on yet: `evidence/grant-field/rectified/differences.md`,
+   `observations-repo.md` (four caption or rights corrections for the yearbook pictures, among
+   them the Rose Bowl Field drawing shown on Grant Field's card and the 1974 Blue Print's
+   copyright notice), `observations-archives.md`.
+   Also open: `tests/streets_test.js` fails on the phone layout ("few names in 2026": one name
+   shown, two wanted); it failed the same way before this work (checked on the commit before it).
+
 ## How to pick up
 
 Read `CLAUDE.md`, then the guidebook's checklist (10.1) and pitfalls (10.2). Run

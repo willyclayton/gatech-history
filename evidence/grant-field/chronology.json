@@ -1,0 +1,1630 @@
+[
+ {
+  "feature": "1. The ground before the stadium (to 1913)",
+  "from": 1887,
+  "to": null,
+  "what": "The campus land comes from Richard Peters and his Peters Park company",
+  "facts": {
+   "original_campus_acres": 9
+  },
+  "sources": [
+   {
+    "source": "Georgia Tech 2023 Campus Historic Preservation Plan Update (with the 1978 NRHP nomination as an appendix)",
+    "url": "https://facilities.gatech.edu/sites/default/files/2024-07/2023%20GT%20Campus%20Historic%20Preservation%20Update_Final%20Report%20with%20Appendices.pdf",
+    "quote": "the state also purchased five acres of land on the northern periphery of the Atlanta city limits at a cost of $10,000 from the Peters Park Development Company in 1887 ... Richard Peters, later donated an additional four-acre tract from his unrealized Peters Park subdivision property"
+   }
+  ],
+  "confidence": "medium"
+ },
+ {
+  "feature": "1. The ground before the stadium (to 1913)",
+  "from": 1903,
+  "to": 1905,
+  "what": "The ground called \"The Flats\" is first used for football; sources give 1903 and 1905",
+  "facts": {
+   "name": "The Flats"
+  },
+  "sources": [
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "It is built on an area of land referred to as “The Flats”."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "The site of the Flats was first used in 1903 for Football."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "The first game was played on the site in 1905"
+   },
+   {
+    "source": "Wikipedia, \"Bobby Dodd Stadium\" (wikitext fetched 2 Dec 2026)",
+    "url": "https://en.wikipedia.org/wiki/Bobby_Dodd_Stadium",
+    "quote": "Football has been played at the current site since 1905."
+   }
+  ],
+  "confidence": "medium"
+ },
+ {
+  "feature": "1. The ground before the stadium (to 1913)",
+  "from": 1905,
+  "to": 1905,
+  "what": "The site is levelled with convict-lease labour under Heisman; a fence and bleachers are reported ready in January 1905; students built wooden bleachers",
+  "facts": {
+   "labour": "convict-lease",
+   "bleachers": "wooden, built by students (no size given)",
+   "fence": "reported in a newspaper headline, January 1905 (article not read)"
+  },
+  "sources": [
+   {
+    "source": "Georgia Tech 2023 Campus Historic Preservation Plan Update (with the 1978 NRHP nomination as an appendix)",
+    "url": "https://facilities.gatech.edu/sites/default/files/2024-07/2023%20GT%20Campus%20Historic%20Preservation%20Update_Final%20Report%20with%20Appendices.pdf",
+    "quote": "During Heisman’s time at the Institute, development began on Grant Field with the use of convict-lease labor to level the site and the first football game was played on the grounds in the fall of 1905."
+   },
+   {
+    "source": "Georgia Tech 2023 Campus Historic Preservation Plan Update (with the 1978 NRHP nomination as an appendix)",
+    "url": "https://facilities.gatech.edu/sites/default/files/2024-07/2023%20GT%20Campus%20Historic%20Preservation%20Update_Final%20Report%20with%20Appendices.pdf",
+    "quote": "Figure 12 - Convict-lease prisoners grading Grant Field, 1905. Georgia Tech Photograph Collection"
+   },
+   {
+    "source": "G. Wayne Clough, remarks at the stadium groundbreaking, 23 Nov 2001 (SMARTech)",
+    "url": "https://repository.gatech.edu/server/api/core/bitstreams/4cdbce0f-349e-46b9-88d0-f90630237a30/content",
+    "quote": "The land was graded and the field created using convict labor from the local jail, and the students built wooden bleachers for the spectators."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "“Tech Working on Ball Park: Fence and Bleachers are Now Ready for the Season.” The Atlanta Constitution, January 26 1905, p. 7. [title in the report's bibliography; the article itself was not read]"
+   }
+  ],
+  "confidence": "medium"
+ },
+ {
+  "feature": "1. The ground before the stadium (to 1913)",
+  "from": 1906,
+  "to": 1906,
+  "what": "The Legislature buys the southern two-thirds of the field: Fowler Street to Techwood Drive, Kimball Street to North Avenue",
+  "facts": {
+   "bounds": "west Fowler Street, east Techwood Drive, north Kimball Street (later closed), south North Avenue",
+   "cost_usd": 16000
+  },
+  "sources": [
+   {
+    "source": "Georgia Tech Alumnus, Nov./Dec. 1964, \"Profiles of the Past\" p. 24",
+    "url": "https://repository.gatech.edu/handle/1853/51109",
+    "quote": "In August 1906, the Legislature appropriated $17,500 to enlarge the campus. The southern two-thirds of what is now Grant Field (from Fowler to Techwood and from Kimball Street [now closed] to North Avenue) was purchased with $16,000 of this money."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "in1906 the state legislature appropriated $16,000 to expand the campus and include Grant Field and in 1912 another $3,000 was used to expand even further to the north."
+   }
+  ],
+  "confidence": "medium"
+ },
+ {
+  "feature": "1. The ground before the stadium (to 1913)",
+  "from": 1908,
+  "to": 1908,
+  "what": "A campus map of 1908 names the field",
+  "facts": {},
+  "sources": [
+   {
+    "source": "Georgia Tech 2023 Campus Historic Preservation Plan Update (with the 1978 NRHP nomination as an appendix)",
+    "url": "https://facilities.gatech.edu/sites/default/files/2024-07/2023%20GT%20Campus%20Historic%20Preservation%20Update_Final%20Report%20with%20Appendices.pdf",
+    "quote": "Grant Field is associated with the earliest history of the campus. The 1908 campus map identifies Grant Field. [inventory entry 355, 'Grant Field, Pre-1908'; the name Grant was only given in 1913, so the map must show it as the athletic field]"
+   }
+  ],
+  "confidence": "low"
+ },
+ {
+  "feature": "1. The ground before the stadium (to 1913)",
+  "from": 1913,
+  "to": 1921,
+  "what": "The northern third (about four acres) is added on 29 January 1913; the county grades both fields, work finished 1921; blasting about 1913",
+  "facts": {
+   "added_acres": 4,
+   "position": "north of and adjoining the athletic field"
+  },
+  "sources": [
+   {
+    "source": "Georgia Tech Alumnus, Nov./Dec. 1964, p. 24",
+    "url": "https://repository.gatech.edu/handle/1853/51109",
+    "quote": "On January 29, 1913, the rest of the Grant Field area (about four acres of land north of and adjoining the athletic field) was added. The county commissioners of Fulton County agreed to grade both fields. The work completed in 1921 represents an outlay of approximately $30,000 had it been let to a private contractor."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "Figure 7 Blasting the area to clear more area for the field circa 1913. GT Archives."
+   }
+  ],
+  "confidence": "medium"
+ },
+ {
+  "feature": "1. The ground before the stadium (to 1913)",
+  "from": 1913,
+  "to": 1929,
+  "what": "Football and baseball share the field",
+  "facts": {
+   "baseball": "1914-1929 (Wikipedia infobox)"
+  },
+  "sources": [
+   {
+    "source": "Georgia Tech Alumnus, Nov./Dec. 1964, p. 24",
+    "url": "https://repository.gatech.edu/handle/1853/51109",
+    "quote": "This dual athletic field (football and baseball) was unequaled in the South at the time."
+   },
+   {
+    "source": "Wikipedia, \"Bobby Dodd Stadium\" (wikitext fetched 2 Dec 2026)",
+    "url": "https://en.wikipedia.org/wiki/Bobby_Dodd_Stadium",
+    "quote": "'''College baseball''': Georgia Tech Yellow Jackets (NCAA) (1914–1929)"
+   }
+  ],
+  "confidence": "medium"
+ },
+ {
+  "feature": "2. The first west stand (1913-1915) and its additions",
+  "from": 1913,
+  "to": 1913,
+  "what": "John W. Grant gives $15,000 for the first permanent stands (announced 1 April 1913); the field is named Hugh Inman Grant Field; first game 27 September 1913",
+  "facts": {
+   "gift_usd": 15000,
+   "material": "reinforced concrete",
+   "first_game": "1913-09-27"
+  },
+  "sources": [
+   {
+    "source": "Georgia Tech Alumnus, Nov./Dec. 1964, p. 24",
+    "url": "https://repository.gatech.edu/handle/1853/51109",
+    "quote": "In April, 1913, Mr. John W. Grant of Atlanta gave $15,000 for building the first permanent stands, and the Board of Trustees in appreciation of the gift named the athletic field the Hugh Inman Grant Field in memory of Mr. Grant's deceased son."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "On April 1,1913 the gift was announced of $15,000 by John W. Grant to build the West Stands."
+   },
+   {
+    "source": "Wikipedia, \"Bobby Dodd Stadium\" (wikitext fetched 2 Dec 2026)",
+    "url": "https://en.wikipedia.org/wiki/Bobby_Dodd_Stadium",
+    "quote": "groundbreaking = April 1913 | opened = September 27, 1913 ... In 1913, permanent grandstands were built for the first time, mostly by Tech students."
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "2. The first west stand (1913-1915) and its additions",
+  "from": 1914,
+  "to": 1915,
+  "what": "Half of the concrete west stand is ready for the 1914 season; the rest is finished in 1915 with a further $20,000; dedicated 18 November 1916",
+  "facts": {
+   "built_in": "two sections (1913/14 and 1915)",
+   "seats": "5,640 at the 1916 dedication; 5,460 painted seat numbers survive",
+   "rows": "22 to 24 (18 remain)",
+   "tread_in": 30,
+   "riser_in": 14,
+   "aisles": "7-inch half steps; three aisles led to brick-faced stairs down to the field",
+   "first_row_above_field_in": "44-48",
+   "end_walls": "triple-wythe red brick, north and south",
+   "front_wall": "low red brick guard wall",
+   "south_end": "two arched openings (a door with transom and sidelights, and a window), painted white",
+   "joints": "two construction joints at about one third of the length",
+   "set": "formed into the side of the natural hill east of the old campus",
+   "still_there": "75-80% survives under the 1947 stand"
+  },
+  "sources": [
+   {
+    "source": "Georgia Tech Alumnus, Nov./Dec. 1964, p. 24",
+    "url": "https://repository.gatech.edu/handle/1853/51109",
+    "quote": "Half of the concrete west stands was completed for the 1914 season. In 1915 through the further liberality of Mr. Grant and the Board of Trustees the concrete west stands were completed at an additional cost of $20,000."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "John W. Grant donated another $20,000 to finish the West Stands in 1915 and on November 18, 1916 the field was dedicated before the football game with 5,640 spectator seats."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "The West Stands were constructed with poured in place reinforced concrete stepped rows that are approximately 30” deep and 14” high. Eighteen horizontal rows remain and from historic images and the demolition drawings for later projects, there were twenty-two to twenty-four rows of bleachers."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "Three of the aisles led to stairs onto the field that were also faced in red brick masonry. Visible today are white numbers that were painted on each row to designate 5,460 seat locations."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "The original West Stands were finished on the north and south sides with triple wythe red brick masonry walls. There was also a low red brick masonry wall that served as the guardrail for the first row of spectators. ... The lowest floor level of the stands was approximately 44”-48” above the field level."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "They were formed into the side of the natural hill to the east of the historic core of campus."
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "2. The first west stand (1913-1915) and its additions",
+  "from": 1915,
+  "to": 1947,
+  "what": "A timber cover with the press box over the top of the west stand, and a one-storey brick building at the top; removed for the 1947 stand",
+  "facts": {
+   "cover": "twenty-one bays, heavy timber, nearly flat single-slope roof, over the top quarter to third of the seating",
+   "building": "single-storey brick masonry and cast stone at the top of the stands, brick west front with two main openings; a smaller concrete building beside it",
+   "under_south_end": "habitable space",
+   "date_added": "not given"
+  },
+  "sources": [
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "The structure included habitable space under the southern end, a single-story brick masonry and cast stone building at the top of the stands and a heavy timber cover over the top third of the seating area."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "A twenty-one-bay heavy timber cover was added to the top quarter of the stands for the press box that covered approximately one third to one quarter of the top of the stands. The structure had a nearly flat single slope roof and a brick masonry western façade with two primary openings decorated with bands of masonry. There was a smaller concrete or concrete brick building that flanked the central building. The higher structure and heavy timber canopy no longer exists and were likely demolished to make way for the new western stands."
+   }
+  ],
+  "confidence": "medium"
+ },
+ {
+  "feature": "2. The first west stand (1913-1915) and its additions",
+  "from": 1913,
+  "to": 1925,
+  "what": "Wooden stands: at the foot of the west stand, and a wooden east stand from 1913-14",
+  "facts": {
+   "east": "entirely of wood, built at a similar time to the west stand (the report's diagram labels it 1913-1914)",
+   "west_foot": "additional wooden stands at the foot of the concrete"
+  },
+  "sources": [
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "Historic images indicate additional wooden stands were constructed at the foot of the concrete structure to add seating to the Western Stands. Eastern Stands constructed entirely of wood were built at a similar time and are present in the historic photos."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "[Developmental History diagram, p. 11: a west block labelled '1913' and an east block labelled '1913-1914' either side of 'Hugh Inman Grant Field']"
+   }
+  ],
+  "confidence": "medium"
+ },
+ {
+  "feature": "2. The first west stand (1913-1915) and its additions",
+  "from": 1919,
+  "to": 1919,
+  "what": "\"25,000 seats by 1919\" rests on one secondary source",
+  "facts": {},
+  "sources": [
+   {
+    "source": "Wikipedia, \"Bobby Dodd Stadium\" (wikitext fetched 2 Dec 2026)",
+    "url": "https://en.wikipedia.org/wiki/Bobby_Dodd_Stadium",
+    "quote": "From 1913 to 1919, the stadium grew from a capacity of 7,000 to one of 25,000. [cited to Fuzzy Woodruff, A History of Southern Football, vol. 2, p. 80]"
+   },
+   {
+    "source": "The Technique, 30 March 1923",
+    "url": "https://repository.gatech.edu/handle/1853/76461",
+    "quote": "paraded in front of the concrete stands before the congressman and a large number of spectators [the west stand is the only concrete stand in 1923]"
+   }
+  ],
+  "confidence": "low"
+ },
+ {
+  "feature": "3. The east stand (1924) and its arcade",
+  "from": 1924,
+  "to": 1924,
+  "what": "Plans adopted in May 1924 for a concrete stand of 11,000 seats with an indoor 120-yard track and locker rooms beneath; Robert and Company; standing by December 1924",
+  "facts": {
+   "designer": "Robert and Company (L. W. \"Chip\" Robert and partners; plans a gift)",
+   "builder_first_unit": "Griffin-Hodges Construction Co.",
+   "planned_seats": 11000,
+   "seats_1950": 9684,
+   "structure": "poured-in-place concrete frame",
+   "under": "enclosed 120-yard straightaway track, two rooms with lockers and showers, later the band room and training quarters",
+   "arcade": "arched arcade along the outside (on Techwood Drive)"
+  },
+  "sources": [
+   {
+    "source": "The Technique, 23 May 1924, \"New Concrete Stands For Grant Field\"",
+    "url": "https://repository.gatech.edu/handle/1853/76499",
+    "quote": "The plans as adopted by the Board, call for the erection of concrete stands similar to those already on the field and with a capacity of eleven thousand. An added feature will be the erection of an enclosed 120-yard straight-away to be used for winter track practice. ... Besides the track, two large rooms with lockers and showers are to be built under the new concrete stands."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "Robert and Company designed and constructed concrete stadium seating for the eastern side of the field in 1924. The design included the arched arcade that followed the curve of the track and enclosed the field on the southern perimeter of the field on North Avenue. The design of the original East Stands was a poured-in-place concrete frame similar to the stands that were later constructed on the west side."
+   },
+   {
+    "source": "The Technique, 19 Dec. 1924, \"Largest Stadium in South\"",
+    "url": "https://repository.gatech.edu/handle/1853/76218",
+    "quote": "improvements have been sanctioned by the board for the betterment of Grant Field. These include the completion of the dressing rooms under the east stands, the building of boxes at the bases of the"
+   },
+   {
+    "source": "The Technique, 18 Sept. 1925",
+    "url": "https://repository.gatech.edu/handle/1853/71926",
+    "quote": "The plans for the first unit came as a gift from the following men of Robert and Co., architects and engineers: Messrs., \"Chip\" Robert, Ga. Tech; Jessie M. Shelton, Ga. Tech; McQueen Auld, Ga. Tech; Cherry Emerson, Ga. Tech, and R. Kennon Perry, Auburn. The first unit was erected by the Griffin-Hodges Construction Co., and the second unit by A. K. Adams Co."
+   },
+   {
+    "source": "Georgia Tech Alumnus, March 1965, p. 22",
+    "url": "https://repository.gatech.edu/handle/1853/51111",
+    "quote": "Along with the East Stands completed the year before [1924] and the West Stands finished in two sections in 1913 and 1915"
+   },
+   {
+    "source": "Georgia Tech Alumnus, Sept./Oct. 1950",
+    "url": "https://repository.gatech.edu/handle/1853/51075",
+    "quote": "Grant Field's current seating capacity of 39,441 seats is made up of 13,051 in the West Stands, 10,898 in the South, 9,684 in the East and 5,080 temporary pews at the North end."
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "3. The east stand (1924) and its arcade",
+  "from": 1926,
+  "to": 1926,
+  "what": "Techwood Drive runs along the east side; Brown and Harris dormitories face the stand across it",
+  "facts": {},
+  "sources": [
+   {
+    "source": "The Technique, 17 Sept. 1926",
+    "url": "https://repository.gatech.edu/handle/1853/25234",
+    "quote": "Techwood Drive immediately in rear of the recently constructed Julius Brown dormitory and is directly across the street from the east side of the Grant Field Stadium."
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "3. The east stand (1924) and its arcade",
+  "from": 1940,
+  "to": 1945,
+  "what": "New seats in the east and south stands (1940); band room and training quarters under the east stand; 1,000 or more steel lockers and showers under it from December 1945",
+  "facts": {},
+  "sources": [
+   {
+    "source": "Georgia Tech Alumnus, Nov./Dec. 1940",
+    "url": "https://repository.gatech.edu/handle/1853/51052",
+    "quote": "new seats have been installed in the east and south stands to replace the old seats, which have been there since the erection of the stadium in 1921. ... plans have been made to renovate the bandroom and training quarters under the east stand of the stadium."
+   },
+   {
+    "source": "Georgia Tech Alumnus, Nov./Dec. 1945, p. 31",
+    "url": "https://repository.gatech.edu/handle/1853/50934",
+    "quote": "plans for remodeling and enlarging the locker facilities and showers, under the East Stands, have also been announced; the latter work is scheduled to begin on December first and will consist of the installation of a thousand or more steel lockers"
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "3. The east stand (1924) and its arcade",
+  "from": 1986,
+  "to": 1986,
+  "what": "Aluminium bleachers on the east stand",
+  "facts": {},
+  "sources": [
+   {
+    "source": "The Technique, 25 July 1986",
+    "url": "https://repository.gatech.edu/handle/1853/80472",
+    "quote": "The east stands of Grant Field will have aluminum bleachers when the 1986 football season begins on September 13."
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "3. The east stand (1924) and its arcade",
+  "from": 2001,
+  "to": 2003,
+  "what": "The concrete lower east stand is removed and rebuilt under the 1962 deck",
+  "facts": {},
+  "sources": [
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "From 2001 to 2003 the lower portion of the Easter[n] Stands and all of the Northern Stands were reconstructed."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "The original Lower East Stands were removed underneath the original Upper East Stands."
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "4. The south stand: the horseshoe curve and the North Avenue entrance (1925-1985)",
+  "from": 1925,
+  "to": 1925,
+  "what": "Old wooden stands are cleared (by March 1925) and a concrete unit is built to connect the stands; the horseshoe is complete for the 1925 season",
+  "facts": {
+   "shape": "a semi-circular (rounded) stand joining the east and west sides, closed toward North Avenue, open to the north",
+   "builder": "A. K. Adams Co. (second unit)",
+   "new_units_seats": 20000,
+   "capacity_1925": 26183,
+   "seats_1950": 10898,
+   "seats_1985": 12000,
+   "cost_east_and_south_usd": 300000,
+   "under": "offices for the coaches, dressing rooms, showers, equipment rooms, indoor track; a band room",
+   "press_box_1925": "seats 60"
+  },
+  "sources": [
+   {
+    "source": "The Technique, 13 March 1925, \"Old Stands Cleared Away to Make Room For New Structure\"",
+    "url": "https://repository.gatech.edu/handle/1853/76224",
+    "quote": "Immediately after the letting of the contract for the erection of a concrete unit to connect the stands on Grant Field, the work of demolishing the old wooden stands began. The old timber structure has been cleared away and the foundations for the new stands are being sunk. In order to avoid interference with athletic practices on Grant Field, a fence has been constructed on the outer edge of the track."
+   },
+   {
+    "source": "The Technique, 18 Sept. 1925, \"Two New Sections of Stand Complete for Coming Season: Seating Capacity Over 26,000\"",
+    "url": "https://repository.gatech.edu/handle/1853/71926",
+    "quote": "Since this date one year ago two units of the proposed concrete stands have been erected. ... The new units have a seating capacity of 20,000. These combined with the old concrete stands give the stadium a capacity of 26,183."
+   },
+   {
+    "source": "The Technique, 18 Sept. 1925",
+    "url": "https://repository.gatech.edu/handle/1853/71926",
+    "quote": "Offices for the coaches, dressing rooms, shower baths, equipment rooms and an indoor track will be included under the stands. A very up-to-date press box with a seating capacity of 60 is also included in the development. This is now under construction and will be completed in time for the opening game."
+   },
+   {
+    "source": "Georgia Tech Alumnus, March 1965, p. 22",
+    "url": "https://repository.gatech.edu/handle/1853/51111",
+    "quote": "Also in 1925, the first section of the concrete South Stands of Grant Field was completed. ... The East-South Stand complex marked a new era in Tech athletics. It was built at a cost of $300,000"
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "the Southern Stands that formed a semi-circular connection between the East and West Lower Stands"
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "By the end of the 1920s the stadium had the horseshoe configuration that lasted until the southern stands were demolished in 1985."
+   },
+   {
+    "source": "Wikipedia, \"Bobby Dodd Stadium\" (wikitext fetched 2 Dec 2026)",
+    "url": "https://en.wikipedia.org/wiki/Bobby_Dodd_Stadium",
+    "quote": "By 1925, the east and south stands were completed, making the stadium a 30,000-seat horseshoe with an open north end."
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "4. The south stand: the horseshoe curve and the North Avenue entrance (1925-1985)",
+  "from": 1925,
+  "to": 1985,
+  "what": "The main entrance on North Avenue, with towers; the alumni office in the east tower (1931)",
+  "facts": {
+   "entrance": "gates on North Avenue under towers",
+   "east_tower": "National Alumni Office in 1931",
+   "drawing": "the 1925 \"Preliminary sketch of the Grant Field Stadium\" shows the arcade of arches right round the curve and an entrance pavilion at the closed end"
+  },
+  "sources": [
+   {
+    "source": "The Technique, 25 Sept. 1925 (picture caption)",
+    "url": "https://repository.gatech.edu/handle/1853/72127",
+    "quote": "Main Entrance to the New Stadium"
+   },
+   {
+    "source": "Georgia Tech Alumnus, June 1931",
+    "url": "https://repository.gatech.edu/handle/1853/51042",
+    "quote": "the National Alumni Office is still located in the east tower of Grant Field on North Avenue. The gates below are always open during business hours"
+   },
+   {
+    "source": "Georgia Tech Alumnus, Sept./Oct. 1942 (cover caption)",
+    "url": "https://repository.gatech.edu/handle/1853/51061",
+    "quote": "North Avenue Entrance to Grant Field Stadium."
+   },
+   {
+    "source": "Georgia Tech Alumnus, April 1925 (Vol. 3 No. 8), p. 189 (read from the page image: the scan has no text layer)",
+    "url": "https://repository.gatech.edu/handle/1853/50987",
+    "quote": "Completed Stands Ready By September 1st [heading over a drawing lettered] PRELIMINARY SKETCH OF THE GRANT FIELD STADIUM"
+   }
+  ],
+  "confidence": "medium"
+ },
+ {
+  "feature": "4. The south stand: the horseshoe curve and the North Avenue entrance (1925-1985)",
+  "from": 1925,
+  "to": 1947,
+  "what": "The corner between the west and south stands stays wooden; a concrete link is planned with the 1947 west stand",
+  "facts": {
+   "sw_corner": "wooden stands joined the west and south stands in 1944",
+   "plan": "replace by concrete \"to make the stadium a continuous horseshoe\"",
+   "done": "not confirmed in a text; the 1952 aerial (Blue Print 1952 p. 6) shows seating continuous from the west stand round to the east stand"
+  },
+  "sources": [
+   {
+    "source": "The Technique, 11 Nov. 1944",
+    "url": "https://repository.gatech.edu/handle/1853/26049",
+    "quote": "Also included in this $250,000 project is the replacement of the wooden stands joining the west and south stands by concrete structure to make the stadium a continuous horseshoe."
+   },
+   {
+    "source": "Georgia Tech Alumnus, Jan./Feb. 1945, p. 56",
+    "url": "https://repository.gatech.edu/handle/1853/51073",
+    "quote": "Also included in this $250,000 project is the replacement of the wooden stands joining the west and south stands by a concrete structure to make the stadium a continuous horseshoe."
+   }
+  ],
+  "confidence": "medium"
+ },
+ {
+  "feature": "4. The south stand: the horseshoe curve and the North Avenue entrance (1925-1985)",
+  "from": 1985,
+  "to": 1986,
+  "what": "The south stand is demolished after the Georgia game of 30 November 1985 (set for 10 December; under way by mid-January 1986)",
+  "facts": {
+   "seats": 12000,
+   "last_game": "1985-11-30"
+  },
+  "sources": [
+   {
+    "source": "The Technique, 19 July 1985",
+    "url": "https://repository.gatech.edu/handle/1853/80437",
+    "quote": "Grant Field will soon lose its traditional U-shape as plans get under way to begin renovation of the Georgia Tech Stadium's South Stands. The 12,000 seat section will be demolished after the November 30 Georgia-Georgia Tech football game."
+   },
+   {
+    "source": "The Technique, 27 Sept. 1985",
+    "url": "https://repository.gatech.edu/handle/1853/80440",
+    "quote": "The south stands at Grant Field are scheduled to be demolished December 10 and construction of the new renovations should start in the spring."
+   },
+   {
+    "source": "The Technique, 17 Jan. 1986",
+    "url": "https://repository.gatech.edu/handle/1853/80452",
+    "quote": "A piece of Tech history came to an end as demolition work began on the south stands of Grant Field. Tech's 20-16 victory over UGA was the last game played in Grant Field before the demolition began."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "In 1985 the southern, rounded stands were demolished. In 1988 the Wardlaw building was constructed."
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "4. The south stand: the horseshoe curve and the North Avenue entrance (1925-1985)",
+  "from": 1986,
+  "to": 1988,
+  "what": "The William C. Wardlaw Jr. Center is built in the excavation (sources: complete December 1986 planned; 1987; 1987-1988)",
+  "facts": {
+   "storeys": 4,
+   "parking_spaces": 200,
+   "cost_usd": 6000000,
+   "address": "177 North Avenue"
+  },
+  "sources": [
+   {
+    "source": "The Technique, 18 April 1986, \"Wardlaw Center will replace south stands\"",
+    "url": "https://repository.gatech.edu/handle/1853/80462",
+    "quote": "Tech students will soon begin to see a new building rise in the Georgia Tech skyline to fill the excavation at the old \"south stands\" site. The William C. Wardlaw Center, which will cost about $6 million ... A 200-space parking garage will fill the basement while the lower level will contain a fitness center, locker room and visiting team dressing room."
+   },
+   {
+    "source": "The Technique, 25 July 1986",
+    "url": "https://repository.gatech.edu/handle/1853/80472",
+    "quote": "The new building will house the Georgia Tech Foundation, developmental offices and other departments, and provide game seating, non-student parking space, and athletic facilities. It is scheduled to be completed in December of this year, except for a VIP lounge, which will be completed by March"
+   },
+   {
+    "source": "Georgia Tech 2023 Campus Historic Preservation Plan Update (with the 1978 NRHP nomination as an appendix)",
+    "url": "https://facilities.gatech.edu/sites/default/files/2024-07/2023%20GT%20Campus%20Historic%20Preservation%20Update_Final%20Report%20with%20Appendices.pdf",
+    "quote": "Griffin Track Stands (No. 80A), and William C. Wardlaw Jr. Center (No. 47) in 1987"
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "1987 1988 – Willliam C. Wardlaw Jr. Center was built."
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "5. The west stand rebuilt over the old one (1946-1947)",
+  "from": 1944,
+  "to": 1946,
+  "what": "Plans approved November 1944; groundwork (drainage, track) starts 1 January 1946; the stand itself is postponed to 1947 for want of steel",
+  "facts": {
+   "plan": "a whole new set of seats over the old ones at a more gradual slope, 30 feet further forward, with an addition at the back",
+   "field": "shifted toward the east stands"
+  },
+  "sources": [
+   {
+    "source": "The Technique, 11 Nov. 1944",
+    "url": "https://repository.gatech.edu/handle/1853/26049",
+    "quote": "The most important structural change to give additional space will be an entire new set of steps which will be placed over the present ones, but at a more gradual slope. The new stands will extend 30 feet beyond the present front. An addition will be made at the back, too. These changes will necessitate a shift of the playing field toward the east stands, and a revision of the track which will make it a perfect quarter-mile."
+   },
+   {
+    "source": "Georgia Tech Alumnus, Jan./Feb. 1946, p. 59",
+    "url": "https://repository.gatech.edu/handle/1853/50935",
+    "quote": "Relocation of the drainage system and the varsity track respectively, together with other ground work, was started on January 1. Inability to obtain steel is delaying the erection of the stands ... President Van Leer announced that the new stands would not be built until 1947"
+   },
+   {
+    "source": "Georgia Tech Alumnus, March/April 1947",
+    "url": "https://repository.gatech.edu/handle/1853/50944",
+    "quote": "The new and considerably enlarged West Stands on Grant Field are under construction, right now, with men, material and equipment all over the place"
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "5. The west stand rebuilt over the old one (1946-1947)",
+  "from": 1947,
+  "to": 2026,
+  "what": "The new west stand opens on 27 September 1947 (Tennessee); it still stands as the lower west stand",
+  "facts": {
+   "opened": "1947-09-27",
+   "designers": "Bush-Brown & Gailey with P. M. Heffernan (the preservation plan credits the \"expansion of the west stands ... in 1947\" to Aeck)",
+   "material": "board-formed poured-in-place concrete, columns and beams",
+   "sections": "lower seats, a slightly steeper middle part, and a cantilevered press box on a circulation spine",
+   "layout": "10 large seating sections centred on 5 vomitoria; a cross aisle at vomitory level; lower two-thirds at a lower slope than the upper third",
+   "columns": "18-inch square columns on a grid, footings about 15.5 to 16 ft on centre through the old stand; large flat-oval columns at the top",
+   "ramps": "two tight round concrete ramps, one at each end",
+   "seats_added": "about 8,000 to 8,750",
+   "west_stand_seats_1950": 13051,
+   "capacity": "about 40,000",
+   "cost_usd": 600000,
+   "extras": "restrooms under the upper seats, concession stands"
+  },
+  "sources": [
+   {
+    "source": "Georgia Tech Alumnus, May/June 1947",
+    "url": "https://repository.gatech.edu/handle/1853/50945",
+    "quote": "Georgia Tech's modern and enlarged West Stands will be opened to the public with the first football game of the 1947 season, against a strong University of Tennessee team, on Saturday, September 27. ... the new stands will provide about 8750 more seats than in the past"
+   },
+   {
+    "source": "Georgia Tech Alumnus, Nov./Dec. 1947",
+    "url": "https://repository.gatech.edu/handle/1853/50947",
+    "quote": "The new West Stands were dedicated, the bronze bust of Coach Alexander presented in public"
+   },
+   {
+    "source": "The Technique, 4 Oct. 1947, \"Press Is Pleased By Improvement In West Stands\"",
+    "url": "https://repository.gatech.edu/handle/1853/33547",
+    "quote": "the new stands boost the seating capacity of Grant Field to about 40,000. The stands also boast many modern facilities including spacious restrooms, ramps to the second tier press-boxes, and seats which are curved to fit the anatomy."
+   },
+   {
+    "source": "Georgia Tech Alumnus, Nov./Dec. 1966",
+    "url": "https://repository.gatech.edu/handle/1853/51139",
+    "quote": "In 1947, the present West Stands were renovated and the current press area was erected at a total cost of $600,000. This project ... brought the capacity up to 40,000."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "The new stands were organized in three distinct sections – the lower portion of seats, a middle portion of slightly steeper seats and a cantilevered press box and circulation spine. The lower and middle portions of stands were organized in 10 large sections centered on 5 vomitorias. ... with 2/3 of the structure designed and constructed at a slightly lower slope than the upper third. A cross aisle spans the length of this portion of stadium at the level of the vomitorias."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "Footings were dug and poured through the existing west stands at approximately 15.5’ to 16’ on center to support 18” square columns organized in a grid above the existing stands."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "The earlier 1945 ramps are poured in place concrete and have a very tight round radius structure that grows from the flat oval columns and cantilevered tapered rectangular beams."
+   },
+   {
+    "source": "Georgia Tech 2023 Campus Historic Preservation Plan Update (with the 1978 NRHP nomination as an appendix)",
+    "url": "https://facilities.gatech.edu/sites/default/files/2024-07/2023%20GT%20Campus%20Historic%20Preservation%20Update_Final%20Report%20with%20Appendices.pdf",
+    "quote": "Chosen for his innovative solutions to stadium designs such as the expansion of the west stands at Grant Field in 1947 and the Grady High School Football stadium of 1948, Aeck"
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "5. The west stand rebuilt over the old one (1946-1947)",
+  "from": 1947,
+  "to": 1966,
+  "what": "The 1947 press box: 160 reporters, two levels, on cantilevered beams at the top of the stand; demolished from 28 November 1966",
+  "facts": {
+   "seats_reporters": 160,
+   "levels": "two: press, and photographers on the roof",
+   "support": "a line of large flat-oval board-formed concrete columns with tapered cantilevered beams",
+   "size_ft": "not given in any source read"
+  },
+  "sources": [
+   {
+    "source": "The Technique, 4 Oct. 1947",
+    "url": "https://repository.gatech.edu/handle/1853/33547",
+    "quote": "Tech's new ultra-modern press-box stopped complaint. Housing 160 reporters, it boasts such features as unobstructed vision, complete freedom high above the heads of frenzied fans, and adequate phone connections with the outside."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "A large flat oval column line was constructed at the top of the slope to hold the futuristic, modern concrete press box and a circulation spine that is in-line with the two extant smaller ramps that flank the stands. ... The futuristic press box consisted of two levels – one for press and one for photographers on the roof. It sat above the existing circulation spine."
+   },
+   {
+    "source": "Georgia Tech Alumnus, Nov./Dec. 1966",
+    "url": "https://repository.gatech.edu/handle/1853/51139",
+    "quote": "work began on the new addition on Monday, November 28, with the demolition of the old press area."
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "5. The west stand rebuilt over the old one (1946-1947)",
+  "from": 1991,
+  "to": 1992,
+  "what": "Additions on the Knowles side and under the west stand (1991); the report's diagram adds a block along the west side labelled 1992",
+  "facts": {},
+  "sources": [
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "1991 – Additions and modifications to the Knowles edge of the building and under the West Stands were implemented."
+   },
+   {
+    "source": "Georgia Tech 2023 Campus Historic Preservation Plan Update (with the 1978 NRHP nomination as an appendix)",
+    "url": "https://facilities.gatech.edu/sites/default/files/2024-07/2023%20GT%20Campus%20Historic%20Preservation%20Update_Final%20Report%20with%20Appendices.pdf",
+    "quote": "the Bill Moore Student Success Center (No. 31) ... completed in 1992"
+   }
+  ],
+  "confidence": "medium"
+ },
+ {
+  "feature": "6. The running track round the field",
+  "from": 1925,
+  "to": 1925,
+  "what": "A track rings the field by March 1925; an indoor straightaway is built under the new stands",
+  "facts": {
+   "first_laid": "not found"
+  },
+  "sources": [
+   {
+    "source": "The Technique, 13 March 1925",
+    "url": "https://repository.gatech.edu/handle/1853/76224",
+    "quote": "a fence has been constructed on the outer edge of the track"
+   },
+   {
+    "source": "The Technique, 9 Jan. 1925",
+    "url": "https://repository.gatech.edu/handle/1853/76219",
+    "quote": "Work is now progressing rapidly on the track under the new stands and when it is finished the candidates will have a place to practice"
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "6. The running track round the field",
+  "from": 1946,
+  "to": 1947,
+  "what": "The track is moved east and relaid as a quarter-mile with concrete curbs for the new west stand",
+  "facts": {
+   "length": "quarter-mile (440 yd)",
+   "curbs": "concrete"
+  },
+  "sources": [
+   {
+    "source": "Georgia Tech Alumnus, Nov./Dec. 1945, p. 31",
+    "url": "https://repository.gatech.edu/handle/1853/50934",
+    "quote": "Building of the new West Stand will make it necessary to shift the track and football field a number of feet toward the east. A new track with concrete curbs is being designed. The crown of the football field will be relocated, and the drainage system changed."
+   },
+   {
+    "source": "The Technique, 11 Nov. 1944",
+    "url": "https://repository.gatech.edu/handle/1853/26049",
+    "quote": "a revision of the track which will make it a perfect quarter-mile"
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "6. The running track round the field",
+  "from": 1971,
+  "to": 1971,
+  "what": "An all-weather track is part of the 1971 artificial-turf renovation (as estimated in April 1971)",
+  "facts": {},
+  "sources": [
+   {
+    "source": "The Technique, 9 April 1971, \"Grant Field Due Renovation: Artificial Field And Track\"",
+    "url": "https://repository.gatech.edu/handle/1853/78926",
+    "quote": "the estimates of cost of the total renovation (field and an all-weather track) run upwards of $300,000."
+   }
+  ],
+  "confidence": "medium"
+ },
+ {
+  "feature": "6. The running track round the field",
+  "from": 1973,
+  "to": 1984,
+  "what": "The track is still in use; the north stand stands over it (1980); resurfaced and relined (early 1980s); cut from six lanes to five",
+  "facts": {
+   "lanes": "six, then five (\"several years\" before 1984)"
+  },
+  "sources": [
+   {
+    "source": "Georgia Tech Alumnus, Summer 1973",
+    "url": "https://repository.gatech.edu/handle/1853/51119",
+    "quote": "the lunchtime faculty masochists who burn up the Grant Field track"
+   },
+   {
+    "source": "Georgia Tech Alumnus, Vol. 56 No. 3, 1980",
+    "url": "https://repository.gatech.edu/handle/1853/51271",
+    "quote": "The stands would extend over the track as the north stands do now"
+   },
+   {
+    "source": "Georgia Tech Alumnus, Winter 1983",
+    "url": "https://repository.gatech.edu/handle/1853/50929",
+    "quote": "By the following spring, the track at Grant Field was resurfaced and relined. By June, new scoreboards at Grant Field were erected."
+   },
+   {
+    "source": "The Technique, 5 Oct. 1984",
+    "url": "https://repository.gatech.edu/handle/1853/79257",
+    "quote": "\"The new field replaces the track at Grant Field. It is hard to maintain a track when it is also used as a football stadium.\" Luck also commented that because of the other Athletic events at Grant Field, the track was reduced from six to five lanes several years ago."
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "6. The running track round the field",
+  "from": 1984,
+  "to": 1986,
+  "what": "The George C. Griffin Track (Landis Field) replaces it; meets are held there by May 1986. When the Grant Field track was taken up is not recorded in anything read",
+  "facts": {
+   "removed": "not found"
+  },
+  "sources": [
+   {
+    "source": "The Technique, 10 Aug. 1984",
+    "url": "https://repository.gatech.edu/handle/1853/79233",
+    "quote": "Landis Field will be the site of the new track facility which will be named after former Tech coach George C. Griffin."
+   },
+   {
+    "source": "The Technique, 9 May 1986",
+    "url": "https://repository.gatech.edu/handle/1853/80466",
+    "quote": "Georgia Tech will be hosting the second track meet of the year at the George C. Griffin track and field facility tomorrow."
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "7. Floodlights",
+  "from": 1929,
+  "to": 1929,
+  "what": "48 floodlights placed round the field; first trial 19 September 1929; a game played partly under them on 28 September 1929",
+  "facts": {
+   "count": 48,
+   "maker": "General Electric (1930 advertisement)",
+   "mounting": "\"banks\" placed at intervals round the field; tower height not given"
+  },
+  "sources": [
+   {
+    "source": "The Technique, 27 Sept. 1929, \"Flood Lights To Be Given Tryout Saturday\"",
+    "url": "https://repository.gatech.edu/handle/1853/76192",
+    "quote": "to be played partly under the powerful beams of the forty-eight brilliant flood lights, placed at intervals around the field and so trained as to scatter their rays evenly over the gridiron ... The contest, slated for tomorrow, has been scheduled to get under way at 5:30 o'clock in twilight and as darkness descends the lights will be gradually turned on."
+   },
+   {
+    "source": "The Technique, 27 Sept. 1929",
+    "url": "https://repository.gatech.edu/handle/1853/76192",
+    "quote": "An unofficial test of the floodlights was held on Thursday, September 19th"
+   },
+   {
+    "source": "The Technique, 7 Nov. 1930 (General Electric advertisement)",
+    "url": "https://repository.gatech.edu/handle/1853/24976",
+    "quote": "The banks of G-E floodlights at Georgia Tech's Grant Field can be adjusted to illuminate track meets as well as football games."
+   },
+   {
+    "source": "Georgia Tech Alumnus, Oct. 1931",
+    "url": "https://repository.gatech.edu/handle/1853/51043",
+    "quote": "The game ended under the flood lights. [Tech 25, South Carolina 13]"
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "7. Floodlights",
+  "from": 1950,
+  "to": 1967,
+  "what": "Floodlight towers: on the east side (1950, taken down 1962 for the upper deck); on the west stand (silhouetted \"light towers\", wrecked early 1967)",
+  "facts": {},
+  "sources": [
+   {
+    "source": "Georgia Tech Alumnus, Sept./Oct. 1950",
+    "url": "https://repository.gatech.edu/handle/1853/51075",
+    "quote": "Separate bids must be made for foundation work, cutting or patching of existing stands, plumbing, electrical work, paving, concrete work, relocation of floodlight towers"
+   },
+   {
+    "source": "Georgia Tech Alumnus, March 1963",
+    "url": "https://repository.gatech.edu/handle/1853/51135",
+    "quote": "Last year's game was played on Saturday afternoon because the lights on the East Stands were down for the construction of the new double-deck stands."
+   },
+   {
+    "source": "Georgia Tech Alumnus, Nov./Dec. 1964 (architect Joe Smith on the west stand)",
+    "url": "https://repository.gatech.edu/handle/1853/51109",
+    "quote": "The ramps and the light towers are at their most dramatic when seen in silhouette against the sky from the up-hill approaches."
+   },
+   {
+    "source": "Georgia Tech Alumnus, March 1967",
+    "url": "https://repository.gatech.edu/handle/1853/51114",
+    "quote": "The most shocking effect in campus offices came from the ball used to destroy the old light towers at Grant Field ... the ruins of the West Stand light towers"
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "7. Floodlights",
+  "from": 1967,
+  "to": 2020,
+  "what": "Three cantilevered steel light structures on the west upper deck (1967); lighting replaced 1998; LED lights 2020",
+  "facts": {},
+  "sources": [
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "There are metal benches attached to the structure and three large, steel cantilevered light structures above."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "Three of these large concrete columns continued to hold the light grids for the stadium."
+   },
+   {
+    "source": "Wikipedia, \"Bobby Dodd Stadium\" (wikitext fetched 2 Dec 2026)",
+    "url": "https://en.wikipedia.org/wiki/Bobby_Dodd_Stadium",
+    "quote": "The lighting was replaced in 1998. [cited to the Technique, 6 Feb. 1998] ... [2020] The stadium also got a new sound system, new LED lights"
+   }
+  ],
+  "confidence": "medium"
+ },
+ {
+  "feature": "8. North stand, upper decks, turf, the north end, 2003, scoreboards",
+  "from": 1925,
+  "to": 1958,
+  "what": "Temporary (wooden) seats at the open north end",
+  "facts": {
+   "seats_1950": 5080,
+   "material": "wooden (the report); \"temporary pews\" (1950)",
+   "note": "the 1952 aerial shows the north end open with no stand in place when it was taken"
+  },
+  "sources": [
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "More seats were added to the Western Stands in 1925 and wooden stand were added to the north and the stadium could seat approximately 30,000 people."
+   },
+   {
+    "source": "Georgia Tech Alumnus, Sept./Oct. 1950",
+    "url": "https://repository.gatech.edu/handle/1853/51075",
+    "quote": "5,080 temporary pews at the North end"
+   }
+  ],
+  "confidence": "medium"
+ },
+ {
+  "feature": "8. North stand, upper decks, turf, the north end, 2003, scoreboards",
+  "from": 1958,
+  "to": 2001,
+  "what": "Permanent north stand, finished for the 1958 season; it reached over the track",
+  "facts": {
+   "seats": "5,700 plus (Alumnus 1958); 4,105 (Wikipedia)",
+   "material": "all-steel (Wikipedia)",
+   "capacity": 44000
+  },
+  "sources": [
+   {
+    "source": "Georgia Tech Alumnus, Sept. 1958, p. 19",
+    "url": "https://repository.gatech.edu/handle/1853/51095",
+    "quote": "Coach Bobby Dodd and Business Manager Howard Ector pose in front of Tech's new permanent North Stands just completed. The stands will seat 5,700 plus which means an addition of 4,200 plus over the old North Stands. This brings Grant Field up to 44,000."
+   },
+   {
+    "source": "Wikipedia, \"Bobby Dodd Stadium\" (wikitext fetched 2 Dec 2026)",
+    "url": "https://en.wikipedia.org/wiki/Bobby_Dodd_Stadium",
+    "quote": "The original all-steel 4,105-seat North stands were erected in 1958"
+   },
+   {
+    "source": "Georgia Tech Alumnus, Vol. 56 No. 3, 1980",
+    "url": "https://repository.gatech.edu/handle/1853/51271",
+    "quote": "The stands would extend over the track as the north stands do now"
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "8. North stand, upper decks, turf, the north end, 2003, scoreboards",
+  "from": 1950,
+  "to": 1956,
+  "what": "Double-decking is proposed and dropped twice (east 1950-51; west 1956)",
+  "facts": {},
+  "sources": [
+   {
+    "source": "Georgia Tech Alumnus, Sept./Oct. 1950",
+    "url": "https://repository.gatech.edu/handle/1853/51075",
+    "quote": "the East stands on Grant Field at Georgia Tech will be enlarged by a double deck that will increase the capacity of the stadium by 7,700 seats ... The upper level of the planned new upper deck will extend over the sidewalk on Techwood Drive."
+   },
+   {
+    "source": "Georgia Tech Alumnus, Dec. 1956",
+    "url": "https://repository.gatech.edu/handle/1853/51091",
+    "quote": "THE WEST STANDS at Grant Field will not be double-decked within the next year. The Athletic Association canceled plans for the addition on December 9"
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "8. North stand, upper decks, turf, the north end, 2003, scoreboards",
+  "from": 1962,
+  "to": 2026,
+  "what": "East upper deck, built 1961-62 for the 1962 season; still standing",
+  "facts": {
+   "designer": "Robert and Company (William N. Woodbury)",
+   "structure": "steel trusses (Warren and Pratt), riveted, on four rows of steel columns driven through the concrete stand below",
+   "rows": 30,
+   "sections": 8,
+   "vomitoria": "eight, opening at about one third of the way up the slope",
+   "cladding": "rectangular-profile corrugated metal panels",
+   "seats": "bleachers of 3/16-inch steel plate",
+   "seats_added": "over 4,000",
+   "capacity": "52,300 (Alumnus 1966); 53,300 (Wikipedia)",
+   "over_street": "the later cantilevered walkway over the street behind is not original"
+  },
+  "sources": [
+   {
+    "source": "Georgia Tech Alumnus, May 1961, p. 30",
+    "url": "https://repository.gatech.edu/handle/1853/51104",
+    "quote": "The new double-deck which effectively adds over 4,000 good seats to the East Stands as well as replaces the old temporary stands with good seats, will be completed for the 1962 season."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "the existing Upper East Deck was officially designed and constructed earlier than the Western Deck from 1961 to 1962 by Robert and Company. It is a predominantly steel truss structure with a single slope of thirty rows of bleachers subdivided into eight sections centered around central vomitorias. ... open into the stadium at about the 1/3rd mark on the slope."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "The 1962 structure is supported by four rows of new steel columns that penetrated the existing stands below."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "Currently there is a cantilevered overhang that is the circulation area for the East Stands behind the seating area over the street. It was added later and is not historic."
+   },
+   {
+    "source": "Georgia Tech Alumnus, Nov./Dec. 1966",
+    "url": "https://repository.gatech.edu/handle/1853/51139",
+    "quote": "in 1962, the East Stands were double-decked ... This project brought Grant Field to its present capacity of 52,300"
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "8. North stand, upper decks, turf, the north end, 2003, scoreboards",
+  "from": 1967,
+  "to": 2026,
+  "what": "West upper deck (\"Alumni Addition\"): work begins 28 November 1966, due for the opening game of 30 September 1967; new press level between the decks",
+  "facts": {
+   "designer": "Finch, Alexander, Barnes, Rothschild & Paschal; Prybylowski & Gravino structural engineers",
+   "structure": "twelve-bay steel frame, deep wide-flange beams, poured and precast concrete",
+   "vomitoria": 7,
+   "seats_added": 7339,
+   "capacity": "59,639 projected (Alumnus 1966); 58,121 (Wikipedia)",
+   "ramps": "rectilinear ramps of steel I-beams with precast panel guardrails",
+   "lights": "three cantilevered steel light structures",
+   "press": "a new press section between the lower stand and the new deck"
+  },
+  "sources": [
+   {
+    "source": "Georgia Tech Alumnus, Nov./Dec. 1966",
+    "url": "https://repository.gatech.edu/handle/1853/51139",
+    "quote": "work began on the new addition on Monday, November 28, with the demolition of the old press area. A new press section will be erected between the present lower West Stands and the new double-deck alumni section. Work is scheduled for completion in time for Tech's opening home game of the 1967 season when the Jackets play Texas Christian University on September 30."
+   },
+   {
+    "source": "Georgia Tech Alumnus, Sept. 1966",
+    "url": "https://repository.gatech.edu/handle/1853/51137",
+    "quote": "plans to double-deck the West Stands which will add 7,339 seats to Grant Field's current 52,300."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "Upper West deck was designed in 1966 by Finch, Alexander, Barnes, Rothschild & Paschal (FABRP) with Prybylowski & Gravino, Inc Structural Engineers and constructed in 1967. It is a twelve-bay, steel frame structure consisting of deep wide flange beams, poured-in-place concrete and precast concrete elements. The Upper West Deck is organized with seven vomitoria."
+   },
+   {
+    "source": "Wikipedia, \"Bobby Dodd Stadium\" (wikitext fetched 2 Dec 2026)",
+    "url": "https://en.wikipedia.org/wiki/Bobby_Dodd_Stadium",
+    "quote": "in 1962 and 1968 the upper decks were added to the East and West sides, respectively, bringing capacity to its all-time high of 58,121."
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "8. North stand, upper decks, turf, the north end, 2003, scoreboards",
+  "from": 1971,
+  "to": 1994,
+  "what": "Artificial turf",
+  "facts": {
+   "surface": "Astroturf 1971-94 (Wikipedia)"
+  },
+  "sources": [
+   {
+    "source": "The Technique, 9 April 1971",
+    "url": "https://repository.gatech.edu/handle/1853/78926",
+    "quote": "The 1971 edition of the Tech football team will play all of it's games next year on artificial turf ... Tech's Grant Field will undergo the expensive renovation to the synthetic surface this summer."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "1971 – Synthetic turf was added to the field."
+   },
+   {
+    "source": "Wikipedia, \"Bobby Dodd Stadium\" (wikitext fetched 2 Dec 2026)",
+    "url": "https://en.wikipedia.org/wiki/Bobby_Dodd_Stadium",
+    "quote": "surface = Bermuda grass (1913–70, 1995–2019) Astroturf (1971–94) Shaw Legion NXT synthetic turf (2020–present)"
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "8. North stand, upper decks, turf, the north end, 2003, scoreboards",
+  "from": 1995,
+  "to": 2019,
+  "what": "Grass again from 1995; synthetic turf again from 2020",
+  "facts": {},
+  "sources": [
+   {
+    "source": "Wikipedia, \"Bobby Dodd Stadium\" (wikitext fetched 2 Dec 2026)",
+    "url": "https://en.wikipedia.org/wiki/Bobby_Dodd_Stadium",
+    "quote": "surface = Bermuda grass (1913–70, 1995–2019) ... In the summer of 2020 ... the playing surface of Bobby Dodd Stadium would be replaced with the Legion NXT synthetic turf by Shaw Sports."
+   }
+  ],
+  "confidence": "low"
+ },
+ {
+  "feature": "8. North stand, upper decks, turf, the north end, 2003, scoreboards",
+  "from": 1988,
+  "to": 1988,
+  "what": "Renamed Bobby Dodd Stadium at Historic Grant Field (1988)",
+  "facts": {},
+  "sources": [
+   {
+    "source": "Wikipedia, \"Bobby Dodd Stadium\" (wikitext fetched 2 Dec 2026)",
+    "url": "https://en.wikipedia.org/wiki/Bobby_Dodd_Stadium",
+    "quote": "former_names = Grant Field (1913–1988) | Bobby Dodd Stadium at Historic Grant Field (1988–2023)"
+   }
+  ],
+  "confidence": "low"
+ },
+ {
+  "feature": "8. North stand, upper decks, turf, the north end, 2003, scoreboards",
+  "from": 1995,
+  "to": 1995,
+  "what": "The north end is cleared of the Heisman Gymnasium (the report's diagram labels the change 1995)",
+  "facts": {},
+  "sources": [
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "[Developmental History diagram, p. 12: the Heisman Gym block shown in dotted outline, labelled '1995'] ... Figure 19 Aerial view of the stadium in 1995 before the Olympics."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "A considerable amount of historic fabric has been lost over time including the Southern Stands ..., the East Lower Stands, the Athletic, Heisman and a related support buildings on the north end of the field."
+   }
+  ],
+  "confidence": "medium"
+ },
+ {
+  "feature": "8. North stand, upper decks, turf, the north end, 2003, scoreboards",
+  "from": 2001,
+  "to": 2003,
+  "what": "Rebuilding: ground broken 23 November 2001; south seats back and north and lower east rebuilt for 2002; free-standing north upper deck for 2003; capacity 55,000",
+  "facts": {
+   "cost_usd": "70 million (Clough 2001); 75 million (Wikipedia)",
+   "capacity_2002": 43719,
+   "capacity_2003": 55000,
+   "architect": "HOK Sport (Wikipedia)"
+  },
+  "sources": [
+   {
+    "source": "G. Wayne Clough, remarks at the stadium groundbreaking, 23 Nov 2001 (SMARTech)",
+    "url": "https://repository.gatech.edu/server/api/core/bitstreams/4cdbce0f-349e-46b9-88d0-f90630237a30/content",
+    "quote": "I’m pleased to welcome all of you to this ground-breaking ceremony for the $70 million expansion and refurbishing of historic Bobby Dodd Stadium at Grant Field. [23 November 2001]"
+   },
+   {
+    "source": "Wikipedia, \"Bobby Dodd Stadium\" (wikitext fetched 2 Dec 2026)",
+    "url": "https://en.wikipedia.org/wiki/Bobby_Dodd_Stadium",
+    "quote": "For the 2002 season, seating was returned to the South end in front of the Wardlaw Center, and the original North stands and lower east bleachers were rebuilt and bowled in, with a club section featuring chairback seating and an air conditioned lounge added. After the 2002 season, the expansion was completed by adding a massive free standing upper deck in the north end zone."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "2001- 2003 – The stadium was modified and expanded to the north with an upper deck."
+   }
+  ],
+  "confidence": "medium"
+ },
+ {
+  "feature": "8. North stand, upper decks, turf, the north end, 2003, scoreboards",
+  "from": 1983,
+  "to": 2024,
+  "what": "Scoreboards and later changes: new scoreboards (early 1980s); scoreboard doubled and ribbon boards 2009; Fanning Center cut into the north-east corner 2024",
+  "facts": {
+   "capacity_2024": 51913
+  },
+  "sources": [
+   {
+    "source": "Georgia Tech Alumnus, Winter 1983",
+    "url": "https://repository.gatech.edu/handle/1853/50929",
+    "quote": "By June, new scoreboards at Grant Field were erected."
+   },
+   {
+    "source": "Wikipedia, \"Bobby Dodd Stadium\" (wikitext fetched 2 Dec 2026)",
+    "url": "https://en.wikipedia.org/wiki/Bobby_Dodd_Stadium",
+    "quote": "In the summer of 2009 ... the scoreboard was renovated and after completion, is now twice as big as the old scoreboard. Also, ribbon boards were installed in front of the Wardlaw Center, as well as along the sides of the stadium."
+   },
+   {
+    "source": "Wikipedia, \"Bobby Dodd Stadium\" (wikitext fetched 2 Dec 2026)",
+    "url": "https://en.wikipedia.org/wiki/Bobby_Dodd_Stadium",
+    "quote": "In 2024, sections 218 and 219, and a part of section 217, in the stadium were permanently removed to fit the new Fanning Center ... into the northeast corner ... capacity ... reduced from 55,000 to 51,913."
+   }
+  ],
+  "confidence": "low"
+ },
+ {
+  "feature": "9. Neighbours at the stadium's edge",
+  "from": 1930,
+  "to": 1930,
+  "what": "An old frame gymnasium stood (and burned about 1930) where the Naval Armory was built",
+  "facts": {
+   "end": "burned \"over three years\" before February 1934"
+  },
+  "sources": [
+   {
+    "source": "The Technique, 16 Feb. 1934",
+    "url": "https://repository.gatech.edu/handle/1853/76273",
+    "quote": "Georgia Tech has been without any sort of gym or place to use as such for basketball and other indoor sports since the old frame gym, which was located on the same site, burned to the ground over three years ago."
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "9. Neighbours at the stadium's edge",
+  "from": 1934,
+  "to": 1980,
+  "what": "Naval Armory (Ferd M. Kaufman Armory): under construction February-September 1934, north-east corner of Grant Field on Third Street; demolished summer 1980 for the Edge Athletic Center (1982)",
+  "facts": {
+   "plan": "T-shaped, fronting on Third Street",
+   "front_ft": 88,
+   "length_ft": 236,
+   "storeys": "two in front",
+   "drill_hall_ft": "200 x 60",
+   "position": "north-east corner of Grant Field (Techwood Drive and Third Street)",
+   "labour": "CWA"
+  },
+  "sources": [
+   {
+    "source": "The Technique, 16 Feb. 1934, \"New Armory at Tech: Naval Reserve Armory Under Construction\"",
+    "url": "https://repository.gatech.edu/handle/1853/76273",
+    "quote": "The floor plan of the new armory will be \"T\" shaped, fronting on Third Street. It will measure 88 feet across the front and 236 feet in length outside and will be two-story in front, where offices of the various units and the Georgia Tech Athletic Association will be located. The floor of the drill hall will measure 200 x 60 feet, and will have one full-size basketball court and one medium-size court."
+   },
+   {
+    "source": "The Technique, 16 Feb. 1934",
+    "url": "https://repository.gatech.edu/handle/1853/76273",
+    "quote": "east corner of Grant Field, at the corner of Techwood Drive and Fowler Street [sic in the OCR; the armory fronted on Third Street], for the joint use of the Atlanta Naval Reserve, the Georgia Tech Naval R. O. T. C. Unit"
+   },
+   {
+    "source": "The Technique, 21 Sept. 1934",
+    "url": "https://repository.gatech.edu/handle/1853/27505",
+    "quote": "will face on Third Street just west of the new Naval Armory now under construction."
+   },
+   {
+    "source": "Georgia Tech Alumnus, March 1965, p. 22",
+    "url": "https://repository.gatech.edu/handle/1853/51111",
+    "quote": "the Naval Armory (1934)"
+   },
+   {
+    "source": "Georgia Tech Alumnus, Vol. 56 No. 3, 1980",
+    "url": "https://repository.gatech.edu/handle/1853/51271",
+    "quote": "the Naval Armory will be demolished this summer to make room for the Intercollegiate Athletic Center."
+   },
+   {
+    "source": "Georgia Tech 2023 Campus Historic Preservation Plan Update (with the 1978 NRHP nomination as an appendix)",
+    "url": "https://facilities.gatech.edu/sites/default/files/2024-07/2023%20GT%20Campus%20Historic%20Preservation%20Update_Final%20Report%20with%20Appendices.pdf",
+    "quote": "Arthur B. Edge Intercollegiate Athletic Center (No. 18) in 1982"
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "9. Neighbours at the stadium's edge",
+  "from": 1936,
+  "to": 1995,
+  "what": "Auditorium-Gymnasium (Heisman Gymnasium, \"Old Gym\"): planned 1934 just west of the Armory on Third Street; under construction 1936; finished 1938; gone 1995",
+  "facts": {
+   "position": "north end of Grant Field, facing Third Street, just west of the Naval Armory",
+   "foundation": "140 concrete piles to about 23 ft are reported in September 1936 for one of the two buildings then going up (the gymnasium or the Chemistry Annex: the OCR runs the two paragraphs together)",
+   "seats": "2,500 (1938)",
+   "structure": "concrete frame, restrained classical (WPA) style",
+   "years_in_sources": "1937 (Alumnus 1965; HSR); in use by October 1938"
+  },
+  "sources": [
+   {
+    "source": "The Technique, 21 Sept. 1934",
+    "url": "https://repository.gatech.edu/handle/1853/27505",
+    "quote": "The gymnasium, to be built at a cost of approximately $200,000, will face on Third Street just west of the new Naval Armory now under construction. It will contain two separate units, one for swimming, the other for basketball"
+   },
+   {
+    "source": "The Technique, 25 Sept. 1936",
+    "url": "https://repository.gatech.edu/handle/1853/29278",
+    "quote": "the construction, now very nearly completed, of two buildings—the new Chemistry Annex, and the Auditorium-Gymnasium. "
+   },
+   {
+    "source": "The Technique, 25 Sept. 1936 (which of the two buildings is not certain)",
+    "url": "https://repository.gatech.edu/handle/1853/29278",
+    "quote": "The building will rest upon 140 concrete piles driven to an average depth of 23 feet. Construction has progressed at a good rate of speed with more than 50 tons of structual steel already"
+   },
+   {
+    "source": "The Technique, 28 Jan. 1938",
+    "url": "https://repository.gatech.edu/handle/1853/25279",
+    "quote": "It looks like our new gymnasium is finally going to be completed. Work will begin February 1 with the definite goal in sight of having it ready for commencement."
+   },
+   {
+    "source": "The Technique, 7 Oct. 1938",
+    "url": "https://repository.gatech.edu/handle/1853/73891",
+    "quote": "the new gymnasium provides space for 2500 persons to sit."
+   },
+   {
+    "source": "Georgia Tech Alumnus, Nov./Dec. 1943",
+    "url": "https://repository.gatech.edu/handle/1853/51067",
+    "quote": "Georgia Tech's large new Auditorium-Gymnasium on Third Street, at the north end of Grant Field."
+   },
+   {
+    "source": "Lord Aeck Sargent, \"Bobby Dodd Stadium at Historic Grant Field: Historic Structures Report\", 27 March 2020 (SMARTech)",
+    "url": "https://repository.gatech.edu/handle/1853/024648",
+    "quote": "During the later part of the 1930s several buildings were constructed to the north of the field which included the Heisman Gym (1937), pool (1939) and the Athletic Association Office Building (1941). Designed in a restrained classicist style, the buildings were the first to be constructed with a concrete frame"
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "9. Neighbours at the stadium's edge",
+  "from": 1939,
+  "to": 1995,
+  "what": "Swimming pool: the south (Grant Field) part of the gymnasium; under construction from spring 1938, nearly finished April 1939",
+  "facts": {
+   "position": "south section, Grant Field side, of the Gymnasium-Auditorium",
+   "pool_ft_planned_1934": "40 x 75",
+   "spectators": "on a mezzanine"
+  },
+  "sources": [
+   {
+    "source": "The Technique, 21 April 1939",
+    "url": "https://repository.gatech.edu/handle/1853/73895",
+    "quote": "Although the swimming pool at Georgia Tech has been under construction since the Spring of '38, very little has been known about the facts of the pool."
+   },
+   {
+    "source": "Georgia Tech Alumnus, March/April 1941",
+    "url": "https://repository.gatech.edu/handle/1853/51054",
+    "quote": "View of Georgia Tech's modern swimming pool located in the south section, Grant Field side, of the Gymnasium-Auditorium. Seats for spectators are on mezzanine overlooking the pool."
+   },
+   {
+    "source": "The Technique, 21 Sept. 1934 (tentative plan)",
+    "url": "https://repository.gatech.edu/handle/1853/27505",
+    "quote": "The swimming pool ... will be 40 feet x 75 feet with lanes for the swimmers indicated on the bottom."
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "9. Neighbours at the stadium's edge",
+  "from": 1941,
+  "to": null,
+  "what": "Athletic Association (Athletic Office) Building, 190 Third Street: the small building north of the west stand, west of the gymnasium; begun 1940, team rooms used from autumn 1941, offices occupied by early 1942",
+  "facts": {
+   "position": "north-west corner of Grant Field, corner of Fowler and Third Street; main entrance on Third Street",
+   "storeys": 2,
+   "material": "reinforced concrete, like the Auditorium-Gymnasium",
+   "upper_floor": "level with Third Street: business, ticket and coaches' offices",
+   "lower_floor": "level with Grant Field: visiting teams' rooms and a rifle range",
+   "cost_usd": 60000,
+   "address": "190 3rd Street N.W.",
+   "end": "not found (the 2020 report lists \"the Athletic\" building among those lost at the north end)"
+  },
+  "sources": [
+   {
+    "source": "Georgia Tech Alumnus, Nov./Dec. 1940, \"Athletic Building Under Construction\"",
+    "url": "https://repository.gatech.edu/handle/1853/51052",
+    "quote": "The new Athletic Association building on the corner of Fowler and Third is expected to be completed in six months. ... It will be a two story affair of reenforced concrete. The first floor, which will be on the same level as Third street, will house the business offices of the athletic association, the coaches' offices, and the ticket offices. The other floor will be on the same level as Grant Field. Here will be training rooms for visiting teams; a minor sports room for fencing, wrestling, and boxing; and a rifle range."
+   },
+   {
+    "source": "Georgia Tech Alumnus, March/April 1942, p. 71",
+    "url": "https://repository.gatech.edu/handle/1853/51059",
+    "quote": "The building is located in the northwest section of Grant Field, on the corner of Fowler and Third Street. It is a two-story concrete structure ... The front entrance is on Third Street ... these quarters have been in use since the first football game of last fall but the business portion of the building was not ready for occupancy until recently."
+   },
+   {
+    "source": "Georgia Tech Alumnus, Sept./Oct. 1942 (cover caption)",
+    "url": "https://repository.gatech.edu/handle/1853/51061",
+    "quote": "New Athletic Office Building on Northwest Corner of Grant Field."
+   },
+   {
+    "source": "Georgia Tech Alumnus, May 1961",
+    "url": "https://repository.gatech.edu/handle/1853/51104",
+    "quote": "Georgia Tech Athletic Association, 190 3rd Street, N.W., Atlanta."
+   },
+   {
+    "source": "Georgia Tech Alumnus, March 1965, p. 22",
+    "url": "https://repository.gatech.edu/handle/1853/51111",
+    "quote": "the Athletic Office Building (1941)"
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "9. Neighbours at the stadium's edge",
+  "from": 1897,
+  "to": 1995,
+  "what": "Knowles Dormitory (1897) stood directly behind (west of) the west stand, which \"rises behind it\"; demolished in the 1990s",
+  "facts": {
+   "built": 1897,
+   "form": "long, low two-storey brick dormitory with full daylight basement, hipped roof, two projecting side wings",
+   "remodelled": "1924, 1947 (offices), 1964",
+   "end": "\"in the 1990s\""
+  },
+  "sources": [
+   {
+    "source": "Georgia Tech 2023 Campus Historic Preservation Plan Update (with the 1978 NRHP nomination as an appendix)",
+    "url": "https://facilities.gatech.edu/sites/default/files/2024-07/2023%20GT%20Campus%20Historic%20Preservation%20Update_Final%20Report%20with%20Appendices.pdf",
+    "quote": "KNOWLES BUILDING Standing in stark contrast to the west stands of Grant Field which rises behind it like a colossal stage backdrop ... Built originally as a long, low two-story dormitory with full daylight basement that once overlooked Tech's athletic field on the far eastern extreme of the campus [NRHP nomination, 1978]"
+   },
+   {
+    "source": "Georgia Tech 2023 Campus Historic Preservation Plan Update (with the 1978 NRHP nomination as an appendix)",
+    "url": "https://facilities.gatech.edu/sites/default/files/2024-07/2023%20GT%20Campus%20Historic%20Preservation%20Update_Final%20Report%20with%20Appendices.pdf",
+    "quote": "Knowles Building: A former dormitory erected in 1897 ... It has been remodelled three times: 1924, 1947 (when converted to office use) and again in 1964."
+   },
+   {
+    "source": "Georgia Tech 2023 Campus Historic Preservation Plan Update (with the 1978 NRHP nomination as an appendix)",
+    "url": "https://facilities.gatech.edu/sites/default/files/2024-07/2023%20GT%20Campus%20Historic%20Preservation%20Update_Final%20Report%20with%20Appendices.pdf",
+    "quote": "There were originally twelve buildings in the Georgia Tech Historic District, but in the 1990s, the c. 1897 Knowles Building was demolished."
+   }
+  ],
+  "confidence": "medium"
+ },
+ {
+  "feature": "9. Neighbours at the stadium's edge",
+  "from": 1978,
+  "to": 1978,
+  "what": "Other buildings named beside the west stand in the 1978 nomination: the Emerson Building at the north-east corner of the old campus",
+  "facts": {},
+  "sources": [
+   {
+    "source": "Georgia Tech 2023 Campus Historic Preservation Plan Update (with the 1978 NRHP nomination as an appendix)",
+    "url": "https://facilities.gatech.edu/sites/default/files/2024-07/2023%20GT%20Campus%20Historic%20Preservation%20Update_Final%20Report%20with%20Appendices.pdf",
+    "quote": "the Emerson Building serves both to terminate the northeast corner of the old Tech campus ... Emerson is also vital in preventing the adjacent, concrete and steel West Stands of Grant Field, a 58,000 seat stadium, from being considered a definite intrusion"
+   },
+   {
+    "source": "Georgia Tech 2023 Campus Historic Preservation Plan Update (with the 1978 NRHP nomination as an appendix)",
+    "url": "https://facilities.gatech.edu/sites/default/files/2024-07/2023%20GT%20Campus%20Historic%20Preservation%20Update_Final%20Report%20with%20Appendices.pdf",
+    "quote": "entrance to the Emerson Building faces south at the side of the Knowles Building (1897)"
+   }
+  ],
+  "confidence": "medium"
+ },
+ {
+  "feature": "9. Neighbours at the stadium's edge",
+  "from": 1929,
+  "to": null,
+  "what": "Rose Bowl Field (on Fifth Street, north of the old campus): the sources give 1929, 1930, \"pre-1932\" and 1938",
+  "facts": {},
+  "sources": [
+   {
+    "source": "Georgia Tech Alumnus, March 1965, p. 22",
+    "url": "https://repository.gatech.edu/handle/1853/51111",
+    "quote": "Rose Bowl Field (1929)"
+   },
+   {
+    "source": "Georgia Tech 2023 Campus Historic Preservation Plan Update (with the 1978 NRHP nomination as an appendix)",
+    "url": "https://facilities.gatech.edu/sites/default/files/2024-07/2023%20GT%20Campus%20Historic%20Preservation%20Update_Final%20Report%20with%20Appendices.pdf",
+    "quote": "Beyond the early campus core to the north was the newly constructed Rose Bowl Field (1938) on Fifth Street"
+   },
+   {
+    "source": "Georgia Tech 2023 Campus Historic Preservation Plan Update (with the 1978 NRHP nomination as an appendix)",
+    "url": "https://facilities.gatech.edu/sites/default/files/2024-07/2023%20GT%20Campus%20Historic%20Preservation%20Update_Final%20Report%20with%20Appendices.pdf",
+    "quote": "347 Rose Bowl Field Pre-1932"
+   },
+   {
+    "source": "Georgia Tech Alumnus, Sept./Oct. 1947",
+    "url": "https://repository.gatech.edu/handle/1853/50946",
+    "quote": "the 80-odd football candidates sweating out opening day at Rose Bowl Field."
+   }
+  ],
+  "confidence": "low"
+ },
+ {
+  "feature": "9. Neighbours at the stadium's edge",
+  "from": 1911,
+  "to": 1986,
+  "what": "Peters Park: land north of the campus bought from the Peters Land Company in 1911; a park with tennis courts (the plan dates it 1946); parking deck with courts on top about 1986",
+  "facts": {
+   "deck": "c. 1986"
+  },
+  "sources": [
+   {
+    "source": "Georgia Tech Alumnus, Nov./Dec. 1964, p. 24",
+    "url": "https://repository.gatech.edu/handle/1853/51109",
+    "quote": "In December, 1911, the school purchased from the Peters Land Company three acres of land adjoining the northern limits of the campus (now part of Peters Park)."
+   },
+   {
+    "source": "Georgia Tech 2023 Campus Historic Preservation Plan Update (with the 1978 NRHP nomination as an appendix)",
+    "url": "https://facilities.gatech.edu/sites/default/files/2024-07/2023%20GT%20Campus%20Historic%20Preservation%20Update_Final%20Report%20with%20Appendices.pdf",
+    "quote": "Peters Park/Parking Deck 1946; 1986 ... Original park with tennis courts dedicated to Richard Peters, who donated the original land for Georgia Tech. ... Peters Park was converted into a parking garage c.1986 but continues to have tennis and basketball courts on the top level."
+   },
+   {
+    "source": "The Technique, 22 Feb. 1924 (a cross-country course)",
+    "url": "https://repository.gatech.edu/handle/1853/76485",
+    "quote": "the southern end of Grant Field, thence through Peters Park to 14th St."
+   }
+  ],
+  "confidence": "medium"
+ },
+ {
+  "feature": "10. Streets round the stadium",
+  "from": 1906,
+  "to": null,
+  "what": "Fowler Street was the west edge of the field and Kimball Street its first north edge",
+  "facts": {
+   "fowler": "the field ran \"from Fowler to Techwood\"; a lot bought in 1906 fronted North Avenue and Fowler Street, so Fowler reached North Avenue",
+   "kimball": "east-west, about two thirds of the way up today's field; \"now closed\" by 1964; 50 ft wide and 500 ft long as given in 1911"
+  },
+  "sources": [
+   {
+    "source": "Georgia Tech Alumnus, Nov./Dec. 1964, p. 24",
+    "url": "https://repository.gatech.edu/handle/1853/51109",
+    "quote": "The southern two-thirds of what is now Grant Field (from Fowler to Techwood and from Kimball Street [now closed] to North Avenue) ... Purchase was also made of a lot fronting 156 feet on North Avenue and 150 feet on Fowler Street ... With characteristic generosity the Peters Land Company presented to the school a street (Kimball) fifty feet wide and 500 feet long."
+   }
+  ],
+  "confidence": "medium"
+ },
+ {
+  "feature": "10. Streets round the stadium",
+  "from": 1934,
+  "to": 1989,
+  "what": "Third Street along the north end (Armory, Gymnasium and Athletic Office all front on it); renamed Bobby Dodd Way in 1989",
+  "facts": {
+   "renamed": "ceremony before the home opener of 16 September 1989"
+  },
+  "sources": [
+   {
+    "source": "Georgia Tech Alumnus, Vol. 65 No. 2, 1989",
+    "url": "https://repository.gatech.edu/handle/1853/51258",
+    "quote": "Third St. Named for Coach: The section of third Street which crosses the Georgia Tech campus in front of the Old Gym has been re-named Bobby Dodd Way. ... the ceremony, which took place before Tech's football home opener against Virginia on Sept. 16."
+   },
+   {
+    "source": "Georgia Tech 2023 Campus Historic Preservation Plan Update (with the 1978 NRHP nomination as an appendix)",
+    "url": "https://facilities.gatech.edu/sites/default/files/2024-07/2023%20GT%20Campus%20Historic%20Preservation%20Update_Final%20Report%20with%20Appendices.pdf",
+    "quote": "The old campus is defined by North Avenue on the South, Grant Field ... on the East, Third Street on the North and Cherry Street on the West. [NRHP nomination, 1978]"
+   }
+  ],
+  "confidence": "high"
+ },
+ {
+  "feature": "10. Streets round the stadium",
+  "from": 1926,
+  "to": null,
+  "what": "Techwood Drive on the east side by 1926 (the name is in the Technique from 1922); south of North Avenue the same line was Orme Street, later Techwood Drive, now Centennial Olympic Park Drive",
+  "facts": {},
+  "sources": [
+   {
+    "source": "The Technique, 17 Sept. 1926",
+    "url": "https://repository.gatech.edu/handle/1853/25234",
+    "quote": "Techwood Drive ... is directly across the street from the east side of the Grant Field Stadium."
+   },
+   {
+    "source": "Wikipedia, \"List of former Atlanta street names\" (wikitext fetched 2 Dec 2026)",
+    "url": "https://en.wikipedia.org/wiki/List_of_former_Atlanta_street_names",
+    "quote": "*Centennial Olympic Park Drive (from North Avenue south to around Mitchell Street) **Techwood Drive (from North Avenue into Georgia Tech campus) **Orme Street (from around North Avenue south to Cain St."
+   },
+   {
+    "source": "The Technique, 14 April 1922 (search hit only; text not read)",
+    "url": "https://repository.gatech.edu/handle/1853/76644",
+    "quote": "[the repository's full-text search returns \"Techwood Drive\" in this issue, the earliest hit]"
+   }
+  ],
+  "confidence": "medium"
+ },
+ {
+  "feature": "10. Streets round the stadium",
+  "from": 1978,
+  "to": 1978,
+  "what": "A concrete overhead gate at Fowler and Third Streets, the gift of the class of 1928",
+  "facts": {},
+  "sources": [
+   {
+    "source": "Georgia Tech Alumnus, Vol. 55 No. 1, 1978",
+    "url": "https://repository.gatech.edu/handle/1853/51274",
+    "quote": "the class gave the concrete overhead gate which stands at the intersection of Fowler and Third Streets."
+   }
+  ],
+  "confidence": "medium"
+ }
+]

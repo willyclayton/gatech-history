@@ -1,0 +1,430 @@
+{
+ "image": "../img/bp1952-p6-aerial.jpg",
+ "size": [
+  1882,
+  2000
+ ],
+ "year": 1952,
+ "model_year": 1952,
+ "bounds": [
+  -150,
+  -380,
+  480,
+  260
+ ],
+ "source": "The Blue Print 1952, 'Faculty and Admin', p. 6 (evidence id bp1952-p6-aerial)",
+ "points": [
+  {
+   "px": [
+    1372,
+    1832
+   ],
+   "xz": [
+    363.1,
+    -51.3
+   ],
+   "on": "ground",
+   "what": "Towers Hall, south part, foot of the SE corner",
+   "y": -9.51,
+   "ground": -9.51,
+   "err_px": 27.3,
+   "err_m": 5.1,
+   "miss_px": [
+    10.1,
+    -25.4
+   ]
+  },
+  {
+   "px": [
+    1536,
+    1832
+   ],
+   "xz": [
+    365.1,
+    -73.3
+   ],
+   "on": "ground",
+   "what": "Towers Hall, south cross wing, foot of the NE corner",
+   "y": -9.98,
+   "ground": -9.98,
+   "err_px": 18.2,
+   "err_m": 3.4,
+   "miss_px": [
+    2.5,
+    -18.0
+   ]
+  },
+  {
+   "px": [
+    1398,
+    1506
+   ],
+   "xz": [
+    303.4,
+    -61.7
+   ],
+   "on": "ground",
+   "what": "Glenn Hall, south part, foot of the SE corner",
+   "y": -12.9,
+   "ground": -12.9,
+   "err_px": 3.8,
+   "err_m": 0.6,
+   "miss_px": [
+    -3.4,
+    1.7
+   ]
+  },
+  {
+   "px": [
+    1488,
+    1506
+   ],
+   "xz": [
+    305.4,
+    -73.8
+   ],
+   "on": "ground",
+   "what": "Glenn Hall, south cross wing, foot of the NE corner",
+   "y": -13.03,
+   "ground": -13.03,
+   "err_px": 12.7,
+   "err_m": 2.3,
+   "miss_px": [
+    -8.0,
+    9.8
+   ]
+  },
+  {
+   "px": [
+    1694,
+    1510
+   ],
+   "xz": [
+    308.1,
+    -104.6
+   ],
+   "on": "ground",
+   "what": "Glenn Hall, north cross wing, foot of the SE corner",
+   "y": -13.67,
+   "ground": -13.67,
+   "err_px": 15.6,
+   "err_m": 3.1,
+   "miss_px": [
+    0.4,
+    15.6
+   ]
+  },
+  {
+   "px": [
+    1746,
+    1510
+   ],
+   "xz": [
+    308.2,
+    -111.7
+   ],
+   "on": "ground",
+   "what": "Glenn Hall, north cross wing, foot of the NE corner",
+   "y": -13.87,
+   "ground": -13.87,
+   "err_px": 15.7,
+   "err_m": 3.1,
+   "miss_px": [
+    -2.8,
+    15.5
+   ]
+  },
+  {
+   "px": [
+    1260,
+    1806
+   ],
+   "xz": [
+    362.4,
+    -33.3
+   ],
+   "on": "ground",
+   "what": "Harrison Hall, east wall, foot at the north bay",
+   "y": -9.13,
+   "ground": -9.13,
+   "err_px": 5.2,
+   "err_m": 0.7,
+   "miss_px": [
+    -5.2,
+    -0.4
+   ]
+  },
+  {
+   "px": [
+    1100,
+    1806
+   ],
+   "xz": [
+    362.3,
+    -12.5
+   ],
+   "on": "ground",
+   "what": "Harrison Hall, east wall, foot at the south bay",
+   "y": -8.78,
+   "ground": -8.78,
+   "err_px": 8.4,
+   "err_m": 1.2,
+   "miss_px": [
+    8.0,
+    2.7
+   ]
+  },
+  {
+   "px": [
+    1512,
+    445
+   ],
+   "xz": [
+    85.6,
+    -108.2
+   ],
+   "on": "ground",
+   "what": "Daniel Laboratory, foot of the SE corner",
+   "y": -11.79,
+   "ground": -11.79,
+   "err_px": 11.4,
+   "err_m": 1.7,
+   "miss_px": [
+    -11.3,
+    -0.8
+   ]
+  },
+  {
+   "px": [
+    1650,
+    445
+   ],
+   "xz": [
+    84.6,
+    -128.1
+   ],
+   "on": "ground",
+   "what": "Daniel Laboratory, foot of the NE corner",
+   "y": -12.67,
+   "ground": -12.67,
+   "err_px": 22.9,
+   "err_m": 3.5,
+   "miss_px": [
+    -22.5,
+    -4.3
+   ]
+  },
+  {
+   "px": [
+    1003,
+    443
+   ],
+   "xz": [
+    86,
+    -38.2
+   ],
+   "on": "ground",
+   "what": "Emerson Building, foot of the SE corner",
+   "y": -6.67,
+   "ground": -6.67,
+   "err_px": 47.9,
+   "err_m": 7.7,
+   "miss_px": [
+    46.7,
+    -10.5
+   ]
+  },
+  {
+   "px": [
+    400,
+    1378
+   ],
+   "xz": [
+    277.8,
+    82.8
+   ],
+   "on": "ground",
+   "what": "Brown Hall, foot of the NE corner",
+   "y": -11.02,
+   "ground": -11.02,
+   "err_px": 35.7,
+   "err_m": 6.1,
+   "miss_px": [
+    -27.9,
+    22.3
+   ]
+  },
+  {
+   "px": [
+    684,
+    1500
+   ],
+   "xz": [
+    315,
+    43
+   ],
+   "on": "top",
+   "what": "Brittain Dining Hall, south end of the hall's ridge",
+   "y": 8.03,
+   "ground": -10.09,
+   "model": "Brittain Dining Hall",
+   "err_px": 8.5,
+   "err_m": 1.6,
+   "miss_px": [
+    1.9,
+    -8.3
+   ]
+  },
+  {
+   "px": [
+    841,
+    1440
+   ],
+   "xz": [
+    306.8,
+    20.6
+   ],
+   "on": "top",
+   "only": "u",
+   "what": "Brittain Dining Hall, the tower (sideways only: its height is not in the model)",
+   "y": 5.85,
+   "ground": -10.76,
+   "model": "Brittain Dining Hall",
+   "err_px": 4.9,
+   "err_m": 2.9,
+   "miss_px": [
+    -4.9,
+    14.4
+   ]
+  },
+  {
+   "px": [
+    563,
+    1476
+   ],
+   "xz": [
+    305.2,
+    58.7
+   ],
+   "on": "roof",
+   "only": "u",
+   "what": "Harris Hall, east wing, south eave at the east end (sideways only)",
+   "y": 1.63,
+   "ground": -10.38,
+   "model": "Harris Hall",
+   "err_px": 2.0,
+   "err_m": 0.3,
+   "miss_px": [
+    2.0,
+    -0.8
+   ]
+  },
+  {
+   "px": [
+    647,
+    1476
+   ],
+   "xz": [
+    305.5,
+    47.2
+   ],
+   "on": "roof",
+   "only": "u",
+   "what": "Harris Hall, east wing, north eave at the east end (sideways only)",
+   "y": 1.63,
+   "ground": -10.52,
+   "model": "Harris Hall",
+   "err_px": 0.9,
+   "err_m": 0.4,
+   "miss_px": [
+    -0.9,
+    -1.9
+   ]
+  },
+  {
+   "px": [
+    1004,
+    1493
+   ],
+   "xz": [
+    308.4,
+    -6.2
+   ],
+   "on": "roof",
+   "only": "u",
+   "what": "Cloudman Hall, east wing, south eave at the east end (sideways only)",
+   "y": 1.2,
+   "ground": -11.2,
+   "model": "Cloudman Hall",
+   "err_px": 18.6,
+   "err_m": 3.9,
+   "miss_px": [
+    18.6,
+    -14.1
+   ]
+  },
+  {
+   "px": [
+    1190,
+    1383
+   ],
+   "xz": [
+    288.4,
+    -32.3
+   ],
+   "on": "roof",
+   "only": "u",
+   "what": "Cloudman Hall, main range, NE eave corner (sideways only)",
+   "y": 1.2,
+   "ground": -13.23,
+   "model": "Cloudman Hall",
+   "err_px": 3.3,
+   "err_m": 2.5,
+   "miss_px": [
+    -3.3,
+    -12.9
+   ]
+  }
+ ],
+ "camera": {
+  "C": [
+   1847.67,
+   1674.58,
+   321.62
+  ],
+  "R": [
+   [
+    0.11746,
+    0.078982,
+    -0.989932
+   ],
+   [
+    0.712295,
+    -0.701299,
+    0.028564
+   ],
+   [
+    -0.691982,
+    -0.708478,
+    -0.138633
+   ]
+  ],
+  "fx": 16226.08,
+  "fy": 16226.08,
+  "cx": 941.0,
+  "cy": 1000.0,
+  "fov_v_deg": 7.05,
+  "looking_az_deg": 281.3,
+  "looking_down_deg": 45.1,
+  "residual_px": {
+   "median": 12.01,
+   "max": 47.86
+  },
+  "residual_m": {
+   "median": 2.72,
+   "max": 7.69
+  },
+  "points_used": 18,
+  "free_centre": false
+ }
+}

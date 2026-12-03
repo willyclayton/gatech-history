@@ -9,117 +9,12 @@ import * as THREE from 'three';
 import { BUILD } from './buildings.js';
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
 import { STADIUM, BALLPARKS } from './data/history.js';
+import { GRANT_FIELD } from './data/stadium.js';
+import { CROWD, seatsMaterial, stand, buildGrantField } from './stadium.js';
+export { CROWD };
 import { obb } from './buildings.js';
 
 const centroidOf = (r) => r.reduce((a, p) => [a[0] + p[0] / r.length, a[1] + p[1] / r.length], [0, 0]);
-
-// game day: the stands full (1 = full), drawn in the seats' own shader (no geometry)
-export const CROWD = { uCrowd: { value: 0 } };
-const seatsMaterial = () => {
-  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
-  m.onBeforeCompile = (sh) => {
-    sh.uniforms.uCrowd = CROWD.uCrowd; sh.uniforms.uGT = BUILD.uGT;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aRow; attribute float aAlong; varying vec2 vRow; varying vec3 vSW; varying float vAlong;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRow = aRow; vAlong = aAlong;')
-      .replace('#include <fog_vertex>', '#include <fog_vertex>\nvSW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uCrowd, uGT; varying vec2 vRow; varying vec3 vSW; varying float vAlong;\nfloat hCrowd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }')
-      .replace('#include <map_fragment>', `#include <map_fragment>
-        {
-          vec3 c;
-          if (vRow.y > 0.5) {
-            // treads in rows: aluminium bench seating, the riser edge in shadow
-            float r = fract(vRow.x);
-            float fwr = max(fwidth(vRow.x), 1e-4);
-            c = mix(vec3(0.6, 0.61, 0.62), vec3(0.4, 0.4, 0.39), smoothstep(0.7 - fwr, 0.7 + fwr, r));
-            c *= 1.0 - (1.0 - smoothstep(0.02, 0.2, fwr)) * step(0.9, r) * 0.3;
-            // rows finer than a pixel blend to their average instead of shimmering
-            c = mix(c, vec3(0.54, 0.55, 0.555), smoothstep(0.25, 0.6, fwr));
-          } else if (vRow.y > 0.15) {
-            // the risers between the rows: the bench's front edge in the light, its shadow below
-            float fwy = max(fwidth(vRow.x), 1e-4);
-            float edge = smoothstep(0.55 - fwy, 0.55 + fwy, vRow.x);
-            c = mix(vec3(0.2, 0.2, 0.21), vec3(0.74, 0.75, 0.76), edge);
-            c = mix(c, vec3(0.5, 0.5, 0.5), smoothstep(0.3, 0.8, fwy));
-          } else {
-            // the stand's back and ends: concrete frame of piers, floor bands and openings
-            float along = vSW.x + vSW.z;
-            float pier = step(0.86, fract(along / 6.0));
-            float band = step(0.88, fract(vSW.y / 3.4));
-            float open = step(0.25, fract(along / 6.0)) * step(fract(along / 6.0), 0.75) * step(0.35, fract(vSW.y / 3.4)) * step(fract(vSW.y / 3.4), 0.8);
-            float far = smoothstep(0.15, 0.5, fwidth(along / 6.0));
-            c = vec3(0.52, 0.51, 0.49) * (1.0 + 0.12 * max(pier, band));
-            c = mix(c, vec3(0.16, 0.16, 0.17), open * (1.0 - far) * 0.8);
-            c = mix(c, vec3(0.42, 0.41, 0.4), far * 0.5);
-          }
-          // the aisles: stepped concrete every 14 m along the stand
-          if (vRow.y > 0.15) {
-            float al = fract(vAlong / 14.0 + 0.5);
-            float fa = fwidth(vAlong / 14.0);
-            c = mix(c, vec3(0.5, 0.49, 0.47), smoothstep(0.955 - fa, 0.955 + fa, al) * (1.0 - smoothstep(0.02, 0.06, fa)));
-          }
-          // game day: a spectator on most seats (a seat every 0.5 m along a row): shirts in the
-          // school's gold and white and navy, a head at the back of the tread, the aisles clear
-          if (uCrowd > 0.0 && vRow.y > 0.15) {
-            float al = fract(vAlong / 14.0 + 0.5);
-            vec2 cell = vec2(floor(vRow.x), floor(vAlong / 0.5));
-            float h = hCrowd(cell), h2 = hCrowd(cell + 17.0);
-            float near = 1.0 - smoothstep(0.08, 0.3, fwidth(vAlong / 0.5));
-            if (al < 0.93 && h < uCrowd * 0.92) {
-              vec3 shirt = h2 < 0.5 ? vec3(0.70, 0.64, 0.41) : h2 < 0.8 ? vec3(0.93, 0.93, 0.9) : h2 < 0.95 ? vec3(0.1, 0.16, 0.3) : vec3(0.3, 0.3, 0.32);
-              float r = fract(vRow.x), s = fract(vAlong / 0.5);
-              float head = step(0.62, r) * step(r, 0.92) * step(0.3, s) * step(s, 0.7);
-              float gap = step(s, 0.08) + step(0.92, s);
-              vec3 p = mix(shirt, vec3(0.35, 0.26, 0.2), head * near);
-              c = mix(p, c, gap * near * 0.7);
-            }
-          }
-          // the GT switch: Georgia Tech's stands, their frame in old gold
-          if (uGT > 0.0 && vRow.y <= 0.15) c = mix(c, vec3(0.86, 0.74, 0.36), 0.8 * uGT);
-          diffuseColor.rgb *= pow(c, vec3(2.2)) * 1.6;
-        }`);
-  };
-  m.customProgramCacheKey = () => 'gt-seats7';
-  return m;
-};
-
-// a raked stand along a straight edge: profile in (out, up) extruded along
-// (mitre: the ends run out at 45 degrees, so that a side and an end stand meet in a corner)
-function stand(len, rows, { tread = 0.86, riser = 0.42, y0 = 0, out0 = 0, back = 2.0, mitre = 0 } = {}) {
-  const pos = [], row = [], idx = [], along = [];
-  const P = [];
-  // profile points from the front, stepped
-  let o = out0, y = y0;
-  P.push([o, y0 - 2, 0]);
-  P.push([o, y + 1.1, 0]);
-  for (let i = 0; i < rows; i++) { P.push([o, y + 1.1 + riser, 0]); y += riser; P.push([o + tread, y + 1.1, i + 1]); o += tread; }
-  P.push([o + back, y + 1.1, -1]);
-  P.push([o + back, y0 - 2, -1]);
-  // extrude: top surface (steps) and the back wall
-  const L = (oo) => len / 2 + mitre * Math.max(0, oo - out0);
-  for (let i = 0; i < P.length - 1; i++) {
-    const [o1, y1, r1] = P[i], [o2, y2, r2] = P[i + 1];
-    const base = pos.length / 3;
-    const isTread = Math.abs(y1 - y2) < 1e-3 && r2 > 0;
-    const isRiser = !isTread && Math.abs(o1 - o2) < 1e-3 && i > 0 && i < P.length - 2;
-    for (const [oo, yy] of [[o1, y1], [o2, y2]]) for (const sg of [-1, 1]) { pos.push(sg * L(oo), yy, oo); along.push(sg * L(oo)); row.push(isTread ? (r2 - 1) + (oo - o1) / tread : isRiser ? (yy - Math.min(y1, y2)) / Math.abs(y2 - y1) : 0, isTread ? 1 : isRiser ? 0.3 : 0); }
-    idx.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
-  }
-  // the two ends (planar, slanted when mitred)
-  const tris = THREE.ShapeUtils.triangulateShape(P.map(([oo, yy]) => new THREE.Vector2(oo, yy)), []);
-  for (const sg of [-1, 1]) {
-    const base = pos.length / 3;
-    for (const [oo, yy] of P) { pos.push(sg * L(oo), yy, oo); along.push(sg * L(oo)); row.push(0, 0); }
-    for (const [a, b, c] of tris) idx.push(base + a, base + (sg < 0 ? b : c), base + (sg < 0 ? c : b));
-  }
-  let g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('aRow', new THREE.Float32BufferAttribute(row, 2));
-  g.setAttribute('aAlong', new THREE.Float32BufferAttribute(along, 1));
-  g.setIndex(idx);
-  g = g.toNonIndexed();
-  g.computeVertexNormals();
-  return { geo: g, top: y + 1.1, depth: o + back - out0 };
-}
 
 export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) {
   const group = new THREE.Group(); group.name = 'landmarks';
@@ -127,6 +22,7 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
   let signsMat = null;
   const add = (obj, from, to = 99999, grow = 0.85) => { obj.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); if (!obj.parent) group.add(obj); timed.push({ obj, from, to, grow, sy: obj.scale.y }); return obj; };
   const concrete = new THREE.MeshStandardMaterial({ color: 0xa9a59c, roughness: 0.9 });
+  let stadiumOutlines = [], stadiumLit = [];
 
   // ------------------------------------------------------------ Grant Field
   const F = ground.field;
@@ -136,23 +32,38 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
     const frame = new THREE.Group(); frame.position.set(F.cx, gy, F.cz); frame.rotation.y = yaw;
     group.add(frame);
     const seats = seatsMaterial();
+    // (the pieces from the photographs and maps are set in the world's own axes, not the pitch's)
+    const world = new THREE.Group(); world.position.set(F.cx, gy, F.cz); group.add(world);
     // the field's paint, sharp at any distance: lines and numbers from 1913 (with the mower's
     // stripes), and from the rebuilding of 2003 GT at midfield and GEORGIA TECH in the end zones
     // (gold edged in navy)
-    const fieldPaint = (draw, from, to, order) => {
+    const fieldPaint = (draw, from, to, order, at = null) => {
       const W = 2048, H = Math.round(2048 * 48.8 / 109.7);
-      const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-      const c = cv.getContext('2d');
-      draw(c, W, H, W / 109.7);
-      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-      const paint = new THREE.Mesh(new THREE.PlaneGeometry(109.7, 48.8).rotateX(-Math.PI / 2),
-        new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 - order, polygonOffsetUnits: -4 - order }));
+      const mat = new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 - order, polygonOffsetUnits: -4 - order });
+      const draft = () => {
+        const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+        draw(cv.getContext('2d'), W, H, W / 109.7);
+        const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+        mat.map = tex; mat.needsUpdate = true;
+        return cv;
+      };
+      const paint = new THREE.Mesh(new THREE.PlaneGeometry(109.7, 48.8).rotateX(-Math.PI / 2), mat);
       paint.position.y = 0.37 + order * 0.01; paint.renderOrder = 2 + order; paint.receiveShadow = true;
-      frame.add(paint);
+      // (at: the middle of a field of an earlier era, its long axis north-south. Its paint is
+      // drawn the first time its years are shown and the canvas let go once the picture is on the
+      // graphics card: three more of these canvases cost a phone 13 MB of its memory)
+      if (at) {
+        paint.rotation.y = Math.PI / 2; paint.position.set(at[0] - F.cx, 0.37 + order * 0.01, at[1] - F.cz); world.add(paint);
+        mat.opacity = 0;                             // (drawn, so that the renderer asks for it)
+        paint.onBeforeRender = () => {
+          paint.onBeforeRender = () => {};
+          const cv = draft(); mat.opacity = 1; mat.map.onUpdate = () => { mat.map.onUpdate = null; cv.width = cv.height = 1; };
+        };
+      } else { draft(); frame.add(paint); }
       add(paint, from, to, 0.3);
       paint.castShadow = false;
     };
-    fieldPaint((c, W, H, m) => {
+    const gridiron = ({ numbers = true } = {}) => (c, W, H, m) => {
       const X = (u) => W / 2 + u * m, Y = (v) => H / 2 + v * m, yd = 0.9144;
       // the mower's stripes, five yards wide
       for (let k = -10; k < 12; k++) { c.fillStyle = k % 2 ? 'rgba(255,255,255,0.05)' : 'rgba(0,30,0,0.06)'; c.fillRect(X((k * 5 - 0) * yd), 0, 5 * yd * m, H); }
@@ -170,13 +81,30 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
         for (const v of [-hw + 0.3, hw - 0.9 - 0.3, -hw + 18.29 - 0.3, hw - 18.29 - 0.3]) line(u, v, u, v + 0.6);
       }
       // the numbers, every ten yards, upright to each sideline
+      if (!numbers) return;
       c.font = `bold ${Math.round(1.83 * m)}px Georgia, "Times New Roman", serif`;
       c.textAlign = 'center'; c.textBaseline = 'middle';
       for (let k = 1; k <= 9; k++) {
         const n = String(k <= 5 ? k * 10 : (10 - k) * 10), u = (k * 10 - 50) * yd;
         for (const [v, rot] of [[-hw + 8.2, Math.PI], [hw - 8.2, 0]]) { c.save(); c.translate(X(u), Y(v)); c.rotate(rot); c.fillText(n, 0, 0); c.restore(); }
       }
-    }, 1913, 99999, 0);
+    };
+    fieldPaint(gridiron(), 2003, 99999, 0);
+    // the fields before 2003, where the photographs of their years show them (data/stadium.js):
+    // yard lines and hash marks, no numbers; the end zones hatched in diamonds where a picture
+    // shows it (The Blue Print 1952)
+    for (const f of GRANT_FIELD.fields) {
+      fieldPaint(gridiron({ numbers: false }), f.y, f.g, 0, f.c);
+      if (f.hatch) fieldPaint((c, W, H, m) => {
+        c.strokeStyle = 'rgba(250,250,245,0.9)'; c.lineWidth = 0.14 * m;
+        const ez = 9.144 * m, x0 = W / 2 - 54.86 * m, y0 = H / 2 - 24.38 * m, hh = 48.76 * m, d = hh / 8;
+        for (const xs of [x0, W / 2 + 54.86 * m - ez]) {
+          c.save(); c.beginPath(); c.rect(xs, y0, ez, hh); c.clip();
+          for (let k = -2; k < 10; k++) { c.beginPath(); c.moveTo(xs, y0 + k * d); c.lineTo(xs + ez, y0 + k * d + ez); c.moveTo(xs, y0 + k * d + ez); c.lineTo(xs + ez, y0 + k * d); c.stroke(); }
+          c.restore();
+        }
+      }, f.hatch[0], f.hatch[1], 1, f.c);
+    }
     fieldPaint((c, W, H) => {
       const gold = '#c4a85a', navy = '#0b2a4a';
       c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
@@ -207,8 +135,12 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
     const lower = {};
     // the stands before 2003 from their recorded rows; from the rebuilding of 2003, as the 2018
     // lidar survey measured them (each side's front, depth and height: see STADIUM)
+    // before 2003: every stand, the track, the press box and the lights from the photographs and
+    // maps of their years (data/stadium.js, drawn by stadium.js), in the world's own axes
+    const gf = buildGrantField({ data: GRANT_FIELD, terrain, frame: world, origin: [F.cx, gy, F.cz], add, seats });
+    stadiumOutlines = gf.outlines; stadiumLit = gf.lit;
     for (const s of STADIUM.stands) {
-      if (s.y >= (s.g ?? 99999)) continue;
+      if (s.y >= (s.g ?? 99999) || s.y < 2003) continue;
       const upper = s.side.length > 1, side = s.side[0];
       const sp = spec[side];
       const lw = lower[s.lower || side];
@@ -230,15 +162,6 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
         const ph = new THREE.Group(); ph.rotation.y = sp.a; ph.add(pb);
         const pg = new THREE.Group(); pg.add(ph); frame.add(pg); add(pg, s.y, s.g ?? 99999);
       }
-    }
-    // light towers from the 1960s
-    for (const [u, v] of [[-50, -44], [50, -44], [-50, 44], [50, 44]]) {
-      const t = new THREE.Group();
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.7, 42, 8), concrete); pole.position.y = 21;
-      const bank = new THREE.Mesh(new THREE.BoxGeometry(6, 3.5, 1), new THREE.MeshStandardMaterial({ color: 0xcfd6dd, roughness: 0.4, metalness: 0.5, emissive: 0x444444 }));
-      bank.position.set(0, 42, 0); bank.lookAt(new THREE.Vector3(-u, 0, -v));
-      t.add(pole, bank); t.position.set(v * 1.25, 0, u * 1.0);
-      frame.add(t); add(t, 1965, 2003);    // not on the 2018 lidar survey
     }
   }
 
@@ -545,8 +468,9 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
     for (const t of timed) {
       const k = THREE.MathUtils.clamp((year - (t.from - t.grow)) / t.grow, 0, 1) * (year < t.to ? 1 : 0);
       t.obj.visible = k > 0.001;
+      if (t.obj.visible && t.obj.userData.wake) { t.obj.userData.wake(); t.obj.userData.wake = null; }   // (stadium.js)
       t.obj.scale.y = Math.max(0.001, k) * t.sy;
     }
   }
-  return { group, update, signs: signsMat, crownMat, litMats };
+  return { group, update, signs: signsMat, crownMat, litMats: [...litMats, ...stadiumLit], stadiumOutlines };
 }

@@ -1,0 +1,74 @@
+{
+ "out": "evidence/grant-field/rectified/1899-sanborn",
+ "bounds": [
+  -40,
+  -280,
+  400,
+  170
+ ],
+ "m_per_px": 0.25,
+ "year": 1899,
+ "source": "Sanborn Fire Insurance Map from Atlanta, Fulton County, Georgia, 1899, sheet 109",
+ "url": "https://www.loc.gov/item/sanborn01378_005/",
+ "rights": "Public domain (Library of Congress, Geography and Map Division, Sanborn Maps Collection: \"in the public domain and free to use and reuse\")",
+ "credit": "Library of Congress, Geography and Map Division, Sanborn Maps Collection",
+ "image_urls": [
+  "https://tile.loc.gov/image-services/iiif/service:gmd:gmd392m:g3924m:g3924am:g3924am_g013781899:01378_1899-0109/full/pct:50/0/default.jpg"
+ ],
+ "method": "tools/gen_sanborn.py's fit, reused (image px at half resolution -> frame): sheet 109: placed roughly by Cherry and Fowler Streets, then fitted by ICP on the 1911 outlines of the same brick buildings (median 0.5 m, 97% of the outline within 3 m). The sheet is NOT to scale north of the buildings (the open ground to Third Street is shortened by about 55 m, guidebook 4.8b): trust it only at the buildings.",
+ "notes": "sheet 109: placed roughly by Cherry and Fowler Streets, then fitted by ICP on the 1911 outlines of the same brick buildings (median 0.5 m, 97% of the outline within 3 m). The sheet is NOT to scale north of the buildings (the open ground to Third Street is shortened by about 55 m, guidebook 4.8b): trust it only at the buildings.",
+ "layers": [
+  {
+   "image": "tools/.sanborn-cache/01378_1899-0109_0_0_4100_3950.jpg",
+   "method": "matrix",
+   "matrix": [
+    [
+     0.10156977044779911,
+     -0.0007770031604492115,
+     -86.46372921426978
+    ],
+    [
+     0.0007774958310749663,
+     0.10150540940513954,
+     -118.3864686746504
+    ]
+   ],
+   "margin_px": 20,
+   "control_points": [
+    {
+     "px": [
+      189.0,
+      1090.0
+     ],
+     "world": [
+      -65.4,
+      -6
+     ],
+     "what": "rough placement (then ICP on the 1911 brick outlines)"
+    },
+    {
+     "px": [
+      1817.0,
+      1090.0
+     ],
+     "world": [
+      96.2,
+      -6
+     ],
+     "what": "rough placement (then ICP on the 1911 brick outlines)"
+    },
+    {
+     "px": [
+      189.0,
+      1590.0
+     ],
+     "world": [
+      -65.4,
+      43.6
+     ],
+     "what": "rough placement (then ICP on the 1911 brick outlines)"
+    }
+   ]
+  }
+ ]
+}

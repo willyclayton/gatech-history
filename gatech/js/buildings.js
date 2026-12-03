@@ -741,7 +741,7 @@ function buildingMaterial() {
               gGlass = (1.0 - gap) * 0.7;
             }
             // the colour measured on the aerial photograph, with the same membrane/gravel grain
-            if (mod(vTint.a, 2.0) > 0.5 && kind < 3.5) r = S2L(vTint.rgb) * 0.92 * mix(0.94, 1.06, nz.g) * (1.0 - seam * 0.1);
+            if (mod(floor(vTint.a + 0.5), 2.0) > 0.5 && kind < 3.5) r = S2L(vTint.rgb) * 0.92 * mix(0.94, 1.06, nz.g) * (1.0 - seam * 0.1);
             col = r * mix(0.9, 1.08, nz2.g);
             // ponding: dark rings where water stands, and the membrane browns with the years
             if (kind < 3.5) {
@@ -757,7 +757,7 @@ function buildingMaterial() {
             vec4 nz = texture2D(uNoise, vWall.xy / 9.0);
             float rows = step(0.85, fract(vWall.z / 0.3));
             vec3 r = st == 6 ? mix(vec3(0.2, 0.19, 0.18), vec3(0.34, 0.25, 0.2), seed) : mix(vec3(0.2, 0.21, 0.23), vec3(0.27, 0.28, 0.3), nz.r);
-            if (mod(vTint.a, 2.0) > 0.5) r = S2L(vTint.rgb) * 0.85 * mix(0.9, 1.1, nz.r);
+            if (mod(floor(vTint.a + 0.5), 2.0) > 0.5) r = S2L(vTint.rgb) * 0.85 * mix(0.9, 1.1, nz.r);
             r *= 1.0 - rows * 0.28 * (1.0 - smoothstep(0.05, 0.2, fwidth(vWall.z / 0.3)));
             col = r * mix(0.85, 1.1, nz.g);
             // the black streaks of algae on Southern shingle roofs, running down the slope, and
@@ -825,7 +825,7 @@ function buildingMaterial() {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += gEmis;`);
   };
-  m.customProgramCacheKey = () => 'gt-buildings-8';
+  m.customProgramCacheKey = () => 'gt-buildings-9';
   return m;
 }
 

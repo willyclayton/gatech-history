@@ -295,10 +295,20 @@ export const LOST = [
     note: 'Rebuilt in 1892 after the fire, without the spire; it burned again more than once and was demolished in 1968. Its site is Harrison Square.' },
   { id: 'knowles', map: 'Knowles', nm: 'Knowles Dormitory', y: 1897, g: 1992, at: [76, 24], w: 42, d: 14, rot: 0, lv: 3, look: 'oldbrick', roof: 'hip',
     note: 'The first permanent residence hall, finished in September 1897 and named for Clarence Knowles; no electricity or steam heat at first. Offices from 1947; demolished in 1992. The Bill Moore Student Success Center stands on its site.' },
-  { id: 'armory', map: 'Naval Armory', nm: 'Naval Armory', y: 1935, yt: 'the mid-1930s', g: 1980, at: [228, -92], w: 46, d: 26, rot: 0, h: 11, look: 'brick', roof: 'gable',
-    note: 'A 1,150-seat hall built in the mid-1930s on the site of the temporary gym, used by the Navy ROTC and for basketball. Torn down in 1980 for the Edge Athletic Center.' },
-  { id: 'heisman', map: 'Heisman', nm: 'Heisman Gymnasium', y: 1937, yt: 'begun 1935', g: 1995, at: [168, -88], w: 52, d: 34, rot: 0, h: 14, look: 'brick', roof: 'gable',
-    note: 'The gymnasium named for coach John Heisman, a New Deal project begun in 1935, where the first intercollegiate basketball game televised in the South was played. It stood at the north end of the stadium, where the North Stands and Callaway Plaza are now, until it was demolished in 1995.' },
+  // (the four at the north end of Grant Field: outlines traced on the aerial photograph of
+  // 1 March 1949, registered to 0.6 m: evidence/grant-field/rectified; map: the USGS shape they replace)
+  { id: 'armory', map: 'Naval Armory', nm: 'Naval Armory', y: 1934, g: 1980, h: 11, look: 'brick', roof: 'flat',
+    ring: [[221, -120], [248, -120], [248, -110], [244, -110], [244, -55.5], [220.5, -55.5], [220.5, -110], [221, -110]],
+    note: 'The Naval Reserve Armory, built in 1934 with Civil Works Administration labour at the north-east corner of Grant Field: T-shaped, 88 ft across its two-storey front on Third Street and 236 ft long, with a drill hall of 200 by 60 ft that held a full-size basketball court (The Technique, 16 February 1934). It stood on the site of the old frame gymnasium, which had burned about 1930. Torn down in the summer of 1980 for the Edge Athletic Center. Its outline here is traced from an aerial photograph of 1949.' },
+  { id: 'heisman', map: 'Heisman', nm: 'Heisman Gymnasium', y: 1937, yt: 'under construction 1936, in use by October 1938', g: 1995, h: 14, look: 'concrete', roof: 'gable',
+    ring: [[160, -118], [207, -118], [207, -87], [160, -87]],
+    note: 'The Auditorium-Gymnasium, later named for coach John Heisman: a New Deal project planned in 1934 to face Third Street just west of the Naval Armory, a concrete-framed hall of 2,500 seats in a restrained classical style, where the first intercollegiate basketball game televised in the South was played. It stood at the north end of the stadium, where the North Stands and Callaway Plaza are now, until 1995. Its outline here is traced from an aerial photograph of 1949.' },
+  { id: 'heismanpool', nm: 'Swimming pool (Heisman Gymnasium)', y: 1939, g: 1995, h: 8.5, look: 'concrete', roof: 'flat',
+    ring: [[160, -86.5], [202.5, -86.5], [202.5, -85.5], [214.5, -85.5], [214.5, -77], [202.5, -77], [202.5, -65.5], [160, -65.5]],
+    note: 'The swimming pool of the Auditorium-Gymnasium, its south section on the Grant Field side: under construction from the spring of 1938 and nearly finished in April 1939, with seats for spectators on a mezzanine over the pool (The Technique, 21 April 1939; Georgia Tech Alumnus, March/April 1941). The running track passed a few metres from its wall. Gone with the gymnasium in 1995. Its outline here is traced from an aerial photograph of 1949.' },
+  { id: 'aaoffice', nm: 'Athletic Association Building', y: 1941, g: 2002, gt: 'by 2003 (it is on the county aerial photograph of 2000; the north stands of 2002-03 stand on its ground)', h: 8, lv: 2, look: 'concrete', roof: 'flat',
+    ring: [[111.5, -123.5], [139.5, -123.5], [139.5, -106], [111.5, -106]],
+    note: 'The Athletic Association (Athletic Office) Building, 190 Third Street, at the north-west corner of Grant Field on the corner of Fowler and Third: begun in 1940, its team rooms in use from the autumn of 1941 and its offices by early 1942. Two storeys of reinforced concrete: the upper floor, level with Third Street, held the business, ticket and coaches’ offices; the lower, level with the field, the visiting teams’ rooms and a rifle range (Georgia Tech Alumnus, November 1940 and March 1942). The year it was pulled down is not recorded here. Its outline is traced from an aerial photograph of 1949.' },
   { id: 'hightower', map: 'Hightower', nm: 'Hightower Textile Building', y: 1949, g: 2002, at: [-236, -226], w: 82, d: 44, rot: 8, lv: 3, look: 'buff',
     note: 'The Hightower Textile Engineering Building, finished in 1949. It flooded whenever it rained; it was demolished in 2002 to make Tech Green.' },
   { id: 'neely', map: 'Neely', nm: 'Neely Nuclear Research Center', y: 1963, g: 2000, at: [-350, -690], w: 46, d: 36, rot: 0, lv: 3, look: 'concrete', reactor: true,
@@ -320,6 +330,38 @@ export const LOST = [
 // Village; the rest came down in 1996. The buildings are drawn from the 1934
 // site plan (data/techwood.js, made by tools/gen_techwood.py).
 export const TECHWOOD = { y: 1936, g: 1996, gNorth: 1995, x0: 140, x1: 420, z0: 150, z1: 830 };
+
+// Streets, dated like buildings: a street is shown from the first source that shows it.
+// STREET_FROM: stretches of today's streets that a map of an earlier year proves were not there
+// yet, with the first year a source has them (box: x0, z0, x1, z1 in the frame).
+// OLD_STREETS: streets no longer on today's map, from a registered map or photograph, with the
+// year they went. STREET_FIX: corrections to the streets traced from the Sanborn maps.
+// (Grant Field's edges are the first entries: evidence/grant-field/. The rest of the campus
+// follows, map by map: docs/accuracy-plan.md, section 6.)
+export const STREET_FROM = [
+  // Techwood Drive past Grant Field: the Sanborn map of 1911 draws no street there (the athletic
+  // field's fence, and house lots); The Technique names it from 1922, on the east side of the
+  // stadium by 1926
+  { box: [249, -140, 263, 146], y: 1922, src: 'not on the Sanborn map of 1911; named in The Technique from 1922' },
+];
+// GROUND_FROM: today's paving (plazas, courts) inside a box, known from a picture of an earlier
+// year not to have been there: shown from the year given
+export const GROUND_FROM = [
+  // round Grant Field: none of today's plazas is on the photographs of 1949, 1952 or 1974
+  // (the gymnasium, the armory and their yards stood there); they date from the rebuilding of
+  // 2001-03 at the earliest
+  { box: [100, -140, 250, 140], y: 2003, src: 'not on the aerial photographs of 1949, 1952 and 1974' },
+];
+export const OLD_STREETS = [
+  // Fowler Street behind the west stand: on the Sanborn maps and on the aerial photograph of 1949
+  // (pavement x 92..102); the west upper deck of 1967 was built over it
+  { name: 'Fowler Street', p: [[97, -136], [97, -60], [97, 20], [97, 131]], w: 9, gone: 1967, why: 'the west upper deck of Grant Field', src: 'aerial photograph of 1949' },
+];
+export const STREET_FIX = [
+  // Kimball Street ran on east of Fowler Street into what became the field: closed for the
+  // northern third of Grant Field (added January 1913) and the first concrete stand
+  { name: 'West Kimball Street', near: [119, 20], gone: 1913, why: 'Grant Field' },
+];
 
 // Grant Field / Bobby Dodd Stadium, built up and rebuilt stand by stand round
 // the pitch (pitch x 152–203, z -41–70 in the map data). After the

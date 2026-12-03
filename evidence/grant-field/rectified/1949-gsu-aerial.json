@@ -1,0 +1,682 @@
+{
+ "year": 1949,
+ "source": "Aerial Survey of Atlanta, Georgia, 1949, for the City Planning Commission (Abrams Aerial Survey Corporation), sheets 41, 42, 61 and 62; scale 1:2,400",
+ "url": "https://digitalcollections.library.gsu.edu/digital/collection/PlanATL/id/10846",
+ "rights": "In copyright or related rights, rights-holder not identified or not located (the Library's statement, RightsStatements.org InC-RUU): \"free to use in any way that is permitted by the copyright and related rights legislation that applies to your use\". Not redistributed here: the PNG is in the cache only.",
+ "bounds": [
+  -40,
+  -280,
+  400,
+  170
+ ],
+ "m_per_px": 0.25,
+ "size": [
+  1760,
+  1800
+ ],
+ "method": "Joint least-squares adjustment of four affine transforms (one per sheet, image px -> frame) on 34 control points (opposite corners of the bounding boxes of 17 roof outlines of buildings that still stand with sourced years before 1949, each read by eye against today's outline on zoomed sheets) and 377 tie points between the sheets' overlaps (template matching; the four sheets are prints of one mosaic). Layers are clipped so the seams run along x = 178 (the middle of the pitch) and z = -58 west of it, z = -65 east of it (the north end of the track), and x = 214 north of it (between the gymnasium and the armory).",
+ "control_points": [
+  {
+   "px": [
+    15650.9,
+    609.8
+   ],
+   "world": [
+    34.1,
+    1.2
+   ],
+   "what": "Carnegie Building (1906), roof outline, NW corner of its bounding box (by eye against today's outline)",
+   "residual_m": 2.77,
+   "layer": 0
+  },
+  {
+   "px": [
+    15870.9,
+    872.6
+   ],
+   "world": [
+    56.5,
+    27.6
+   ],
+   "what": "Carnegie Building (1906), roof outline, SE corner of its bounding box (by eye against today's outline)",
+   "residual_m": 2.72,
+   "layer": 0
+  },
+  {
+   "px": [
+    16317.5,
+    2172.1
+   ],
+   "world": [
+    102.2,
+    157.6
+   ],
+   "what": "Alumni and Faculty House (1911), roof outline, NW corner of its bounding box (by eye against today's outline)",
+   "residual_m": 1.51,
+   "layer": 0
+  },
+  {
+   "px": [
+    16540.9,
+    2586.2
+   ],
+   "world": [
+    124.8,
+    199.1
+   ],
+   "what": "Alumni and Faculty House (1911), roof outline, SE corner of its bounding box (by eye against today's outline)",
+   "residual_m": 1.44,
+   "layer": 0
+  },
+  {
+   "px": [
+    14720.5,
+    1063.7
+   ],
+   "world": [
+    -58.9,
+    45.7
+   ],
+   "what": "Savant Building (1901), roof outline, NW corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.64,
+   "layer": 0
+  },
+  {
+   "px": [
+    14973.7,
+    1351.3
+   ],
+   "world": [
+    -33.1,
+    74.6
+   ],
+   "what": "Savant Building (1901), roof outline, SE corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.69,
+   "layer": 0
+  },
+  {
+   "px": [
+    14746.0,
+    1393.3
+   ],
+   "world": [
+    -56.6,
+    78.6
+   ],
+   "what": "Swann Building (1900), roof outline, NW corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.7,
+   "layer": 0
+  },
+  {
+   "px": [
+    14934.2,
+    1871.9
+   ],
+   "world": [
+    -37.7,
+    126.5
+   ],
+   "what": "Swann Building (1900), roof outline, SE corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.78,
+   "layer": 0
+  },
+  {
+   "px": [
+    1072.3,
+    1632.8
+   ],
+   "world": [
+    266.5,
+    82.8
+   ],
+   "what": "Brown Hall (1925), roof outline, NW corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.93,
+   "layer": 1
+  },
+  {
+   "px": [
+    1200.9,
+    2078.9
+   ],
+   "world": [
+    279.1,
+    127.3
+   ],
+   "what": "Brown Hall (1925), roof outline, SE corner of its bounding box (by eye against today's outline)",
+   "residual_m": 1.02,
+   "layer": 1
+  },
+  {
+   "px": [
+    1075.0,
+    1272.8
+   ],
+   "world": [
+    267.0,
+    46.9
+   ],
+   "what": "Harris Hall (1926), roof outline, NW corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.57,
+   "layer": 1
+  },
+  {
+   "px": [
+    1506.6,
+    1546.7
+   ],
+   "world": [
+    311.0,
+    74.3
+   ],
+   "what": "Harris Hall (1926), roof outline, SE corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.61,
+   "layer": 1
+  },
+  {
+   "px": [
+    1429.8,
+    776.7
+   ],
+   "world": [
+    304.2,
+    -2.5
+   ],
+   "what": "Brittain Dining Hall (1928), roof outline, NW corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.47,
+   "layer": 1
+  },
+  {
+   "px": [
+    1771.5,
+    1234.3
+   ],
+   "world": [
+    338.7,
+    43.2
+   ],
+   "what": "Brittain Dining Hall (1928), roof outline, SE corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.55,
+   "layer": 1
+  },
+  {
+   "px": [
+    1691.0,
+    407.1
+   ],
+   "world": [
+    331.6,
+    -39.3
+   ],
+   "what": "Harrison Hall (1939), roof outline, NW corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.4,
+   "layer": 1
+  },
+  {
+   "px": [
+    2015.8,
+    903.9
+   ],
+   "world": [
+    364.3,
+    10.3
+   ],
+   "what": "Harrison Hall (1939), roof outline, SE corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.48,
+   "layer": 1
+  },
+  {
+   "px": [
+    1258.8,
+    1623.4
+   ],
+   "world": [
+    285.4,
+    81.9
+   ],
+   "what": "Smith Hall (1947), roof outline, NW corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.63,
+   "layer": 1
+  },
+  {
+   "px": [
+    2034.9,
+    2073.2
+   ],
+   "world": [
+    364.6,
+    126.9
+   ],
+   "what": "Smith Hall (1947), roof outline, SE corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.71,
+   "layer": 1
+  },
+  {
+   "px": [
+    14725.3,
+    7940.6
+   ],
+   "world": [
+    -50.7,
+    -85.0
+   ],
+   "what": "Chapin Building (1910), roof outline, NW corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.44,
+   "layer": 4
+  },
+  {
+   "px": [
+    15015.6,
+    8103.5
+   ],
+   "world": [
+    -21.0,
+    -68.9
+   ],
+   "what": "Chapin Building (1910), roof outline, SE corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.47,
+   "layer": 4
+  },
+  {
+   "px": [
+    15665.2,
+    7004.9
+   ],
+   "world": [
+    46.5,
+    -178.6
+   ],
+   "what": "Hall Building (1924), roof outline, NW corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.26,
+   "layer": 4
+  },
+  {
+   "px": [
+    16001.9,
+    7243.4
+   ],
+   "world": [
+    80.9,
+    -155.0
+   ],
+   "what": "Hall Building (1924), roof outline, SE corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.27,
+   "layer": 4
+  },
+  {
+   "px": [
+    15751.5,
+    7512.2
+   ],
+   "world": [
+    54.0,
+    -128.2
+   ],
+   "what": "Daniel Laboratory (1942), roof outline, NW corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.71,
+   "layer": 4
+  },
+  {
+   "px": [
+    16061.8,
+    7736.5
+   ],
+   "world": [
+    85.7,
+    -106.0
+   ],
+   "what": "Daniel Laboratory (1942), roof outline, SE corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.68,
+   "layer": 4
+  },
+  {
+   "px": [
+    15139.0,
+    6811.1
+   ],
+   "world": [
+    -7.4,
+    -197.7
+   ],
+   "what": "Old Civil Engineering Building (1939), roof outline, NW corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.26,
+   "layer": 4
+  },
+  {
+   "px": [
+    15525.5,
+    7222.8
+   ],
+   "world": [
+    32.0,
+    -156.9
+   ],
+   "what": "Old Civil Engineering Building (1939), roof outline, SE corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.29,
+   "layer": 4
+  },
+  {
+   "px": [
+    1177.7,
+    8735.2
+   ],
+   "world": [
+    276.1,
+    -37.2
+   ],
+   "what": "Cloudman Hall (1931), roof outline, NW corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.63,
+   "layer": 5
+  },
+  {
+   "px": [
+    1495.4,
+    9050.2
+   ],
+   "world": [
+    308.4,
+    -6.2
+   ],
+   "what": "Cloudman Hall (1931), roof outline, SE corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.64,
+   "layer": 5
+  },
+  {
+   "px": [
+    1163.8,
+    7801.8
+   ],
+   "world": [
+    275.8,
+    -129.0
+   ],
+   "what": "Glenn Hall (1947), roof outline, NW corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.25,
+   "layer": 5
+  },
+  {
+   "px": [
+    1488.7,
+    8643.6
+   ],
+   "world": [
+    308.2,
+    -45.9
+   ],
+   "what": "Glenn Hall (1947), roof outline, SE corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.39,
+   "layer": 5
+  },
+  {
+   "px": [
+    1733.6,
+    7811.6
+   ],
+   "world": [
+    333.4,
+    -128.3
+   ],
+   "what": "Towers Hall (1947), roof outline, NW corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.77,
+   "layer": 5
+  },
+  {
+   "px": [
+    2053.1,
+    8611.0
+   ],
+   "world": [
+    365.3,
+    -49.4
+   ],
+   "what": "Towers Hall (1947), roof outline, SE corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.63,
+   "layer": 5
+  },
+  {
+   "px": [
+    1726.7,
+    8711.5
+   ],
+   "world": [
+    331.6,
+    -39.3
+   ],
+   "what": "Harrison Hall (1939), roof outline, NW corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.61,
+   "layer": 5
+  },
+  {
+   "px": [
+    2050.5,
+    9214.6
+   ],
+   "world": [
+    364.3,
+    10.3
+   ],
+   "what": "Harrison Hall (1939), roof outline, SE corner of its bounding box (by eye against today's outline)",
+   "residual_m": 0.53,
+   "layer": 5
+  }
+ ],
+ "residual_m": {
+  "median": 0.63,
+  "max": 2.77
+ },
+ "layers": [
+  {
+   "image": "a1949_42.png",
+   "method": "matrix",
+   "clip": [
+    -10000.0,
+    -58,
+    178,
+    10000.0
+   ],
+   "sheet": "Aerial Survey, Atlanta, Georgia, 1949 (42), PlanATL:10846",
+   "px_offset": [
+    13400,
+    0
+   ],
+   "source_m_per_px": 0.1014,
+   "covers": 0.251,
+   "matrix": [
+    [
+     0.103040155,
+     -0.00118401459,
+     -194.34469
+    ],
+    [
+     0.00079294774,
+     0.0996820864,
+     -61.340834
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "image": "a1949_62.png",
+   "method": "matrix",
+   "clip": [
+    178,
+    -65,
+    10000.0,
+    10000.0
+   ],
+   "sheet": "Aerial Survey, Atlanta, Georgia, 1949 (62), PlanATL:10771",
+   "px_offset": [
+    0,
+    0
+   ],
+   "source_m_per_px": 0.1013,
+   "covers": 0.263,
+   "matrix": [
+    [
+     0.10288828,
+     -0.00160493683,
+     157.871872
+    ],
+    [
+     0.000168506653,
+     0.0996376797,
+     -80.1837722
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "image": "a1949_41n.png",
+   "method": "matrix",
+   "clip": [
+    -10000.0,
+    -10000.0,
+    214,
+    -58
+   ],
+   "sheet": "Aerial Survey, Atlanta, Georgia, 1949 (41), PlanATL:10874",
+   "px_offset": [
+    13400,
+    5600
+   ],
+   "source_m_per_px": 0.101,
+   "covers": 0.057,
+   "matrix": [
+    [
+     0.102720829,
+     -0.000902754564,
+     -185.123386
+    ],
+    [
+     -0.000345558441,
+     0.0993305969,
+     -317.213019
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "image": "a1949_61n.png",
+   "method": "matrix",
+   "clip": [
+    214,
+    -10000.0,
+    10000.0,
+    -65
+   ],
+   "sheet": "Aerial Survey, Atlanta, Georgia, 1949 (61), PlanATL:10813",
+   "px_offset": [
+    0,
+    5600
+   ],
+   "source_m_per_px": 0.1008,
+   "covers": 0.014,
+   "matrix": [
+    [
+     0.102886539,
+     -0.00138895078,
+     158.872783
+    ],
+    [
+     -0.000506159874,
+     0.0988266087,
+     -345.966648
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "image": "a1949_41.png",
+   "method": "matrix",
+   "clip": [
+    -10000.0,
+    -10000.0,
+    214,
+    -58
+   ],
+   "sheet": "Aerial Survey, Atlanta, Georgia, 1949 (41), PlanATL:10874",
+   "px_offset": [
+    13400,
+    6400
+   ],
+   "source_m_per_px": 0.101,
+   "covers": 0.227,
+   "matrix": [
+    [
+     0.102720829,
+     -0.000902754564,
+     -185.84559
+    ],
+    [
+     -0.000345558441,
+     0.0993305969,
+     -237.748542
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "image": "a1949_61.png",
+   "method": "matrix",
+   "clip": [
+    214,
+    -10000.0,
+    10000.0,
+    -65
+   ],
+   "sheet": "Aerial Survey, Atlanta, Georgia, 1949 (61), PlanATL:10813",
+   "px_offset": [
+    0,
+    6400
+   ],
+   "source_m_per_px": 0.1008,
+   "covers": 0.188,
+   "matrix": [
+    [
+     0.102886539,
+     -0.00138895078,
+     157.761623
+    ],
+    [
+     -0.000506159874,
+     0.0988266087,
+     -266.905361
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  }
+ ],
+ "notes": "Residuals: control points median 0.5 m, worst 2.8 m (the Carnegie Building; the Alumni House 1.5 m: both roofs sit EAST of today's outlines, either roof lean or a local stretch of the mosaic just west of the stadium: the west stand may be up to 3 m too far east). Ties between sheets: 0.4-0.7 m rms, worst 1.4 m. The transform is 3% longer in x than in z (0.103 against 0.100 m/px): the print or scan is not square, absorbed by the affine. Roofs lean: a 12 m building's roof can sit 1-3 m off its footprint; ground features (track, field, kerbs) are as good as the fit, about 1.5 m. Street crossings read at this scale (Cherry, Fowler, Techwood against North Avenue and Third Street) disagreed with the buildings by 2-7 m in x and were dropped as control: kerbs moved, and the crossings are blurred. Sun from the south-east (shadows fall north-west). Sheet 61's west edge is torn (x about 155-165 north of z -65): that part is taken from sheet 41.",
+ "image_urls": [
+  "https://digitalcollections.library.gsu.edu/iiif/2/PlanATL:10846/full/full/0/default.jpg (sheet 42; the server gives at most 1.3 megapixels a request: fetched as 1024 px tiles)",
+  "https://digitalcollections.library.gsu.edu/iiif/2/PlanATL:10771/full/full/0/default.jpg (sheet 62; the server gives at most 1.3 megapixels a request: fetched as 1024 px tiles)",
+  "https://digitalcollections.library.gsu.edu/iiif/2/PlanATL:10874/full/full/0/default.jpg (sheet 41; the server gives at most 1.3 megapixels a request: fetched as 1024 px tiles)",
+  "https://digitalcollections.library.gsu.edu/iiif/2/PlanATL:10813/full/full/0/default.jpg (sheet 61; the server gives at most 1.3 megapixels a request: fetched as 1024 px tiles)"
+ ],
+ "credit": "Planning Atlanta - A New City in the Making, 1949 Aerial Mosaic and Photographs, Georgia State University Library",
+ "year_how": "the sheets say \"Photography flown 3-1-49\" (1 March 1949)",
+ "png": "tools/.evidence-cache/grant-field/rectified/1949-gsu-aerial.png (not committed: rights)"
+}

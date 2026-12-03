@@ -1,0 +1,295 @@
+{
+ "year": 1911,
+ "source": "Sanborn Fire Insurance Map from Atlanta, Fulton County, Georgia, 1911, volume 1, sheets 58, 59, 48, 49",
+ "url": "https://www.loc.gov/item/sanborn01378_006/",
+ "rights": "Public domain (Library of Congress, Geography and Map Division, Sanborn Maps Collection: \"in the public domain and free to use and reuse\")",
+ "bounds": [
+  -40,
+  -280,
+  400,
+  170
+ ],
+ "m_per_px": 0.25,
+ "size": [
+  1760,
+  1800
+ ],
+ "method": "tools/gen_sanborn.py's fit, reused (image px at half resolution -> frame): sheet 58 (Cherry to Fowler): affine on four street crossings of today (1.4 m); sheet 59 (Fowler to Williams, the athletic field): a similarity on TWO crossings of Fowler Street only (residual zero by construction; unchecked to the east: Williams Street has moved); sheet 48: affine on five crossings (2-4 m); sheet 49: similarity on two. Control px are in the half-resolution crop of each sheet (layer index = sheet in the order 58, 59, 48, 49).",
+ "control_points": [
+  {
+   "px": [
+    1458.5,
+    930.0
+   ],
+   "world": [
+    -65.4,
+    -143.1
+   ],
+   "what": "Cherry Street Northwest at Bobby Dodd Way Northwest",
+   "residual_m": 1.38,
+   "layer": 0
+  },
+  {
+   "px": [
+    3105.0,
+    930.0
+   ],
+   "world": [
+    96.2,
+    -141.9
+   ],
+   "what": "Fowler Street Northwest at Bobby Dodd Way Northwest",
+   "residual_m": 1.37,
+   "layer": 0
+  },
+  {
+   "px": [
+    1458.5,
+    3783.5
+   ],
+   "world": [
+    -69.1,
+    144.3
+   ],
+   "what": "Cherry Street Northwest at North Avenue Northwest",
+   "residual_m": 1.38,
+   "layer": 0
+  },
+  {
+   "px": [
+    3105.0,
+    3783.5
+   ],
+   "world": [
+    98.0,
+    145.5
+   ],
+   "what": "Fowler Street Northwest at North Avenue Northwest",
+   "residual_m": 1.37,
+   "layer": 0
+  },
+  {
+   "px": [
+    191.5,
+    930.0
+   ],
+   "world": [
+    96.2,
+    -141.9
+   ],
+   "what": "Fowler Street Northwest at Bobby Dodd Way Northwest",
+   "residual_m": 0.0,
+   "layer": 1
+  },
+  {
+   "px": [
+    191.5,
+    3776.5
+   ],
+   "world": [
+    98.0,
+    145.5
+   ],
+   "what": "Fowler Street Northwest at North Avenue Northwest",
+   "residual_m": 0.0,
+   "layer": 1
+  },
+  {
+   "px": [
+    957.5,
+    26.0
+   ],
+   "world": [
+    -126.7,
+    142.1
+   ],
+   "what": "Luckie Street Northwest at North Avenue Northwest",
+   "residual_m": 2.31,
+   "layer": 2
+  },
+  {
+   "px": [
+    957.5,
+    2634.0
+   ],
+   "world": [
+    -121.9,
+    416.0
+   ],
+   "what": "Luckie Street Northwest at Merritts Avenue Northwest",
+   "residual_m": 4.37,
+   "layer": 2
+  },
+  {
+   "px": [
+    2400.0,
+    2634.0
+   ],
+   "world": [
+    21.1,
+    416.3
+   ],
+   "what": "McAfee Street Northwest at Merritts Avenue Northwest",
+   "residual_m": 3.03,
+   "layer": 2
+  },
+  {
+   "px": [
+    957.5,
+    3814.5
+   ],
+   "world": [
+    -123.0,
+    531.1
+   ],
+   "what": "Luckie Street Northwest at Pine Street Northwest",
+   "residual_m": 2.07,
+   "layer": 2
+  },
+  {
+   "px": [
+    2400.0,
+    3814.5
+   ],
+   "world": [
+    20.3,
+    531.7
+   ],
+   "what": "McAfee Street Northwest at Pine Street Northwest",
+   "residual_m": 3.03,
+   "layer": 2
+  },
+  {
+   "px": [
+    188.5,
+    26.0
+   ],
+   "world": [
+    98.0,
+    145.5
+   ],
+   "what": "Fowler Street Northwest at North Avenue Northwest",
+   "residual_m": 0.0,
+   "layer": 3
+  },
+  {
+   "px": [
+    931.0,
+    3799.0
+   ],
+   "world": [
+    157.8,
+    533.2
+   ],
+   "what": "Lovejoy Street Northwest at Pine Street Northwest",
+   "residual_m": 0.0,
+   "layer": 3
+  }
+ ],
+ "residual_m": {
+  "median": 1.38,
+  "max": 4.37
+ },
+ "layers": [
+  {
+   "image": "01378_01_1911-0058_150_80_6420_7700.jpg",
+   "method": "matrix",
+   "source_m_per_px": 0.1003,
+   "covers": 0.265,
+   "matrix": [
+    [
+     0.0998177953,
+     -0.000332924479,
+     -212.049635
+    ],
+    [
+     0.000728818706,
+     0.100718416,
+     -237.831109
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "image": "01378_01_1911-0059_150_80_6400_7700.jpg",
+   "method": "matrix",
+   "source_m_per_px": 0.101,
+   "covers": 0.563,
+   "matrix": [
+    [
+     0.100966099,
+     0.000632355524,
+     76.2769015
+    ],
+    [
+     -0.000632355524,
+     0.100966099,
+     -235.677376
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "image": "01378_01_1911-0048_100_40_6450_7760.jpg",
+   "method": "matrix",
+   "source_m_per_px": 0.101,
+   "covers": 0.016,
+   "matrix": [
+    [
+     0.0995049999,
+     0.000966814053,
+     -221.22925
+    ],
+    [
+     0.00106522942,
+     0.102615562,
+     140.585225
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "image": "01378_01_1911-0049_100_40_6470_7760.jpg",
+   "method": "matrix",
+   "source_m_per_px": 0.102,
+   "covers": 0.029,
+   "matrix": [
+    [
+     0.101928071,
+     -0.0042092746,
+     78.8959997
+    ],
+    [
+     0.0042092746,
+     0.101928071,
+     142.056422
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  }
+ ],
+ "notes": "sheet 58 (Cherry to Fowler): affine on four street crossings of today (1.4 m); sheet 59 (Fowler to Williams, the athletic field): a similarity on TWO crossings of Fowler Street only (residual zero by construction; unchecked to the east: Williams Street has moved); sheet 48: affine on five crossings (2-4 m); sheet 49: similarity on two. Control px are in the half-resolution crop of each sheet (layer index = sheet in the order 58, 59, 48, 49).",
+ "image_urls": [
+  "https://tile.loc.gov/image-services/iiif/service:gmd:gmd392m:g3924m:g3924am:g3924am_g01378191101:01378_01_1911-0058/full/pct:50/0/default.jpg",
+  "https://tile.loc.gov/image-services/iiif/service:gmd:gmd392m:g3924m:g3924am:g3924am_g01378191101:01378_01_1911-0059/full/pct:50/0/default.jpg",
+  "https://tile.loc.gov/image-services/iiif/service:gmd:gmd392m:g3924m:g3924am:g3924am_g01378191101:01378_01_1911-0048/full/pct:50/0/default.jpg",
+  "https://tile.loc.gov/image-services/iiif/service:gmd:gmd392m:g3924m:g3924am:g3924am_g01378191101:01378_01_1911-0049/full/pct:50/0/default.jpg"
+ ],
+ "credit": "Library of Congress, Geography and Map Division, Sanborn Maps Collection"
+}

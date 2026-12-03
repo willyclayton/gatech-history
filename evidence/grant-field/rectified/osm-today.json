@@ -1,0 +1,22 @@
+{
+ "year": 2026,
+ "year_how": "gatech/data/osm.json as downloaded by tools/gen_osm.py (OpenStreetMap, December 2026)",
+ "source": "OpenStreetMap: today's building outlines (white), the stadium's two `grandstand` polygons (grey) and street centre lines (dark grey), drawn as a mask",
+ "url": "https://www.openstreetmap.org/#map=18/33.77263/-84.39300",
+ "rights": "ODbL 1.0, \u00a9 OpenStreetMap contributors (may be redistributed with that credit)",
+ "bounds": [
+  -40,
+  -280,
+  400,
+  170
+ ],
+ "m_per_px": 0.25,
+ "size": [
+  1760,
+  1800
+ ],
+ "method": "drawn from gatech/data/osm.json, which is already in the frame (decimetres): no fit",
+ "control_points": [],
+ "residual_m": null,
+ "notes": "56 building polygons. The modern control layer for the other sheets: an outline here is a roof outline as mapped from recent imagery, good to about 1 m."
+}

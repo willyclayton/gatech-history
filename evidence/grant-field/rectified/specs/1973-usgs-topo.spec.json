@@ -1,0 +1,129 @@
+{
+ "out": "evidence/grant-field/rectified/1973-usgs-topo",
+ "bounds": [
+  -40,
+  -280,
+  400,
+  170
+ ],
+ "m_per_px": 0.5,
+ "year": 1973,
+ "year_how": "the edition note: Northwest Atlanta, Ga. (1954, photorevised 1968 and 1973) (a photorevision adds buildings in purple and does not reliably remove demolished ones)",
+ "source": "U.S. Geological Survey, 1:24,000 topographic map: Northwest Atlanta, Ga. (1954, photorevised 1968 and 1973)",
+ "credit": "U.S. Geological Survey, Historical Topographic Map Collection",
+ "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Maps/HistoricalTopo/GeoTIFF/GA/GA_Northwest%20Atlanta_246560_1954_24000_geo.tif",
+ "rights": "Public domain (U.S. Geological Survey)",
+ "method": "tools/gen_topo.py's placement, reused: the GeoTIFF's projection (polyconic, NAD27) through pyproj, then a shift of (+4, +10) m fitted on the outlines of campus buildings sourced as standing (fit 0.00); expressed here as an affine through nine grid points (exact to centimetres over 600 m)",
+ "notes": "Scan about 2.0 m per pixel: resampled at 0.5 m. Residual error of the placement about 3 m (guidebook 4.7.4). In the built-up tint only landmark buildings are drawn. The stadium is drawn as a symbol (an oval and the stands as solid blocks), not surveyed in detail.",
+ "layers": [
+  {
+   "image": "tools/.evidence-cache/grant-field/usgs/1973-usgs-crop.png",
+   "px_offset": [
+    5103,
+    5802
+   ],
+   "method": "affine",
+   "control_points": [
+    {
+     "px": [
+      5123.63,
+      5822.49
+     ],
+     "world": [
+      -96,
+      -330
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-100, -340), then gen_topo.py's shift of (+4, +10) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5123.68,
+      5962.82
+     ],
+     "world": [
+      -96,
+      -45.0
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-100, -55), then gen_topo.py's shift of (+4, +10) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5123.74,
+      6103.15
+     ],
+     "world": [
+      -96,
+      240
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (-100, 230), then gen_topo.py's shift of (+4, +10) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5261.56,
+      5822.43
+     ],
+     "world": [
+      184.0,
+      -330
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (180, -340), then gen_topo.py's shift of (+4, +10) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5261.62,
+      5962.76
+     ],
+     "world": [
+      184.0,
+      -45.0
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (180, -55), then gen_topo.py's shift of (+4, +10) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5261.68,
+      6103.09
+     ],
+     "world": [
+      184.0,
+      240
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (180, 230), then gen_topo.py's shift of (+4, +10) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5399.49,
+      5822.37
+     ],
+     "world": [
+      464,
+      -330
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (460, -340), then gen_topo.py's shift of (+4, +10) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5399.56,
+      5962.7
+     ],
+     "world": [
+      464,
+      -45.0
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (460, -55), then gen_topo.py's shift of (+4, +10) m onto the campus buildings sourced as standing"
+    },
+    {
+     "px": [
+      5399.62,
+      6103.03
+     ],
+     "world": [
+      464,
+      240
+     ],
+     "what": "the map's own georeference (GeoTIFF keys, via pyproj) at frame (460, 230), then gen_topo.py's shift of (+4, +10) m onto the campus buildings sourced as standing"
+    }
+   ]
+  }
+ ]
+}

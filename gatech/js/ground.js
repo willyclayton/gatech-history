@@ -52,9 +52,17 @@ export class Terrain {
   }
   // level the ground round a rectangle (centre, axis, half sizes) at the height of its centre
   // from the year it was cut (before it, the hillside as it was)
-  addFlat(O, padL, padW, blend, from = -Infinity) {
+  // (trim: metres taken off a side again, { n, s, w, e } for a rectangle whose long axis runs
+  // north-south: the cut need not be the same on every side: a stand built against a hillside
+  // has the hill behind it, not a level yard)
+  addFlat(O, padL, padW, blend, from = -Infinity, trim = {}) {
     const h = this.hf.at(O.cx, O.cz);
-    this.flats.push({ cx: O.cx, cz: O.cz, ex: O.ex, ez: O.ez, L: O.L + padL, W: O.W + padW, h, blend, from });
+    // the long axis (ex, ez) points south or north; the cross axis (-ez, ex) west or east
+    const south = O.ez >= 0 ? 1 : -1;
+    const tn = trim.n || 0, ts = trim.s || 0, tw = trim.w || 0, te = trim.e || 0;
+    const du = south * (tn - ts) / 2, dv = south * (te - tw) / 2;
+    this.flats.push({ cx: O.cx + O.ex * du - O.ez * dv, cz: O.cz + O.ez * du + O.ex * dv, ex: O.ex, ez: O.ez,
+      L: O.L + padL - (tn + ts) / 2, W: O.W + padW - (tw + te) / 2, h, blend, from });
   }
   // the hillside before a platform was cut: a patch of ground over it, drawn only before that year
   // (the main ground leaves the same rectangle out then: see the material's uPit)
@@ -78,7 +86,9 @@ export class Terrain {
   }
 
   // the land-cover maps: (road, lawn, paving) and (water, track, freeway)
-  paint(osm, quality = 'high', nearYear = () => 1945) {
+  // from: { streets, ground }: boxes ([x0, z0, x1, z1], y) inside which today's streets, or
+  // today's paving, are known not to have been there before the year y (data/history.js)
+  paint(osm, quality = 'high', nearYear = () => 1945, from = {}) {
     // (three of these maps: 4096 px only on 'high' (desktops); phones crash with the memory)
     const N = quality === 'high' ? 4096 : 2048;
     const k = N / LAND.size, S = osm.scale;
@@ -97,6 +107,17 @@ export class Terrain {
       for (const a of osm.areas) if (a.c === c) {
         const [g, s] = A[c]; fillPoly(g, a.p, s);
         if (c === 'pool') { g3.globalCompositeOperation = 'lighter'; fillPoly(g3, a.p, '#0000ff'); g3.globalCompositeOperation = 'source-over'; }
+        if ((c === 'plaza' || c === 'court') && from.ground?.length) {
+          // paving a picture of an earlier year shows was not there yet: it waits for its year
+          const ring = a.p[0]; let cx = 0, cz = 0; for (const [x, z] of ring) { cx += x / S / ring.length; cz += z / S / ring.length; }
+          const f = from.ground.find((q) => cx > q.box[0] && cx < q.box[2] && cz > q.box[1] && cz < q.box[3]);
+          if (f) {
+            // (and its rim a little wider: the year must cover the paving's soft edge, or a
+            // faint outline of the plaza is left on the grass)
+            const col = `rgb(${Math.round(Math.min(1, (f.y - 1880) / 150) * 255)},0,0)`;
+            fillPoly(g3, a.p, col); g3.strokeStyle = col; g3.lineWidth = Math.max(3, 2.5 * k); g3.lineJoin = 'round'; g3.stroke();
+          }
+        }
         if (c === 'parking') {
           // when the lot is paved: with the first dated building near it (not before 1945)
           const ring = a.p[0]; let cx = 0, cz = 0; for (const [x, z] of ring) { cx += x / S / ring.length; cz += z / S / ring.length; }
@@ -128,6 +149,21 @@ export class Terrain {
         g.beginPath();
         r.p.forEach((p, i) => { const [u, v] = P(p); if (i) g.lineTo(u, v); else g.moveTo(u, v); });
         g.stroke();
+      }
+    }
+    // a street a map proves was not there yet: its verge waits for its year too (land3 red)
+    g3.lineCap = 'butt'; g3.lineJoin = 'round';
+    for (const f of from.streets || []) {
+      const inBox = ([x, z]) => x / S > f.box[0] && x / S < f.box[2] && z / S > f.box[1] && z / S < f.box[3];
+      g3.strokeStyle = `rgb(${Math.round(Math.min(1, (f.y - 1880) / 150) * 255)},0,0)`;
+      for (const r of osm.roads) {
+        if (r.tunnel || !ROADW[r.c] || ['footway', 'path', 'cycleway', 'steps', 'pedestrian', 'track'].includes(r.c)) continue;
+        g3.lineWidth = Math.max(1, (ROADW[r.c] + 3) * k);
+        for (let i = 1; i < r.p.length; i++) {
+          if (!inBox(r.p[i - 1]) && !inBox(r.p[i])) continue;
+          const [u0, v0] = P(r.p[i - 1]), [u1, v1] = P(r.p[i]);
+          g3.beginPath(); g3.moveTo(u0, v0); g3.lineTo(u1, v1); g3.stroke();
+        }
       }
     }
     // the walks (land3 green): where the lawn's blades stop, and the worn edge beside them
@@ -178,7 +214,7 @@ export class Terrain {
         .replace('#include <map_fragment>', ALBEDO)
         .replace('#include <normal_fragment_maps>', NORMAL);
     };
-    m.customProgramCacheKey = () => 'gt-ground-5';
+    m.customProgramCacheKey = () => 'gt-ground-6';
     return m;
   }
 }
@@ -199,12 +235,12 @@ const ALBEDO = /* glsl */`
   float lotYear = 1880.0 + texture2D(tLand3, luv).r * 150.0;
   float lots = step(lotYear, uYear);
   float fwy = L2.b * step(1951.0, uYear);
-  float road = smoothstep(0.78, 0.95, L1.r);
+  float road = smoothstep(0.78, 0.95, L1.r) * lots;      // (a street not there yet: its year is in the lots' map)
   float park = smoothstep(0.3, 0.5, L1.r) * (1.0 - road);
   wRoad = max(max(road * paved, park * lots), fwy);
   wGrass = L1.g;
   // walks and plazas: few at first, most of today's network after the war
-  wPave = L1.b * mix(0.12, 1.0, smoothstep(1900.0, 1965.0, uYear));
+  wPave = L1.b * mix(0.12, 1.0, smoothstep(1900.0, 1965.0, uYear)) * lots;
   // yards and verges between everything: grass, worn to red clay in patches (more in the early years)
   float bare = mix(0.5, 0.12, smoothstep(1890.0, 1950.0, uYear));
   vec3 yard = mix(grass * mix(0.78, 0.95, nz3.r), soil, smoothstep(0.55, 0.85, nz2.g + bare * 0.5) * 0.75);
