@@ -98,7 +98,7 @@ Pictures per year, by tab and by source. Thin years (under 10) are where to look
 | 1984 | 1 | 0 | 0 | 1 | 0 | Commons/Flickr 1 |
 | 1985 | 3 | 0 | 1 | 0 | 2 | Commons/Flickr 3 |
 | 1986 | 2 | 0 | 0 | 0 | 2 | Commons/Flickr 2 |
-| 1996 | 3 | 0 | 1 | 2 | 0 | building photos 2, Commons/Flickr 1 |
+| 1996 | 16 | 0 | 7 | 6 | 3 | Commons/Flickr 14, building photos 2 |
 | 2004 | 6 | 0 | 6 | 0 | 0 | Commons/Flickr 5, building photos 1 |
 | 2005 | 19 | 0 | 15 | 3 | 1 | Commons/Flickr 16, building photos 3 |
 | 2006 | 15 | 0 | 4 | 8 | 3 | Commons/Flickr 15 |
@@ -125,4 +125,4 @@ Pictures per year, by tab and by source. Thin years (under 10) are where to look
 
 Years with no pictures: 1885-1887, 1894, 1896, 1906-1907, 1982, 1987-1995, 1997-2003
 
-Thin years (1-9 pictures): 1888-1893, 1895, 1897-1905, 1932, 1935, 1940, 1963, 1975, 1978-1981, 1983-1986, 1996, 2004, 2009, 2015, 2017-2018, 2020-2024, 2026
+Thin years (1-9 pictures): 1888-1893, 1895, 1897-1905, 1932, 1935, 1940, 1963, 1975, 1978-1981, 1983-1986, 2004, 2009, 2015, 2017-2018, 2020-2024, 2026

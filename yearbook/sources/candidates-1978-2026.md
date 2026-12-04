@@ -108,7 +108,10 @@ By source: Wikimedia Commons 341, Flickr through Openverse 5, National Archives 
   photographs carry no licence; DLG's AHC and AJC photographs are InC. More Duke Chronicle
   (and other student newspapers' "no notice 1978-89") scans on Commons could fill some years.
 - **1996**: only two DoD photographs of the Aquatic Center; no openly licensed pictures of the
-  Olympic Village, the boxing at Alexander Memorial Coliseum, or students that summer.
+  Olympic Village, the boxing at Alexander Memorial Coliseum, or students that summer. (4 December
+  2026: the Australian Paralympic Committee's photographs of the athletes' village and the
+  Aquatic Center, a second DoD photograph and the CDC's of the boxing were found and added:
+  `findings/search-1987-2003.md`. Still none of students that summer.)
 - **1997-2003**: empty: Commons and Flickr begin in earnest in 2004.
 - **2015, 2017, 2021-2023**: under 10 each; Openverse (Flickr) was cut off for 8.5 hours after
   about 30 queries, so the Flickr sets of the regular photographers (hectorir, Thomson20192,

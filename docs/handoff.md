@@ -114,7 +114,9 @@ years from 1978 say why and link the Library's scans (6.23.10). Tests: `tests/to
 
 **Open (the owner's, or anyone with the rights):** the photographs of 1978-2003. They exist by the
 thousand in the Blue Print and the *Technique*, which are in copyright (6.23.10); permission from
-the Georgia Tech Library's Archives to show them, credited, is the one way to fill those years.
+the Georgia Tech Library's Archives to show them, credited, is the one way to fill those years. A search of Wikimedia
+Commons for 1982 and 1987-2003 (6.23.11) found openly licensed pictures only of 1996: thirteen of
+the Olympics and Paralympics on campus were added (1996 has 16).
 
 ## Latest: the "Fable high" tasks, session of 2–3 December 2026 (where it stopped)
 

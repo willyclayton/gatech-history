@@ -3338,6 +3338,39 @@ which is the one way to "a ton" of them; (2) photographs taken by federal employ
 6.23.11); (3) photographs by alumni under an open licence (an ask on the Alumni Association's
 pages).
 
+#### 6.23.11 1982 and 1987 to 2003: the search of Wikimedia Commons, and 1996 (4 December 2026)
+
+A sources agent searched Wikimedia Commons and Wikipedia's own files for the empty years (130
+requests: student-newspaper scans and the "no notice 1978-89" template, Georgia Tech's 144
+categories, the 1996 Olympics and Paralympics, federal photographs (Defense.gov, the CDC, NASA,
+the National Archives), "Georgia Tech" with each year, the stadium, the Coliseum, Tech Tower).
+It found 24 candidates, every one of 1996, and **nothing openly licensed for 1982, 1987-1995 or
+1997-2003**. The files: `yearbook/findings/search-1987-2003.md` (with the query log and the
+candidates).
+
+Thirteen were kept (`review-1978-2026-commons-5.tsv`), each looked at enlarged and its licence,
+author and date read again on its file page: eleven of the Australian Paralympic Committee's
+(John Sherwell, August 1996, CC BY-SA 3.0, the permission confirmed by Wikimedia's VRTS) of the
+Aquatic Center during the Paralympics and of the athletes' village on campus; a guard at the
+Olympic diving pool (Defense.gov 960730-G-4021I-004, public domain); Olympic boxing (the CDC's
+PHIL 1491, public domain). Where they are comes from a source, not from the picture: Paralympic
+swimming was in the Aquatic Center (Wikipedia's article on it, venue the Campus Recreation
+Center), the Paralympic athletes lived in the Olympic Village (Wikipedia, "1996 Summer
+Paralympics"), which was the campus (the year's highlight), and the Olympic boxing was in the
+Coliseum (Wikipedia, "Boxing at the 1996 Summer Olympics"). The captions name no hall or street,
+since the files do not. 1996 has 16 pictures (it had 3).
+
+Left: a near-duplicate, a medallist's portrait, a podium without the pool, two close-ups in the
+water, four pictures whose place is not seen or stated, and an "own work" upload by a person shown
+in it (a photograph of a print, the photographer not named). How it was added, for the next one:
+the reviewed list as `tools/.yb-cache/commons_candidates.json`, `gen_yearbook.py commons 1996`,
+a row each in a new `review-*.tsv`, `merge` with the catalogue; `merge` rewrites
+`stadium.json` in another order when `tools/.yb-cache` is new (the same pictures): put it back
+with `git checkout` if nothing in it changed. Leads outside the years asked: four National
+Archives photographs of President Carter at the convocation of 20 February 1979, a 1981 *Duke
+Chronicle* photograph, and the Archives' Olympic/Paralympic Photograph Collection (the
+Institute's rights: the place to ask for more of 1996).
+
 ### 6.24 The navigation cleanup (2 December 2026)
 
 The owner found the site clunky: too many buttons at once, a More pane with no way to close it,
@@ -4534,3 +4567,7 @@ Append newest last, one line per change, with the date.
   at the top opens every year at once; Map at the foot, ×, Esc and Back to go back. The empty
   years from 1978 say why (the Blue Print prints a copyright notice from 1978) and link the
   Library's scans of the Blue Print and the *Technique* (6.23.10).
+- **2026-12-04 (1996 in the Yearbook)**: the search of Wikimedia Commons for 1982 and 1987-2003
+  (6.23.11): nothing openly licensed for those years but 1996; thirteen photographs of the 1996
+  Olympics and Paralympics on campus added (the Aquatic Center, the athletes' village, the
+  Coliseum's boxing), each checked enlarged and on its file page. 1996 has 16 pictures.

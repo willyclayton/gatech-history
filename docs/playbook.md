@@ -411,6 +411,9 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   the edges the readings disagree on are written down.)
 - (done 4 December, at the owner's request) The phone's way back to the map and the Yearbook as
   a photo library (guidebook 6.26, 6.27; the lift above a short card for Fable, in the handoff).
+- (done 4 December, at the owner's request) The Yearbook's empty years from 1988: the search of
+  Wikimedia Commons (guidebook 6.23.11, `yearbook/findings/search-1987-2003.md`) found only 1996;
+  thirteen added. Left, for the owner: permission from the Archives for 1978-2003 (6.23.10).
 - The list to work down, in order: `docs/opus-tasks.md` (4 December; tasks 8–9, the audit's
   `CHECKED` and Neely, moved there from Fable's list for Opus 5.5 at max effort).
 - (done 3 December) The Greek houses from the Blue Prints' text (guidebook 4.9h); left: Sigma Chi's

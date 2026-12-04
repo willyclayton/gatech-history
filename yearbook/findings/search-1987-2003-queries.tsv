@@ -1,0 +1,61 @@
+# queries.log - every query made for the 1982/1987-2003 Yearbook gap search (4 December 2026)
+# columns (tab-separated): query (angle A1-A5 as in the brief; host in brackets) | hit count | notes
+# hit count = what the query returned: files, categories or pages (totalhits for list=search; members for category listings).
+# All requests: User-Agent "3d-spots-history-tool/1.0 (+https://willyclayton.github.io/3d-spots/; static map research)",
+# one at a time, >= 2 s apart, Retry-After honoured; raw per-request log with HTTP status in requests.log.
+# Totals: 130 HTTP requests (78 API, 52 image downloads), of which 45 answered 429 (retried after Retry-After) and 1 answered 503.
+
+A1 Category:Images from the Duke Chronicle: info, parents, subcats [commons.wikimedia.org]	0 subcats (category holds 240 files, hidden; parents: Duke Chronicle, Images from newspapers of the United States)	
+A1 Category:Images from the Duke Chronicle: all files [commons.wikimedia.org]	240	
+A1 search "Duke Chronicle" (File ns, titles+snippets) [commons.wikimedia.org]	774	more: {"sroffset": 500, "continue": "-||"}
+A1 search "Duke Chronicle" "Georgia Tech" [commons.wikimedia.org]	14	
+A2 subcats of Category:Images from newspapers of the United States [commons.wikimedia.org]	18	
+A2 wikitext+templates of a known Duke Chronicle file (to learn the licence template) [commons.wikimedia.org]	1	
+A2 hastemplate:PD-US-1978-89 + Georgia Tech/Yellow Jackets/GIT [commons.wikimedia.org]	0	(parenthesised OR returned nothing; re-run in the simple form on the next line)
+A2 hastemplate:PD-US-1978-89 "Georgia Tech" [commons.wikimedia.org]	19	
+A2/5 Category ns intitle:"Georgia Tech" (all GT categories, with sizes) [commons.wikimedia.org]	144	
+A5 Category:1990 Georgia Tech Yellow Jackets football team: files+metadata [commons.wikimedia.org]	4	
+A3 Category ns intitle:"1996 Summer" (Olympics+Paralympics categories, with sizes) [commons.wikimedia.org]	500	more: {"gsroffset": 500, "continue": "gsroffset||"}
+A3 Category:Venues of the 1996 Summer Olympics: members [commons.wikimedia.org]	22	
+A3 en.wikipedia parse "Swimming at the 1996 Summer Paralympics" section 0 [en.wikipedia.org]	1	
+A3: Category:Swimming at the 1996 Summer Paralympics, files with metadata [commons.wikimedia.org]	111	4 requests
+A3 en.wikipedia parse "1996 Summer Paralympics" full wikitext (venues) [en.wikipedia.org]	1	
+A3 incategory: Olympic swimming|diving|boxing|modern pentathlon|security|swimmers|divers|boxers|venues 1996 (direct members) [commons.wikimedia.org]	24	
+A3 search village in Category:Images from the Australian Paralympic Committee of the 1996 Atlanta Paralympic Games (+category size) [commons.wikimedia.org]	10	
+A3 Category:Images from the Australian Paralympic Committee of the 1996 Atlanta Paralympic Games: all titles [commons.wikimedia.org]	507	2 requests
+A3 batch 1 (Paralympic village, swimming venue, CDC Olympic photos, Priahin): metadata+wikitext for 37 titles [commons.wikimedia.org]	37	1 requests
+A3/A5 existence+size of 38 candidate categories (water polo, synchro, village, YYYY in Atlanta...) [commons.wikimedia.org]	20	existing categories
+A5 YYYY in Atlanta members: search incategory:1982_in_Atlanta|1987_in_Atlanta|1988_in_Atlanta|1989_in_Atlanta|1991_in_Atlanta|1992_in_Atlanta|1993_in_Atlanta|1994_in_Atlanta|1995_in_Atlanta|1996_in_Atlanta|1997_in_Atlanta|1998_in_Atlanta|1999_in_Atlanta|2000_in_Atlanta|2001_in_Atlanta|2002_in_Atlanta|2003_in_Atlanta (ns 6|14) [commons.wikimedia.org]	102	4 requests
+A3: Category:1996 Summer Olympics, files with metadata [commons.wikimedia.org]	37	1 requests
+A3 National Guard 1996: search "Centennial Olympic Games" "National Guard" (ns 6) [commons.wikimedia.org]	8	1 requests
+A3 military 1996 Olympic village: search Olympic 1996 Atlanta "National Guard" OR "Air Force" OR Army OR Navy OR Marine OR "Coast Guard" village (ns 6) [commons.wikimedia.org]	10	2 requests (bare OR loosened the query: statutes, PDFs, one DoD photo of the Savannah sailing village; nothing at GT)
+A3 Defense.gov 1996 Olympic: search "Defense.gov News Photo" Olympic 1996 (ns 6) [commons.wikimedia.org]	4	2 requests
+A3 subcats of 1996 boxing/diving/water polo/synchro/swimming/modern pentathlon/Paralympics categories [commons.wikimedia.org]	13	
+A3 en.wikipedia parse "Boxing at the 1996 Summer Olympics" section 0 (venue) [en.wikipedia.org]	1	
+A5 search "Georgia Tech" 199* (titles+snippets) [commons.wikimedia.org]	114	
+A5 deepcat:"Georgia Institute of Technology" 199* [commons.wikimedia.org]	63	
+A5 search "Georgia Tech" 198* filetype:bitmap [commons.wikimedia.org]	98	
+A5 search "Georgia Tech" 2000 filetype:bitmap [commons.wikimedia.org]	7	
+A5 search "Georgia Tech" 2001 filetype:bitmap [commons.wikimedia.org]	1	
+A5 search "Georgia Tech" 2002 filetype:bitmap [commons.wikimedia.org]	4	
+A5 search "Georgia Tech" 2003 filetype:bitmap [commons.wikimedia.org]	5	
+A5 search "Georgia Institute of Technology" 199* filetype:bitmap [commons.wikimedia.org]	8	
+A3 Olympic Village Atlanta: search "Olympic Village" Atlanta filetype:bitmap (ns 6) [commons.wikimedia.org]	6	2 requests
+A3 boxing Atlanta 1996: search boxing Atlanta 1996 Olympics filetype:bitmap (ns 6) [commons.wikimedia.org]	11	1 requests
+A3 swimming/diving/water polo Atlanta 1996 Olympics: search Atlanta 1996 Olympics swimming OR diving OR "water polo" OR synchronized filetype:bitmap -Paralympic -Paralympics (ns 6) [commons.wikimedia.org]	50	1 requests; MORE NOT READ (bare OR loosened the query: hits were unrelated, e.g. 2020 Hallorenpokal diving; nothing usable)
+A5 search "Bobby Dodd Stadium" 199* [commons.wikimedia.org]	1	
+A5 search "Alexander Memorial Coliseum" 199* [commons.wikimedia.org]	0	
+A5 search "Tech Tower" 199* [commons.wikimedia.org]	0	
+A5 search "Grant Field" 199* [commons.wikimedia.org]	9	
+A5 search "Yellow Jackets" 199* filetype:bitmap [commons.wikimedia.org]	7	
+A5 en.wikipedia local files: search "Georgia Tech" 199* filetype:bitmap (ns 6) [en.wikipedia.org]	11	1 requests
+A2 PDFs "Georgia Tech" 198*: search "Georgia Tech" 198* filetype:pdf (ns 6) [commons.wikimedia.org]	50	1 requests; MORE NOT READ
+A2 Yackety yack 1982/1989 licence check: metadata+wikitext for 2 titles [commons.wikimedia.org]	2	2 requests
+A3 Rodolfo Falcon metadata [commons.wikimedia.org]	1	
+A4 NASA "Georgia Tech": search "Georgia Tech" NASA filetype:bitmap (ns 6) [commons.wikimedia.org]	8	2 requests (nothing dated 1982/1987-2003: 2010-2025 NASA items and one undated portrait (Truly))
+A4 federal PD-USGov "Georgia Tech": search hastemplate:PD-USGov "Georgia Tech" (ns 6) [commons.wikimedia.org]	50	1 requests; MORE NOT READ (almost all Internet Archive PDFs (undated in the Date field); no photographs of the campus in the target years)
+A4 federal PD-USGov "Georgia Institute of Technology": search hastemplate:PD-USGov "Georgia Institute of Technology" (ns 6) [commons.wikimedia.org]	50	2 requests; MORE NOT READ (same: PDFs; re-run below with filetype:bitmap)
+A4 federal PD-USGov "Georgia Tech" images only: search hastemplate:PD-USGov "Georgia Tech" filetype:bitmap (ns 6) [commons.wikimedia.org]	1	1 requests (1 hit: NSF portrait, 2012)
+A4 federal PD-USGov "Georgia Institute of Technology" images only: search hastemplate:PD-USGov "Georgia Institute of Technology" filetype:bitmap (ns 6) [commons.wikimedia.org]	10	2 requests (10 hits: Carter at the GT commencement 20 Feb 1979 (NARA TIFFs 183597/183600/183601/183602 + trimmed copies not in the yearbook; 2 DPLA versions known), Clough 2008 portrait; nothing in target years)
+
+DOWNLOADS (upload.wikimedia.org, thumbnails into thumbs/)	27 files saved in 52 requests	24 requests answered 429 (thumbnails: Retry-After 10 s; two originals: Retry-After 600 s, so the three small CDC/other originals were taken as 500 px standard thumbnails), 1 answered 503 (retried later, saved)
