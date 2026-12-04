@@ -430,9 +430,12 @@ export const TRACED = [
 
 // Houses north of Third Street on the aerial photograph of 1 March 1949, on blocks the Sanborn
 // map of 1911 letters "vacant beyond" and the USGS maps only tint: [id, roof, outline of the
-// roof]. Read at 10 px/m, good to about 2 m; none identified; only those read with fair
-// confidence (evidence/east-dorms/rectified has the rest). Shown from the photograph, and
-// while the USGS map of 1954 still shows their blocks built up.
+// roof, {what it is if not a house, storeys if read, a sentence for the card}]. Read at 10 px/m,
+// good to about 2 m; none identified; only those read with fair confidence
+// (evidence/east-dorms/rectified has the rest). Shown from the photograph, and while the USGS
+// map of 1954 still shows their blocks built up. A roof's north edge is where its shadow on the
+// ground begins: the sun stood about 48° high, a little east of south (differences.md, the
+// re-reading of 4 December 2026).
 const HOUSES49 = [
   // east side of Techwood Drive, Third to Fourth Street, and one on Fourth Street with its shed
   ['tw-e1', 'hip', [[279.5, -268], [299.5, -268], [299.5, -251], [279.5, -251]]], ['tw-e2', 'gable', [[281.5, -250], [293, -250], [293, -236], [281.5, -236]]],
@@ -446,12 +449,23 @@ const HOUSES49 = [
   // Brittain Drive, turned with the street
   ['br-s1', 'gable', [[180, -171], [203, -177], [206, -162], [183, -157]]], ['br-s2', 'gable', [[176, -186], [198, -191], [200, -181], [178, -177]]],
   ['br-s3', 'gable', [[180, -201], [199, -206], [201, -195], [182, -190]]],
+  // the north end of the row on Brittain Drive, under trees, and two garages on the rear drive:
+  // kept on 4 December 2026 on a ridge line or a gable's shadow (two readings each)
+  ['br-s4', 'gable', [[179, -211], [190, -213.3], [191.5, -202.5], [179, -202.5]]],
+  ['br-n1', 'gable', [[177, -226.8], [188, -226.8], [189, -216.3], [177, -216.3]]],
+  ['br-n2', 'flat', [[172.8, -243.3], [182.2, -243.3], [182, -234.3], [173.3, -234.3]], { what: 'low building', lv: 1,
+    more: 'Its roof is pale and flat or nearly so, and its shadow is about 3 m long: a single storey. A pale strip along its south side, a porch roof or a terrace, is not drawn.' }],
+  ['br-n3', 'gable', [[170.8, -257.2], [185.5, -256.6], [184.2, -246.6], [170.8, -246.6]]],
+  ['br-n4', 'pyramid', [[169.5, -266.7], [183, -266.7], [183, -260.6], [169.5, -260.6]], {
+    more: 'Its outline is good only to about 2 m (trees over its west side, a neighbour’s shadow over its south side). Its shadow comes to a point, so its roof rises to a gable or a point on the north: it is drawn rising to a point.' }],
+  ['br-garage1', 'flat', [[198.6, -238.2], [204.2, -238.6], [205.1, -232.4], [199.8, -232.2]], { what: 'small garage or shed' }],
+  ['br-garage2', 'flat', [[202.3, -219.5], [205, -220.8], [206.4, -214.6], [203.2, -214.2]], { what: 'small garage or shed' }],
 ];
-for (const [id, roof, ring] of HOUSES49) {
-  const shed = roof === 'flat';
-  TRACED.push({ id: 'h49-' + id, y: 1949, g: 1955.4, gt: 'not recorded (on the aerial photograph of 1949; the USGS map of 1954 still shows its block built up)', house: !shed, lv: shed ? 1 : 2, look: 'house', roof, ring,
+for (const [id, roof, ring, o = {}] of HOUSES49) {
+  const what = o.what || (roof === 'flat' ? 'low shed or row of garages' : 'house');
+  TRACED.push({ id: 'h49-' + id, y: 1949, g: 1955.4, gt: 'not recorded (on the aerial photograph of 1949; the USGS map of 1954 still shows its block built up)', house: what === 'house', lv: o.lv ?? (roof === 'flat' ? 1 : 2), look: 'house', roof, ring,
     src: 'aerial photograph of 1 March 1949 (Aerial Survey of Atlanta, Georgia State University Library)',
-    note: `A ${shed ? 'low shed or row of garages' : 'house'} on the aerial photograph of 1 March 1949, on a block that the Sanborn map of 1911 shows vacant. Whose it was and the years it was built and pulled down are not recorded here: it is shown from the photograph, drawn in the outline of its roof, while the USGS map of 1954 still shows its block built up; it certainly stood before 1949 and may have stood longer. Its height is not measured.` });
+    note: `A ${what} on the aerial photograph of 1 March 1949, on a block that the Sanborn map of 1911 shows vacant. Whose it was and the years it was built and pulled down are not recorded here: it is shown from the photograph, drawn in the outline of its roof, while the USGS map of 1954 still shows its block built up; it certainly stood before 1949 and may have stood longer.${o.lv ? '' : ' Its height is not measured.'}${o.more ? ' ' + o.more : ''}` });
 }
 
 // Buildings of the Sanborn map of 1911 that a registered photograph shows gone: [the year, what

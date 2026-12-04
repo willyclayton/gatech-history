@@ -302,6 +302,12 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     part measured on the survey on the outline it stands on, and write down the offset.
 48. When you replace hard-coded numbers, keep the ones a source gave, or name a new source.
     The tower's 7 storeys are the Sanborn sheet's; they were nearly changed to 6 on no evidence.
+49. On an aerial photograph the dark band along a roof's sunless side is its shadow on the
+    ground, not part of the roof. The 1949 houses traced on 3 December took it in: their north
+    edges ran 1.5–6 m too far north. Read three tones (shadow, north slope, south slope; a
+    profile across the roof shows them), and put the north edge where the shadow begins
+    (guidebook 4.14.3). Look at the prints at 0.1 m (`tools/crop49.py`), not the cached
+    mosaic at 0.25.
 
 ## 9. Outstanding work, and which model it suits
 
@@ -370,7 +376,11 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   1911/1954 where the 1949 aerial covers them (`SB_GONE`, and `SB_SEEN` for those still
   standing; guidebook 4.14.2). Left: 360 shown to 1954 outside the registered mosaics, which
   first need more of sheets 41 and 42 registered (a registration task: Fable).
-- The low-confidence 1949 houses: re-read on the enlargement, keep or drop, say why.
+- The low-confidence 1949 houses: re-read on the enlargement, keep or drop, say why. (Done 4
+  December, Opus task 2, guidebook 4.14.3: seven kept on two readings, one dropped, the rest
+  written down in `evidence/east-dorms/rectified/differences.md`. Left: the houses south of
+  North Avenue, after sheet 49's third control point (Fable); the buildings square to Fourth
+  Street at the north end of the Brittain Drive block; heights from the shadows.)
 - The list to work down, in order: `docs/opus-tasks.md` (4 December; tasks 8–9, the audit's
   `CHECKED` and Neely, moved there from Fable's list for Opus 5.5 at max effort).
 - (done 3 December) The Greek houses from the Blue Prints' text (guidebook 4.9h); left: Sigma Chi's

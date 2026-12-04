@@ -1586,6 +1586,40 @@ long shed north of it; the Shop and Hightower were its blobs, 36 m too long in H
 case. Where a lost building's outline is "from the USGS maps", look for a Sanborn sheet or a
 photograph before believing it.
 
+#### 4.14.3 A roof on the 1949 photograph: the shadow is not the roof (4 December 2026)
+
+Opus task 2 re-read the 1949 houses east of the campus that had been left out as unsure, and
+found that the outlines traced on 3 December run 1.5–6 m too far north: each takes in its
+roof's shadow. The verdicts, item by item, are in `evidence/east-dorms/rectified/differences.md`
+("Re-read on 4 December 2026").
+
+- **Look at the prints, not the mosaic.** The 1949 sheets are about 0.1 m a pixel; the mosaic
+  in the cache is at 0.25 m. `python3 -I tools/crop49.py SPEC x0 z0 x1 z1 out.png [px_per_m]`
+  (new) resamples one rectangle from the spec's own layers at 0.1 m, enlarges it (30 px a metre
+  by default) with a 1 m grid, and draws outlines only when asked (`--rings`, from a catalogue
+  dump or a JSON of rings; `--save` keeps the 0.1 m resampling for profiles). The spec of the
+  pilot (`evidence/grant-field/rectified/specs/1949-gsu-aerial.spec.json`) covers the ground
+  east of the stadium and north of Third Street too.
+- **Three tones.** The sun stood about 46–48° high, a little east of south (1 March, latitude
+  33.8°; the shadows fall north, about 10° west of north, not north-west as the spec's note
+  says). On the print a shadow on the ground reads about 10–20 of 255, a north roof slope 40–46,
+  a south slope 60–110. A roof's north edge is where its shadow begins; a ridge is the step from
+  the north slope's tone to the south slope's. A strip's mean tone every 0.5 m across the roof
+  (a profile) shows both better than the eye.
+- **A shadow's shape is evidence.** A straight band: an eave along the north side. A pointed
+  shadow: a gable end or a hip facing north. A shadow 3–4.5 m deep puts an eave about 3.5–5 m
+  up (depth × tan 47°). A dark band under 2 m deep north of a bright patch is a fence or a hedge.
+- **What it changed.** Seven roofs kept and drawn (four houses and a low building on Brittain
+  Drive, two garages), each from two readings that agreed within 1.5 m; one dropped (a bright
+  yard); the rest written down. `HOUSES49` entries take a fourth element now: `{what, lv, more}`
+  (what it is when not a house, storeys when its shadow gives them, a sentence for the card).
+- **What it did not change.** The sixteen houses already in the model, traced the same way,
+  wait for their own second reading (mine of each is in the trace file, `reread`). The houses
+  south of North Avenue (five roofs, both readings) wait for Sanborn sheet 49's third control
+  point: the sheet's houses on that ground lie 12–16 m off, and drawing the photograph's would
+  show each house twice. The renderer lays a gable's ridge along an outline's longer side; one
+  house whose shadow says otherwise (`h49-br-n4`) is drawn rising to a point instead.
+
 ### 4.15 Facade records: a building's windows as counted on a photograph (December 2026)
 
 Level 1 of `docs/accuracy-plan.md`, section 7: the mechanism is in, no building has a record
@@ -4095,3 +4129,10 @@ Append newest last, one line per change, with the date.
   on its cornice. In the renderer, a pyramid is roof however steep, and a host of zone parts has
   no ledge. The Shop's card (1888) no longer calls its tower the Academic Building's twin (the
   photograph of 1888 shows another design). Phone heap 200.2 MB (was 200.4).
+- **2026-12-04 (the unsure 1949 houses, Opus task 2)**: the low-confidence roofs east of the
+  campus re-read on the prints at 0.1 m, twice each (4.14.3; `tools/crop49.py`, new). Kept: four
+  houses and a low building at the north end of Brittain Drive and two garages on the rear drive
+  (`HOUSES49`, which takes `{what, lv, more}` now); dropped: a bright yard; the rest written down
+  in `evidence/east-dorms/rectified/differences.md`. The outlines of 3 December take in each
+  roof's shadow (1.5–6 m on the north side): the sixteen already in the model wait for a second
+  reading (playbook pitfall 49).

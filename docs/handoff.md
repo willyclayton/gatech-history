@@ -41,6 +41,23 @@ Then, also at the owner's request: **Tech Tower's roof** ("looks off"; guidebook
 - the tower's top stage (gabled dormers, corner pinnacles);
 - the Shop's tower of 1888, which is not a twin of Tech Tower's (guidebook 11.1).
 
+2. The unsure 1949 houses east of the campus (4.14.3; the verdicts in
+   `evidence/east-dorms/rectified/differences.md`, "Re-read on 4 December 2026"). Read on the
+   prints at 0.1 m (`tools/crop49.py`, new), twice each. The finding: the outlines of 3 December
+   take in each roof's shadow, 1.5–6 m on the north side. Kept and drawn: four houses and a low
+   building at the north end of Brittain Drive, two garages on the rear drive. Dropped: a bright
+   yard. Not drawn, written down: a small roof behind Techwood Drive, a second gabled building
+   north of the row, the buildings square to Fourth Street at the block's north end.
+   The sixteen houses already in the model have the same error. My reading of each is in the
+   trace (`reread`, not applied); they change once a second reading agrees (next commit).
+
+   **For Fable:**
+   - Sanborn sheet 49 (south of North Avenue) needs a third control point: its houses lie 12–16 m
+     off. Then the five roofs of 1949 read there (E1–E5 in the verdicts) can end or replace
+     `sb554`, `sb555`, `sb559`, `sb556`.
+   - A gable's ridge across an outline's shorter side (the renderer lays it along the longer):
+     `h49-br-n4`'s shadow says its gable faces north; it is drawn rising to a point meanwhile.
+
 ## Latest: the "Fable high" tasks, session of 2–3 December 2026 (where it stopped)
 
 The work list is `docs/playbook.md` section 9, "Fable high". Done in this session, each in its

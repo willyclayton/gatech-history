@@ -340,6 +340,95 @@ Each was looked at again on a crop before the model changed.
   `gsu-lane-14009` (evidence/grant-field), which what stands on it dates to 1934–36. Their
   pavements and the walks beside them wait with them.
 
+## Re-read on 4 December 2026 (the low-confidence items of 1949)
+
+Opus task 2 (`docs/opus-tasks.md`). Each item was resampled from the source prints at 0.1 m/px
+(`tools/crop49.py`, new; the mosaic in the cache is at 0.25 m and blurs eaves), enlarged 24–30
+times a metre with a 1 m grid, and read twice: by me, and separately by a second reader given
+the crops and the question, not my answer. Tone profiles across a roof (the mean of a strip,
+every 0.5 m) settled the ridge lines. Guidebook 4.14.3.
+
+**The shadows.** The sun stood about 46–48° high, a little east of south (1 March 1949): each
+roof's shadow lies on the ground just north of it, 3–4.5 m deep for these houses, and darker
+than any roof (about 10–20 of 255 on the print, where a north slope reads 40–46 and a south
+slope 60–110). A gable end throws a pointed shadow. **The rings traced on 3 December include
+that band**, so their north edges lie 1.5–6 m too far north. (The spec's "shadows fall
+north-west" is too far west here: they fall north, about 10° west of north on Brittain Drive.)
+
+Verdicts, by the trace's ids (corners are the second reading's; mine agreed within 1.5 m unless
+said; the kept ones are in `HOUSES49`):
+
+- `e49-brittain-s4`: **kept** (`h49-br-s4`). A crisp straight shadow; a two-tone gable roof, its
+  ridge break at z −207.5 (tilted 13° with the street); a straight east eave. (179, −211)
+  (190, −213.3) (191.5, −202.5) (179, −202.5). Its south edge is where s3's shadow begins: the
+  roof may run on under it.
+- `e49-brittain-n1`: **kept** (`h49-br-n1`). A straight-edged shadow (176…186 × −230.6…−226.8);
+  a ridge break at −221.2 (profile: shadow 18–22, north slope 42, south slope 63); the east eave
+  at x 188; the west edge from the shadow's end (trees over the front yard), ±1.5 m.
+  (177, −226.8) (188, −226.8) (189, −216.3) (177, −216.3).
+- `e49-brittain-n2`: **kept** (`h49-br-n2`, a low building). A crisp shadow 3.1 m deep with a
+  square east end (−246.6…−243.5); a pale roof with straight east and south edges whose form
+  cannot be read (no two tones either way: flat or low-pitched). The main roof (172.8, −243.3)
+  (182.2, −243.3) (182, −234.3) (173.3, −234.3); a white strip along its south side
+  (−233.5…−230.7, behind a dark line) is a porch roof or a terrace (both readings): not drawn.
+  Drawn flat, one storey (its shadow).
+- `e49-brittain-n3`: **kept** (`h49-br-n3`). A shadow with a gable peak at (173.4, −261.6) and a
+  straight part; a two-tone rear roof (ridge break about −252.5): cross-gabled, the front gable
+  facing north over x 171–177 (drawn as one gable, ridge east–west). (170.8, −257.2)
+  (185.5, −256.6) (184.2, −246.6) (170.8, −246.6); the east edge ±1.5 m.
+- `e49-brittain-n4`: **kept** (`h49-br-n4`), outline ±2 m. A straight-sided gable shadow, apex at
+  (176.6, −272.3), on a base 171…183 at z −266.7; an evenly grey roof from there to n3's shadow
+  (−260.6); trees over the west side. Its roof comes to a gable or a point on the north; the
+  renderer lays a gable's ridge along the longer side, which here would run it east–west against
+  the shadow, so it is drawn rising to a point (`pyramid`). (169.5, −266.7) (183, −266.7)
+  (183, −260.6) (169.5, −260.6).
+- A second gable shadow east of n4 (apex (189.3, −272.3), base at −266.7 over x 184…197): a gabled
+  building (a rear wing of n4 or an outbuilding) whose south edge neither reading could find:
+  **not drawn**.
+- `e49-brittain-garage1`: **kept** (`h49-br-garage1`). A uniform grey rectangle 5.5 × 6 m, tilted
+  12°, straight east and south edges against the lane, a straight black shadow north
+  (−240.8…−238.2). (198.6, −238.2) (204.2, −238.6) (205.1, −232.4) (199.8, −232.2). Flat.
+- `e49-brittain-garage2`: **kept** (`h49-br-garage2`). A 3 × 6 m grey rectangle with two straight
+  long edges and a 3 m shadow at its north end (too tall for a car). (202.3, −219.5)
+  (205, −220.8) (206.4, −214.6) (203.2, −214.2). Flat.
+- `e49-brittain-rear3`: **dropped**. An irregular bright patch (brighter than the street) with no
+  ridge, eave or chimney; the dark band north of it is 1.6 m deep, a fence or hedge, not a
+  building's shadow: bare or paved yard (both readings).
+- `e49-techwood-e-garage1` (313…319.5 × −251.5…−245): **not drawn**. A black 3.5 × 2.5 m patch
+  on a fence line with lit ground north of it (so not a roof: a shadow or a dark surface), and a
+  grey zone south of it with rounded ends (the north slope of a small shed, or a clipped shrub);
+  no south eave, gable or chimney. Second reading: cannot tell; mine: a shrub or tree.
+- **The north end of the block** (165…250 × −280…−262): n4 and its neighbour's shadow (above).
+  North of z −273 and west of the seam at x 214: the ends of long buildings turned about 45°,
+  square to Fourth Street, which ran diagonally there as it does today (a kerb or walk on the
+  print from (216, −318) to (254, −268)); lit strips and shadow bands 2–3 m deep run north-east
+  beyond the area (past z −306), but their ends and widths cannot be told from yards and trees,
+  and the seam cuts them. East of the seam: tree canopy over 214…254 × −288…−262, and a pale
+  patch 238…254 × −288…−272 with no edge or shadow of a building. **Not drawn** (open below).
+- **South of North Avenue, x 305…355**: the second reading outlines five roofs (E1
+  311…321.5 × 166…180.4; E2 an L, (325.1, 164.8) (333.5, 164.8) (333.5, 170.4) (338.3, 170.4)
+  (338.3, 180.7) (325.1, 180.7), hipped; E3 339…350.2 × 165.2…179.3; E4 317.2…323.7 and E5
+  333.1…339.8, from z 190.9 and 188, past the crop's edge); I see the same roofs. **Not drawn**:
+  the model's Sanborn houses `sb554`, `sb555`, `sb559`, `sb556` stand on this ground from sheet
+  49, which is fitted on two points and lies 12–16 m off here (items 7–8); drawn now, each house
+  would stand twice. The photograph here is read with the matrix 90 m past its fitted area:
+  north edges ±1 m, anything south of z 170 may be several metres off.
+
+**The sixteen roofs already in the model** (3 December) take in their shadows the same way. My
+reading of each is written into the trace (`reread`: one reading, not applied). Eleven have a
+north edge 2–5 m farther south (e1–e4, e6, the Fourth Street house and its shed, w2, w4, w5,
+and s2, poorly). e5's trace already leaves its shadow out. w1, w3 and s1 cannot be split from a
+dark north slope or trees, and s3 gives only its north edge. The second reader agrees that s3's
+and s2's traced outlines lie on their shadows, but reads s3's north edge flat at −198.5 where I
+read it tilted, from (178.5, −196.8) to (197, −202.2). **Not changed here**: all sixteen wait
+for a second reading (open, below). Meanwhile `h49-br-s4` overlaps the traced s3 by 4 m², which
+is s3's shadow band.
+
+**Heights.** The Brittain houses' shadows are 3–4.5 m deep: their north eaves stand about
+3.5–5 m up at the sun's 46–48° (one storey, or a storey and a half), where the model gives every
+house two storeys ("its height is not measured"). Not changed here; a height for each from its
+shadow is open.
+
 ## Still open
 
 - Streets: Third Street straight to Williams Street in 1949; Fourth Street east of Techwood Drive
@@ -351,3 +440,13 @@ Each was looked at again on a crop before the model changed.
 - ΑΕΠ's earlier house, Hayes and Gray Houses' year, ΑΧΩ's east wing, `ml-6ff444fd-080e-0` on the
   photograph of 2000; Phi Delta Theta's wings in 1949.
 - Sheet 49 of 1911 east of x 250 needs a third control point.
+- (4 December) The sixteen houses of 1949 already in the model: a second reading of their north
+  edges (their shadows), then the corrections both readings agree on (mine is in the trace's
+  `reread`).
+- (4 December) South of North Avenue: once sheet 49 has its third point, the five roofs of 1949
+  (E1–E5 above) can end or replace `sb554`, `sb555`, `sb559`, `sb556`.
+- (4 December) The north end of the Brittain Drive block, north of z −270: buildings square to
+  Fourth Street, at the edge of the fitted area and cut by the seam at x 214; a look of its own,
+  with the fit checked there. The gabled building east of `h49-br-n4` (x 184…197, from z −266.7
+  south): its south edge.
+- (4 December) Heights of the houses of 1949 from their shadows (depth × tan 47°).
