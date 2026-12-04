@@ -200,7 +200,8 @@ function pitchedRoof(B, ring, y, kind, base, life, look, rise, style) {
     for (const [p, q, r] of faces) {
       const m = [(p[0] + q[0] + r[0]) / 3, (p[1] + q[1] + r[1]) / 3, (p[2] + q[2] + r[2]) / 3];
       const n = norm(cross(sub(q, p), sub(r, p)));
-      const steepWall = Math.abs(n[1]) < 0.3;
+      // (a pyramid has no gable ends: Tech Tower's spire, at 74 degrees, is roof all over)
+      const steepWall = kind !== 'pyramid' && Math.abs(n[1]) < 0.3;
       const out = sub(m, C);
       // gable ends are wall; slopes are roof
       const w = (P) => steepWall ? [(P[0] - a[0]) * (b[0] - a[0]) / Math.max(0.01, Math.hypot(b[0] - a[0], b[1] - a[1])) + (P[2] - a[1]) * (b[1] - a[1]) / Math.max(0.01, Math.hypot(b[0] - a[0], b[1] - a[1])), P[1] - base, Math.hypot(b[0] - a[0], b[1] - a[1]), KIND.wall]
@@ -292,16 +293,18 @@ function addRecord(B, r, idx, look) {
     }
     if (r.skel) { skelRoof(B, r, poly, y1, life, look); continue; }
     const pitched = ['hip', 'gable', 'pyramid'].includes(r.roof) && !holes && poly[0].length <= 60;
-    const corniced = ['oldbrick', 'brick', 'buff', 'brickglass', 'concrete', 'brick30s'].includes(r.look) && r.area > 80 && !holes && poly[0].length <= 80;
+    const corniced = ['oldbrick', 'brick', 'buff', 'brickglass', 'concrete', 'brick30s'].includes(r.look) && r.area > 80 && !holes && poly[0].length <= 80 && !r.pitchHost;
     if (pitched) {
       const O = obb(poly[0]);
       // the rise measured by lidar, else a usual pitch for the span
-      let rise = r.rise ? Math.min(r.rise, O.W * 2.2) : r.roof === 'pyramid' ? (r.tower ? 9 : Math.min(O.W * 1.1, 9)) : Math.min(O.W * (r.look === 'house' ? 0.62 : 0.5), r.look === 'house' ? 4.2 : r.num === '35' ? 4.5 : 6);
+      // (Tech Tower's spire is measured: steeper than any roof, 11.4 m on a 6.6 m shaft)
+      let rise = r.rise ? Math.min(r.rise, O.W * (r.tower ? 4 : 2.2)) : r.roof === 'pyramid' ? (r.tower ? 9 : Math.min(O.W * 1.1, 9)) : Math.min(O.W * (r.look === 'house' ? 0.62 : 0.5), r.look === 'house' ? 4.2 : 6);
       flatCap(B, poly, y1, KIND.flat, life, look);           // the ceiling, in case the roof leaves gaps
-      // the roof overhangs the walls (eaves), with a soffit under it
-      const eave = r.tower ? 0.35 : r.look === 'house' ? 0.45 : 0.6;
-      const ringE = offsetRing(poly[0], eave);
-      bandFlat(B, poly[0], ringE, y1 - 0.02, KIND.under, life, look);
+      // the roof overhangs the walls (eaves), with a soffit under it; the spire rises from
+      // within the tower's cornice, where the TECH signs stand
+      const eave = r.tower ? 0 : r.look === 'house' ? 0.45 : 0.6;
+      const ringE = eave ? offsetRing(poly[0], eave) : poly[0];
+      if (eave) bandFlat(B, poly[0], ringE, y1 - 0.02, KIND.under, life, look);
       pitchedRoof(B, ringE, y1 + 0.02, r.roof, r.base, [life[0], life[1], life[2], y1 + rise], look, rise, r.look);
     } else {
       flatCap(B, poly, y1, r.roof === 'green' ? KIND.green : r.roof === 'solar' ? KIND.solar : KIND.flat, life, look);
@@ -323,7 +326,7 @@ function addRecord(B, r, idx, look) {
         bandFlat(B, poly[0], ringC, c1, KIND.wall, lifeC, look, r.h);
       }
       // a parapet round the roof: the outer wall carried up, faced inside too
-      if (r.look !== 'house' && r.area > 60) {
+      if (r.look !== 'house' && r.area > 60 && !r.pitchHost) {
         const para = r.look === 'deck' ? 1.1 : 0.9;
         const lifeP = [life[0], life[1], life[2], y1 + para];
         poly.forEach((ring, k) => { walls(B, ring, k > 0, y1, y1 + para, r.base, lifeP, look); walls(B, ring, k === 0, y1, y1 + para, r.base, lifeP, look); });
@@ -364,7 +367,8 @@ function addRecord(B, r, idx, look) {
       if (--n <= 0) break;
     }
   }
-  // the Shop's tower, the twin of the Academic Building's (1888–1892)
+  // the Shop's tower (1888–1892): its own design on the photograph of 1888, not the Academic
+  // Building's; the 25 m and 8 m are not measured (guidebook 11.1)
   if (r.spire) {
     const O = obb(r.polys[0][0]);
     const sx = O.cx + O.ex * (O.L - 4), sz = O.cz + O.ez * (O.L - 4);

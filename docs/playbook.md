@@ -284,6 +284,24 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 41. The county's photographs of different years are not equally well placed: on Sigma Chi's block
     that of 2003 lies 6.5–7 m west of the others. Line each year's crop up on a building that
     stands in all of them (or on that of 2022) before measuring an edge on it.
+42. A roof's colour from the county's latest photograph (`roofs.json`, 2022) can be shadow.
+    Tech Tower's came out 0b091b, near black. Compare the years (2010–2020), and where the latest
+    is shadowed give the colour in the table (`roofC`).
+43. `pitchedRoof()` draws any face steeper than about 73° (|n.y| < 0.3) as wall. That is right
+    for a gable end and turned Tech Tower's spire into brick. Pyramids are exempt now. Render
+    any new steep roof shape and look at it.
+44. A building with several roof units: look at the walls under every unit on a render, not only
+    the roofs. Until 4 December `gen_roofs.py` wrote every unit's ring as the last one's: roofs in
+    place, walls missing (guidebook 4.16.1).
+45. A host under zone parts must not get its own cornice or parapet (`pitchHost`). Otherwise it
+    runs a ledge round the whole building at the lowest eaves.
+46. Least squares follows whatever stands highest: a tower's returns, cross gables, the faces
+    of walls. Leave a tower out (`skip`). For a roof of many parts, fit on the medians
+    (`fit: 'profile'`) and count the rows of windows the eaves leave against a photograph.
+47. An OpenStreetMap outline can lie a metre off the survey (Tech Tower's is 0.8 m east). Place a
+    part measured on the survey on the outline it stands on, and write down the offset.
+48. When you replace hard-coded numbers, keep the ones a source gave, or name a new source.
+    The tower's 7 storeys are the Sanborn sheet's; they were nearly changed to 6 on no evidence.
 
 ## 9. Outstanding work, and which model it suits
 
@@ -308,6 +326,10 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   are untouched. Left (`evidence/roofs/README.md`): the Alumni House (outline 3 m off the
   survey; its loggia), Harris's main range, Old CE's main block, Guggenheim's west strip,
   Cloudman's pavilion, Lyman's south pediment (a cross gable: needs the roof model extended).
+  (Tech Tower, 4 December, guidebook 4.16.1, at the owner's request) Roofs fitted (`skip`,
+  `fit: 'profile'`), the tower measured on the survey, the ring bug fixed. Left, Fable: cross
+  gables in the roof model (Tech Tower's pavilions and middle roof, Lyman's pediment); the
+  tower's dormers and pinnacles.
 - (sheet 57 done 3 December, guidebook 4.19) Registering Sanborn sheet 57 and the West
   Hemphill sheets: sheet 57 fitted on the lines of three surviving streets, 96 buildings and
   five streets in the model, the streets' ends and Tech Parkway's start from the USGS maps.

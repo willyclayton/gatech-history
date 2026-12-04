@@ -1711,6 +1711,106 @@ tolerance that grows with the offset; near-collinear walls make that matching fl
 one line) and exactly collinear walls share a plane; `buffer(+e).buffer(-e)` with mitre joins
 can return nothing; a cut that ends inside the outline does not split it.
 
+### 4.16.1 Tech Tower's roof and tower (4 December 2026)
+
+**The finding** (the owner: "Tech Tower's roof looks off"). The model had three faults here.
+- The history table's `roof: 'hip'` drew one hipped roof over the whole outline, north wing
+  and all: walls to 18 m, then a fixed 4.5 m rise (`rec.num === '35'` in `buildings.js`). The
+  building was not among those fitted to the survey (4.16).
+- The tower was OpenStreetMap's part (w28951319), hard-coded in `catalog.js` and
+  `buildings.js` (`rec.num === '35'`): a 7.9 m box whose middle is 2.2 m north and 1 m east of
+  the survey's tower. It was drawn 34 m to its walls with a 9 m pyramid (tip at 43 m).
+- The roofs' colour came from the county's photograph of 2022 (`roofs.json`, 4.7.2). There
+  the roof is in shadow, so it came out near-black (0b091b).
+
+**The sources.**
+- Photographs. The photograph of 1888 that shows both towers (`img/hist/smartech-archive-014837`)
+  and those of about 1895, 1910 and 2019 (Wikimedia Commons) all show the same form:
+  - a grey slate hipped roof, with cross gables over the end pavilions;
+  - the tower: a brick shaft, a cornice (with the TECH letters from 1918), a top stage with a
+    gabled dormer on each face and pinnacles at the corners, then a steep spire of pale
+    grey-green fish-scale slate with a finial.
+- The Sanborn sheet of 1899 (`evidence/hill/rectified/`) draws today's whole outline. It letters
+  the north wing CHAPEL, the main block 3½ storeys and the tower 7.
+- The lidar survey of 2018 gives every height.
+
+**The roofs** (`tools/data/roof_units.json`, `gen_roofs.py`, 4.16). One cut separates the north
+wing from the main block. The tower's returns are left out of the fit: `skip`, new, is a list of
+polygons whose returns the fit ignores; the sheet draws them dashed. Results:
+- **North wing:** gabled at its north end, with a deck. Eaves 8.0 m, top 12.8 m, 54°; misfit
+  0.76 m against 1.39 m for a flat roof.
+- **Main block:** hipped. Eaves 16.2 m, top 21.9 m, 32°; misfit 1.31 m against 1.49 m flat;
+  27% of returns within 0.5 m.
+
+The main block is fitted with **`fit: 'profile'`**, new:
+- Least squares followed the cross gables and the middle cross roof (the survey has it rising
+  to 25 m behind the tower). That pulled the eaves down to 14.7 m, leaving room for only three
+  rows of windows where the photographs show four.
+- `fit_profile` instead takes the median height in each band of distance in from the walls
+  (the first metre left out) and fits a line through them.
+
+The survey alone would have left this roof flat: it fails 4.16's test of half the returns within
+0.5 m. It is drawn pitched because the photographs show it pitched (`roofs`: `roof: 'hip'`, never
+flat). Its eaves and pitch are the survey's.
+
+The slate is **727369**, the median over the roof on the county's photographs of 2010, 2012,
+2017 and 2020; those of 2015 and 2022 have it in shadow (`history.js` `roofC`, new: it wins over
+`roofs.json`).
+
+**The tower** (`history.js` `tower`, new: `ring`, `h`, `rise`, `lv`, `roofC`, in place of the
+mapped part's). The survey's returns (`tools/.osm-cache/lidar/gatech_roof_points.npz`, class 6
+and the spire's class 5):
+
+| What | Height | Where |
+|---|---|---|
+| Spire tip | 37.3–37.4 m | x 5.6, z 31.0 |
+| Cornice and TECH signs | 26–27.8 m | x 1.3–9.8 |
+| Dormers and pinnacles | to 29–29.6 m | |
+
+The shaft is a **6.6 m square**:
+- Its size is the front projection that the outline gives the tower (x 3.1–9.7, z 33.3–34.4),
+  which agrees with the cornice's span less the signs on each side and with the photographs'
+  proportions.
+- Its place is on that projection, z 27.8–34.4. That puts its middle 0.85 m east of the survey's
+  spire tip.
+- The reason: along this building the OpenStreetMap outline lies about 0.8 m east of the survey.
+  The extreme returns in 1 m bands across it, less the 0.5 m eaves, put both long walls
+  0.5–1.1 m further west; north and south agree. So the tower stands where the model's own front
+  puts it.
+
+The walls rise to **26 m** (the cornice). The spire rises **11.4 m** to 37.4 m, coloured
+**7f8b85** from the county's photographs of 2008–2020. The tower has **7 storeys**, as the
+Sanborn sheet marks it. The card gains a Tower line: walls, tip, survey.
+
+**Renderer changes** (`buildings.js`, `catalog.js`, `landmarks.js`):
+- A pyramid's faces are roof however steep. The steep-face rule that draws a gable end as wall
+  (|n.y| < 0.3) had turned the 74° spire into brick.
+- A tower's rise may be up to 4 times its half-width (other roofs: 2.2).
+- A tower's roof has no eaves, so the TECH signs (now standing on the cornice, 26.05–27.4 m)
+  are in front of the spire's foot.
+- A host of zone parts (`pitchHost`, set in `applyPitched`) gets no cornice or parapet. They
+  had run round the whole building as a ledge at the lowest eaves (8 m).
+- A building with parts that leave its outline mostly bare keeps its fitted roof round them
+  (`rec.pit`).
+
+**A bug found on the way** (`gen_roofs.py`, since 4.16). The output wrote every unit's `ring`
+as the last unit's piece of the outline. The roof faces were in the right places, but the walls
+under all units but the last stood on the last piece. So a unit whose eaves are above the host's
+had no walls between the host's top and its roof (seen on the renders of Old Civil
+Engineering's main block and D. M. Smith's flat infill). Fixed and refitted: the rings of the
+ten buildings of several units change; every other number is identical (compared field by
+field).
+
+**Left** (11.1 and `evidence/roofs/README.md`):
+- the top stage's dormers and corner pinnacles (to 29.6 m);
+- the cross gables over the pavilions, and the middle cross roof rising to 25 m (the roof model
+  has no cross gables: Lyman's pediment is the same item);
+- the north wing's deck, wider than the flat strip on the photographs;
+- the porch roof (6.2 m on the survey, z 35–39);
+- the Shop's tower of 1888–1892, a fixed 25 m shaft with an 8 m spire in `buildings.js`. On
+  the photograph of 1888 it has its own design (a round opening in the top stage), not a twin
+  of this one; its heights are not measured.
+
 ### 4.17 A building that went up in parts (`stages`, December 2026)
 
 Today's outline of a building is the sum of everything ever added to it. Two findings of the
@@ -3740,6 +3840,23 @@ Found while writing this guide (not fixed; this guide changes no code):
   from that of 2003: today's building may be of 2000–2003, and the house of the 1950s another
   one. Look at it as Sigma Chi was looked at (`tools/aerial_crop.py`, 4.7.2b) before changing it.
 
+- **Tech Tower's roof, what is not drawn** (4.16.1).
+  - The top stage's gabled dormers and corner pinnacles (to 29.6 m on the survey).
+  - The cross gables over the end pavilions, and the middle cross roof rising to 25 m behind the
+    tower. These need cross gables in the roof model (Fable: a renderer and `gen_roofs.py`
+    change, the same as Lyman's pediment).
+  - The porch's roof (6.2 m).
+  - The north wing's deck is wider than the flat strip on the photographs.
+  - The spire's slate was patterned in 1888 (dark diamonds and bands on the photograph of that
+    year). One colour, today's, is drawn in every year.
+- **The Shop's tower (1888–1892)**: a fixed 25 m shaft and 8 m spire in `buildings.js`
+  (`r.spire`), drawn as a plain pale shaft with no windows (the render of 1890 from the
+  south-west). Until 4 December the card called it the Academic Building's twin, "both burned
+  with the Shop in 1892". The note now says what the photograph shows. The photograph of 1888
+  (`img/hist/smartech-archive-014837`) shows a tower of its own design: a round opening in the
+  top stage, gabled dormers and a steep spire. Measure it on that photograph against Tech
+  Tower's surveyed heights (it stands beside Tech Tower there) before changing it.
+
 ### 11.2 Changelog
 
 Append newest last, one line per change, with the date.
@@ -3967,3 +4084,14 @@ Append newest last, one line per change, with the date.
   picture as big as the screen allows with ‹ ›, a grid behind one button, the caption and the
   credit; ×, Esc or a tap on the dark closes it (6.25b; the shelf, tabs, notes, end card and
   slideshow of 6.25 removed). The map draws five times a second while covered.
+- **2026-12-04 (Tech Tower's roof and tower)**: the owner's report "Tech Tower's roof looks off"
+  (4.16.1). The roofs are fitted to the survey: the north wing gabled with a deck, the main block
+  hipped with eaves at 16.2 m. `gen_roofs.py` gains `skip` and `fit: 'profile'`, and a bug is
+  fixed: every unit's ring had been written as the last unit's piece, so ten buildings' rings
+  change. The slate is grey (727369, from the photographs of 2010–2020; that of 2022 has the roof
+  in shadow). The tower is measured on the survey: a 6.6 m shaft to 26 m on the outline's front
+  projection, and an 11.4 m grey-green spire to 37.4 m (was OpenStreetMap's part, 2 m north, with
+  its tip at 43 m). It has 7 storeys, as the Sanborn sheet of 1899 marks it. The TECH signs stand
+  on its cornice. In the renderer, a pyramid is roof however steep, and a host of zone parts has
+  no ledge. The Shop's card (1888) no longer calls its tower the Academic Building's twin (the
+  photograph of 1888 shows another design). Phone heap 200.2 MB (was 200.4).

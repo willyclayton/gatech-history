@@ -15,6 +15,8 @@ otherwise it stays flat at its measured height. The sheets (survey, roof, differ
 - w42706690 Holland Building: unit 3, centre (41, -69): flat, eaves 0.9 m, top 0.9 m, spread 1.09 m, 1874 returns
 - w42706703 Lyman Hall: unit 1, centre (59, -47): gable, eaves 8.6 m, top 11.4 m, pitch 23 deg, gable ends 1, misfit 0.47 m (as a flat roof 0.92), 93% of 1470 returns within 0.5 m
 - w42706703 Lyman Hall: unit 2, centre (58, -29): hip, eaves 9.5 m, top 12.5 m, pitch 23 deg, gable ends 0, misfit 0.64 m (as a flat roof 0.93), 76% of 1528 returns within 0.5 m
+- w42706709 Tech Tower: unit 1, centre (7, 5): gable, eaves 8.0 m, top 12.8 m, pitch 54 deg, deck from 3.5 m in, gable ends 1, misfit 0.76 m (as a flat roof 1.39), 55% of 1282 returns within 0.5 m
+- w42706709 Tech Tower: unit 2, centre (8, 22): hip, eaves 16.2 m, top 21.9 m, pitch 32 deg, gable ends 0, misfit 1.31 m (as a flat roof 1.49), 27% of 3902 returns within 0.5 m
 - w42706740 Brown Hall: unit 1, centre (273, 90): gable, eaves 6.6 m, top 10.3 m, pitch 47 deg, deck from 3.5 m in, gable ends 1, misfit 0.92 m (as a flat roof 1.23), 59% of 685 returns within 0.5 m
 - w42706740 Brown Hall: unit 2, centre (273, 108): gable, eaves 8.4 m, top 11.5 m, pitch 38 deg, deck from 4.0 m in, gable ends 2, misfit 0.65 m (as a flat roof 1.06), 64% of 1200 returns within 0.5 m
 - w42706740 Brown Hall: unit 3, centre (273, 123): gable, eaves 10.2 m, top 12.7 m, pitch 35 deg, deck from 3.5 m in, gable ends 1, misfit 0.80 m (as a flat roof 1.06), 55% of 407 returns within 0.5 m

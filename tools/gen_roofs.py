@@ -14,7 +14,8 @@ A building is fitted only when a source says its roof is pitched: it is listed i
 tools/data/roof_units.json with `on` (the photographs, in words; printed on the card), which
 may also cut a building into units with their own roofs (a flat wing beside a gabled block)
 by `cuts`: polylines read off the survey's height picture (the first panel of the sheet),
-each starting and ending outside the outline.
+each starting and ending outside the outline. `skip`: polygons whose returns are left out of the
+fit (a tower that stands through the roof and is drawn as a part of its own).
 
   python3 tools/gen_roofs.py points gatech x0 z0 x1 z1   # fetch the survey's points over a box
   python3 tools/gen_roofs.py fit gatech /tmp/cat.json [id ...]   # -> gatech/data/pitched.json
@@ -396,10 +397,27 @@ def tidy(ring):
     return ccw(out)
 
 
-def fit_unit(ring, X, Z, Y, want=None, verbose=False, ends=None):
+def fit_profile(D, H):
+    """Eaves height and pitch from the medians of the heights binned by their distance in from
+    the walls, the first metre left out (returns off the walls' faces and cornices): for a roof
+    with more than one pitch's worth of parts (Tech Tower's cross roof rising to its tower), where
+    least squares follows those parts and drops the eaves. Returns (e, s, residuals of all)."""
+    edges = [1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 7.0, 10.0, 14.0, 20.0]
+    xs, ys = [], []
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        m = (D >= lo) & (D < hi)
+        if m.sum() >= 10: xs.append(float(np.median(D[m]))); ys.append(float(np.median(H[m])))
+    s, e = np.polyfit(xs, ys, 1)
+    return float(e), float(s), H - (e + s * D)
+
+
+def fit_unit(ring, X, Z, Y, want=None, verbose=False, ends=None, how=None):
     """Fit a roof to the building returns over one ring. `want`: 'hip' (no gables tried),
-    'flat', or None (try each end wall as a gable, and a flat roof). `ends`: points near walls
-    that may be gables though longer than their neighbours (a cut between two units).
+    'flat', 'pitched' (gables tried, never flat: photographs show the roof pitched where the
+    survey's fit is poor, a roof of many cross gables), or None (try each end wall as a gable,
+    and a flat roof). `ends`: points near walls
+    that may be gables though longer than their neighbours (a cut between two units). `how`:
+    'profile' fits the eaves and pitch to the binned medians (fit_profile), no deck.
     Returns a dict."""
     wall = tidy(square_up(clean_ring(ring)))
     m = inside(wall, X, Z)
@@ -416,6 +434,9 @@ def fit_unit(ring, X, Z, Y, want=None, verbose=False, ends=None):
         D, _ = R.dist(P)
         ok = np.isfinite(D) & (D > 0.3)
         if ok.sum() < 30: return (np.inf,)
+        if how == 'profile':
+            e, s, r = fit_profile(D[ok], H[ok])
+            return (robust(r), e, s, r, None, ok)
         best = None
         caps = [None] + [c for c in np.arange(1.5, max(2.0, np.nanmax(D[ok]) - 0.4), 0.5)]
         for cap in caps:
@@ -511,15 +532,17 @@ def build_unit(u, B0):
     return {'kind': u['kind'], 'e': ew, 'top': top, 'ring': wall, 'eave': eave, 'f': faces, 'g': gab, 'pitch': u['s'], 'deck': cap}
 
 
-def sheet(fn, name, ring, units, X, Z, Y, B0):
+def sheet(fn, name, ring, units, X, Z, Y, B0, skip=None):
     import matplotlib; matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     R = np.array(ring); x0, z0 = R.min(0) - 3; x1, z1 = R.max(0) + 3
     m = (X > x0) & (X < x1) & (Z > z0) & (Z < z1)
     px, pz, H = X[m], Z[m], Y[m] - B0
     mod = np.full(len(H), np.nan)
+    off = np.zeros(len(H), bool)
+    for q in skip or []: off |= inside(q, px, pz)
     for u in units:
-        ins = inside(u['wall'], px, pz)
+        ins = inside(u['wall'], px, pz) & ~off
         if u['kind'] == 'flat': mod[ins] = u['e'] - B0; continue
         D, _ = Roof(u['wall'], u['gables']).dist(np.c_[px[ins], pz[ins]])
         if u['cap'] is not None: D = np.minimum(D, u['cap'])
@@ -532,6 +555,8 @@ def sheet(fn, name, ring, units, X, Z, Y, B0):
                           (ax[2], H - mod, 'survey minus roof (m)', dict(cmap='coolwarm', vmin=-2, vmax=2))):
         sc = a.scatter(px, -pz, c=v, s=5, **kw)
         a.plot(list(R[:, 0]) + [R[0, 0]], list(-R[:, 1]) + [-R[0, 1]], 'k-', lw=0.8)
+        for q in skip or []:
+            Q = np.array(q); a.plot(list(Q[:, 0]) + [Q[0, 0]], list(-Q[:, 1]) + [-Q[0, 1]], 'k--', lw=0.8)
         for u in units:
             W = np.array(u['wall']); a.plot(list(W[:, 0]) + [W[0, 0]], list(-W[:, 1]) + [-W[0, 1]], 'm-', lw=0.8)
             for g in u.get('gables', []):
@@ -542,7 +567,7 @@ def sheet(fn, name, ring, units, X, Z, Y, B0):
         a.xaxis.set_major_locator(mt.MultipleLocator(5)); a.yaxis.set_major_locator(mt.MultipleLocator(5))
         a.yaxis.set_major_formatter(mt.FuncFormatter(lambda v, _: f'{-v:g}'))
         a.grid(True, lw=0.3, color='#888'); a.tick_params(labelsize=7)
-    fig.suptitle(name + '   (north up; black: the outline; magenta: the walls the roof stands on, thick: gable ends)')
+    fig.suptitle(name + '   (north up; black: the outline; magenta: the walls the roof stands on, thick: gable ends' + ('; dashed: left out of the fit' if skip else '') + ')')
     plt.tight_layout(); plt.savefig(fn, dpi=60); plt.close(fig)
 
 
@@ -568,6 +593,12 @@ def fit(site, catfn, only):
         if not r: print(bid, 'not in the catalogue'); continue
         ring = r['ring']
         B0 = base_of(ring, gx, gz, gy)
+        # returns over a tower that stands through the roof (drawn as its own part) are left out
+        X6s, Z6s, Y6s = X6, Z6, Y6
+        if S.get('skip'):
+            off = np.zeros(len(X6), bool)
+            for q in S['skip']: off |= inside(q, X6, Z6)
+            X6s, Z6s, Y6s = X6[~off], Z6[~off], Y6[~off]
         units = []
         Us = S.get('units') or [{}]
         ends = []
@@ -590,10 +621,10 @@ def fit(site, catfn, only):
             for U in Us:
                 c = Polygon(U['ring']).centroid
                 for O in S.get('roofs', []):
-                    if math.hypot(O['at'][0] - c.x, O['at'][1] - c.y) < 4: U['roof'] = O['roof']
+                    if math.hypot(O['at'][0] - c.x, O['at'][1] - c.y) < 4: U['roof'] = O['roof']; U['fit'] = O.get('fit')
         for U in Us:
             ur = U.get('ring') or ring
-            u = fit_unit(ur, X6, Z6, Y6, U.get('roof') or S.get('roof'), verbose=True, ends=ends)
+            u = fit_unit(ur, X6s, Z6s, Y6s, U.get('roof') or S.get('roof'), verbose=True, ends=ends, how=U.get('fit'))
             if u: u['what'] = U.get('what', ''); u['piece'] = ur; units.append(u)
         if not units: print(bid, 'no returns'); continue
         built = [build_unit(u, B0) for u in units]
@@ -603,12 +634,12 @@ def fit(site, catfn, only):
         res[bid] = {'on': S.get('on', ''), 'rms': dm(rms), 'n': n, 'u': [
             {'kind': b['kind'], 'e': dm(b['e']), 'top': dm(b['top']),
              'ring': [dm(c) for p in u['piece'] for c in p], 'eave': [dm(c) for p in b['eave'] for c in p],
-             'f': [[dm(c) for p in f for c in p] for f in b['f']], 'g': [[dm(c) for p in f for c in p] for f in b['g']]} for b in built]}
+             'f': [[dm(c) for p in f for c in p] for f in b['f']], 'g': [[dm(c) for p in f for c in p] for f in b['g']]} for u, b in zip(units, built)]}
         for u, b in zip(units, built):
             line = f"{bid} {r['name']}: {u['what'] or 'whole outline'}: {u['kind']}, eaves {b['e']:.1f} m, top {b['top']:.1f} m" + (
                 f", pitch {math.degrees(math.atan(u['s'])):.0f} deg" + (f", deck from {u['cap']:.1f} m in" if u['cap'] is not None else '') + f", gable ends {len(u['gables'])}, misfit {u['rms']:.2f} m (as a flat roof {u['flat_rms']:.2f}), {u['within'] * 100:.0f}% of {u['n']} returns within 0.5 m" if u['kind'] != 'flat' else f", spread {u['flat_rms']:.2f} m, {u['n']} returns") + (f" [faces: {u['check']}]" if u.get('check') else '')
             print(line); rep.append(line)
-        sheet(os.path.join(ROOT, 'evidence', 'roofs', f'{bid}.jpg'), f"{r['name']} ({bid})", ring, units, X6, Z6, Y6, B0)
+        sheet(os.path.join(ROOT, 'evidence', 'roofs', f'{bid}.jpg'), f"{r['name']} ({bid})", ring, units, X6, Z6, Y6, B0, skip=S.get('skip'))
     json.dump({'source': 'USGS 3D Elevation Program lidar (2018), fitted by tools/gen_roofs.py', 'b': res}, open(out_fn, 'w'), separators=(',', ':'))
     if not only:
         with open(os.path.join(ROOT, 'tools', 'data', 'roofs_report.md'), 'w') as f:

@@ -21,7 +21,14 @@
 // ---------------------------------------------- by Georgia Tech building number
 export const BY_NUM = {
   // the Hill: the original campus
-  '35': { y: 1888, lv: 4, look: 'oldbrick', roof: 'hip', parts: true, fac: { bay: 2.7, ww: 0.33, sill: 0.17, head: 0.79, top: 'flat', on: 'photographs of 1888 and about 1895' }, nm: 'Tech Tower', note: 'Built as the Academic Building, the first building of the school, with the Shop beside it. Now the Lettie Pate Whitehead Evans Administration Building.', arch: 'Bruce & Morgan' },
+  // Tech Tower: the roofs fitted to the lidar survey (tools/data/roof_units.json); the slate's
+  // colour, the median on the county photographs of 2010, 2012, 2017 and 2020 (those of 2015
+  // and 2022 have the roof in shadow); the tower measured on the survey (guidebook 4.16.1), its
+  // spire's colour on the photographs of 2008 and 2020, its 7 storeys as the Sanborn sheet of
+  // 1899 marks them
+  '35': { y: 1888, lv: 4, look: 'oldbrick', parts: true, roofC: '727369',
+    tower: { ring: [[3.1, 27.8], [9.7, 27.8], [9.7, 34.4], [3.1, 34.4]], h: 26, rise: 11.4, lv: 7, roofC: '7f8b85' },
+    fac: { bay: 2.7, ww: 0.33, sill: 0.17, head: 0.79, top: 'flat', on: 'photographs of 1888 and about 1895' }, nm: 'Tech Tower', note: 'Built as the Academic Building, the first building of the school, with the Shop beside it. Now the Lettie Pate Whitehead Evans Administration Building.', arch: 'Bruce & Morgan' },
   '30': { y: 1898, lv: 3, look: 'oldbrick', fac: { bay: 3.2, ww: 0.61, top: 'segmental', on: 'photographs of about 1900 and 1925' }, nm: 'A. French Building', note: 'Built for the A. French Textile School, which opened in 1899.' },
   '38': { y: 1901, lv: 2, look: 'oldbrick', fac: { bay: 3.2, ww: 0.48, top: 'flat', on: 'a photograph of 1911' }, nm: 'Savant Building', note: 'Built as the Electrical Engineering Building; named for Domenico P. Savant.' },
   '39': { y: 1901, lv: 3, look: 'oldbrick', nm: 'Swann Building', note: 'The Janie Austell Swann Dormitory, given by James Swann in memory of his wife.' },
@@ -504,7 +511,7 @@ export const LOST = [
   { id: 'shop1', map: 'Shop', nm: 'The Shop (1888)', y: 1888, g: 1892, lv: 2, look: 'oldbrick', roof: 'gable', spire: true, fac: { bay: 2.2, top: 'segmental', on: 'a photograph of 1888' },
     ring: [[-54.5, 4.5], [-30.3, 4.5], [-30.3, 23.7], [-54.5, 23.7]],
     parts: [{ ring: [[-54.3, -53.4], [-32.8, -53.4], [-32.8, 4.5], [-45.2, 4.5], [-45.2, -45], [-54.3, -45]], y: 1888, lv: 1, what: 'the foundry' }],
-    note: 'The workshop where students made goods that helped pay for the school. Its tower was the twin of the Academic Building’s; both burned with the Shop in 1892. No map registered here draws this first Shop: it is shown on the outline of the Shop rebuilt on its site (the Sanborn map of 1899).' },
+    note: 'The workshop where students made goods that helped pay for the school. Its tower, with a round opening in the stage under its spire, stood beside the Academic Building’s (the photograph of 1888); it burned with the Shop in 1892. No map registered here draws this first Shop: it is shown on the outline of the Shop rebuilt on its site (the Sanborn map of 1899).' },
   { id: 'shop2', map: 'Shop', nm: 'The Shop (1892)', y: 1892, g: 1968, lv: 2, look: 'oldbrick', roof: 'gable', fac: { bay: 2.4, ww: 0.49, top: 'flat', on: 'a photograph of about 1902' },
     ring: [[-54.5, 4.5], [-30.3, 4.5], [-30.3, 23.7], [-54.5, 23.7]],
     parts: [

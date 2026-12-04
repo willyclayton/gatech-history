@@ -251,7 +251,8 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
     const O = obb(ring);
     const cx = O.cx, cz = O.cz, base = towerRec.base;
     const side = Math.max(O.L, O.W);
-    // one sign on each face, the word across it, just under the roof: 4-foot letters
+    // one sign on each face, the word across it: 4-foot letters standing on the tower's cornice,
+    // in front of the spire's foot (the photographs of 2019; the survey's returns at 26-27.8 m)
     const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128;
     const g = cv.getContext('2d');
     g.clearRect(0, 0, 512, 128);
@@ -265,7 +266,7 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     const mat = new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.25, emissive: 0xffd36a, emissiveMap: t, emissiveIntensity: 0.25, roughness: 0.4, metalness: 0.2, side: THREE.DoubleSide });
     const signs = new THREE.Group();
-    const letter = 1.22, top = base + towerRec.h - 1.6;
+    const letter = 1.22, top = base + towerRec.h + letter * 0.55 + 0.05;
     for (let k = 0; k < 4; k++) {
       const ox = [O.ex, -O.ez, -O.ex, O.ez][k], oz = [O.ez, O.ex, -O.ez, -O.ex][k];
       const half = (k % 2 === 0 ? O.L : O.W) + 0.08;

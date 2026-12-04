@@ -24,8 +24,22 @@ Between tasks, at the owner's request: **the Yearbook made simple** (6.25b): ove
 screen, the year at the top, one picture as big as the screen allows with ‹ ›, a grid behind one
 button, the caption and the credit; ×, Esc or a tap on the dark closes it. The shelf, tabs, notes,
 end card and slideshow of 6.25 are gone. The map draws five times a second while the yearbook or
-the photograph viewer covers it (`shell.js`). Next, also asked by the owner: Tech Tower's roof
-("looks off"), to be checked against photographs.
+the photograph viewer covers it (`shell.js`).
+
+Then, also at the owner's request: **Tech Tower's roof** ("looks off"; guidebook 4.16.1).
+- The roofs are fitted to the survey: the north wing gabled with a deck, the main block hipped
+  with eaves at 16.2 m (`gen_roofs.py` `skip` and `fit: 'profile'`, new), in grey slate.
+- The tower is measured on the survey: a 6.6 m shaft to 26 m, an 11.4 m grey-green spire to
+  37.4 m, 7 storeys as on the Sanborn sheet of 1899. It was OpenStreetMap's part, 2 m north,
+  with its tip at 43 m.
+- A `gen_roofs.py` bug is fixed: every unit's ring was the last one's, which left walls missing
+  under the units of ten buildings.
+
+**For Fable:**
+- cross gables in the roof model (Tech Tower's pavilions and middle cross roof, Lyman's
+  pediment);
+- the tower's top stage (gabled dormers, corner pinnacles);
+- the Shop's tower of 1888, which is not a twin of Tech Tower's (guidebook 11.1).
 
 ## Latest: the "Fable high" tasks, session of 2–3 December 2026 (where it stopped)
 

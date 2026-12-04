@@ -25,6 +25,7 @@ photograph shows its roof pitched (`tools/data/roof_units.json`, `on`; the readi
 | w42706759 | Harrison Hall | hipped with a deck, a gabled south wing (on the survey alone) |
 | w42706760 | Glenn Hall | hipped with a deck |
 | w42706762 | Towers Hall | hipped with a deck |
+| w42706709 | Tech Tower | north wing gabled with a deck; main block hipped (`fit: 'profile'`); the tower left out of the fit (dashed) and drawn as its own part (guidebook 4.16.1) |
 
 ## Checked against photographs
 
@@ -48,6 +49,12 @@ Building's sheet from the north-east was hidden by the model's trees: check it f
 - **Cloudman Hall**: misfit about 1 m (the pavilion on the corner, dormers).
 - **Lyman Hall**: the pediment on the south front is a cross gable; the roof model has no cross
   gables yet (a gable is an end wall carried to the ridge).
+- **Tech Tower**: the main block's fit is poor (misfit 1.31 m, 27% of returns within 0.5 m).
+  Least squares followed its cross gables over the pavilions and the middle cross roof (25 m
+  behind the tower), so the eaves come from the binned medians (`fit: 'profile'`). These are the
+  same missing cross gables as Lyman's. The tower's top stage (dormers, corner pinnacles to
+  29.6 m) and the porch roof (6.2 m) are not drawn. The north wing's deck is wider than the flat
+  strip on the photographs.
 - **Dormers, chimneys, coped and shaped gables, stair towers** (Harris, Brown, Cloudman,
   Guggenheim in the photographs): Level 2 features, not drawn.
 - The roofs are those of 2018. Where a roof was rebuilt between the photograph and the survey

@@ -264,7 +264,8 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       // a roof fitted to the survey takes the place of the survey's flat levels; the table's own
       // height or roof still wins (a building altered since, a roof the survey cannot trace)
       pit: PIT[b.id] && !H?.h && !H?.roof ? PIT[b.id] : null,
-      roofC: ROOFC[b.id] && !H?.crown ? hex(ROOFC[b.id]) : null,
+      // (a colour the table gives, where the latest photograph has the roof in shadow, wins)
+      roofC: H?.roofC ? hex(H.roofC) : ROOFC[b.id] && !H?.crown ? hex(ROOFC[b.id]) : null,
       pyr: H?.pyr || null, wallC: H?.wall ? hex(H.wall) : null, glassC: H?.glass ? hex(H.glass) : null, domeC: H?.domeC ? hex(H.domeC) : null, about: H?.about || '', fac: H?.fac || null,
       stages: H?.stages || null,
     });
@@ -283,20 +284,27 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     if (b.partsOf.length) {
       // draw the parts, with the building's dates; the outline is hidden by them
       const rec = push(b, H, b.polys, { hidden: true });
-      // its parts give its shape: no lidar roofs on top of them
+      // its parts give its shape: no lidar roofs on top of them (an outline the parts leave
+      // mostly bare keeps a roof fitted to the survey round them, below)
+      const pit = rec.pit;
       rec.lid = null; rec.pit = null;
       for (const p of b.partsOf) {
         if (p.part === 'dome') { rec.domePart = { cx: p.cx, cz: p.cz, r: Math.sqrt(p.area / Math.PI) }; continue; }
         const lv = p.levels ?? (p.h ? Math.round(p.h / 3.6) : rec.levels);
         const ph = p.h ?? (p.levels !== undefined ? Math.max(0.6, p.levels * rec.storey + (p.levels ? 1 : 0)) : rec.h);
         const isTower = p.part === 'tower';
-        out.push({ ...rec, id: p.id, partOf: rec.id, hidden: false, lid: null, polys: p.polys, h: isTower && rec.num === '35' ? 34 : ph, minH: p.minH ?? (p.minLevel ? p.minLevel * rec.storey : 0),
-          levels: isTower && rec.num === '35' ? 7 : lv, roof: isTower ? 'pyramid' : (p.roof === 'gabled' ? 'gable' : p.roof === 'dome' ? 'dome' : p.roof && /hipped|pyramidal/.test(p.roof) ? 'hip' : 'flat'),
-          cx: p.cx, cz: p.cz, area: p.area, tower: isTower && rec.num === '35' });
+        // a tower measured on the survey and the photographs (history.js `tower`): its shaft, the
+        // height of its walls, its spire and the spire's colour, in place of the mapped part's
+        const T = isTower ? H?.tower : null, ring = T?.ring;
+        out.push({ ...rec, id: p.id, partOf: rec.id, hidden: false, lid: null, polys: ring ? [[ring]] : p.polys, h: T?.h ?? ph, minH: p.minH ?? (p.minLevel ? p.minLevel * rec.storey : 0),
+          levels: T?.lv ?? lv, roof: isTower ? 'pyramid' : (p.roof === 'gabled' ? 'gable' : p.roof === 'dome' ? 'dome' : p.roof && /hipped|pyramidal/.test(p.roof) ? 'hip' : 'flat'),
+          rise: T?.rise, roofC: T?.roofC ? hex(T.roofC) : rec.roofC,
+          cx: ring ? centroid(ring)[0] : p.cx, cz: ring ? centroid(ring)[1] : p.cz, area: ring ? Math.abs(ringArea(ring)) : p.area, tower: !!T });
+        if (T) { rec.towerWalls = T.h; rec.towerTop = T.h + T.rise; }
       }
-      // parts that leave the outline mostly bare: draw the outline too
+      // parts that leave the outline mostly bare: draw the outline too, with its fitted roof
       const cover = b.partsOf.filter((p) => p.part !== 'dome').reduce((s, p) => s + p.area, 0);
-      if (cover < b.area * 0.6) rec.hidden = false;
+      if (cover < b.area * 0.6) { rec.hidden = false; rec.pit = pit; }
     } else push(b, H, b.polys, H?.hide ? { hidden: true } : {});
   }
   for (const p of loose) {
@@ -703,12 +711,15 @@ function applyPitched(out, r, P) {
   }
   const low = Math.min(...U.map((u) => u.e));
   r.h = low; r.roof = 'flat';
+  // (the host stands only to the lowest eaves under its units' walls: no cornice or parapet of
+  // its own, which would run round the whole building as a ledge at that height)
+  r.pitchHost = true;
   r.zoneTop = Math.max(...U.map((u) => Math.max(u.e, u.top)));
   U.forEach((u, k) => {
     if (!u.skel && u.e - low < 0.6) return;
     const [cx, cz] = centroid(u.ring);
     out.push({ ...r, id: r.id + '~' + k, partOf: r.id, zone: true, polys: [[u.ring]], minH: low, h: u.e,
-      roof: u.skel ? u.kind : 'flat', rise: u.skel ? Math.max(0.3, u.top - u.e) : undefined, skel: u.skel, plant: null, cx, cz, area: Math.abs(ringArea(u.ring)), hidden: false, tower: false, spire: false });
+      roof: u.skel ? u.kind : 'flat', rise: u.skel ? Math.max(0.3, u.top - u.e) : undefined, skel: u.skel, plant: null, cx, cz, area: Math.abs(ringArea(u.ring)), hidden: false, tower: false, spire: false, pitchHost: false });
   });
   r.levels = r.levels || Math.max(1, Math.round(r.wallH / r.storey));
 }
