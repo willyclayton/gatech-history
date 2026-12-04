@@ -99,6 +99,14 @@ their `.json`; regenerate with `tools/gen_rectify.py` if the cache is gone).
   it), never from a guess.
 - **Done when** each traced piece renders in 1949 (check with a still render of the year) and
   is gone by the year its evidence says.
+- **Done 4 December 2026** (guidebook 4.18.1): read twice. Only one piece
+  agreed within 1.5 m and is drawn: the walk from the old road to the car park's west row
+  (`OLD_STREETS`, 1949 until 1959, the Skiles Building on its east end). The other walks, the
+  drive or apron north of the street at z ≈ −88, the paving west of the old road, Cherry Street
+  north of Third Street and Fourth Street's 1949 kerbs were read differently and are left as they
+  were, both readings in `evidence/hill/rectified/differences.md` ("Streets and paving of 1949,
+  read twice"). Fourth Street's 1949 line needs a check of the registration north of z ≈ −275
+  first (`docs/handoff.md`).
 
 ## 4. Streets on no USGS edition: the county photograph of 2000 (Opus or Sonnet)
 

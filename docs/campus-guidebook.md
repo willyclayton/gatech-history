@@ -2041,6 +2041,34 @@ Street east of x −89.5 lies 5 to 13 m off the line the photograph shows and is
 today. A building stands on the photograph south of Third Street's west end (about
 −213…−196 × −86…−77) that the model does not have.
 
+#### 4.18.1 The Hill's smaller paving of 1949, read twice (4 December 2026)
+
+The rest of the Hill's 1949 ground (the walks across the lawn west of the car park, the drives
+and aprons south of it, the paving west of the old road, Cherry Street between Third and Fourth
+Streets, Fourth Street's line) was traced on the registered photograph and read a second time by
+a reader given the same crops and the questions, not the lines (playbook section 7). The rule:
+**draw only what the two readings put within about 1.5 m; leave the rest as it was and write
+both readings down** (`evidence/hill/rectified/differences.md`, "Streets and paving of 1949,
+read twice", with every coordinate).
+
+- **Drawn:** one walk, from the old road's east sidewalk to the car park's west row of cars
+  (within 0.6 m but for its west end, 2.1 m): `OLD_STREETS`, `c: 'path'`, 2 m, on the mean line,
+  1949 until 1959 (the Skiles Building stands on its east end).
+- **Not drawn, read differently:** the walk south-east to the apron (2–2.6 m apart, ends 5 m);
+  a drive (mine) against an apron with parked cars (the reader's) north of the street at
+  z ≈ −88; the paving west of the old road (3–4.4 m apart in the middle); Cherry Street north
+  of Third Street (within 0.5 m for most of its length, but mine bends west into Fourth Street
+  where the reader's runs straight to a wide mouth, and no picture after 1949 gives its end);
+  Fourth Street's 1949 kerbs (the head-in bay on the south side agrees in place, its kerb by
+  2.5 m in the west half; the reader puts the 1949 north kerb 1.6–4.3 m south of today's, which
+  would move the street, and the registration north of z ≈ −275 is unchecked: `docs/handoff.md`).
+- **Seen by the reader only:** three fainter walks, a low wall's shadow, a small lot at Cherry
+  Street's north end, a side street south from Fourth Street at x 43–44. One reading: not drawn.
+- **Not on the ground:** a black line near x −187 is the seam of two scan regions of the sheet.
+
+**Check.** A still of 1949 from above (`tests/probe.js`) shows the walk on the lawn between the
+old road and the car park, and none in 1959.
+
 #### 4.18.2 The lawn south of Tech Tower: its walks dated by the pictures (4 December 2026)
 
 The owner's report of 4 December 2026: "an enormous cross in front of Tech Tower and the Swann
@@ -4571,3 +4599,8 @@ Append newest last, one line per change, with the date.
   (6.23.11): nothing openly licensed for those years but 1996; thirteen photographs of the 1996
   Olympics and Paralympics on campus added (the Aquatic Center, the athletes' village, the
   Coliseum's boxing), each checked enlarged and on its file page. 1996 has 16 pictures.
+- **2026-12-04 (the Hill's smaller paving of 1949, Opus task 3)**: the walks, drives and aprons
+  west of the 1949 car park, the paving west of the old road, Cherry Street north of Third
+  Street and Fourth Street's 1949 line read twice (4.18.1). One walk agreed and is drawn
+  (`OLD_STREETS`, 1949 until 1959); the rest were read differently and are left as they were,
+  both readings in the Hill's `differences.md`.

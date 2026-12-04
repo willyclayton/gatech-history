@@ -66,6 +66,23 @@ Then, also at the owner's request: **Tech Tower's roof** ("looks off"; guidebook
    - A gable's ridge across an outline's shorter side (the renderer lays it along the longer):
      `h49-br-n4`'s shadow says its gable faces north; it is drawn rising to a point meanwhile.
 
+3. The Hill's smaller paving of 1949 (4.18.1; both readings in
+   `evidence/hill/rectified/differences.md`, "Streets and paving of 1949, read twice"). Traced on
+   the registered photograph and read a second time; only what the two put within about 1.5 m is
+   drawn: one walk from the old road to the car park's west row (`OLD_STREETS`, 1949 until 1959).
+   Left as they were, read differently: a second walk (2–2.6 m apart), a drive or an apron with
+   cars north of the street at z ≈ −88, the paving west of the old road (3–4.4 m apart), Cherry
+   Street north of Third Street (it agrees for most of its length, not at Fourth Street, and no
+   picture after 1949 gives its end), Fourth Street's 1949 kerbs.
+
+   **For Fable:**
+   - check the 1949 sheet's registration north of z ≈ −275 (the second reader puts Fourth
+     Street's 1949 north kerb 1.6–4.3 m south of today's, more in the east, beyond the sheet's
+     error but where it is unchecked); then Fourth Street for 1949 (a `STREET_FIX` with a box and
+     years), if a third reading agrees;
+   - a third reading of the pieces the two readings disagree on, most usefully Cherry Street's
+     north end (straight to a wide mouth, or bending west).
+
 4. Streets on no USGS edition (4.20.1): the 64 stretches looked at on the county's aerial
    photographs of 2000-2022; 58 shown from the first photograph that has them (in `HAND`, the
    photographs named), 7 left as they were because the second reading saw a car park, a yard or

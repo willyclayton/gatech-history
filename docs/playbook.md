@@ -350,6 +350,10 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   other precincts. (The lawn south of Tech Tower done 4 December at the owner's request,
   guidebook 4.18.2: `WALK_FROM`, today's walks dated by the pictures. Left, Fable: register the
   1908 map and the 1915 drawing; when the ring at the crossing was made; the other lawns.)
+  (The Hill's smaller paving of 1949 read twice 4 December, Opus task 3, guidebook 4.18.1: one
+  walk agreed and is drawn; the rest read differently and left, both readings in the Hill's
+  `differences.md`. Left: Fourth Street's 1949 kerbs, after a check of the registration north of
+  z ≈ −275, and a third reading where the two disagree; the other precincts.)
 - (done 3 December, guidebook 4.16) Pitched roofs the photographs show where lidar/OSM give
   flat: fifteen buildings fitted to the lidar survey (`gen_roofs.py`, `pitched.json`); a table
   `roof` does not override the lidar, a measured roof replaces it, and the fraternity houses

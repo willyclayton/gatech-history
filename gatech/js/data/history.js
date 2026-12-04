@@ -692,6 +692,12 @@ export const OLD_STREETS = [
     p: [[-136.5, -412.6], [-121.3, -414.8], [-108.3, -410.9], [-99.6, -401.7], [-94.8, -388.7], [-94.1, -375.7], [-97, -358.3], [-101.7, -343], [-109.3, -330], [-121.3, -319.1], [-136.5, -310.4], [-153.9, -302.2],
       [-171.3, -300.4], [-186.5, -301.3], [-197.4, -305], [-202.8, -314.8], [-205.7, -327.8], [-206.5, -340.9], [-207.2, -353.9], [-204.3, -367], [-197.4, -377.8], [-186.5, -387.6], [-173.5, -395.2], [-158.3, -403.9],
       [-147.4, -408.7], [-136.5, -412.6]] },
+  // a walk across the lawn west of the car park, from the road's east sidewalk to the car park's
+  // west row of cars: on the photograph of 1949, read twice (agreeing within 1.5 m; guidebook
+  // 4.18.1). The Skiles Building (1959) stands on its east end. The other walks and drives of
+  // that lawn were read differently by the two readings and are not drawn (differences.md)
+  { name: '', c: 'path', w: 2, y: 1949, gone: 1959, why: 'the Skiles Building', src: 'aerial photograph of 1949',
+    p: [[-200, -144.8], [-196, -142.2], [-190, -138.7], [-184, -135.4], [-178, -132.2], [-171.5, -129.2]] },
   // the lawn south of Tech Tower (WALK_FROM): on the photograph of 1949 its two diagonal walks
   // cross plainly, where today's meet a circle (on the county's photograph of 2000). When the
   // circle was made is not recorded: the crossing is shown from the first picture that has it to

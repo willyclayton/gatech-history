@@ -264,7 +264,106 @@ Each was looked at again on a crop (`tools/sheet_crop.py --ids`) before the mode
   2000 north of Ferst Drive, ΠΚΦ in 2000.
 - Streets and paving, the rest: the smaller car parks and yards with parked cars of 1949
   (two are noted at `sb22` and `sb9`), the drives between them, the walks across the lawn west of the
-  big car park; Fourth Street's line of 1949 east of x −89.5 (5 to 13 m off today's); a
+  big car park; Fourth Street's line of 1949 east of x −89.5 (5 to 13 m off today's; read
+  twice on 4 December 2026, below: one walk drawn, the rest written down); a
   building south of Third Street's west end, about −213…−196 × −86…−77, not in the model;
   Hemphill Avenue; W. Kimball.
 - Undecided under trees: `sb57`, `sb51`, `sb48`, `sb45`, `map-t12`, `sb23`.
+
+## Streets and paving of 1949, read twice (4 December 2026)
+
+Opus task 3: the smaller car parks and drives, the walks across the lawn west of the car park,
+Cherry Street between Third and Fourth Streets, and Fourth Street's line of 1949. Two readings of
+the photograph of 1 March 1949: mine (traced on enlarged crops) and a second reader's, who was
+given the same crops and the questions, not my lines. Distances below are between the two lines.
+Only what the two put within about 1.5 m is drawn; everything else is left as it was, with both
+readings here. The reader's crops and answers were working files; their numbers are copied here.
+
+**Drawn**
+
+- **The walk from the road's east sidewalk to the car park's west row** (my W1, the reader's
+  Walk A, "good, 2.0 m"). Mine (−200,−143.3) (−196,−141.4) (−190,−138.5) (−184,−135.5)
+  (−178,−132.5) (−171.5,−129.3); the reader's (−200.5,−146.3) (−193.9,−141.5) (−185.6,−136.1)
+  (−176.8,−131.1) (−170.3,−128.5). Within 0.6 m except the west end (2.1 m). Drawn on the mean
+  line, 2 m wide, in `OLD_STREETS`, from 1949 until 1959: the Skiles Building stands on its east
+  end. (No picture between 1949 and 2000 shows walks; the USGS maps do not draw them.)
+
+**Read differently: not drawn**
+
+- **The walk from the road's east sidewalk south-east to the apron** (my W2, the reader's Walk D,
+  "good, 2.0 m, widening to 3.2–3.6 m at its south-east end"). Mine (−209,−120.6) (−204,−117.8)
+  (−200,−115.4) (−195,−112.4) (−190,−109.1) (−185.5,−104.8) (−183,−101.8); the reader's
+  (−211.5,−121.5) (−203.5,−116.2) (−195.5,−110.1) (−189.6,−105.4) (−187.7,−103.9). The same walk:
+  0.6 m apart at the west end, 2–2.6 m along the middle, and my end lies 5 m beyond the reader's.
+- **The paving south of it** (my D3 against the reader's apron). I read a drive (−190,−93)
+  (−182,−97.5) (−171,−104.8). The reader reads a light apron, gravel or paving,
+  x −190…−165 × z −104…−86, opening onto the street at z ≈ −88, with two cars along its north
+  edge turned 20–25° from east–west at (−181.5,−98.8) and (−174.5,−101.8), and three cars side
+  by side on light paving at x −195.5…−190.5 × z −93.5…−85.
+- **The paving west of the old road** (my D2, the reader's west kerb, "fair, poor on the curve").
+  The west edges agree at the ends (z −145: −239 in both; z −91…−86: 1.1–1.2 m) and are 3–4.4 m
+  apart in the middle (z −126: mine −229, the reader's −224.6; z −119: −227.5 and −224.0;
+  z −112: −227 and −223.9). The reader also reads a grass island, a triangle (−229.3,−150.3)
+  (−218.2,−154.9) (−220.4,−139.0) with kerbs and cars round it; no island, verge or line between
+  road and paving south of it; parallel parking only. The reader's east kerb of the road
+  (−201.6 at z −155 … −212.0 at −125 … −220.3 at −90) lies 3–4 m west of the edge of the road the
+  model draws (4.18) between z −125 and −90: not changed either.
+- **Cherry Street between Third and Fourth Streets** (my CH). Mine runs (−65.4,−143.1)
+  (−66.5,−170) (−66.8,−210) (−67.5,−245), then bends west: (−69.5,−268) (−72.5,−286)
+  (−73.5,−294). The reader's is straight at x −67.0 ± 0.7 from z −290 to −140, 9 m kerb to kerb
+  (west kerb −71.5, good; east about −62.5 under trees), with a paved mouth over x −79…−66 where
+  it meets Fourth Street (z −291; the west corner kerb curves at x −80…−78). Within 0.5 m from
+  z −245 to −170, 1.6 m at the south end, 2.5 m at z −268 and 5.5 m at z −286. Not drawn: the
+  north end is in doubt, and the end year has no picture of its own: no USGS edition (1954,
+  1968, 1973, 1983) draws a street on this line; the 1954 map has a building whose east end
+  (x ≈ −72) reaches the 1949 west kerb, and from 1968 a building crosses the line
+  (x −68…−38 × z −203…−162). Parked cars on both sides, mostly between z −190 and −130.
+- **Fourth Street, east of x −89.5.** Offsets from today's line (OpenStreetMap), positive south,
+  by the x of the station on that line. I read only the south side, as a strip of parking south
+  of today's street (from +4 m to the 1949 kerb): the kerb at +10 east of x 3, stepping out between
+  x 3 and −3 to a bay of head-in parking at +17.5 (cars in a row at +13.75) to x −44, tapering
+  back to +10 by x −51, +9 at x −80. The reader: parallel parking from x +41 to −3, the kerb
+  (+9.2…+9.8) stepping out between x −2 and −6, head-in at 85–90° from x −5 to −46 (kerb +16.0
+  to +16.5 at x −10…−20, +14.8 to +15 at x −30…−40; cars at +13.3 to +12.1), a taper from x −45
+  to −52 with one car at about 40°, parallel again to x −73 (kerb +7.1…+7.3), the mouth of Cherry
+  Street at x −74…−82, and a bay on the north side at x −24…−34 with angled cars. So: the bay's
+  place agrees (within 1–3 m); its kerb in the west half differs by 2.5 m, the kerb west of the
+  bay by 2.7–2.9 m. The reader also reads the 1949 **north** kerb, at −0.4…−0.6 from x 0 to 20,
+  −1.0…−1.5 at x 30…40 and −40, −2.1…−2.7 from x −50 west; today's north kerb is at −3.2…−5.3
+  (2000 and 2022, the reader). Read so, the street lay further south in 1949 by 1.6 m at x −62
+  and 4.3 m at x 30; the reader calls the eastern part probably real and the western at the
+  limit of the 1949 registration, which is unchecked north of z ≈ −275. Between 2000 and 2022 the
+  reader finds no change but the south kerb built out 1.6 m at x −59…−75 and a brick crossing at
+  x −76…−83 in place of a painted one at x −65. Not drawn: moving the street for 1949 waits for a
+  check of the registration there and a second reading of the north kerb (`docs/handoff.md`).
+
+**Seen by the reader only (one reading: not drawn)**
+
+- Walk B, fair, about 2 m: (−190.5,−175) (−184.4,−167.7) (−180.3,−161.5) (−176.9,−157.7)
+  (−172,−150.5), fading at both ends; an opening in the road's east sidewalk at
+  x −203…−199 × z −173…−171, no link to B seen.
+- Walk C, faint: along x ≈ −193.5 from z −158 to −125, crossing A at (−193.5,−141).
+- Walk F, faint: (−203.5,−131.5) (−200.4,−122) (−197.8,−112.3), joining D.
+- A dark east–west band x −187…−178 at z −108, 0.7–1.0 m wide, with a bright line just south
+  (z −107): probably the shadow of a low wall, hedge or fence (fair).
+- At Cherry Street's north end, a small lot of three cars side by side, x −79.5…−72.5 ×
+  z −281…−275, on light paving x −82…−70 × z −292…−272; a walk x −56…−53 × z −272…−255.
+- A side street going south from Fourth Street at x 43–44, with cars; a side lot near x −80 with
+  cars at +15…+19.
+- In the box of the old road: two dark car-sized objects off the paving (x −234.5…−229.5 ×
+  z −133…−129, x −244…−239.5 × z −140; poor); cars along the north kerb of the road at z −158.
+
+**Not on the ground**
+
+- The black line near x −187, from (−186.3,−195) to (−187.4,−80): a strip one pixel wide with no
+  image data, where two scan regions of the sheet meet (`a1949_41w` and `a1949_41`).
+
+**The sun's direction: two readings**
+
+- The reader puts the sun south-south-east, at an azimuth of about 150°: a building at
+  x −13…+11 × z −282…−258 throws its shadow 7 m north and 4 m west. The 1949 notes above say
+  near due south, 48.5° high: there a reader computed the sun for the day and matched it to many
+  shadows (azimuth 180° ± 3°; `evidence/east-dorms/rectified/differences.md`). One building's
+  shadow is weaker evidence: a tall roof leans away from the photograph's centre (relief, up to
+  4.5 m on this sheet, `README.md`), which moves it against its shadow. Left at due south; the
+  direction does not enter the heights taken from shadow lengths.
