@@ -329,6 +329,7 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   standing; guidebook 4.14.2). Left: 360 shown to 1954 outside the registered mosaics, which
   first need more of sheets 41 and 42 registered (a registration task: Fable).
 - The low-confidence 1949 houses: re-read on the enlargement, keep or drop, say why.
+- The list to work down, in order: `docs/opus-tasks.md` (4 December).
 - (done 3 December) The Greek houses from the Blue Prints' text (guidebook 4.9h); left: Sigma Chi's
   USGS start against the 1972 map, Kappa Sigma's added floor, `du72` after 1976, `ka72` before 1972.
 - (done 3 December) The Fact Book disagreements (`tools/data/factbook_report.md`, Reading

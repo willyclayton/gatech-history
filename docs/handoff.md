@@ -1,5 +1,7 @@
 # Handoff: Georgia Tech through time (1 December 2026, first-visit review and follow-ups)
 
+**Next tasks for Opus and below: `docs/opus-tasks.md`** (written 4 December 2026, in order).
+
 Read this first in a new session; it is written so the chat that produced it can be cleared.
 
 ## Latest: the "Fable high" tasks, session of 2–3 December 2026 (where it stopped)
