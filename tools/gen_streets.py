@@ -26,6 +26,10 @@ from the first dated building beside it after 1983, like a walk); two stretches 
 least, or a whole short street. A LATE stretch is a candidate: it is written only once it has
 been looked at on the sheets and entered in REVIEW (purple is not always a road). Streets
 dated by eye elsewhere (HAND) are left alone; a stretch read by eye in HAND counts as looked at.
+A NONE stretch looked at on the county's aerial photographs of 2000-2022 (tools/aerial_crop.py)
+gets the year of the first photograph that shows it in HAND ("by 2000" where the first, of
+2000, has it already), or YEAR_TODAY where none of them does; it is written as LATE with that
+year. A photograph's year in HAND dates only a stretch on none of the editions.
 
 Writes gatech/data/streets.json { editions, late: [[year, name, [x, z, ... decimetres]]],
 none: [[name, [...]]] } and tools/data/streets_report.md. Motorways are left to the model's
@@ -105,6 +109,69 @@ HAND = {'gatech': [
     ('17 1/2 Street Northwest', (-31, -2138, 45, -2114), 'none', 'open ground on the map of 1954; a purple building of the steel works on the revision of 1983'),
     ('17th Street Northwest', (433, -2162, 485, -2138), 'none', 'woods and open ground on the map of 1954; purple buildings on the revision of 1983'),
     ('17th Street Northwest', (429, -2149, 480, -2123), 'none', 'woods and open ground on the map of 1954; purple buildings on the revision of 1983'),
+    # the stretches on none of the editions, looked at on the county's aerial photographs of
+    # 2000-2022 (4 December 2026; guidebook 4.20.1): the year of the first photograph that shows
+    # each (2026: on none of them, today's map only). The 33 whose year moved by more than a decade
+    # were read a second time, independently; the seven read differently (a car park or a yard
+    # rather than a drive, and one lane first seen in 2008 or in 2012) are left as they were
+    ('Paschal Boulevard Northwest', (-1793, 1610, -1768, 1739), 2000, "on the county's aerial photograph of 2000"),  # 2
+    ('Paschal Boulevard Northwest', (-1812, 1733, -1748, 1741), 2000, "on the county's aerial photograph of 2000"),  # 4
+    ('Electric Avenue', (-877, 1958, -817, 1970), 2000, "on the county's aerial photograph of 2000"),  # 11
+    ('Postell Street Northwest', (-819, 1613, -812, 1748), 2000, "on the county's aerial photograph of 2000"),  # 15
+    ('John Street Northwest', (-283, 710, -248, 716), 2000, "on the county's aerial photograph of 2000"),  # 23
+    ('Holly Downs Court Northwest', (-166, -1440, -159, -1347), 2000, "on the county's aerial photograph of 2000"),  # 25
+    ('Holly Downs Court Northwest', (-166, -1441, -115, -1434), 2000, "on the county's aerial photograph of 2000"),  # 26
+    ('Linden Avenue Northwest', (604, 313, 681, 329), 2000, "on the county's aerial photograph of 2000"),  # 36
+    ('Biltmore Place Northwest', (578, -552, 640, -545), 2000, "on the county's aerial photograph of 2000"),  # 37
+    ('Armstead Place Northwest', (576, -364, 693, -357), 2000, "on the county's aerial photograph of 2000"),  # 38
+    ('Williams Street Northwest', (402, -473, 418, -403), 2000, "on the county's aerial photograph of 2000"),  # 39
+    ('Williams Street Northeast', (741, 1815, 804, 1822), 2000, "on the county's aerial photograph of 2000"),  # 48
+    ('Peachtree Place Northeast', (984, -907, 1132, -888), 2000, "on the county's aerial photograph of 2000"),  # 49
+    ('16th Street Northwest', (644, -1926, 694, -1914), 2000, "on the county's aerial photograph of 2000"),  # 50
+    ('', (1159, -477, 1174, -371), 2000, "on the county's aerial photograph of 2000"),  # 51
+    ('Tuscany Court', (1125, -855, 1174, -848), 2000, "on the county's aerial photograph of 2000"),  # 52
+    ('Tuscany Court', (1168, -854, 1208, -847), 2000, "on the county's aerial photograph of 2000"),  # 53
+    ('Renaissance Way Northeast', (1473, 645, 1515, 756), 2000, "on the county's aerial photograph of 2000"),  # 56
+    ('City Line Avenue Northeast', (1484, 230, 1542, 280), 2000, "on the county's aerial photograph of 2000"),  # 58
+    ('Finch Trail Northeast', (1441, 339, 1528, 421), 2000, "on the county's aerial photograph of 2000"),  # 59
+    ('City Line Avenue Northeast', (1536, 273, 1568, 280), 2000, "on the county's aerial photograph of 2000"),  # 60
+    ('', (1763, 216, 1770, 258), 2000, "on the county's aerial photograph of 2000"),  # 61
+    ('City View Court Northeast', (1524, 151, 1531, 212), 2000, "on the county's aerial photograph of 2000"),  # 62
+    ('Magnolia Way Northwest', (-1728, 1493, -1717, 1616), 2003, "not on the county's aerial photograph of 2000 (cleared ground, a dirt track); on that of 2003"),  # 0
+    ('Magnolia Street Northwest', (-1908, 1608, -1850, 1616), 2003, "not on the county's aerial photograph of 2000 (graded ground); on that of 2003"),  # 1
+    ('Northyards Boulevard Northwest', (-751, 427, -648, 434), 2003, "not on the county's aerial photograph of 2000 (vacant lots); on that of 2003"),  # 17
+    ('16th Street Northwest', (-594, -1800, -531, -1785), 2003, "not on the county's aerial photograph of 2000 (grass); on that of 2003"),  # 19
+    ('16th Street Northwest', (-740, -1791, -617, -1784), 2003, "not on the county's aerial photograph of 2000 (trees and grass); on that of 2003"),  # 20
+    ('18th Street Northwest', (-630, -2166, -496, -2085), 2003, "not on the county's aerial photograph of 2000 (the steel works' ground and rail tracks); on that of 2003"),  # 21
+    ('18th Street Northwest', (-785, -2015, -750, -2000), 2003, "not on the county's aerial photograph of 2000 (graded ground); its east end on that of 2003"),  # 22.1
+    ('16th Street Northwest', (-537, -1826, -484, -1794), 2003, "not on the county's aerial photograph of 2000 (grass); on that of 2003"),  # 28
+    ('17th Street Northwest', (-850, -1920, -790, -1894), 2005, "not on the county's aerial photographs of 2000-2003 (the steel works' ground, earthworks); on that of 2005"),  # 13
+    ('18th Street Northwest', (-861, -1848, -821, -1790), 2005, "not on the county's aerial photographs of 2000-2003 (graded ground); on that of 2005"),  # 18
+    ('18th Street Northwest', (-912, -2000, -785, -1921), 2005, "not on the county's aerial photographs of 2000-2003 (graded ground; its east end only in 2003); on that of 2005"),  # 22.2
+    ('Atlantic Drive Northwest', (-332, -1896, -263, -1828), 2005, "not on the county's aerial photographs of 2000-2003 (a vacant lot, then a building site); on that of 2005"),  # 27
+    ('17th Street Northwest', (-94, -2071, -30, -2063), 2005, "not on the county's aerial photographs of 2000-2003 (the steel works' ground, then building works); on that of 2005"),  # 29
+    ('17th Street Northwest', (-239, -2073, -175, -2066), 2005, "not on the county's aerial photographs of 2000-2003 (the steel works' ground, then building works); on that of 2005"),  # 30
+    ('17th Street Northwest', (-95, -2053, -30, -2047), 2005, "not on the county's aerial photographs of 2000-2003 (the steel works' ground, then building works); on that of 2005"),  # 31
+    ('District Avenue Northwest', (-144, -2131, -138, -2066), 2005, "not on the county's aerial photographs of 2000-2003 (the steel works' ground, then building works); on that of 2005"),  # 33
+    ('17 1/2 Street Northwest', (-35, -2130, 49, -2123), 2005, "not on the county's aerial photographs of 2000-2003 (rubble, graded ground); on that of 2005"),  # 35
+    ('Sixth Street Northwest', (494, -580, 557, -573), 2005, "not on the county's aerial photograph of 2000 (a car park; in shadow in 2003); on that of 2005"),  # 40
+    ('17th Street Northwest', (564, -2126, 624, -2115), 2005, "not on the county's aerial photographs of 2000-2003 (a car park, then earthworks); on that of 2005"),  # 43
+    ('17th Street Northwest', (539, -2116, 631, -2100), 2005, "not on the county's aerial photographs of 2000-2003 (a car park, then earthworks); on that of 2005"),  # 44
+    ('17th Street Northwest', (427, -2154, 490, -2145), 2005, "not on the county's aerial photographs of 2000-2003 (a car park, then earthworks); on that of 2005"),  # 45
+    ('17th Street Northwest', (426, -2140, 456, -2133), 2005, "not on the county's aerial photographs of 2000-2003 (a car park, then earthworks); on that of 2005"),  # 46
+    ('17th Street Northwest', (450, -2140, 487, -2128), 2005, "not on the county's aerial photographs of 2000-2003 (a car park, then earthworks); on that of 2005"),  # 47
+    ('Tower Street Northwest', (-29, -2246, 50, -2239), 2006, "not on the county's aerial photographs of 2000-2005 (rubble, graded ground, in 2005 a bare deck in its shape); on that of 2006"),  # 32
+    ('Tower Street Northwest', (-39, -2253, 50, -2246), 2006, "not on the county's aerial photographs of 2000-2005 (rubble, graded ground, in 2005 a bare deck in its shape); on that of 2006"),  # 34
+    ('Liberty Commons Drive Northwest', (-1948, 1824, -1920, 1877), 2008, "not on the county's aerial photographs of 2000-2007 (graded ground, grass, earthworks, a road bed in 2007); on that of 2008"),  # 5
+    ('Nerem Street Northwest', (-785, 353, -739, 360), 2008, "not on the county's aerial photographs of 2000-2007 (grass and a building, graded ground, a building site); an entrance drive on that of 2008"),  # 16
+    ('Ivan Allen Junior Boulevard', (-443, 967, -380, 979), 2010, "not on the county's aerial photographs of 2000-2008 (warehouses, cleared in 2007-2008); on that of 2010"),  # 24
+    ('Auburn Pointe Drive Southeast', (1439, 2366, 1678, 2374), 2010, "not on the county's aerial photographs of 2000-2008 (housing blocks until 2006, then grass and graded ground); on that of 2010"),  # 54
+    ('', (1574, 2279, 1581, 2373), 2010, "not on the county's aerial photographs of 2000-2008 (a footpath, then demolition and graded ground); on that of 2010"),  # 55
+    ('Hayden Drive Northwest', (-1915, -99, -1874, -92), 2020, "not on the county's aerial photographs of 2000-2018 (a yard, trees, an open lot); on that of 2020"),  # 7
+    ('', (-1083, -2061, -1026, -2018), 2020, "not on the county's aerial photographs of 2000-2018 (bare ground, a building site in 2018); on that of 2020"),  # 14
+    ('Interlock Avenue Northwest', (-1440, -1378, -1431, -1285), 2021, "not on the county's aerial photographs of 2000-2020 (grass, a storage yard, a haul road in 2020); on that of 2021"),  # 8
+    ('15th Street Northeast', (400, -1764, 476, -1758), 2026, "not on the county's aerial photographs of 2000-2022 (a building until 2006, then bare ground, yards and a car park): on today's map only"),  # 41
+    ('15th Street Northeast', (608, -1770, 649, -1760), 2026, "not on the county's aerial photographs of 2000-2017 (a car park, then a building site; in shadow 2018-2022): on today's map only"),  # 42
 ]}
 
 
@@ -199,13 +266,19 @@ def main():
         # by eye: a stretch whose middle lies in a HAND box of its name
         cuts = np.linspace(0, s[-1], npc + 1)
         mids = [(np.interp((cuts[j] + cuts[j + 1]) / 2, s, P[:, 0]), np.interp((cuts[j] + cuts[j + 1]) / 2, s, P[:, 1])) for j in range(npc)]
-        hand = [None] * npc
+        hand, photo = [None] * npc, [None] * npc
         for name, box, y, why in HAND.get(site, []):
-            if not (r.get('name') or '').startswith(name): continue
+            # (a name is a prefix; an empty name is an unnamed way only)
+            nm = r.get('name') or ''
+            if not (nm.startswith(name) if name else nm == ''): continue
             for j, (mx, mz) in enumerate(mids):
                 if box[0] < mx < box[2] and box[1] < mz < box[3]:
+                    if isinstance(y, int) and y > years[-1]:
+                        # a photograph's year: for a stretch on none of the editions only
+                        if lab[j] == len(years): photo[j] = y; hand[j] = why
+                        continue
                     lab[j] = -1 if y is None else len(years) if y == 'none' else 0 if y == 0 else years.index(y); hand[j] = why
-        ways.append(dict(k=k, c=r['c'], name=r.get('name', ''), P=P, s=s, cuts=cuts, R=R, lab=lab, hand=hand))
+        ways.append(dict(k=k, c=r['c'], name=r.get('name', ''), P=P, s=s, cuts=cuts, R=R, lab=lab, hand=hand, photo=photo))
 
     def cut(w, a, b):
         """The way's line between two distances along it."""
@@ -214,21 +287,21 @@ def main():
         return [[float(np.interp(v, s, P[:, 0])), float(np.interp(v, s, P[:, 1]))] for v in d]
 
     late, none, runs = [], [], []
-    tot = {k: 0.0 for k in ['old', 'unclear', 'none'] + years[1:]}
+    tot = {k: 0.0 for k in ['old', 'unclear', 'none', 'photo'] + years[1:]}
     for w in ways:
-        lab, n = w['lab'], len(w['lab']); j = 0
+        lab, ph, n = w['lab'], w['photo'], len(w['lab']); j = 0
         while j < n:
             e = j
-            while e < n and lab[e] == lab[j]: e += 1
+            while e < n and lab[e] == lab[j] and ph[e] == ph[j]: e += 1
             a, b = float(w['cuts'][j]), float(w['cuts'][e]); L = b - a
             byhand = any(h for h in w['hand'][j:e])
             keep = lab[j] > 0 and (e - j >= 2 or e - j == n or byhand)
-            key = 'old' if lab[j] == 0 else 'unclear' if lab[j] < 0 or not keep else 'none' if lab[j] == len(years) else years[lab[j]]
+            key = 'old' if lab[j] == 0 else 'unclear' if lab[j] < 0 or not keep else ('photo' if ph[j] else 'none') if lab[j] == len(years) else years[lab[j]]
             if keep:
                 p = cut(w, a, b)
                 rv = (True, '') if lab[j] == len(years) else (True, rec_hand) if (rec_hand := next((h for h in w['hand'][j:e] if h), None)) else REVIEW.get(site, {}).get((w['name'], round(p[0][0]), round(p[0][1])))
                 rec = dict(name=w['name'], c=w['c'], k=w['k'], L=round(L), p=p, hand=next((h for h in w['hand'][j:e] if h), None),
-                           y=None if lab[j] == len(years) else years[lab[j]],
+                           y=ph[j] or (None if lab[j] == len(years) else years[lab[j]]), photo=bool(ph[j]),
                            scores=[[round(float(np.mean([w['R'][ed][i][0] for i in range(j, e)])), 2), round(float(np.mean([w['R'][ed][i][1] for i in range(j, e)])), 2)] for ed in range(len(years))])
                 rec['review'] = rv
                 if not (rv and rv[0]): key = 'unclear'
@@ -257,6 +330,7 @@ def main():
 
     def wording(r):
         if r['y'] is None: return f'not on the USGS maps of {years[0]}-{years[-1]}'
+        if r.get('photo'): return f'not on the USGS maps of {years[0]}-{years[-1]}; ' + r['hand']
         i = years.index(r['y'])
         return ('not on the USGS map of ' + ', '.join(str(v) for v in years[:i]) + f'; on the revision of {r["y"]}') if i == 1 else \
                ('not on the USGS maps of ' + ', '.join(str(v) for v in years[:i]) + f'; on the revision of {r["y"]}')
@@ -267,7 +341,8 @@ def main():
              '| Reading | km |', '|---|---|',
              f'| drawn on the map of {years[0]} (no change) | {tot["old"] / 1000:.1f} |'] + \
             [f'| first drawn on the revision of {y} | {tot[y] / 1000:.2f} |' for y in years[1:]] + \
-            [f'| on none of them (shown from the first dated building beside it after {years[-1]}) | {tot["none"] / 1000:.2f} |',
+            [f'| on none of them, dated on the county\'s aerial photographs of 2000-2022 (`HAND`) | {tot["photo"] / 1000:.2f} |',
+             f'| on none of them (shown from the first dated building beside it after {years[-1]}) | {tot["none"] / 1000:.2f} |',
              f'| unclear, or a single short stretch (no claim) | {tot["unclear"] / 1000:.1f} |', '',
              '## Calibration', '',
              'Streets that are certainly old (every stretch plainly drawn on the three later editions), read on their own line and',
@@ -278,12 +353,13 @@ def main():
              'Scores per edition: any line along it / a road drawn along it (0-1).', '',
              'A stretch first drawn on a revision is a candidate until it has been looked at on the sheets (`REVIEW` in the tool):',
              'kept, or left out with what the sheet shows instead. Stretches on none of the editions are written as read',
-             '(ten of them looked at on the sheets, all right).', '',
+             '(ten of them looked at on the sheets, all right); those looked at on the county\'s aerial photographs of 2000-2022',
+             'are shown from the first photograph that has them, which the evidence names.', '',
              '| Street | from (x, z) | to (x, z) | m | shown from | evidence | scores ' + ' '.join(map(str, years)) + ' |', '|---|---|---|---|---|---|---|']
     for r in sorted(runs, key=lambda r: (r['y'] or 9999, r['name'] or '~', r['p'][0][0])):
         a, b = r['p'][0], r['p'][-1]; rv = r['review']
         shown = ('after ' + str(years[-1])) if r['y'] is None else str(r['y']) if rv and rv[0] else 'not dated'
-        note = wording(r) if r['y'] is None else (wording(r) + ' (' + rv[1] + ')') if rv and rv[0] else ('candidate ' + str(r['y']) + ', left out: ' + rv[1]) if rv else ('candidate ' + str(r['y']) + ', not looked at yet')
+        note = wording(r) if r['y'] is None or r.get('photo') else (wording(r) + ' (' + rv[1] + ')') if rv and rv[0] else ('candidate ' + str(r['y']) + ', left out: ' + rv[1]) if rv else ('candidate ' + str(r['y']) + ', not looked at yet')
         lines.append(f"| {r['name'] or '(' + r['c'] + ')'} | {a[0]:.0f}, {a[1]:.0f} | {b[0]:.0f}, {b[1]:.0f} | {r['L']} | {shown} | "
                      f"{note} | {' '.join('%.2f/%.2f' % tuple(v) for v in r['scores'])} |")
     os.makedirs(os.path.join(ROOT, 'tools', 'data'), exist_ok=True)

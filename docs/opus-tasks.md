@@ -109,6 +109,10 @@ their `.json`; regenerate with `tools/gen_rectify.py` if the cache is gone).
   that shows it. Enter it in `HAND` with the photograph named in `why`. Then re-run
   `gen_streets.py` and `tests/streets_test.js`.
 - **Done when** the report's count of stretches on no edition drops, each with its photograph.
+- **Done 4 December 2026** (guidebook 4.20.1): 58 of the 64 stretches dated on the county's
+  photographs of 2000-2022 (23 by 2000, two on today's map only); the report's "on none of them"
+  is down to 7 (0.52 km). The second reading of the 33 that moved more than a decade agreed on
+  26; the seven it read differently are left as they were, both readings in 4.20.1.
 
 ## 5. Grant Field's leftovers (Opus)
 

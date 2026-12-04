@@ -355,8 +355,10 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   years before it (register the Sanborn key maps of 1886–1911: plan 6.1); the lost grid
   inside Ferst Drive's loop (sheets 65, 66, 73, 74). Left, Opus or Sonnet: (done 3 December: the 80
   runs where 1954 reads empty, 22 dated and 6 on none, guidebook 4.20) the single pieces and the
-  faintly drawn ones if wanted; the county photograph of 2000 as first source for the 64
-  stretches on no edition.
+  faintly drawn ones if wanted; (done 4 December, guidebook 4.20.1: 58 dated on the county's
+  photographs of 2000-2022, second reading for the 33 that moved over a decade) the county
+  photograph as first source for the 64 stretches on no edition. Left, Opus: the seven the two
+  readings saw differently (a third look, or a photograph of the 1990s).
 - (the audit begun 3 December, guidebook 4.21) `evidenceOf`, `gen_audit.py`, the report; the
   unnamed USGS shapes looked at. Left, Fable high: act on `CHECKED` in `gen_audit.py` (Neely on
   the wrong building, five 1983 shapes ending decades early, the church duplicates); the switch

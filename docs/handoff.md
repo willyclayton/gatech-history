@@ -66,6 +66,12 @@ Then, also at the owner's request: **Tech Tower's roof** ("looks off"; guidebook
    - A gable's ridge across an outline's shorter side (the renderer lays it along the longer):
      `h49-br-n4`'s shadow says its gable faces north; it is drawn rising to a point meanwhile.
 
+4. Streets on no USGS edition (4.20.1): the 64 stretches looked at on the county's aerial
+   photographs of 2000-2022; 58 shown from the first photograph that has them (in `HAND`, the
+   photographs named), 7 left as they were because the second reading saw a car park, a yard or
+   a later lane where I saw a drive (both readings in 4.20.1). The photographs of 2003 are off by
+   5-8 m and blurred: read a stretch on the 2000 and 2005 photographs before trusting 2003.
+
 ## Latest: the "Fable high" tasks, session of 2–3 December 2026 (where it stopped)
 
 The work list is `docs/playbook.md` section 9, "Fable high". Done in this session, each in its
@@ -358,7 +364,8 @@ F. **The accuracy plan** (3 December 2026; `docs/accuracy-plan.md`, guidebook 4.
    **Streets by the USGS maps** (3 December, last; guidebook 4.20): `tools/gen_streets.py`
    reads the four editions along every street of today's map and writes `data/streets.json`.
    Shown later than before: 56 stretches no edition draws (from the first dated building
-   beside them, not before 1984) and four first drawn on the revision of 1983; Ferst Drive's
+   beside them, not before 1984; on 4 December 58 of the 64 such stretches were dated on the
+   county's photographs instead, 4.20.1) and four first drawn on the revision of 1983; Ferst Drive's
    south-west corner and north-east curve (1973, by eye). Shown earlier than before: West
    Campus's old streets (the "from 1966" rule is gone; the map of 1954 draws them). A reading
    "first drawn on a revision" is written only after a look at the sheet (`REVIEW` in the

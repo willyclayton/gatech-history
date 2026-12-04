@@ -2212,6 +2212,50 @@ km. Left unclear on purpose: the freeway interchanges' purple (Freedom Parkway, 
 single pieces (about 30 m each), and pieces that read faintly drawn on 1954 (road score
 0.35–0.5) or empty on every edition (mostly lettering or the tint on old streets).
 
+#### 4.20.1 Stretches on no edition, dated on the county's photographs (4 December 2026)
+
+The 64 stretches on none of the four editions (4.86 km: Atlantic Station, the streets round
+Centennial Place and the Westside, a few drives) were shown from "the first dated building beside
+it after 1983". Each was looked at on the county's aerial photographs (`tools/aerial_crop.py`,
+4.7.2b; the years 2000-2022 its server has), cut along the stretch with the line marked, at full
+size:
+
+- on the photograph of 2000: shown **by 2000** (the first photograph; the street may be older);
+- absent in 2000: shown from the **first photograph that has it**, the ones before named with what
+  they show instead (a yard, graded ground, a building site);
+- on none of them through 2022: **today's map only** (2026).
+
+Each goes in `HAND` with that year and the photographs named in `why`. A `HAND` year after the
+last edition is a photograph's year: `gen_streets.py` applies it only to a stretch read as on no
+edition (`photo` in the run), and the report counts these apart ("dated on the county's aerial
+photographs").
+
+**The second reading.** The 33 stretches whose year moved by more than a decade were read again
+by two agents, given the sheets and the question, not my answers. 26 agree, among them 18th Street
+at Atlantic Station in two pieces (its east end a street on the photograph of 2003, the rest a
+building site until 2005) and two stretches of 15th Street Northeast that no photograph through
+2022 shows (a warehouse, a car park and a building site: today's map only). Kept with the
+reader's caveat: Paschal Boulevard's east-west drive (a drive between head-in stalls, or a parking
+aisle), a stretch of Postell Street (a concrete strip 4.5-5 m wide: an alley or a broad walk) and
+Northyards Boulevard (along its middle 60 m the drive of 2003 lies 3-16 m south of today's line;
+the photographs of 2003 are blurred and off by 5-8 m, in different directions on different
+sheets). **Seven read differently, left as they were** (from the first dated building beside
+them), both readings here:
+
+| Stretch | My reading | The second reading |
+|---|---|---|
+| Paschal Boulevard NW, the short east-west piece (x -1776…-1712, z 1646) | a drive, by 2000 | a paved parking court in front of the townhouses, stalls on its north side, both years |
+| Lindsay Place NW (x -2013…-1921, z 634) | not there 2000-2010 (trees, then a faint track); a lane in 2012 | hidden 2000-2007 (canopy, branch shadows); a faint lane 4 m wide in 2008, plain from 2010 |
+| Beeline Boulevard (x -1581…-1490, z -1348) | by 2000 | a worn asphalt lot and a building in 2000, a concrete yard in 2003: no street |
+| Vidalia Lane NW (x -1317, z -1324…-1258) | by 2000 | trees, then a gravel lot with parked cars |
+| Electric Avenue, its north piece (x -954…-923, z 1829…1860) | by 2000 | it crosses a wide street, then a small car park over planted islands |
+| McGill Place NE (x 1730, z 842…899) | by 2000 | the loop aisle of an apartment car park |
+| 14th Place NE (x 1447, z -1668…-1532) | by 2000 | an entrance drive at the south end, the side of a small car park, trees over most of it |
+
+Result (`tools/data/streets_report.md`): 58 stretches (4.34 km) shown from a photograph's year: 23
+by 2000, 8 from 2003, 15 from 2005, 2 from 2006, 2 from 2008, 3 from 2010, 2 from 2020, 1 from
+2021, 2 today only. 7 (0.52 km) still wait for the first dated building beside them.
+
 ### 4.21 The audit: how each building is known (`gen_audit.py`, December 2026)
 
 The accuracy plan's section 8. Every record now has an evidence class, `evidenceOf(r)` in
@@ -3904,9 +3948,11 @@ Found while writing this guide (not fixed; this guide changes no code):
 
 - **Streets by year** (4.20): 57 km of today's streets read unclear on the USGS maps and are
   shown in every year, like the 146 km the map of 1954 draws; nothing yet says when a street of
-  the map of 1954 was laid out (the Sanborn key maps of 1886–1911 would: plan, 6.1); the 56
-  stretches on no edition wait for "the first dated building beside it, not before 1984"
-  where the county photograph of 2000 could be the source; street names are today's in every
+  the map of 1954 was laid out (the Sanborn key maps of 1886–1911 would: plan, 6.1); of the
+  stretches on no edition, 58 are dated on the county's photographs (4.20.1) and 7, which two
+  readings saw differently (a car park or a yard rather than a drive; a lane first seen in 2008 or
+  in 2012), still wait for "the first dated building beside it": a third look, or a photograph
+  of the 1990s, would settle them; street names are today's in every
   year. West Campus still has no streets of its own lost grid (those inside Ferst Drive's loop,
   on the maps of 1954 and 1968): they are on no sheet in the model yet.
 - **West of Plum Street** (4.19; `evidence/west-hemphill/rectified/differences.md`): sheet 58's
@@ -4215,3 +4261,9 @@ Append newest last, one line per change, with the date.
   of `h49-br-s3` and `-s4`).
   Four as traced, both readings written in the trace. The sun of 1 March 1949 was near due south
   (not south-east), 48.5° high.
+- **2026-12-04 (streets on no USGS edition)**: the 64 stretches on none of the four editions
+  looked at on the county's aerial photographs of 2000-2022 (4.20.1): 58 shown from the first
+  photograph that has them ("by 2000" for 23; two on today's map only), each in `HAND` with the
+  photographs named; a `HAND` year after the last edition dates only a stretch on no edition.
+  The 33 whose year moved by more than a decade were read a second time: 26 agree; the seven
+  read differently are left as they were, both readings in 4.20.1.

@@ -155,8 +155,9 @@ class GaTech extends SpotApp {
     };
     // (and today's streets as the USGS maps date them (data/streets.json, tools/gen_streets.py):
     // a stretch first drawn on a later edition waits for that edition's year; one drawn on none
-    // of them, for the first dated building beside it after the last edition. What lies within
-    // 14 m of such a stretch waits with it)
+    // of them, for the first county photograph that shows it (late, with that year: guidebook
+    // 4.20.1), or where the photographs were read two ways, for the first dated building beside
+    // it after the last edition. What lies within 14 m of such a stretch waits with it)
     const mapLate = [];
     if (streetMaps) {
       const after = streetMaps.editions[streetMaps.editions.length - 1] + 1;
