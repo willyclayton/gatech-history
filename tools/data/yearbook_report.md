@@ -39,7 +39,7 @@ Pictures per year, by tab and by source. Thin years (under 10) are where to look
 | 1924 | 25 | 4 | 3 | 11 | 7 | Blue Print 15, Alumnus 7, Technique 3 |
 | 1925 | 34 | 4 | 9 | 15 | 6 | Blue Print 17, Alumnus 10, building photos 4, Technique 3 |
 | 1926 | 30 | 6 | 5 | 10 | 9 | Blue Print 16, Alumnus 10, Technique 3, building photos 1 |
-| 1927 | 37 | 4 | 9 | 18 | 6 | Alumnus 22, Blue Print 9, building photos 3, Technique 3 |
+| 1927 | 36 | 4 | 8 | 18 | 6 | Alumnus 21, Blue Print 9, building photos 3, Technique 3 |
 | 1928 | 36 | 5 | 6 | 19 | 6 | Alumnus 20, Blue Print 13, Technique 3 |
 | 1929 | 34 | 4 | 6 | 18 | 6 | Alumnus 17, Blue Print 14, Technique 3 |
 | 1930 | 28 | 5 | 6 | 10 | 7 | Blue Print 14, Alumnus 11, Technique 3 |
@@ -56,7 +56,7 @@ Pictures per year, by tab and by source. Thin years (under 10) are where to look
 | 1941 | 14 | 6 | 2 | 5 | 1 | Alumnus 11, Technique 3 |
 | 1942 | 12 | 6 | 0 | 4 | 2 | Alumnus 9, Technique 3 |
 | 1943 | 12 | 6 | 0 | 6 | 0 | Alumnus 9, Technique 3 |
-| 1944 | 35 | 6 | 4 | 16 | 9 | Blue Print 19, Alumnus 12, Technique 3, building photos 1 |
+| 1944 | 34 | 6 | 4 | 16 | 8 | Blue Print 19, Alumnus 11, Technique 3, building photos 1 |
 | 1945 | 30 | 6 | 4 | 14 | 6 | Blue Print 14, Alumnus 12, Technique 3, building photos 1 |
 | 1946 | 34 | 6 | 5 | 16 | 7 | Blue Print 20, Alumnus 11, Technique 3 |
 | 1947 | 17 | 6 | 4 | 6 | 1 | Alumnus 14, Technique 3 |
@@ -86,7 +86,7 @@ Pictures per year, by tab and by source. Thin years (under 10) are where to look
 | 1971 | 37 | 4 | 2 | 25 | 6 | Blue Print 29, Alumnus 4, Technique 3, building photos 1 |
 | 1972 | 33 | 3 | 3 | 22 | 5 | Blue Print 29, Technique 3, building photos 1 |
 | 1973 | 14 | 5 | 1 | 6 | 2 | Alumnus 11, Technique 3 |
-| 1974 | 30 | 3 | 2 | 20 | 5 | Blue Print 27, Technique 3 |
+| 1974 | 3 | 3 | 0 | 0 | 0 | Technique 3 |
 | 1975 | 7 | 4 | 0 | 3 | 0 | Alumnus 4, Technique 3 |
 | 1976 | 11 | 5 | 0 | 6 | 0 | Alumnus 8, Technique 3 |
 | 1977 | 12 | 5 | 0 | 7 | 0 | Alumnus 9, Technique 3 |
@@ -125,4 +125,4 @@ Pictures per year, by tab and by source. Thin years (under 10) are where to look
 
 Years with no pictures: 1885-1887, 1894, 1896, 1906-1907, 1982, 1987-1995, 1997-2003
 
-Thin years (1-9 pictures): 1888-1893, 1895, 1897-1905, 1932, 1935, 1940, 1963, 1975, 1978-1981, 1983-1986, 2004, 2009, 2015, 2017-2018, 2020-2024, 2026
+Thin years (1-9 pictures): 1888-1893, 1895, 1897-1905, 1932, 1935, 1940, 1963, 1974-1975, 1978-1981, 1983-1986, 2004, 2009, 2015, 2017-2018, 2020-2024, 2026

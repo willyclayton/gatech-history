@@ -157,6 +157,22 @@ the Georgia Tech Library's Archives to show them, credited, is the one way to fi
 Commons for 1982 and 1987-2003 (6.23.11) found openly licensed pictures only of 1996: thirteen of
 the Olympics and Paralympics on campus were added (1996 has 16).
 
+6. The Yearbook's corrections (6.23.12).
+   - **1974 prints a copyright notice**, in light type over the photograph on its contents page.
+     Its 27 cut-outs are deleted, and `notice_volume()` keeps `merge` from bringing a notice
+     volume back from an old cache.
+   - Re-captioned: Lyman Hall (1920, was the Carnegie Library), the cross-country start (1928, was
+     a shirt-tail parade), the Rose Bowl Memorial Stadium drawing (1929, was Grant Field).
+   - Dropped: the 1925 entrance photograph reprinted in 1927, and a credited Atlanta Constitution
+     photograph of 1944.
+   - Grant Field's card: 77 pictures of the stadium, 104 of the game.
+
+   **Left (Opus or Sonnet):**
+   - look at the title and contents pages of 1933–1955 by eye for a notice printed over a picture
+     (they were checked by their text only; 1956–1972 by eye);
+   - a table of quarter turns in `gen_yearbook.py` for the sixteen cut-outs of 1922–1927 that are
+     printed sideways (their review notes say so; each to be looked at to choose the turn).
+
 ## Latest: the "Fable high" tasks, session of 2–3 December 2026 (where it stopped)
 
 The work list is `docs/playbook.md` section 9, "Fable high". Done in this session, each in its
@@ -399,7 +415,7 @@ F. **The accuracy plan** (3 December 2026; `docs/accuracy-plan.md`, guidebook 4.
    that nobody has acted on yet: `evidence/grant-field/rectified/differences.md`,
    `observations-repo.md` (four caption or rights corrections for the yearbook pictures, among
    them the Rose Bowl Field drawing shown on Grant Field's card and the 1974 Blue Print's
-   copyright notice), `observations-archives.md`.
+   copyright notice; acted on 4 December 2026, guidebook 6.23.12), `observations-archives.md`.
    Also open: `tests/streets_test.js` fails on the phone layout ("few names in 2026": one name
    shown, two wanted); it failed the same way before this work (checked on the commit before it).
    **Second and third precincts, first pass** (3 December, later; guidebook 4.14.2): the Hill

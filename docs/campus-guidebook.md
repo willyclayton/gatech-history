@@ -1206,6 +1206,9 @@ them (`query=dc.title:"Blue Print, 1971"`, handles 1853/36253, 36652, 36858, 373
   Student Publications ... All rights reserved" on the contents page: not usable. 1971, 1972 and
   1974 show none in their text or on their title and contents pages (looked at by eye). From 1978
   every volume is copyrighted whether or not it prints a notice.
+  **Correction (4 December 2026): 1974 does print one**, in light type over the photograph of its
+  contents page, which the text search and this look both missed. Its cut-outs were taken out
+  (6.23.12).
 - Read the Student Life, Academics and Greek sections of 1971, 1972 and 1974 as contact sheets
   (`pdftoppm -r 18`, `montage -tile 6x5`): mostly people. Building photographs are rare and rarely
   captioned. 1972's first sections have no OCR text at all.
@@ -3463,6 +3466,62 @@ Archives photographs of President Carter at the convocation of 20 February 1979,
 Chronicle* photograph, and the Archives' Olympic/Paralympic Photograph Collection (the
 Institute's rights: the place to ask for more of 1996).
 
+#### 6.23.12 Corrections: three captions, two pictures and the 1974 volume (4 December 2026)
+
+The Grant Field scan found five errors in the Yearbook's data
+(`evidence/grant-field/observations-repo.md` section 6) and the Lyman Hall one was found before
+(`docs/opus-tasks.md` task 6). Each correction is in a review file, and the data was re-made with
+`clean` and `merge`.
+
+- **The 1974 Blue Print prints a copyright notice.** It is on the contents page (PDF p. 4 of
+  "Opening & Student Life"): "Copyright (c) 1974 by Robert G. Kinsey and the Board of Student
+  Publications, Georgia Institute of Technology. All rights reserved." It is in light type over a
+  photograph, so `pdftotext` does not find it, and the look of 4.9e missed it.
+  - 1974 is now in `BP_NOTICE`, and its 27 cut-outs and their thumbnails were deleted. 1974 keeps
+    the Technique's three pictures.
+  - A new check, `notice_volume()`, stops `merge` from bringing back a notice volume's cut-outs
+    from an old cache, whatever a review file says. The review rows stay as they were read.
+  - **Checked again by eye for a notice printed over a picture** (the title and contents pages):
+    1956–1972. 1958, 1964, 1966, 1968 and 1969 had been looked at before, and 1963 prints a notice
+    and was out already. No other notice was found.
+  - **1933–1955 were checked by their text only**, not by eye. A notice printed over a photograph
+    would be missed there too: that is the next look.
+- **1920: Lyman Hall, not the Carnegie Library** (`bp1920_vol_p13_50_93`). The ivy-covered front,
+  a pediment with a medallion over paired round-arched windows, is Lyman Hall's: the same front as
+  in the Blue Print of 1910. The picture carries no building, so no card changes.
+- **1928: the start of the annual cross-country race, not a shirt-tail parade**
+  (`alum51010_p11_111_174`).
+  - The page prints "START OF ANNUAL CROSS COUNTRY" above the photograph. Its article says over
+    four hundred students started, "from Grant Field to the Waterworks and back".
+  - It stays in the Yearbook (Life) and has left Grant Field's card: `stadium()` skips other sports.
+- **1929: the Rose Bowl Memorial Stadium, not Grant Field** (`alum51023_p9_84_199`).
+  - It is a drawing of the athletic field the Athletic Association planned at Fifth and Cherry
+    Streets, designed by J. M. Shelton. The drawing is lettered with that name and with Cherry,
+    Fifth, Fowler and Seventh Streets.
+  - It stays in the Yearbook (Campus, kind `view`) with that caption, and has left Grant Field's
+    card. As kind `art` it would have moved to Life and pushed the year's riveting drawing over the
+    cap on drawings.
+- **1927: the North Avenue entrance is the photograph of 1925 reprinted**
+  (`alum51004_p10_60_213`): the same awnings and flagpoles. It is dropped from 1927 by the
+  "not of 19xx" rule. The 1925 printing stays in 1925.
+- **1944: an Atlanta Constitution photograph** (`alum51072_p17_43_49`, credited to H. J. Slayton)
+  reprinted in the Alumnus. Its rights are not established, so it was set to `keep=no` and its
+  files deleted.
+
+Grant Field's card lost five pictures of the stadium (82 to 77): 1927, 1928, 1929 and two of 1974.
+It lost four of the game (108 to 104): 1944 and three of 1974. When the data was re-made,
+`merge` wrote `stadium.json` in another order within some years (the pitfall of 6.23.11). The
+committed order was kept, less the nine pictures.
+
+The source key `bp74` in `gatech/js/data/stadium.js` stays: it cites the 1974 aerial for the
+shapes of three stadium pieces. The aerial itself is cached only
+(`evidence/grant-field/catalog-repo.json`, `bp1974-aerial`) and is not shown.
+
+**Left for later.** Sixteen cut-outs of 1922–1927 whose review notes say they are printed sideways
+or rotated are still shown sideways. They are all in `review-1920-1934.tsv`, notes matching
+`sideways|rotated`. The generator has no way to turn a picture: it needs a table of the quarter
+turns, applied when cutting, with each picture looked at to choose the turn.
+
 ### 6.24 The navigation cleanup (2 December 2026)
 
 The owner found the site clunky: too many buttons at once, a More pane with no way to close it,
@@ -4693,3 +4752,12 @@ Append newest last, one line per change, with the date.
   (the ground shader's `max()`). Each year now draws only its own era's cars and lamp posts
   (`userData.era`, `onYear`): the new models cost fewer triangles a frame than the old did with
   all four eras drawn. Five pitfalls in 10.2.
+- **2026-12-04 (Yearbook corrections)**: 6.23.12. The 1974 Blue Print prints a copyright notice
+  over a photograph on its contents page. Its 27 cut-outs are out, and `notice_volume()` stops an
+  old cache from bringing a notice volume back. The 1920 picture is now captioned as Lyman Hall
+  (it was the Carnegie Library). The 1928 one is the start of the cross-country race (it was a
+  shirt-tail parade). The 1929 drawing is the Rose Bowl Memorial Stadium (it was Grant Field).
+  Two pictures are dropped: the 1925 photograph reprinted in 1927, and an Atlanta Constitution
+  photograph of 1944. Grant Field's card has 77 pictures of the stadium and 104 of the game.
+  1956–1972 were looked at by eye for a notice; 1933–1955 by their text only. A correction line
+  was added to 4.9e.

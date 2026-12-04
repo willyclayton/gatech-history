@@ -345,6 +345,10 @@ ends 64 m; a press box only on W2; four concrete light poles 1965-2003).
 
 ## 6. Errors found in the repository's data (reported, not edited)
 
+(All five acted on 4 December 2026: `docs/campus-guidebook.md` 6.23.12. The 1929 drawing is
+re-captioned as the Rose Bowl Memorial Stadium, the 1974 cut-outs are out, the 1928 picture is the
+cross-country start, the 1944 photograph is dropped, and the 1927 reprint is dropped from 1927.)
+
 - `gatech/img/yb/1929/alum51023_p9_84_199.jpg`, shown on Grant Field's card as "Bird's-eye drawing
   of Grant Field and its surroundings", is lettered "ROSE BOWL MEMORIAL STADIUM ... designed by
   J. M. Shelton", with Cherry, Fifth, Fowler and Seventh Streets: the Rose Bowl Field, not Grant

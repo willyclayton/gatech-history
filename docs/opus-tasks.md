@@ -142,6 +142,15 @@ their `.json`; regenerate with `tools/gen_rectify.py` if the cache is gone).
   shown not to apply).
 - **Done when** the review files carry the corrections and `gen_yearbook.py` has re-made the
   data, with `tests/yearbook_lb_test.js` passing.
+- **Done 4 December 2026** (guidebook 6.23.12):
+  - 1974 prints a copyright notice, over a photograph on its contents page. It is in `BP_NOTICE`
+    and its 27 cut-outs are deleted; `notice_volume()` keeps `merge` from bringing them back.
+  - Re-captioned: Lyman Hall (1920), the cross-country start (1928), the Rose Bowl Memorial
+    Stadium drawing (1929).
+  - Dropped: the 1927 reprint of the 1925 entrance photograph; the 1944 Atlanta Constitution
+    photograph (rights not established).
+  - Looked at by eye for a notice: 1956–1972. 1933–1955 were checked by their text only.
+  - Left: sixteen sideways cut-outs of 1922–1927 (the generator cannot turn a picture yet).
 
 ## 7. Photographs: Openverse and Wikimedia (Sonnet or Haiku)
 

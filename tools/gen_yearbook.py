@@ -57,9 +57,20 @@ CACHE = os.path.join(ROOT, 'tools', '.yb-cache')
 IMG = os.path.join(ROOT, 'gatech', 'img', 'yb')
 REJECT = os.path.join(ROOT, 'tools', 'data', 'yearbook_reject.txt')
 REPO = 'https://repository.gatech.edu/server/api'
-# volumes that print a copyright notice (guidebook 4.9c, 4.9e): left out
-BP_NOTICE = {1931, 1932, 1935, 1940, 1941, 1942, 1943, 1947, 1948, 1963, 1973, 1975, 1976, 1977}
-BP_SKIP = re.compile(r'advert|index|\bads\b|senior|underclass|classes|graduates|juniors|sophomores|freshm|roster', re.I)
+# volumes that print a copyright notice (guidebook 4.9c, 4.9e): left out. 1974 prints it on its
+# contents page in light type over a photograph, which the text search and a first look missed: its
+# cut-outs were taken out on 4 December 2026 (guidebook 6.23.12). A notice volume's cut-outs are
+# never merged, whatever an old cache holds (notice_volume)
+BP_NOTICE = {1931, 1932, 1935, 1940, 1941, 1942, 1943, 1947, 1948, 1963, 1973, 1974, 1975, 1976, 1977}
+
+
+def notice_volume(src):
+    """A cut-out of a Blue Print that prints a copyright notice (img/yb/<year>/bp<year>_...)."""
+    m = re.match(r'img/yb/\d{4}/bp(\d{4})_', src)
+    return bool(m) and int(m.group(1)) in BP_NOTICE
+
+
+BP_SKIP =re.compile(r'advert|index|\bads\b|senior|underclass|classes|graduates|juniors|sophomores|freshm|roster', re.I)
 PER_VOLUME = 30      # photographs kept from one volume
 PER_PAGE = 3
 
@@ -597,6 +608,11 @@ def rejected():
     # (reason 'held': left out of the yearbook pending the owner's decision, the file kept)
     out |= {src for src, r in reviews().items() if src.startswith('img/yb/') and r.get('keep', '').strip().lower() == 'no'
             and (r.get('reason') or '').strip() != 'held'}
+    # and every cut-out of a volume that prints a notice (BP_NOTICE), so that `clean` removes its files
+    for y in BP_NOTICE:
+        d = os.path.join(IMG, str(y))
+        if os.path.isdir(d):
+            out |= {f'img/yb/{y}/{f}' for f in os.listdir(d) if f.endswith('.jpg') and not f.endswith('_s.jpg') and notice_volume(f'img/yb/{y}/{f}')}
     return out
 
 
@@ -662,7 +678,8 @@ def merge():
     # a downloaded openly licensed photograph (commons stage) waits for its review: until then it is
     # in no list (its file is not committed either)
     seen_review = reviews()
-    for y in list(years): years[y] = [it for it in years[y] if it['src'] not in bad and not ('/cm_' in it['src'] and it['src'] not in seen_review)]
+    for y in list(years): years[y] = [it for it in years[y] if it['src'] not in bad and not notice_volume(it['src'])
+                                      and not ('/cm_' in it['src'] and it['src'] not in seen_review)]
     seen = set(it['src'] for v in years.values() for it in v)
     for fn in ('histphotos.json', 'photos.json', 'commons.json', 'openverse.json'):
         p = os.path.join(ROOT, 'gatech', 'data', fn)

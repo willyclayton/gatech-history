@@ -442,9 +442,11 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   column; the Recreation Center staged from the county's photographs, guidebook 4.17).
 
 **Sonnet or Haiku (mechanical, with a checklist)**
-- Yearbook caption and rights corrections in `evidence/grant-field/observations-repo.md` and
+- (done 4 December, Opus task 6, guidebook 6.23.12) Yearbook caption and rights corrections in `evidence/grant-field/observations-repo.md` and
   `tools/data/yearbook_report.md` (the Lyman Hall picture captioned Carnegie, the Rose Bowl
-  drawing, the 1974 copyright notice), through `gen_yearbook.py`'s review files.
+  drawing, the 1974 copyright notice), through `gen_yearbook.py`'s review files. Left: look at
+  1933–1955 by eye for a notice printed over a picture (checked by text only); a table of quarter
+  turns for the sixteen sideways cut-outs of 1922–1927.
 - (done 3 December) Fixing `tests/yearbook_lb_test.js` (now opens the viewer from the Story
   view's full-screen button) and `tests/streets_test.js` (it asked for a view that never existed;
   desktop now names the shell's default view, the phone West Campus).
