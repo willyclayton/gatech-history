@@ -1,6 +1,7 @@
 # Tasks for Opus and below (written 4 December 2026)
 
-A fresh session can start here: "start the Opus tasks" means work down this list in order, one
+A fresh session can start here: "start the Opus tasks" means work down this list in order (1–7,
+then the stretch tasks 8–9 on Opus 5.5 at max effort), one
 task per commit. Read `CLAUDE.md`, then `docs/playbook.md` (sections 1–8: the rules, the loop,
 the commands, the pitfalls) before the first task. Each task names its input, what to change,
 and when it is done. Mark a task done here (date, commit) and in the playbook's section 9 when
@@ -11,6 +12,25 @@ photograph behind it** (a card says which); a building that cannot be settled is
 and the reason is written down. Before each commit: `python3 tools/stamp.py gatech` (if anything
 under `gatech/` changed), then from a scratch folder `tour_test.js main tour` and `phone_ui.js`
 (`NODE_PATH=$(npm root -g)`), push to the session branch and to `main`.
+
+## Running on Opus 5.5 at max effort
+
+The owner will run this list on **Opus 5.5 at max effort**. That covers all seven tasks below
+(they were written for Opus or Sonnet), and it is enough to take the two stretch tasks at the end
+(8 and 9), which were on Fable's list only because they change how the model ends map buildings.
+What stays Fable's in any case is listed at the very end.
+
+At max effort, spend the effort on the evidence, not on speed:
+
+- **Look at every picture yourself**, at full resolution and enlarged, before writing a year or an
+  outline; never write one from a description in a file.
+- **A second reading for anything that changes a shape or moves a year by more than a decade**:
+  give a subagent the crops and the question (not your answer) and compare (playbook section 7).
+  Where the two readings disagree, leave the model as it is and write both down.
+- **One task per commit**, tests before each; a task that turns out to need a renderer change or a
+  registration stops there and is written into `docs/handoff.md` for Fable.
+- **Write down what was looked at and left**, as well as what was changed: the next session
+  should not have to look again.
 
 How to look at the county's aerial photographs (2000–2022) round a building: the crops are
 asked of `gismaps.fultoncountyga.gov` as `gen_aerial.py` `fetch` does (the rectangle's own shape:
@@ -115,9 +135,43 @@ their `.json`; regenerate with `tools/gen_rectify.py` if the cache is gone).
 
 ---
 
+## Stretch tasks for Opus 5.5 at max effort
+
+### 8. Act on the audit's findings (`CHECKED` in `tools/gen_audit.py`)
+
+- **Input.** `CHECKED` in `tools/gen_audit.py`: each entry says what the USGS maps and the county
+  photographs showed and, after "Next:", what the model should do. None is acted on yet. The
+  readings were made on 3 December; look at each picture again before changing anything.
+- **The items.** Shapes that end too early (`map-t20`: until 2003, gone by 2005; `map-t23`,
+  `map-t25`: until 2008, gone by 2010); one that ends too late (`map-t24`: gone by 2000); the two
+  halves of North Avenue Presbyterian Church drawn twice (`map-t16`, `map-t17`: drop the map
+  shapes); `map-t18` (re-outline without the stem of the map's cross).
+- **Do.** There is no table for this yet (`gen_audit.py`'s head names `MAP_AUDIT` in `history.js`,
+  which does not exist): add one, keyed by map shape id, with `{ end, endText }` or `{ drop: true }`
+  and a reason, and read it where `catalog.js` builds the USGS shapes that stand no longer (the loop
+  over `mapLost`). Follow the Sanborn ending rules' pattern (`SB_GONE`) and check that no record
+  standing in those years overlaps (a script over the `--full` dump). Run `tour_test.js`,
+  `phone_ui.js` and `perf_phone.js` (heap about 200 MB; budget 250 MB).
+- **Done when** the report (`python3 tools/gen_audit.py gatech /tmp/audit.json`) and the cards say
+  the new ends, and `CHECKED` says "acted on" for each.
+
+### 9. The Neely reactor (`lost-neely`, `map-t21`, `map-t22`)
+
+- **What is wrong.** `lost-neely` is drawn on the USGS shape at −345, −661, which is the Electronics
+  Research Building (1966), not the reactor. The reactor is the round dome (about 25 m across,
+  centre near −313, −750; `map-t22`), on the photographs of 2000–2005 and gone by 2007; the block
+  north of it (`map-t21`) stood until 2012–15. See the full `CHECKED` text and Wikipedia's Neely
+  Nuclear Research Center.
+- **Do.** Only with both readings agreeing: move Neely's name, years and note onto the dome (a
+  round outline from the photograph of 2000), give the block its own end, and give the shape at
+  −345, −661 the Electronics Research Building's name if the Fact Books' building 79 (1965,
+  listed until 2007) and the photographs agree. If anything is unclear, write it down and stop.
+
+---
+
 ## Left for Fable (not for this list)
 
 Registration work (the 1949 mosaic for West Hemphill; Sanborn sheets 65, 66, 73, 74 and 58's
-west third); acting on the audit's `CHECKED` (Neely and the rest); renderer changes (a band-of-glass
+west third); the switch "only what a source of this year shows"; renderer changes (a band-of-glass
 `fac`; a height stage for Kappa Sigma's floor of 1993–94); Delta Upsilon's `du72` after its
 addition of 1976 and Kappa Alpha's `ka72` before 1972. See `docs/handoff.md`.
