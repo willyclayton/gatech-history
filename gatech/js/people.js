@@ -13,7 +13,7 @@ import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
 import { mulberry32 } from '../../shared/engine/util.js';
 import { BUILD } from './buildings.js';
 import { inCore } from './ground.js';
-import { MODELS, ERAS } from './cars.js';
+import { MODELS, ERAS, carSurfaces } from './cars.js';
 
 export const MOVE = { uTime: { value: 0 } };
 
@@ -172,7 +172,7 @@ const PLACE = /* glsl */`
   bool hide = uYear < aYr.x || uYear >= aYr.y;
 `;
 
-function moverMaterial(kind, body, routes) {
+function moverMaterial(kind, body, routes, paint = [0.3, 0.15]) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: kind === 'walk' ? 0.85 : 0.35, metalness: kind === 'walk' ? 0 : 0.45, vertexColors: kind !== 'walk' });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uYear: BUILD.uYear, uTime: MOVE.uTime, uRoutes: routes.uRoutes, uStep: routes.uStep });
@@ -195,11 +195,10 @@ function moverMaterial(kind, body, routes) {
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPC;')
         .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = vPC;');
     } else {
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPaint;')
-        .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = vColor.r > 0.99 ? vPaint : vColor.rgb;');
+      sh.fragmentShader = carSurfaces(sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPaint;'), 'vColor.r', 'vPaint', paint);
     }
   };
-  m.customProgramCacheKey = () => 'gt-mover-' + kind + '-' + routes.W;
+  m.customProgramCacheKey = () => 'gt-mover-' + kind + '-' + routes.W + '-' + paint.join('/');
   return m;
 }
 
@@ -358,7 +357,7 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0 }) {
   RT.tex.needsUpdate = true;
   for (const era of ERAS) {
     const geo = MODELS[era.model]();
-    const mesh = instanced(geo, n, moverMaterial('car-' + era.model, 'vPaint = aPaint;', routes));
+    const mesh = instanced(geo, n, moverMaterial('car-' + era.model, 'vPaint = aPaint;', routes, era.paint));
     const g = mesh.geometry;
     attrs(g, n, [['aRoute', 2], ['aMove', 2], ['aYr', 2], ['aOff', 1], ['aKind', 1], ['aPaint', 3]]);
     const A = (k) => g.attributes[k].array;

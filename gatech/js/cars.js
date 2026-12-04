@@ -10,7 +10,8 @@ import { BUILD, obb } from './buildings.js';
 import { inRing } from './catalog.js';
 import { inCore } from './ground.js';
 
-// vertex colour 1 = paint (instance colour), 0.04 = black, 0.55 = chrome, 0.08 = glass
+// vertex colour 1 = paint (instance colour), 0.04 = black, 0.55 = chrome, 0.7 = alloy wheels, 0.08 = glass,
+// 0.95 = head lamps, 0.3 = tail lamps (carSurfaces)
 function partsGeometry(parts) {
   const out = parts.map(([g, c]) => {
     g = g.index ? g.toNonIndexed() : g;
@@ -43,20 +44,65 @@ function buggy() {
 
 export const MODELS = {
   buggy,
-  // a 1920s–40s sedan: narrow, tall, running boards, big wheels
-  old: () => partsGeometry([
-    [box(2.0, 0.75, 1.5, 0.15, 1.05, 0), 1], [box(1.3, 0.7, 1.0, 1.55, 0.9, 0), 1],           // body, bonnet
-    [box(1.75, 0.75, 1.42, -0.05, 1.78, 0), 1], [box(1.6, 0.5, 1.46, -0.05, 1.75, 0), 0.08],  // cabin, windows
-    [box(3.6, 0.06, 1.9, 0, 0.55, 0), 0.04],                                                  // running boards
-    [box(0.1, 0.55, 0.9, 2.22, 0.95, 0), 0.55],                                               // radiator
-    [wheel(0.38, 0.18, 1.35, 0.78), 0.04], [wheel(0.38, 0.18, 1.35, -0.78), 0.04], [wheel(0.38, 0.18, -1.2, 0.78), 0.04], [wheel(0.38, 0.18, -1.2, -0.78), 0.04],
-  ]),
-  // a 1950s–70s car: long, low, wide, chrome bumpers, a thin roof
-  mid: () => partsGeometry([
-    [box(5.3, 0.62, 1.98, 0, 0.62, 0), 1], [box(2.3, 0.5, 1.8, -0.3, 1.18, 0), 1], [box(2.36, 0.4, 1.82, -0.3, 1.13, 0), 0.08],
-    [box(0.12, 0.2, 2.0, 2.68, 0.45, 0), 0.55], [box(0.12, 0.2, 2.0, -2.68, 0.45, 0), 0.55],
-    [box(0.75, 0.5, 2.02, 1.7, 0.33, 0), 0.04], [box(0.75, 0.5, 2.02, -1.75, 0.33, 0), 0.04],
-  ]),
+  // a 1920s–40s sedan: narrow, tall, a long bonnet between separate black mudguards, running
+  // boards, big wheels, a tall radiator, lamps on the mudguards; the windows in the cabin's sides
+  // and the windscreen (until 4 December 2026 boxes on a board as wide as the car, a slab for a
+  // radiator, no lamps or mudguards)
+  old: () => {
+    // a mudguard: a band over the wheel (cx, cy) from front to back, r0 to r1, 0.3 wide
+    const guard = (cx, cy, z, r0 = 0.43, r1 = 0.5) => {
+      const sh = new THREE.Shape(), n = 10;
+      for (let i = 0; i <= n; i++) { const a = Math.PI * i / n; sh[i ? 'lineTo' : 'moveTo'](cx + r1 * Math.cos(a), cy + r1 * Math.sin(a)); }
+      for (let i = n; i >= 0; i--) { const a = Math.PI * i / n; sh.lineTo(cx + r0 * Math.cos(a), cy + r0 * Math.sin(a)); }
+      return new THREE.ExtrudeGeometry(sh, { depth: 0.3, bevelEnabled: false, curveSegments: 1 }).translate(0, 0, z - 0.15);
+    };
+    const lamp = (z) => new THREE.CylinderGeometry(0.1, 0.1, 0.12, 10).rotateZ(Math.PI / 2).translate(2.02, 1.0, z);
+    const parts = [
+      [box(2.4, 0.55, 1.42, -0.55, 0.85, 0), 1], [box(1.6, 0.65, 0.95, 1.45, 0.875, 0), 1],   // body and boot, bonnet
+      [box(1.8, 0.7, 1.38, -0.35, 1.475, 0), 1], [box(1.94, 0.06, 1.46, -0.35, 1.85, 0), 1],   // cabin, roof
+      [box(1.6, 0.42, 1.42, -0.33, 1.5, 0), 0.08], [box(0.03, 0.42, 1.24, 0.565, 1.5, 0), 0.08], // side windows, windscreen
+      [box(0.08, 0.62, 0.82, 2.25, 0.96, 0), 0.55], [box(0.02, 0.5, 0.66, 2.3, 0.95, 0), 0.04],   // radiator: a chrome shell, the dark core
+      [box(0.08, 0.1, 1.55, 2.36, 0.46, 0), 0.55], [box(0.08, 0.1, 1.5, -1.82, 0.46, 0), 0.55], // bumpers
+      [lamp(0.5), 0.95], [lamp(-0.5), 0.95], [box(0.05, 0.1, 0.1, -1.78, 0.98, -0.6), 0.3],   // head lamps, tail lamp
+    ];
+    for (const z of [0.8, -0.8]) {
+      parts.push([guard(1.35, 0.38, z), 0.04], [guard(-1.2, 0.38, z), 0.04], [box(1.55, 0.05, 0.3, 0.075, 0.41, z), 0.04]);   // mudguards, running board
+      parts.push([wheel(0.38, 0.16, 1.35, z), 0.04], [wheel(0.38, 0.16, -1.2, z), 0.04]);
+      for (const x of [1.35, -1.2]) parts.push([new THREE.CylinderGeometry(0.12, 0.12, 0.02, 10).rotateX(Math.PI / 2).translate(x, 0.38, z + Math.sign(z) * 0.09), 0.55]);   // hub caps
+    }
+    return partsGeometry(parts);
+  },
+  // a 1950s–70s car: long, low and wide, from a side profile extruded and rounded: a long flat
+  // bonnet and boot, the wheels in arches, a glasshouse under a thin roof with a broad rear pillar,
+  // chrome bumpers and hub caps, a dark grille, lamps front and back (until 4 December 2026 three
+  // boxes on two black blocks as wide as the car)
+  mid: () => {
+    const ext = (pts, depth, bevel = 0) => new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))),
+      { depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 1 }).translate(0, 0, -depth / 2);
+    // a wheel arch round (cx, 0.36), 0.42 across the wheel's 0.36, from the sill (0.3) up
+    const arch = (cx, dir) => [[-0.42, 0.3], [-0.42, 0.4], [-0.36, 0.57], [-0.21, 0.72], [0, 0.78], [0.21, 0.72], [0.36, 0.57], [0.42, 0.4], [0.42, 0.3]]
+      .map(([x, y]) => [cx + x * dir, y]);
+    const body = ext([[-2.62, 0.3], ...arch(-1.62, 1), ...arch(1.62, 1), [2.62, 0.3], [2.66, 0.52], [2.6, 0.86], [1.0, 0.9], [-1.75, 0.92], [-2.6, 0.9], [-2.66, 0.55]], 1.9, 0.05);
+    const cabin = ext([[0.85, 0.9], [0.3, 1.36], [-1.05, 1.38], [-1.7, 0.92]], 1.72);
+    const roof = ext([[0.34, 1.35], [0.28, 1.42], [-1.05, 1.44], [-1.11, 1.37]], 1.76, 0.02);
+    const bPillar = ext([[-0.3, 0.92], [-0.3, 1.38], [-0.38, 1.38], [-0.38, 0.92]], 1.74);
+    const cPillar = ext([[-1.25, 0.92], [-0.88, 1.39], [-1.07, 1.39], [-1.62, 0.92]], 1.74);
+    const parts = [
+      [body, 1], [cabin, 0.08], [roof, 1], [bPillar, 1], [cPillar, 1],
+      [box(0.14, 0.17, 1.96, 2.68, 0.42, 0), 0.55], [box(0.14, 0.17, 1.96, -2.7, 0.45, 0), 0.55],   // bumpers
+      // (the body's rounding puts its face 0.05 out: the grille and lamps stand proud of it, or they
+      // were inside it and the car had no face)
+      [box(0.04, 0.2, 1.08, 2.69, 0.66, 0), 0.04],                                                  // grille
+      [box(0.05, 0.18, 0.26, 2.7, 0.68, 0.68), 0.95], [box(0.05, 0.18, 0.26, 2.7, 0.68, -0.68), 0.95],     // head lamps
+      [box(0.05, 0.12, 0.34, -2.7, 0.72, 0.62), 0.3], [box(0.05, 0.12, 0.34, -2.7, 0.72, -0.62), 0.3],     // tail lamps
+      [box(5.1, 0.025, 2.02, 0, 0.845, 0), 0.55],                                                   // the chrome strip along the sides
+    ];
+    for (const x of [1.62, -1.62]) for (const z of [0.8, -0.8]) {
+      parts.push([new THREE.CylinderGeometry(0.36, 0.36, 0.22, 16).rotateX(Math.PI / 2).translate(x, 0.36, z), 0.04]);
+      parts.push([new THREE.CylinderGeometry(0.2, 0.2, 0.02, 14).rotateX(Math.PI / 2).translate(x, 0.36, z + Math.sign(z) * 0.115), 0.7]);   // wheel covers (as chrome they mirrored the sky: white discs)
+    }
+    return partsGeometry(parts);
+  },
   // today's car: a side profile extruded and rounded (bonnet, windscreen, roof, boot), the cabin's
   // glass under a painted roof and pillars, wheels with hubs, lamps front and back
   now: () => {
@@ -74,7 +120,7 @@ export const MODELS = {
       [body, 1], [cabin, 0.08], [roof, 1],
       [pillar(-0.3, -0.3, 1.41), 1], [pillar(-1.5, -1.0, 1.39), 1],                       // B and C pillars
       [tyre(1.42, 0.8), 0.04], [tyre(1.42, -0.8), 0.04], [tyre(-1.42, 0.8), 0.04], [tyre(-1.42, -0.8), 0.04],
-      [hub(1.42, 0.915), 0.55], [hub(1.42, -0.915), 0.55], [hub(-1.42, 0.915), 0.55], [hub(-1.42, -0.915), 0.55],
+      [hub(1.42, 0.915), 0.7], [hub(1.42, -0.915), 0.7], [hub(-1.42, 0.915), 0.7], [hub(-1.42, -0.915), 0.7],   // alloy wheels
       [box(0.06, 0.12, 0.34, 2.3, 0.7, 0.58), 0.95], [box(0.06, 0.12, 0.34, 2.3, 0.7, -0.58), 0.95],   // headlamps
       [box(0.06, 0.1, 0.36, -2.33, 0.78, 0.58), 0.3], [box(0.06, 0.1, 0.36, -2.33, 0.78, -0.58), 0.3], // tail lamps
       [box(0.08, 0.16, 1.5, 2.33, 0.42, 0), 0.04], [box(0.08, 0.16, 1.5, -2.35, 0.42, 0), 0.04],      // bumpers' black strips
@@ -83,14 +129,39 @@ export const MODELS = {
 };
 export const ERAS = [
   // horse-drawn, fewer: bays, chestnuts, greys and blacks (the paint colour is the horse's)
-  { model: 'buggy', from: 1885, to: 1917, share: 0.35, palette: [[0.32, 0.18, 0.1, 40], [0.45, 0.24, 0.1, 25], [0.08, 0.06, 0.05, 15], [0.62, 0.6, 0.56, 10], [0.2, 0.12, 0.08, 10]] },
-  { model: 'old', from: 1915, to: 1950, palette: [[0.04, 0.04, 0.05, 60], [0.1, 0.16, 0.1, 10], [0.2, 0.08, 0.07, 10], [0.12, 0.13, 0.2, 10], [0.3, 0.28, 0.24, 6]] },
-  { model: 'mid', from: 1950, to: 1985, palette: [[0.45, 0.72, 0.7, 10], [0.9, 0.87, 0.76, 14], [0.66, 0.1, 0.1, 12], [0.06, 0.06, 0.07, 14], [0.95, 0.95, 0.93, 12], [0.25, 0.35, 0.6, 12], [0.5, 0.55, 0.35, 8], [0.75, 0.55, 0.2, 8], [0.55, 0.56, 0.58, 10]] },
-  { model: 'now', from: 1985, to: 99999, palette: [[0.92, 0.92, 0.92, 26], [0.08, 0.08, 0.09, 22], [0.62, 0.63, 0.65, 18], [0.36, 0.37, 0.39, 14], [0.55, 0.08, 0.07, 7], [0.1, 0.2, 0.42, 8], [0.3, 0.42, 0.55, 3], [0.82, 0.78, 0.66, 2]] },
+  { model: 'buggy', from: 1885, to: 1917, share: 0.35, paint: [0.78, 0], palette: [[0.32, 0.18, 0.1, 40], [0.45, 0.24, 0.1, 25], [0.08, 0.06, 0.05, 15], [0.62, 0.6, 0.56, 10], [0.2, 0.12, 0.08, 10]] },
+  { model: 'old', from: 1915, to: 1950, paint: [0.34, 0.05], palette: [[0.04, 0.04, 0.05, 60], [0.1, 0.16, 0.1, 10], [0.2, 0.08, 0.07, 10], [0.12, 0.13, 0.2, 10], [0.3, 0.28, 0.24, 6]] },
+  { model: 'mid', from: 1950, to: 1985, paint: [0.3, 0.12], palette: [[0.45, 0.72, 0.7, 10], [0.9, 0.87, 0.76, 14], [0.66, 0.1, 0.1, 12], [0.06, 0.06, 0.07, 14], [0.95, 0.95, 0.93, 12], [0.25, 0.35, 0.6, 12], [0.5, 0.55, 0.35, 8], [0.75, 0.55, 0.2, 8], [0.55, 0.56, 0.58, 10]] },
+  { model: 'now', from: 1985, to: 99999, paint: [0.26, 0.2], palette: [[0.92, 0.92, 0.92, 26], [0.08, 0.08, 0.09, 22], [0.62, 0.63, 0.65, 18], [0.36, 0.37, 0.39, 14], [0.55, 0.08, 0.07, 7], [0.1, 0.2, 0.42, 8], [0.3, 0.42, 0.55, 3], [0.82, 0.78, 0.66, 2]] },
 ];
 
-// (gone: the instances also carry the year they went, aGone: cars on a car park since built over)
-function eraMaterial(from, to, extra = '', gone = false) {
+// Each part of a car its own surface, told by its vertex colour (partsGeometry): the paint takes its
+// colour and the era's sheen (`paint`: roughness, metalness; a horse's coat is matte); black is
+// tyres, rubber and trim, matte; chrome is bright metal; glass is dark and glossy (the sky in it at
+// a slant); head lamps pale, tail lamps red. (Before 4 December 2026 a parked car's parts all took
+// the paint's colour and one sheen: a red car's chrome was dark red, its tyres shone like metal,
+// a white car's tail lamps were white.) A modern car's wheels (0.7) are dull silver alloy, not
+// chrome: as chrome they mirrored the sky and read as white discs. `part`: where the shader reads
+// the vertex colour; `col`: the paint's colour. Also the traffic's (people.js).
+export function carSurfaces(fs, part, col, [rough, metal]) {
+  const f = (x) => x.toFixed(3);
+  return fs
+    .replace('#include <color_fragment>', `#include <color_fragment>
+  float pRough = ${f(rough)}, pMetal = ${f(metal)}, pk = ${part};
+  if (pk > 0.975) diffuseColor.rgb = ${col};
+  else if (pk > 0.9) { diffuseColor.rgb = vec3(0.8, 0.8, 0.78); pRough = 0.1; pMetal = 0.0; }
+  else if (pk > 0.62) { diffuseColor.rgb = vec3(0.36, 0.37, 0.39); pRough = 0.45; pMetal = 0.85; }
+  else if (pk > 0.45) { diffuseColor.rgb = vec3(0.72, 0.73, 0.75); pRough = 0.18; pMetal = 1.0; }
+  else if (pk > 0.2) { diffuseColor.rgb = vec3(0.42, 0.015, 0.012); pRough = 0.22; pMetal = 0.0; }
+  else if (pk > 0.06) { diffuseColor.rgb = vec3(0.01, 0.012, 0.014); pRough = 0.05; pMetal = 0.0; }
+  else { diffuseColor.rgb = vec3(0.022, 0.022, 0.024); pRough = 0.8; pMetal = 0.0; }`)
+    .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = pRough;')
+    .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n  metalnessFactor = pMetal;');
+}
+
+// (gone: the instances also carry the year they went, aGone: cars on a car park since built over;
+// paint: the parts told apart, as above)
+function eraMaterial(from, to, extra = '', gone = false, paint = null) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.5 });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uNight = BUILD.uNight;
@@ -98,8 +169,20 @@ function eraMaterial(from, to, extra = '', gone = false) {
       .replace('#include <common>', `#include <common>\nuniform float uYear; attribute float aYear;${gone ? ' attribute float aGone;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n  if (uYear < max(aYear, ${from.toFixed(1)}) || uYear >= ${gone ? `min(aGone, ${to.toFixed(1)})` : to.toFixed(1)}) transformed *= 0.0;`);
     if (extra) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + extra);
+    if (paint) {
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying float vPart; varying vec3 vPaint;')
+        .replace('#include <color_vertex>', `#include <color_vertex>
+  vPart = color.r;
+  #ifdef USE_INSTANCING_COLOR
+    vPaint = instanceColor.rgb;
+  #else
+    vPaint = vec3(1.0);
+  #endif`);
+      sh.fragmentShader = carSurfaces(sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vPart; varying vec3 vPaint;'), 'vPart', 'vPaint', paint);
+    }
   };
-  m.customProgramCacheKey = () => `gt-era-${from}-${to}-${extra.length}-${gone}`;
+  m.customProgramCacheKey = () => `gt-era-${from}-${to}-${extra.length}-${gone}-${paint ? paint.join('/') : ''}`;
   return m;
 }
 
@@ -173,7 +256,7 @@ export function buildCars({ osm, terrain, blocked, quality, nearYear = () => 195
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), sc = new THREE.Vector3(), col = new THREE.Color();
   for (const era of ERAS) {
     const geo = MODELS[era.model]();
-    const im = new THREE.InstancedMesh(geo, eraMaterial(era.from, era.to, '', true), spots.length);
+    const im = new THREE.InstancedMesh(geo, eraMaterial(era.from, era.to, '', true, era.paint), spots.length);
     const years = new Float32Array(spots.length), gone = new Float32Array(spots.length);
     const total = era.palette.reduce((s, c) => s + c[3], 0);
     spots.forEach(([x, z, yaw, y0, y1], i) => {
@@ -190,6 +273,9 @@ export function buildCars({ osm, terrain, blocked, quality, nearYear = () => 195
     im.geometry.setAttribute('aGone', new THREE.InstancedBufferAttribute(gone, 1));
     im.castShadow = quality !== 'low'; im.receiveShadow = true;
     im.frustumCulled = false;
+    // (the years its model is drawn in: outside them main.js hides the whole mesh, so a year draws
+    // one era's cars, not four with three collapsed in the vertex shader)
+    im.userData.era = [era.from, era.to];
     group.add(im);
   }
   return group;
@@ -223,17 +309,22 @@ export function buildLamps({ osm, terrain, blocked, nearYear = () => 1900, stree
       walked += L;
     }
   }
-  const glow = 'totalEmissiveRadiance += vec3(1.0, 0.82, 0.55) * 2.2 * uNight * step(0.9, vColor.r);';
+  // the iron painted, with a little sheen; the globe or the lantern frosted glass by day, lit at dusk
+  const glow = `{
+    float lit = step(0.9, vColor.r);
+    roughnessFactor = mix(0.55, 0.32, lit); metalnessFactor = mix(0.2, 0.0, lit);
+    totalEmissiveRadiance += vec3(1.0, 0.82, 0.55) * 2.2 * uNight * lit;
+  }`;
   const make = (parts, from, to) => {
     const geo = partsGeometry(parts);
     const mat = eraMaterial(from, to, glow);
-    mat.metalness = 0.35; mat.roughness = 0.5;
     const im = new THREE.InstancedMesh(geo, mat, pts.length);
     const years = new Float32Array(pts.length);
     const m4 = new THREE.Matrix4();
     pts.forEach(([x, z, y0], i) => { years[i] = y0; im.setMatrixAt(i, m4.makeTranslation(x, terrain.heightAt(x, z), z)); });
     im.geometry.setAttribute('aYear', new THREE.InstancedBufferAttribute(years, 1));
     im.castShadow = false; im.receiveShadow = true; im.frustumCulled = false;
+    im.userData.era = [from, to];
     return im;
   };
   const cyl = (r0, r1, h, y) => new THREE.CylinderGeometry(r0, r1, h, 8).translate(0, y + h / 2, 0);
@@ -241,5 +332,65 @@ export function buildLamps({ osm, terrain, blocked, nearYear = () => 1900, stree
   // vertex colour > 0.9 glows (the globe, the lantern); the rest is painted iron
   group.add(make([[cyl(0.16, 0.24, 0.5, 0), 0.12], [cyl(0.06, 0.08, 3.1, 0.5), 0.12], [new THREE.SphereGeometry(0.26, 12, 8).translate(0, 3.85, 0), 1]], 1905, 1966));
   group.add(make([[cyl(0.12, 0.18, 0.4, 0), 0.12], [cyl(0.055, 0.055, 3.4, 0.4), 0.12], [cyl(0.22, 0.12, 0.45, 3.8), 1], [new THREE.ConeGeometry(0.3, 0.3, 8).translate(0, 4.4, 0), 0.12]], 1966, 99999));
+  group.add(lampLight(pts, terrain));
   return group;
+}
+
+// At dusk each lamp's light: a glow round its globe or lantern, always facing the camera, and a pool
+// of light on the ground under it, lying on the slope there; both added to what is behind them, so
+// they read as light, not as discs. Each lamp of the year, from its year; nothing is drawn by day.
+// (Before 4 December 2026 only the globe itself lit up: its light fell nowhere.)
+function lampLight(pts, terrain) {
+  const n = pts.length, g = new THREE.Group(); g.name = 'lamp-light';
+  if (!n) return g;
+  const R = 5.5;                                  // the pool's half-width (m)
+  const at = new Float32Array(n * 4), hs = new Float32Array(n * 4);
+  pts.forEach(([x, z, y0], i) => {
+    at.set([x, terrain.heightAt(x, z), z, y0], i * 4);
+    hs.set([terrain.heightAt(x - R, z - R), terrain.heightAt(x + R, z - R), terrain.heightAt(x + R, z + R), terrain.heightAt(x - R, z + R)], i * 4);
+  });
+  const quad = (slope) => {
+    const q = new THREE.InstancedBufferGeometry();
+    q.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
+    q.setIndex([0, 1, 2, 0, 2, 3]);
+    q.setAttribute('aAt', new THREE.InstancedBufferAttribute(at, 4));
+    if (slope) q.setAttribute('aH', new THREE.InstancedBufferAttribute(hs, 4));
+    q.instanceCount = n;
+    return q;
+  };
+  // (both sides: the pool's quad, laid on the ground, faces down, and was culled at first)
+  const mat = (vs, fs) => new THREE.ShaderMaterial({ uniforms: { uYear: BUILD.uYear, uNight: BUILD.uNight }, vertexShader: vs, fragmentShader: fs,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide });
+  const head = 'uniform float uYear, uNight; attribute vec4 aAt; varying vec2 vQ; varying float vK;';
+  // (off the screen by day, and before the lamp's year)
+  const off = 'vK = uNight * step(aAt.w, uYear); vQ = position.xy; if (vK < 0.001) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); return; }';
+  // the glow, 3.2 m across, at the globe (to 1966) or the lantern (after: buildLamps)
+  const halo = new THREE.Mesh(quad(false), mat(`${head}
+    void main() {
+      ${off}
+      vec4 c = modelViewMatrix * vec4(aAt.x, aAt.y + (uYear < 1966.0 ? 3.85 : 4.02), aAt.z, 1.0);
+      c.xy += position.xy * 1.6;
+      gl_Position = projectionMatrix * c;
+    }`, `varying vec2 vQ; varying float vK;
+    void main() {
+      float r2 = dot(vQ, vQ), a = (exp(-r2 * 14.0) * 0.85 + exp(-r2 * 3.5) * 0.22) * vK * (1.0 - smoothstep(0.85, 1.0, r2));
+      if (a < 0.004) discard;
+      gl_FragColor = vec4(vec3(1.0, 0.78, 0.5) * a, 1.0);
+    }`));
+  // the pool, 11 m across
+  const pool = new THREE.Mesh(quad(true), mat(`${head} attribute vec4 aH;
+    void main() {
+      ${off}
+      vec2 p = position.xy, f = p * 0.5 + 0.5;
+      float y = mix(mix(aH.x, aH.y, f.x), mix(aH.w, aH.z, f.x), f.y) + 0.08;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(aAt.x + p.x * ${R.toFixed(1)}, y, aAt.z + p.y * ${R.toFixed(1)}, 1.0);
+    }`, `varying vec2 vQ; varying float vK;
+    void main() {
+      float r2 = dot(vQ, vQ), a = exp(-r2 * 3.2) * 0.2 * vK * (1.0 - smoothstep(0.8, 1.0, r2));
+      if (a < 0.003) discard;
+      gl_FragColor = vec4(vec3(1.0, 0.75, 0.45) * a, 1.0);
+    }`));
+  Object.assign(pool.material, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+  for (const m of [halo, pool]) { m.frustumCulled = false; m.renderOrder = 3; g.add(m); }
+  return g;
 }

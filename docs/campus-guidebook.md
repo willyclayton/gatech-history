@@ -1360,6 +1360,23 @@ bricks × 12 courses = 1.704 × 0.804 m), Southern lawn (3 m tile), broom-finish
 road asphalt (4 m), and a leaf cluster with alpha for the tree crowns. Add the new site's name
 to the `if` at the bottom.
 
+#### 4.11.1 The leaf cards' atlas (4 December 2026)
+
+`python3 tools/gen_textures.py leaves` makes only the leaves (any function's name works the same
+way). One atlas, 1024 × 512: on the left a broadleaf spray (oak, maple, the small flowering
+trees), on the right a loblolly pine's tufts of needles; `trees.js` puts a pine's cards on the
+right half (`atlasU`). Each spray is drawn at twice the size and halved (smooth edges for the
+alpha test), back to front, on twigs out from the middle, each leaf with a lit half, a paler
+midrib and a darker edge, the inside of the spray darker and bluer, the top warmer. The colour is
+`leaves.jpg` (88% JPEG, its colour bled out under the transparent parts so that mipmaps keep no
+dark fringe) and the alpha `leaves_alpha.png` (grey), loaded as the material's `map` and
+`alphaMap`: about a quarter of one RGBA PNG. Until 4 December 2026 one cluster of flat ellipses
+(`leaves.png`) served every tree, pines too.
+
+Textures are now stamped like the data (`tools/stamp.py`, `stamped()` in
+`shared/engine/materials.js`): a texture of a new layout with the old code, or the reverse,
+draws wrong, so a phone must not keep an old one.
+
 ---
 
 ### 4.12 Tracing a lost place from an old plan (`gen_techwood.py`, `gen_clarkhowell.py`)
@@ -2675,6 +2692,53 @@ its first record). The weathering is a look and says nothing on the card.
   multiplier of 0.85 shows as only about 7% darker on screen, so the factors look strong in the
   code. Take derivatives (`dFdx`) outside the branches that use them. Compare with
   `app.BUILD.uWeather` at 0 and 1 from one page load (`probe.js`).
+
+### 5.15 Cars, lamps and trees close up (4 December 2026)
+
+The owner asked for the trees, cars and street lights to look "better and more realistic" and
+"more textured". Before and after renders of 1950 and 2026 from the same eight views (a parked
+car, a street, a tree, a lamp by day, at dusk and at night, from above) were compared at each
+step; the views are in `look.js`-style scripts (`probe.js` with a camera per view).
+
+- **A car's parts are surfaces** (`carSurfaces` in `cars.js`, shared by parked cars and the
+  traffic in `people.js`). Each part's vertex colour says what it is: 1 paint (the instance's
+  colour, with the era's sheen, `paint` in `ERAS`: roughness and metalness; a horse's coat is
+  matte), 0.95 head lamps (pale, glowing at dusk), 0.7 alloy wheels (dull silver), 0.55 chrome,
+  0.3 tail lamps (red), 0.08 glass (dark and glossy), 0.04 black (tyres, rubber, trim). Before,
+  every part took the paint's colour and one sheen: a red car's chrome was dark red, its tyres
+  shone like metal.
+- **The car models** (`MODELS`): the 1920s–40s sedan (to 1950) has a long bonnet between black
+  mudguards (extruded half rings), running boards, a radiator with a chrome shell and a dark
+  core, lamps on the mudguards, big wheels with chrome hub caps; the 1950s–70s car is a side
+  profile extruded and rounded (long bonnet and boot, wheel arches, a glasshouse under a thin
+  roof with a broad rear pillar, a chrome strip along the sides, chrome bumpers, a dark grille
+  and lamps standing proud of the rounded face, silver wheel covers). Today's car (from 1985) was
+  already a profile; its wheels are alloy now. Before, the two older models were boxes on black
+  blocks as wide as the car.
+- **Lamps light the ground at dusk** (`lampLight`): a glow 3.2 m across at each globe or lantern,
+  always facing the camera, and a pool 11 m across on the ground under it, lying on the slope
+  (the terrain's height at its four corners). Both are added to what is behind them
+  (`AdditiveBlending`, no depth write), from the lamp's year, and off the screen by day
+  (`BUILD.uNight`). Before, only the globe lit up and its light fell nowhere.
+- **Leaves** from an atlas of real-looking sprays, broadleaf and pine (4.11.1); **bark** darker
+  (linear albedo about 0.03 in the furrows and 0.1 on the ridges, an oak's or a pine's; before,
+  twice that, and trunks in the sun read as pale grey sticks); **limbs** of the broadleaf trees
+  rise and then spread (`bough`: two pieces with the bend lifted), where one straight piece each
+  read as a fan of sticks.
+- **The ground under a street's edge**: where a street's soft edge met a car park, the street's
+  and the car park's weights were combined with `max()` and fell to one half, and the yard's
+  green showed through the asphalt as a band along the street. They are added now (clamped):
+  `ground.js` `ALBEDO`.
+
+What it costs: the leaf atlas is two small files (87 and 45 KB). The car models are 380 (the
+buggy), 956, 964 and 692 triangles, 2,992 together against 1,452 before; the broadleaf trees
+about a third more (the limbs). Each era's cars are one instanced mesh with a place for every
+parking spot (4,909), and until this change all four were drawn every frame, three of them
+collapsed in the vertex shader: now `main.js` (`onYear`) hides the meshes of the other eras
+(`userData.era`, the lamp posts too), so a year draws at most 956 × 4,909 ≈ 4.7 M car triangles,
+against 7.1 M before the new models (10.2). The lamp light is two instanced quads per lamp that
+put pixels on the screen only at dusk (by day the vertex shader sends them off it). The phone's
+heap with all of it: 201.0 MB on `perf_phone.js`'s exact line (200.4 before; budget 250).
 
 ## 6. Navigation and UX
 
@@ -4129,6 +4193,23 @@ Rendering and testing
   1954–1983 draw Sigma Chi's house of 1952, and today's house stands only from the photograph of
   2000. A map's year dates "a building on the lot", not today's outline: check the 1972 map and the
   photograph of 2000, and set the maps aside with `noMap` where they disagree.
+- **A quad laid on the ground faces down** if it is built in x, y and its y is mapped to z: the
+  lamps' pools of light (5.15) were culled from above and nothing showed. Give such a quad
+  `side: THREE.DoubleSide`, or wind it the other way.
+- **`max()` of two soft weights dips where they meet**: a street's edge and a car park each fall
+  to one half across a metre, and `max(0.5, 0.5)` is 0.5, so the lawn showed through the asphalt
+  as a green band along the street (5.15). Weights of one surface add (clamped).
+- **Small chrome reads as white**: a mirror-like metal (metalness 1, roughness 0.2) shows the sky,
+  and a wheel's hub at a few pixels became a white disc. Small metal parts want a duller, darker
+  metal (the cars' alloy, 0.7 in `carSurfaces`).
+- **A part inside a rounded body is not seen**: `ExtrudeGeometry`'s bevel grows the outline by
+  `bevelSize`, so lamps and a grille placed on the profile's own face were inside it (the 1950s
+  car had no face). Put them out by the bevel.
+- **An instanced mesh hidden only in its vertex shader still costs all its vertices**, every
+  frame and again in the shadow pass: the four eras' cars (4,909 places each) were all drawn in
+  every year, three collapsed to a point. Hide a whole mesh when none of its instances can show
+  (`visible`, as `onYear` does with `userData.era`, 5.15); `perf_phone.js` counts every mesh,
+  hidden or not, so its triangle total does not show the saving.
 
 ## 11. Open items and changelog
 
@@ -4604,3 +4685,11 @@ Append newest last, one line per change, with the date.
   Street and Fourth Street's 1949 line read twice (4.18.1). One walk agreed and is drawn
   (`OLD_STREETS`, 1949 until 1959); the rest were read differently and are left as they were,
   both readings in the Hill's `differences.md`.
+- **2026-12-04 (cars, lamps and trees close up)**: at the owner's request, "better and more
+  realistic", "more textured" (5.15): a car's parts as surfaces (`carSurfaces`), the 1920s–40s
+  and 1950s–70s cars remodelled, alloy wheels on today's, the lamps' glow and pools of light at
+  dusk, the leaf cards from an atlas of broadleaf and pine sprays (4.11.1; textures stamped),
+  darker bark, limbs that bend, and the green band along the streets where they meet a car park
+  (the ground shader's `max()`). Each year now draws only its own era's cars and lamp posts
+  (`userData.era`, `onYear`): the new models cost fewer triangles a frame than the old did with
+  all four eras drawn. Five pitfalls in 10.2.

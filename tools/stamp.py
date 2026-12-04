@@ -68,13 +68,16 @@ def main(spot):
     # the page itself can be an old copy (a phone restoring a tab, or keeping the page): a tiny
     # script asks for version.txt (never cached) and reloads once if the copy is older
 
-    # the data files too, each with its own hash (the app adds it when it fetches them)
+    # the data files too, each with its own hash (the app adds it when it fetches them), and the
+    # textures (a texture of a new layout with the old code, or the old with the new, draws wrong:
+    # the leaf cards became an atlas on 4 December 2026)
     dv = {}
-    ddir = os.path.join(base, 'data')
-    if os.path.isdir(ddir):
-        for f in sorted(os.listdir(ddir)):
-            if f.endswith(('.json', '.png')):
-                dv['data/' + f] = h(os.path.join(ddir, f))
+    for sub, exts in (('data', ('.json', '.png')), ('textures', ('.png', '.jpg'))):
+        ddir = os.path.join(base, sub)
+        if os.path.isdir(ddir):
+            for f in sorted(os.listdir(ddir)):
+                if f.endswith(exts):
+                    dv[sub + '/' + f] = h(os.path.join(ddir, f))
     version = hashlib.sha1(json.dumps(imports, sort_keys=True).encode() + json.dumps(dv, sort_keys=True).encode() + re.sub(r'<script id="stamp">.*?</script>\n?', '', html, flags=re.S).encode()).hexdigest()[:12]
     check = ('<script id="stamp">window.__dataV=' + json.dumps(dv, separators=(',', ':')) + ';(function(){var V="' + version + '";function check(){try{fetch("version.txt?"+Date.now(),{cache:"no-store"})'
              '.then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(!v||v===V)return;var k="stamp-reload-"+v;'

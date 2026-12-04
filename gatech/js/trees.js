@@ -47,6 +47,12 @@ function treeGeometry({ trunkH, trunkR, crown, cards, cardSize, branches, seed, 
     g.applyQuaternion(qq.setFromUnitVectors(up, d.normalize())); g.translate(a.x, a.y, a.z);
     bark.push(g);
   };
+  // a broadleaf's limb rises and then spreads: two pieces, the bend lifted above the straight line
+  // (until 4 December 2026 one straight piece each, and the limbs read as a fan of sticks)
+  const bough = (a, b, r0, r1, lift = 0.18) => {
+    const m = a.clone().lerp(b, 0.45); m.y += a.distanceTo(b) * lift;
+    limb(a, m, r0, (r0 + r1) * 0.5); limb(m, b, (r0 + r1) * 0.5, r1);
+  };
   // the lobes
   const C0 = new THREE.Vector3(top.x, crown.y, 0);
   const lobes = [];
@@ -74,18 +80,21 @@ function treeGeometry({ trunkH, trunkR, crown, cards, cardSize, branches, seed, 
   for (const L of lobes.slice(kind === 'pine' ? 0 : 1)) {
     const end = L.c.clone().lerp(top, 0.3);
     if (kind === 'pine') { const st = new THREE.Vector3(top.x, Math.min(L.c.y, crown.y), 0); end.set(L.c.x + (rnd() - 0.5) * L.r, L.c.y - L.h * 0.3, L.c.z + (rnd() - 0.5) * L.r); limb(st, end, trunkR * 0.16, trunkR * 0.06); continue; }
-    limb(top.clone().setY(top.y - rnd() * trunkH * 0.15), end, trunkR * 0.38, trunkR * 0.14);
+    bough(top.clone().setY(top.y - rnd() * trunkH * 0.15), end, trunkR * 0.38, trunkR * 0.14);
   }
   for (let i = 0; i < branches; i++) {
     const a = rnd() * Math.PI * 2, L = crown.r * (0.5 + rnd() * 0.3);
     const st = new THREE.Vector3(top.x, trunkH * (0.7 + rnd() * 0.25), 0);
-    limb(st, st.clone().add(new THREE.Vector3(Math.cos(a) * L, L * (0.5 + rnd() * 0.4), Math.sin(a) * L)), trunkR * 0.22, trunkR * 0.08);
+    bough(st, st.clone().add(new THREE.Vector3(Math.cos(a) * L, L * (0.5 + rnd() * 0.4), Math.sin(a) * L)), trunkR * 0.22, trunkR * 0.08, 0.12);
   }
   const vol = lobes.map((L) => L.r * L.r * L.h), tot = vol.reduce((p, q) => p + q, 0);
   const pos = [], nrm = [], uv = [], colr = [];
   const q = new THREE.Quaternion(), v = new THREE.Vector3(), n = new THREE.Vector3(), o = new THREE.Vector3(), z = new THREE.Vector3(0, 0, 1);
   const spin = new THREE.Quaternion();
   const corners = [[-0.5, -0.5, 0, 0], [0.5, -0.5, 1, 0], [0.5, 0.5, 1, 1], [-0.5, 0.5, 0, 1]];
+  // the leaf cards' atlas (tools/gen_textures.py): a broadleaf spray on the left, a pine's tufts of
+  // needles on the right
+  const atlasU = kind === 'pine' ? 0.5 : 0;
   for (let i = 0; i < cards; i++) {
     // a lobe by its size, and a point in it, denser toward the surface
     let k = 0, w = rnd() * tot; while (k < lobes.length - 1 && (w -= vol[k]) > 0) k++;
@@ -108,7 +117,7 @@ function treeGeometry({ trunkH, trunkR, crown, cards, cardSize, branches, seed, 
       const [x, y, u, ww] = corners[kk];
       v.set(x * s, y * s, 0).applyQuaternion(q).add(p);
       n.copy(v).sub(C0).multiplyScalar(0.6).add(o.clone().multiplyScalar(0.4 * crown.r)); n.y *= 0.85; n.normalize();
-      pos.push(v.x, v.y, v.z); nrm.push(n.x, n.y, n.z); uv.push(u, ww); colr.push(shade, shade, shade);
+      pos.push(v.x, v.y, v.z); nrm.push(n.x, n.y, n.z); uv.push(u * 0.5 + atlasU, ww); colr.push(shade, shade, shade);
     }
   }
   const leaves = new THREE.BufferGeometry();
@@ -131,7 +140,7 @@ const SPECIES = {
 // the top of each species' tree as drawn (for fitting measured trees)
 const TOP = Object.fromEntries(Object.entries(SPECIES).map(([k, s]) => [k, s.crown.y + s.crown.h]));
 
-export function buildTrees({ osm, terrain, blocked, quality, leafTex, canopy = null, streets = null }) {
+export function buildTrees({ osm, terrain, blocked, quality, leaves, canopy = null, streets = null }) {
   const S = osm.scale, rnd = mulberry32(1888);
   const pts = [];
   const okAt = (x, z) => !blocked(x, z);
@@ -216,7 +225,7 @@ export function buildTrees({ osm, terrain, blocked, quality, leafTex, canopy = n
   }
   // one instanced mesh per species
   const lowQ = quality === 'low', medQ = quality === 'medium';
-  const leafMat = new THREE.MeshStandardMaterial({ map: leafTex, alphaTest: 0.42, alphaToCoverage: true, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85 });
+  const leafMat = new THREE.MeshStandardMaterial({ map: leaves.map, alphaMap: leaves.alpha, alphaTest: 0.42, alphaToCoverage: true, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85 });
   const barkMat = new THREE.MeshStandardMaterial({ color: 0x5b4a3b, roughness: 0.95, vertexColors: true });
   const patch = (m, bark = false) => {
     m.onBeforeCompile = (sh) => {
@@ -227,14 +236,16 @@ export function buildTrees({ osm, terrain, blocked, quality, leafTex, canopy = n
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           float tk = clamp((uYear - aYear) / 15.0, 0.0, 1.0);
           transformed *= tk < 0.01 ? 0.0 : 0.35 + 0.65 * tk;`);
-      // bark: grey-brown, furrowed up the trunk
+      // bark: dark grey-brown, furrowed up the trunk (linear albedo about 0.03 in the furrows, 0.1
+      // on the ridges, an oak's or a pine's; until 4 December 2026 twice that, and the trunks and
+      // limbs read in the sun as pale grey sticks)
       if (bark) {
       sh.uniforms.uNoiseB = { value: TEX.noise };
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vBark; uniform sampler2D uNoiseB;')
         .replace('#include <map_fragment>', `#include <map_fragment>
           { vec4 nb = texture2D(uNoiseB, vec2(vBark.x * 3.0, vBark.y * 0.35)); vec4 nf = texture2D(uNoiseB, vec2(vBark.x * 9.0, vBark.y * 1.2) + 0.3);
             float furrow = smoothstep(0.35, 0.65, nf.r);
-            diffuseColor.rgb = mix(vec3(0.11, 0.095, 0.08), vec3(0.25, 0.22, 0.19), furrow) * mix(0.8, 1.15, nb.g); }`);
+            diffuseColor.rgb = mix(vec3(0.032, 0.026, 0.021), vec3(0.115, 0.095, 0.078), furrow) * mix(0.8, 1.15, nb.g); }`);
       }
     };
     m.customProgramCacheKey = () => 'gt-tree3-' + (m.isMeshDepthMaterial ? 'd' : m.map ? 'leaf' : 'bark');
@@ -271,7 +282,7 @@ export function buildTrees({ osm, terrain, blocked, quality, leafTex, canopy = n
     });
     im.geometry.setAttribute('aYear', new THREE.InstancedBufferAttribute(year, 1));
     im.castShadow = true; im.receiveShadow = true;
-    const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafTex, alphaTest: 0.5, side: THREE.DoubleSide });
+    const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leaves.map, alphaMap: leaves.alpha, alphaTest: 0.5, side: THREE.DoubleSide });
     patch(dm);
     im.customDepthMaterial = dm;
     im.frustumCulled = false;

@@ -5,6 +5,7 @@ Everything here is synthesised from noise (numpy only), so the textures are
 original and carry no third-party licence.  All outputs tile seamlessly.
 
     python3 tools/gen_textures.py              # writes gatech/textures/*
+    python3 tools/gen_textures.py leaves       # only those named (the functions below)
 
 (brick, cobble, grass, soil and asphalt were first made for the old Colosseum
 spot; the files in gatech/textures/ came from there, the old brick as oldbrick_*.
@@ -277,35 +278,204 @@ def asphalt_road(n=512):
     save_rgb("road_normal.jpg", normal_from_height(fine * 0.4 + agg * 0.5, 3.0), 92)
 
 
+# ------------------------------------------------------------ leaf cards ---
+# The trees' leaf cards (trees.js), one atlas: left, a broadleaf spray (oak, maple; the small
+# flowering trees too); right, a loblolly pine's tufts of needles. Each is drawn at twice the size
+# and reduced (smooth edges for the alpha test), back to front, each leaf or needle lit by how far
+# in front it is and how high on the card (the inside of a spray darker and bluer, the top lighter
+# and warmer), on twigs out from the middle. (Until 4 December 2026 one cluster of flat ellipses
+# served every tree, pines too.)
+
+def _blob(rng, n_harm=7, amp=0.16):
+    """An irregular outline: radius factor as a function of the angle."""
+    ph = rng.uniform(0, 2 * np.pi, n_harm)
+    am = rng.uniform(0.3, 1.0, n_harm) * amp / np.arange(1, n_harm + 1) ** 0.6
+    return lambda th: 1 + sum(am[k] * np.sin((k + 2) * th + ph[k]) for k in range(n_harm))
+
+
+def _line(rgba, x0, y0, x1, y1, w, c):
+    """A line w pixels wide with a soft edge, opaque."""
+    n = rgba.shape[0]
+    xa, xb = int(max(0, min(x0, x1) - w - 2)), int(min(n, max(x0, x1) + w + 3))
+    ya, yb = int(max(0, min(y0, y1) - w - 2)), int(min(n, max(y0, y1) + w + 3))
+    if xb <= xa or yb <= ya:
+        return
+    ys, xs = np.mgrid[ya:yb, xa:xb].astype(np.float64)
+    dx, dy = x1 - x0, y1 - y0
+    t = np.clip(((xs - x0) * dx + (ys - y0) * dy) / (dx * dx + dy * dy + 1e-9), 0, 1)
+    cov = np.clip(w / 2 + 0.5 - np.hypot(xs - (x0 + t * dx), ys - (y0 + t * dy)), 0, 1)
+    sub, m = rgba[ya:yb, xa:xb], cov > 0
+    sub[..., :3][m] = sub[..., :3][m] * (1 - cov[m, None]) + c * cov[m, None]
+    sub[..., 3][m] = np.maximum(sub[..., 3][m], 255 * cov[m])
+
+
+def _leaf(rgba, cx, cy, L, W, ang, c):
+    """An ovate leaf with a pointed tip centred on (cx, cy): one half of the blade lit, a paler
+    midrib, the edge a little darker."""
+    n = rgba.shape[0]
+    x0, x1 = int(max(0, cx - L - 2)), int(min(n, cx + L + 3))
+    y0, y1 = int(max(0, cy - L - 2)), int(min(n, cy + L + 3))
+    if x1 <= x0 or y1 <= y0:
+        return
+    ys, xs = np.mgrid[y0:y1, x0:x1].astype(np.float64)
+    X, Y = xs - cx, ys - cy
+    u = (X * np.cos(ang) + Y * np.sin(ang)) / L                   # -1 stalk .. 1 tip
+    v = (-X * np.sin(ang) + Y * np.cos(ang)) / W
+    half = np.clip(1 - u * u, 0, 1) ** 0.62 * (1 - 0.32 * u)      # widest below the middle
+    edge = half - np.abs(v)
+    cov = np.clip(edge * W / 1.2 + 0.5, 0, 1) * (np.abs(u) < 1)
+    m = cov > 0
+    if not m.any():
+        return
+    lit = np.sin(ang) > 0
+    side = np.where((v > 0) == lit, 1.0, 0.86)
+    rib = np.clip(1 - np.abs(v) * W / 1.1, 0, 1) * (u < 0.85)
+    shade = side * (0.9 + 0.1 * np.clip(edge * 3, 0, 1)) * (0.96 + 0.08 * (u + 1) / 2)
+    cc = c[None, :] * shade[m][:, None]
+    cc = cc * (1 - rib[m][:, None] * 0.35) + (c * 1.25)[None, :] * rib[m][:, None] * 0.35
+    sub, a = rgba[y0:y1, x0:x1], cov[m][:, None]
+    sub[..., :3][m] = sub[..., :3][m] * (1 - a) + cc * a
+    sub[..., 3][m] = np.maximum(sub[..., 3][m], 255 * cov[m])
+
+
+def _broadleaf(n, seed):
+    rng = np.random.default_rng(seed)
+    rgba = np.zeros((n, n, 4))
+    c0, R, rad = n / 2, n * 0.44, _blob(rng)
+    bark = col("#4a3b2c")
+    tips = []
+
+    def twig(x, y, ang, length, w, depth):
+        for _ in range(6):
+            a = ang + rng.normal(0, 0.12)
+            nx, ny = x + np.cos(a) * length / 6, y + np.sin(a) * length / 6
+            if np.hypot(nx - c0, ny - c0) > R * 0.92 * rad(np.arctan2(ny - c0, nx - c0)):
+                return
+            _line(rgba, x, y, nx, ny, w, bark * rng.uniform(0.8, 1.1))
+            x, y, w = nx, ny, max(1.5, w * 0.9)
+            tips.append((x, y, a))
+            if depth > 0 and rng.random() < 0.28:
+                twig(x, y, a + rng.choice([-1, 1]) * rng.uniform(0.5, 0.9), length * 0.55, w * 0.8, depth - 1)
+
+    for k in range(6):
+        twig(c0 + rng.normal(0, n * 0.02), c0 + rng.normal(0, n * 0.02), k / 6 * 2 * np.pi + rng.normal(0, 0.3),
+             R * rng.uniform(0.6, 0.85), n * 0.007, 2)
+    dark, mid, light, warm = col("#1f3317"), col("#3f5e24"), col("#79983f"), col("#9aa94a")
+    leaves = []
+    for _ in range(int(n * n * 0.0021)):
+        if rng.random() < 0.55 and tips:
+            x, y, _a = tips[rng.integers(len(tips))]
+            x += rng.normal(0, n * 0.03); y += rng.normal(0, n * 0.03)
+        else:
+            th = rng.uniform(0, 2 * np.pi); rr = R * np.sqrt(rng.uniform(0.02, 1))
+            x, y = c0 + np.cos(th) * rr, c0 + np.sin(th) * rr
+        th, rr = np.arctan2(y - c0, x - c0), np.hypot(x - c0, y - c0)
+        if rr > R * rad(th):
+            continue
+        z = np.clip(rng.uniform(0, 1) * 0.7 + (1 - rr / (R * rad(th))) * 0.1 + 0.2 * rng.random(), 0, 1)
+        leaves.append((z, x, y, th))
+    leaves.sort()
+    for z, x, y, th in leaves:
+        L = n * rng.uniform(0.024, 0.036); W = L * rng.uniform(0.42, 0.55)
+        ang = th + rng.normal(0, 0.9)                                     # mostly outward
+        lv = np.clip(0.28 + 0.55 * z + 0.15 * (c0 - y) / R + rng.normal(0, 0.12), 0, 1)
+        c = dark * (1 - lv) + mid * lv if lv < 0.6 else mid * (1 - (lv - 0.6) / 0.4) + light * (lv - 0.6) / 0.4
+        if lv > 0.7 and rng.random() < 0.35:
+            c = c * 0.6 + warm * 0.4
+        c = c * rng.uniform(0.9, 1.08) * np.array([rng.uniform(0.94, 1.06), 1, rng.uniform(0.9, 1.1)])
+        _leaf(rgba, x, y, L, W, ang, np.clip(c, 0, 255))
+    return rgba
+
+
+def _pine(n, seed):
+    rng = np.random.default_rng(seed)
+    rgba = np.zeros((n, n, 4))
+    c0, R, rad = n / 2, n * 0.44, _blob(rng, amp=0.18)
+    bark = col("#4b3a2b")
+    dark, mid, light = col("#16281a"), col("#2f4c2a"), col("#62803f")
+    tufts = []
+    for k in range(7):                                    # branches, tufts along them and at the tip
+        a = k / 7 * 2 * np.pi + rng.normal(0, 0.25)
+        x, y = c0 + rng.normal(0, n * 0.03), c0 + rng.normal(0, n * 0.03)
+        Lb = R * rng.uniform(0.6, 0.85)
+        for i in range(8):
+            a += rng.normal(0, 0.1)
+            nx, ny = x + np.cos(a) * Lb / 8, y + np.sin(a) * Lb / 8
+            if np.hypot(nx - c0, ny - c0) > R * 0.9 * rad(np.arctan2(ny - c0, nx - c0)):
+                break
+            _line(rgba, x, y, nx, ny, max(2, n * 0.006 * (1 - i / 8)), bark)
+            x, y = nx, ny
+            if i >= 1:
+                tufts.append((x, y, a, 0.55 + 0.35 * i / 8))
+        tufts.append((x, y, a, 1.0))
+    for _ in range(26):                                   # tufts on twigs out of view
+        th = rng.uniform(0, 2 * np.pi); rr = R * np.sqrt(rng.uniform(0.02, 0.85))
+        tufts.append((c0 + np.cos(th) * rr, c0 + np.sin(th) * rr, th + rng.normal(0, 0.6), rng.uniform(0.6, 0.9)))
+    tufts = sorted(((rng.uniform(0, 1), t) for t in tufts), key=lambda q: q[0])
+    for z, (x, y, a, s) in tufts:
+        if np.hypot(x - c0, y - c0) > R * rad(np.arctan2(y - c0, x - c0)):
+            continue
+        top = (c0 - y) / R
+        for _ in range(int(110 * s)):
+            # a needle, 15-23 cm on a 2.3 m card, most splayed forward: a brush
+            ang = a + rng.normal(0, 0.75) if rng.random() < 0.8 else a + np.pi + rng.normal(0, 0.9)
+            Ln = n * rng.uniform(0.045, 0.075) * (0.7 + 0.3 * s)
+            sx, sy = x + rng.normal(0, n * 0.006), y + rng.normal(0, n * 0.006)
+            x1, y1 = sx + np.cos(ang) * Ln, sy + np.sin(ang) * Ln
+            if np.hypot(x1 - c0, y1 - c0) > R * 1.06 * rad(np.arctan2(y1 - c0, x1 - c0)):
+                continue
+            lv = np.clip(0.18 + 0.5 * z + 0.25 * top + rng.normal(0, 0.14), 0, 1)
+            c = dark * (1 - lv) + mid * lv if lv < 0.7 else mid * (1 - (lv - 0.7) / 0.3) + light * (lv - 0.7) / 0.3
+            _line(rgba, sx, sy, x1, y1, n * 0.0048, c * rng.uniform(0.9, 1.1))
+    return rgba
+
+
+def _half(rgba):
+    """Twice the size to the size: colour averaged under the alpha (no dark fringe), alpha averaged."""
+    a = rgba[..., 3:4] / 255
+    h, w = rgba.shape[:2]
+    P = (rgba[..., :3] * a).reshape(h // 2, 2, w // 2, 2, 3).mean((1, 3))
+    A = a.reshape(h // 2, 2, w // 2, 2, 1).mean((1, 3))
+    return np.concatenate([np.where(A > 1e-3, P / np.maximum(A, 1e-3), 0), A * 255], -1)
+
+
+def _bleed(rgba, it=8):
+    """The leaves' colour spread into the clear pixels round them (the mipmaps then do not fade the
+    edges toward black)."""
+    out, a = rgba.copy(), rgba[..., 3] > 8
+    for _ in range(it):
+        acc, cnt = np.zeros_like(out[..., :3]), np.zeros(a.shape)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            acc += np.roll(np.roll(out[..., :3] * a[..., None], dy, 0), dx, 1)
+            cnt += np.roll(np.roll(a, dy, 0), dx, 1)
+        grow = (~a) & (cnt > 0)
+        out[..., :3][grow] = acc[grow] / cnt[grow][:, None]
+        a = a | grow
+    return out
+
+
 def leaves(n=512):
-    """A cluster of broad leaves on transparent ground, for tree crowns (RGBA PNG)."""
-    rng = np.random.default_rng(341)
-    rgba = np.zeros((n, n, 4), np.float64)
-    ys, xs = np.mgrid[0:n, 0:n].astype(np.float64) / n
-    r2 = (xs - 0.5) ** 2 + (ys - 0.5) ** 2
-    for _ in range(900):
-        cx, cy = rng.normal(0.5, 0.2, 2)
-        if (cx - 0.5) ** 2 + (cy - 0.5) ** 2 > 0.2: continue
-        a = rng.uniform(0, np.pi); L = rng.uniform(0.028, 0.05); W = L * rng.uniform(0.38, 0.55)
-        x0, x1 = int(max(0, (cx - L) * n)), int(min(n, (cx + L) * n + 1))
-        y0, y1 = int(max(0, (cy - L) * n)), int(min(n, (cy + L) * n + 1))
-        if x1 <= x0 or y1 <= y0: continue
-        X = xs[y0:y1, x0:x1] - cx; Y = ys[y0:y1, x0:x1] - cy
-        u = X * np.cos(a) + Y * np.sin(a); v = -X * np.sin(a) + Y * np.cos(a)
-        m = (u / L) ** 2 + (v / W) ** 2 < 1
-        shade = rng.uniform(0.55, 1.0)
-        c = lerp(col("#2f4a1c"), col("#7d9a3d"), rng.uniform(0, 1)) * shade
-        vein = np.abs(v) < W * 0.08
-        cc = np.where(vein[..., None], c * 1.15, c * (0.92 + 0.16 * (u / L + 1) / 2)[..., None])
-        sub = rgba[y0:y1, x0:x1]
-        sub[m, :3] = cc[m]
-        sub[m, 3] = 255
-    # soft gaps toward the edge of the cluster
+    """The leaf-card atlas (2n x n): broadleaf | pine. The colour as a JPEG (leaves.jpg), the alpha
+    as a grey PNG (leaves_alpha.png, the trees' alphaMap): about a quarter of one RGBA PNG."""
+    left, right = _half(_broadleaf(2 * n, 3411)), _half(_pine(2 * n, 3412))
+    # the tone of the earlier cluster (its mean under the alpha), so the crowns keep their colour;
+    # the pines a little darker
+    TONE = np.array([67.0, 89.3, 34.5])
+    for im, k in ((left, 1.0), (right, 0.85)):
+        m = im[..., 3] > 107
+        im[..., :3] *= TONE.mean() / im[m][:, :3].mean() * k
+    atlas = np.clip(np.concatenate([_bleed(left), _bleed(right)], 1), 0, 255).astype(np.uint8)
     os.makedirs(OUT, exist_ok=True)
-    Image.fromarray(np.clip(rgba, 0, 255).astype(np.uint8), "RGBA").save(os.path.join(OUT, "leaves.png"), optimize=True)
-    print("wrote leaves.png")
+    Image.fromarray(atlas[..., :3], "RGB").save(os.path.join(OUT, "leaves.jpg"), quality=88, optimize=True)
+    Image.fromarray(atlas[..., 3], "L").save(os.path.join(OUT, "leaves_alpha.png"), optimize=True)
+    print("wrote leaves.jpg, leaves_alpha.png")
 
 
 if __name__ == "__main__":
-    brick(); cobble(); grass(); soil(); asphalt()
-    american_brick(); lawn(); concrete(); asphalt_road(); leaves()
+    # all of them, or those named (python3 tools/gen_textures.py leaves): a rerun of the rest need
+    # not match their files byte for byte
+    ALL = [brick, cobble, grass, soil, asphalt, american_brick, lawn, concrete, asphalt_road, leaves]
+    want = [a for a in sys.argv[1:] if a != "gatech"]
+    for f in ALL:
+        if not want or f.__name__ in want:
+            f()

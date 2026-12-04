@@ -331,6 +331,14 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
   `requestAnimationFrame`s): a software GPU draws a phone-sized frame in seconds, and a finger
   lifted meanwhile reaches the page as a long press (guidebook 6.26).
 
+- **Look at a look change in the same views before and after.** For the cars, trees and lamps
+  (guidebook 5.15) eight fixed views of 1950 and 2026 (a parked car, a street, a tree, a lamp by
+  day, at dusk and at night, from above) rendered from a worktree at the last commit and from the
+  working tree, side by side, found three faults the code did not show: chrome hubs as white
+  discs, lamp pools culled from above, and a green band along the streets from the ground shader
+  (all three in the guidebook's 10.2). A car's close-ups from its side, front and back found the
+  fourth: a rounded body's bevel hid the lamps and grille.
+
 ## 9. Outstanding work, and which model it suits
 
 "Fable high" = the frontier model at high effort: judgement on evidence, new mechanisms in the
@@ -354,6 +362,12 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   walk agreed and is drawn; the rest read differently and left, both readings in the Hill's
   `differences.md`. Left: Fourth Street's 1949 kerbs, after a check of the registration north of
   z ≈ −275, and a third reading where the two disagree; the other precincts.)
+- (done 4 December, at the owner's request, guidebook 5.15) Cars, lamps and trees close up: a
+  car's parts as surfaces (paint, chrome, alloy, glass, lamps, rubber), the 1920s–40s and
+  1950s–70s cars remodelled, the lamps' glow and pools of light at dusk, the leaf atlas (4.11.1),
+  darker bark, limbs that bend, the green band along the streets; each year draws only its own
+  era's cars and lamp posts (`onYear`). Left, Fable: traffic's head
+  lamps at night, lamp light on walls, finer crowns near the camera (`docs/handoff.md`).
 - (done 3 December, guidebook 4.16) Pitched roofs the photographs show where lidar/OSM give
   flat: fifteen buildings fitted to the lidar survey (`gen_roofs.py`, `pitched.json`); a table
   `roof` does not override the lidar, a measured roof replaces it, and the fraternity houses

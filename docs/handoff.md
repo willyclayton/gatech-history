@@ -129,6 +129,28 @@ years from 1978 say why and link the Library's scans (6.23.10). Tests: `tests/to
 - a third, middle height for the card (the photographs in view, the map still above them), if the
   owner wants one after using the two.
 
+Between tasks, at the owner's request: **cars, lamps and trees close up** ("better and more
+realistic", "more textured"; guidebook 5.15). Each part of a car is its own surface (paint with
+the era's sheen, chrome, alloy wheels, glass, head and tail lamps, black rubber); the cars of the
+1920s–40s and 1950s–70s are remodelled (mudguards, running boards and a radiator; a long body
+with wheel arches, a glasshouse and a chrome strip); the street lamps throw a glow and a pool of
+light on the ground at dusk; the leaf cards come from an atlas of broadleaf and pine sprays
+(`gen_textures.py leaves`, 4.11.1), the bark is darker and the limbs bend; the green band that
+ran along streets beside car parks is gone (the ground shader). Compared in eight views of 1950
+and 2026 before and after. Each year draws only its own era's cars and lamp posts (`userData.era`,
+hidden in `onYear`; all four eras' meshes were drawn every frame before), so the new models cost
+fewer triangles a frame than the old.
+
+**For Fable:**
+- the traffic's head lamps at night (a beam on the road ahead), and the lamps' light on walls and
+  on cars: the pools light only the ground;
+- finer crowns near the camera (more, smaller cards within a few tens of metres) and crowns by
+  species (an oak's, a maple's, a magnolia's outline), the leaves by season;
+- more kinds of vehicle (vans, buses, lorries; today's taller cars);
+- in close views at a car's height, a dotted band along the foot of the kerbs at a grazing angle
+  (seen on the software GPU in the 1935 close-ups; probably the gutter against the road surface):
+  check on a phone before changing anything.
+
 **Open (the owner's, or anyone with the rights):** the photographs of 1978-2003. They exist by the
 thousand in the Blue Print and the *Technique*, which are in copyright (6.23.10); permission from
 the Georgia Tech Library's Archives to show them, credited, is the one way to fill those years. A search of Wikimedia

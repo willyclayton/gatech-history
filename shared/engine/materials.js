@@ -10,6 +10,10 @@ import { vnoise2 } from './util.js';
 
 export const TEX = {};
 
+// a file's address with its content hash, where the page's stamp lists it (tools/stamp.py): a
+// changed file is fetched at once, an unchanged one stays cached
+export const stamped = (u) => (window.__dataV?.[u] ? `${u}?v=${window.__dataV[u]}` : u);
+
 export function loadTextures(defs, manager, renderer, base = 'textures/') {
   const loader = new THREE.TextureLoader(manager);
   const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -21,8 +25,8 @@ export function loadTextures(defs, manager, renderer, base = 'textures/') {
       t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
       return t;
     };
-    if (alb) ps.push(loader.loadAsync(base + alb).then((t) => { TEX[key] = setup(t, true); }));
-    if (nrm) ps.push(loader.loadAsync(base + nrm).then((t) => { TEX[key + 'N'] = setup(t, false); }));
+    if (alb) ps.push(loader.loadAsync(stamped(base + alb)).then((t) => { TEX[key] = setup(t, true); }));
+    if (nrm) ps.push(loader.loadAsync(stamped(base + nrm)).then((t) => { TEX[key + 'N'] = setup(t, false); }));
   }
   TEX.noise = makeNoiseTexture();
   return Promise.all(ps);

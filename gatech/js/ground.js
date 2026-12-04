@@ -243,7 +243,7 @@ export class Terrain {
         .replace('#include <map_fragment>', ALBEDO)
         .replace('#include <normal_fragment_maps>', NORMAL);
     };
-    m.customProgramCacheKey = () => 'gt-ground-6';
+    m.customProgramCacheKey = () => 'gt-ground-7';
     return m;
   }
 }
@@ -266,7 +266,9 @@ const ALBEDO = /* glsl */`
   float fwy = L2.b * step(1951.0, uYear);
   float road = smoothstep(0.78, 0.95, L1.r) * lots;      // (a street not there yet: its year is in the lots' map)
   float park = smoothstep(0.3, 0.5, L1.r) * (1.0 - road);
-  wRoad = max(max(road * paved, park * lots), fwy);
+  // (the two add up: where a street's soft edge meets a car park, max() of the two fell to one half,
+  // and the yard's green showed through the asphalt as a band along the street; 4 December 2026)
+  wRoad = max(clamp(road * paved + park * lots, 0.0, 1.0), fwy);
   wGrass = L1.g;
   // walks and plazas: few at first, most of today's network after the war
   wPave = L1.b * mix(0.12, 1.0, smoothstep(1900.0, 1965.0, uYear)) * lots;

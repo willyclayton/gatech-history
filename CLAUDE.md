@@ -55,7 +55,7 @@ material goes in as new subsections, never renumbering.
 - Tests are headless Playwright scripts in `tests/` (see `tests/README.md`); run them from a
   scratch folder. Before a commit run at least `tour_test.js main tour`, `phone_ui.js` (and `touch_nav.js`, one
   test at a time, for anything that touches taps, the card or Back), and for
-  anything heavy `perf_phone.js` (phone JS heap: about 200 MB on its exact line, 200.2 since Tech Tower's roof of 4 December (200.4 after the work of 3 December evening, 200.0 after the aerial re-run, 199.7 before), with
+  anything heavy `perf_phone.js` (phone JS heap: about 200 MB on its exact line, 201.0 since the cars, lamps and trees of 4 December (200.2 after Tech Tower's roof, 200.4 after the work of 3 December evening, 200.0 after the aerial re-run, 199.7 before), with
   Sanborn sheet 57's buildings; the rounded line reads 199 or 212 MB, guidebook 10.2; budget 250 MB, 8.3). WebGL screenshots are
   slow: give them 150 s.
 - Phones: every control must stay tappable at 390 px; panels become compact sheets

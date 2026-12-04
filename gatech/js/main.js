@@ -4,7 +4,7 @@
 // among them.
 import * as THREE from 'three';
 import { SpotApp } from '../../shared/app/shell.js';
-import { loadTextures } from '../../shared/engine/materials.js';
+import { loadTextures, stamped } from '../../shared/engine/materials.js';
 import { SITE, HEIGHTMAP, YEAR1 } from './data/site.js';
 import { STREET_FROM, OLD_STREETS, STREET_FIX, GROUND_FROM, OLD_GROUND, WALK_FROM } from './data/history.js';
 import { GROUPS, makePlaces, placeFor } from './data/places.js';
@@ -76,9 +76,12 @@ class GaTech extends SpotApp {
     const { scene, renderer, quality } = this;
     progress(0.05, 'Laying the red brick');
     const mgr = new THREE.LoadingManager();
-    const leafTex = new THREE.TextureLoader(mgr).loadAsync('textures/leaves.png').then((t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; });
+    // the leaf cards' atlas: its colour, and its alpha as a second texture (tools/gen_textures.py)
+    const leafLoader = new THREE.TextureLoader(mgr);
+    const leafTex = Promise.all([leafLoader.loadAsync(stamped('textures/leaves.jpg')), leafLoader.loadAsync(stamped('textures/leaves_alpha.png'))])
+      .then(([t, a]) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = a.anisotropy = 8; return { map: t, alpha: a }; });
     // (each data file with its content hash, from tools/stamp.py: a changed one is fetched afresh)
-    const ver = (u) => (window.__dataV?.[u] ? `${u}?v=${window.__dataV[u]}` : u);
+    const ver = stamped;
     const opt = (u) => fetch(ver(u)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     const [osm, topo, survey, aerial, lidar, roofs, wiki, photos, canopy, hist, inventory, factbook, sanborn, commons, openverse, pitched, streetMaps] = await Promise.all([
       fetch(ver('data/osm.json')).then((r) => r.json()),
@@ -288,7 +291,7 @@ class GaTech extends SpotApp {
     progress(0.78, 'Planting the oaks'); await this.nextFrame();
     // the streets as drawn, old ones too: no trunk or lamp post stands in one
     const streets = streetIndex(osm, { streets: oldStreets, ground: oldGround });
-    this.trees = buildTrees({ osm, terrain, quality, canopy, streets, blocked: (x, z) => this.anyFootprint(x, z), leafTex: await leafTex });
+    this.trees = buildTrees({ osm, terrain, quality, canopy, streets, blocked: (x, z) => this.anyFootprint(x, z), leaves: await leafTex });
     scene.add(this.trees);
     // (a stall of an old car park is free until a building goes up on it)
     const freeUntil = (x, z, y) => { let u = 99999; for (const q of this.recordsAt(x, z)) { if (q.built <= y && q.gone > y) return 0; if (q.built > y && q.built < u) u = q.built; } return u; };
@@ -503,6 +506,8 @@ class GaTech extends SpotApp {
 
   onYear(year) {
     this.landmarks?.update(year);
+    // the cars and lamp posts of other eras are not drawn at all (cars.js: userData.era)
+    for (const g of [this.cars, this.lampPosts]) for (const m of g?.children || []) if (m.userData.era) m.visible = year >= m.userData.era[0] && year < m.userData.era[1];
     this.yearbook?.follow(year);
     if (this.blueprint?.active) this.blueprint.draw();
     // labels follow the clock
