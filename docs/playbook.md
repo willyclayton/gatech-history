@@ -321,6 +321,16 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
   ring by 2000), show the old shape until the first picture that has the new one: a gap
   between them is a shape no picture has either.
 
+- **Touch tests: one at a time, and step the page yourself.** With `?still=2` the loop stops after
+  two frames: a flight's promise resolves only when the flight is stepped (`stepFly`), so a test
+  that awaits `flyTo` hangs, silently, until it is killed (print each result as it comes). The
+  picture's lift above a card eases in over frames (measure after `applyViewOffset(1)`), the
+  names look again for what hides them six a frame (have them all look at once: `freshNames` in
+  `touch_nav.js`), and a two-finger tap must end within 300 ms, which two browsers drawing at once
+  break. Wait for the frame to be on the screen before a finger comes down (two
+  `requestAnimationFrame`s): a software GPU draws a phone-sized frame in seconds, and a finger
+  lifted meanwhile reaches the page as a long press (guidebook 6.26).
+
 ## 9. Outstanding work, and which model it suits
 
 "Fable high" = the frontier model at high effort: judgement on evidence, new mechanisms in the
@@ -399,6 +409,8 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   Street at the north end of the Brittain Drive block; heights from the shadows. The sixteen
   already in the model: twelve corrected on a second reading the same day, guidebook 4.14.4;
   the edges the readings disagree on are written down.)
+- (done 4 December, at the owner's request) The phone's way back to the map and the Yearbook as
+  a photo library (guidebook 6.26, 6.27; the lift above a short card for Fable, in the handoff).
 - The list to work down, in order: `docs/opus-tasks.md` (4 December; tasks 8–9, the audit's
   `CHECKED` and Neely, moved there from Fable's list for Opus 5.5 at max effort).
 - (done 3 December) The Greek houses from the Blue Prints' text (guidebook 4.9h); left: Sigma Chi's

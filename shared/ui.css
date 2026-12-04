@@ -286,3 +286,24 @@ body.touring #info, body.touring #sectionBar, body.touring #places, body.touring
 .linkish { margin-top: 14px; background: none; border: 0; color: var(--muted); text-decoration: underline; }
 .walk-hint { transition: opacity .6s; }
 .walk-hint.faded { opacity: 0; }
+
+/* ------------------------------------------------- the way back ------ */
+/* (guidebook 6.26) The page never moves or zooms under a finger: a pinch or a drag that starts on
+   a name on the map is the map's (touchmap.js), not the page's; a double tap on a button is two
+   taps; the page does not bounce. */
+html, body { overscroll-behavior: none; }
+.lbl { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+button, .tool, .chip, #toolbar, .yearbar, .topbar, .view-chips { touch-action: manipulation; }
+/* a sheet at the foot of a phone's screen shows it can be pulled down (back.js, swipeToClose) */
+@media (max-width: 860px) {
+  #info::before, #places::before { content: ''; display: block; flex: none; width: 40px; height: 4px; border-radius: 2px;
+    background: rgba(255, 255, 255, .3); margin: -4px auto 8px; }
+  #places::before { margin: 7px auto 2px; }
+  #info, #places { overscroll-behavior: contain; }
+  /* a phone's card opens short: the name, two lines and the main actions, the map in view above it;
+     pulled up, or a tap on its words or on its photographs' count, it opens whole (ui.js, growInfo) */
+  #info:not(.full) #infoPhotoSets, #info:not(.full) .photos, #info:not(.full) .read-more,
+  #info:not(.full) .info-more, #info:not(.full) .act-extras { display: none !important; }
+  #info:not(.full) #infoDesc { -webkit-line-clamp: 2; cursor: pointer; }
+  #info.full .read-more, #info.full .act-photos { display: none !important; }
+}

@@ -53,13 +53,16 @@ material goes in as new subsections, never renumbering.
 - The Yearbook (year bar's book button): `tools/gen_yearbook.py`, runbook and rights in guidebook
   6.23; bad cut-outs go in `tools/data/yearbook_reject.txt`; coverage in `tools/data/yearbook_report.md`.
 - Tests are headless Playwright scripts in `tests/` (see `tests/README.md`); run them from a
-  scratch folder. Before a commit run at least `tour_test.js main tour`, `phone_ui.js`, and for
+  scratch folder. Before a commit run at least `tour_test.js main tour`, `phone_ui.js` (and `touch_nav.js`, one
+  test at a time, for anything that touches taps, the card or Back), and for
   anything heavy `perf_phone.js` (phone JS heap: about 200 MB on its exact line, 200.2 since Tech Tower's roof of 4 December (200.4 after the work of 3 December evening, 200.0 after the aerial re-run, 199.7 before), with
   Sanborn sheet 57's buildings; the rounded line reads 199 or 212 MB, guidebook 10.2; budget 250 MB, 8.3). WebGL screenshots are
   slow: give them 150 s.
 - Phones: every control must stay tappable at 390 px; panels become compact sheets
   (`@media (max-width: 760px)`); never cover the year bar or the toolbar (one exception, the
-  owner's choice: the Yearbook is a full-screen layer with ×, Esc and a tap on the dark to close; 6.25b).
+  owner's choice: the Yearbook is a full-screen layer with Map, ×, Esc and the phone's Back to close; 6.27).
+  The phone's Back closes what is open, the last opened first (`shared/app/back.js`, guidebook 6.26):
+  a new layer goes in `backLayers` (shell) or `spotLayers` (`main.js`).
 
 ## Pitfalls worth remembering (details in guidebook 10.2)
 

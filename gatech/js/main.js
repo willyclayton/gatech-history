@@ -554,13 +554,6 @@ class GaTech extends SpotApp {
     const ray = new THREE.Raycaster();
     let down = null;
     dom.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
-    // a card opened on lifting the finger slides in under it, and the browser's click that
-    // follows the tap would land on the card (on a photograph, say): that click is dropped
-    let swallow = 0;
-    document.addEventListener('click', (e) => {
-      if (performance.now() - swallow < 600 && e.target !== dom) { e.stopPropagation(); e.preventDefault(); }
-      swallow = 0;
-    }, true);
     const r0 = new THREE.Vector2();
     const pickAt = (x, y) => {
       const r = dom.getBoundingClientRect();
@@ -575,26 +568,63 @@ class GaTech extends SpotApp {
       }
       return null;
     };
+    // a tap or a click on the map: the building there opens its card; on open ground, what is open
+    // is put away (back to the map). A finger wobbles more than a mouse, and is wider: a building
+    // just beside the point counts (the nearest of a ring of points round it), and the map does not
+    // fly to the building (it only slides if the card would cover it: `revealPoint`)
+    // (the building at a point of the screen, or the nearest within `ring` pixels of it: also used
+    // by the tests, tests/touch_nav.js)
+    this.pickRecordAt = (x, y, ring = 0) => {
+      let rec = pickAt(x, y);
+      for (const R of [10, 20]) {
+        if (rec || R > ring) break;
+        for (let k = 0; k < 8 && !rec; k++) rec = pickAt(x + Math.cos(k * Math.PI / 4) * R, y + Math.sin(k * Math.PI / 4) * R);
+      }
+      return rec;
+    };
+    const tapAt = (x, y, touch) => {
+      const rec = this.pickRecordAt(x, y, touch ? 20 : 0);
+      if (!rec) { this.dismiss(); return; }
+      const host = rec.partOf ? this.records.find((q) => q.id === rec.partOf) : rec;
+      this.showRecord(host);
+      if (touch) {
+        if (this.state.mode === 'orbit' && !this.tour?.active && !this.blueprint?.active) {
+          const h = Math.min(host.h || 10, 80);
+          this.revealPoint(new THREE.Vector3(host.cx, this.terrain.heightAt(host.cx, host.cz) + h * 0.5, host.cz));
+        }
+      } else this.flyToRecord(host);
+    };
+    // the mouse: a click (a finger's taps come from the shell, which tells one tap from two)
     dom.addEventListener('pointerup', (e) => {
+      if (e.pointerType === 'touch') return;
       if (!down || this.state.mode === 'walk' || document.pointerLockElement) return;
       const d = down; down = null;
-      // a finger wobbles more than a mouse, and is wider: a looser tap, and a building just
-      // beside the point counts (the nearest of a ring of points round it)
-      const touch = e.pointerType === 'touch';
-      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > (touch ? 12 : 6) || performance.now() - d.t > (touch ? 600 : 450)) return;
-      let rec = pickAt(e.clientX, e.clientY);
-      if (!rec && touch) {
-        for (const R of [10, 20]) {
-          for (let k = 0; k < 8 && !rec; k++) rec = pickAt(e.clientX + Math.cos(k * Math.PI / 4) * R, e.clientY + Math.sin(k * Math.PI / 4) * R);
-          if (rec) break;
-        }
-      }
-      if (!rec) return;
-      const host = rec.partOf ? this.records.find((q) => q.id === rec.partOf) : rec;
-      if (touch) swallow = performance.now();
-      this.showRecord(host);
-      this.flyToRecord(host);
+      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6 || performance.now() - d.t > 450) return;
+      tapAt(e.clientX, e.clientY, false);
     });
+    this.onMapTap = (x, y) => {
+      if (this.state.mode === 'walk' || document.pointerLockElement) return;
+      tapAt(x, y, true);
+    };
+  }
+  // the way back to the map (shared/app/back.js, guidebook 6.26): the phone's back gesture closes
+  // these too, the last opened first, as it does the card, the sheets, the menu and the modes
+  spotLayers() {
+    const isShown = (el) => !!el && !el.classList.contains('hidden');
+    return [
+      { id: 'years', el: () => this.years.el, open: () => isShown(this.years.el), close: () => this.years.close() },
+      { id: 'directions', el: () => document.getElementById('dirPanel'), open: () => isShown(document.getElementById('dirPanel')), close: () => document.getElementById('dirClose')?.click() },
+      { id: 'plan', open: () => !!this.blueprint?.active, close: () => this.toggleBlueprint(false) },
+      { id: 'ride', open: () => document.body.classList.contains('riding'), close: () => { this.scooter?.stop(); this.streetView?.exit(); } },
+      { id: 'yearbook', el: () => this.yearbook.el, open: () => this.yearbook.isOpen(), close: () => this.yearbook.close() },
+      ...(this.yearbook.backLayers?.() || []),
+    ];
+  }
+  // a tap on open ground: the card, or the places sheet, put away
+  dismiss() {
+    if (!document.getElementById('info')?.classList.contains('hidden')) { this.ui.hideInfo(); return true; }
+    if (document.getElementById('places')?.classList.contains('open')) { this.closePlacesSheet(); return true; }
+    return false;
   }
   // a click on a building takes the map there: the building framed from a little way off, the
   // heading kept (two or three clicks cross the campus); on a phone it sits above the card

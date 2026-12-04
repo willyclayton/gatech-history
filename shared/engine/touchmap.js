@@ -28,9 +28,15 @@ export class TouchMap {
       app.controls.enabled = false;
     }, true);
     dom.addEventListener('pointerdown', (e) => this.down(e));
-    dom.addEventListener('pointermove', (e) => this.move(e));
-    dom.addEventListener('pointerup', (e) => this.up(e));
-    dom.addEventListener('pointercancel', (e) => this.up(e));
+    // a finger that lands on a name on the map (each is a button over the canvas) moves the map
+    // all the same: the name keeps its tap, the map takes the drag and the pinch. (A finger's
+    // moves go to the element it landed on, so they are listened for on the whole window.)
+    document.getElementById('labels')?.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' && e.target.closest?.('.lbl')) this.down(e, true);
+    }, true);
+    addEventListener('pointermove', (e) => this.move(e));
+    addEventListener('pointerup', (e) => this.up(e));
+    addEventListener('pointercancel', (e) => this.up(e));
     // a mouse gets the controls back
     // (in map mode only: walking and flying keep the controls off)
     dom.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && app.state.mode === 'orbit') app.controls.enabled = true; }, true);
@@ -42,6 +48,8 @@ export class TouchMap {
     }
   }
   get on() { return this.app.state.mode === 'orbit' && !this.app.state.section; }
+  // a drag has just ended (a name under the finger then is not tapped)
+  justDragged() { return this.pts.size > 0 && this.moved >= 6 || performance.now() - (this.dragT || 0) < 400; }
 
   // the ground (a level plane at the height of what is looked at) under a point of the screen
   ground(x, y, out = hit) {
@@ -59,9 +67,9 @@ export class TouchMap {
   }
   shift(d) { const { camera, controls } = this.app; camera.position.add(d); controls.target.add(d); }
 
-  down(e) {
-    if (e.pointerType !== 'touch' || !this.on) return;
-    this.dom.setPointerCapture?.(e.pointerId);
+  down(e, onName = false) {
+    if (e.pointerType !== 'touch' || !this.on || this.pts.has(e.pointerId)) return;
+    if (!onName) this.dom.setPointerCapture?.(e.pointerId);
     this.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     this.vel.set(0, 0, 0);
     this.app.cancelFly?.();
@@ -91,6 +99,7 @@ export class TouchMap {
       const p = P[0];
       this.moved += Math.hypot(p.x - g.last.x, p.y - g.last.y);
       if (this.moved < 6) return;            // (a tap, not a drag, so far)
+      this.dragT = performance.now();
       this.app.tour?.userInterrupt?.();
       const now = this.ground(p.x, p.y, new THREE.Vector3());
       if (g.grip && now) {
@@ -122,6 +131,7 @@ export class TouchMap {
         g.mode = Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx) * 2 && dd < g.d0 * 0.08 && da < 0.12 && level ? 'tilt' : 'map';
         this.app.tour?.userInterrupt?.();
       }
+      this.dragT = performance.now();
       if (g.mode === 'tilt') {
         const off = camera.position.clone().sub(controls.target), s = new THREE.Spherical().setFromVector3(off);
         s.phi = THREE.MathUtils.clamp(s.phi - (my - g.mid.y) * 0.006, 0.08, controls.maxPolarAngle);
@@ -163,7 +173,7 @@ export class TouchMap {
     // a quick two-finger tap: zoom out round the middle of the fingers
     if (g?.n === 2 && this.pts.size === 2 && !g.mode && g.travel < 12 && e.timeStamp - g.t0 < 300) this.zoomOut();
     this.pts.delete(e.pointerId);
-    this.dom.releasePointerCapture?.(e.pointerId);
+    if (this.dom.hasPointerCapture?.(e.pointerId)) this.dom.releasePointerCapture(e.pointerId);
     // one finger lifted of two: carry on with the other as a drag
     if (this.pts.size) this.start(e.timeStamp); else this.g = null;
   }

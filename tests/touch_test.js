@@ -69,6 +69,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 
   // 6 a tap on Tech Tower opens its card
   await page.evaluate(async () => { const a = window.__app; await a.flyTo(a.camera.position.clone().set(120, 90, 170), a.camera.position.clone().set(8, 10, 18)); a.controls.update(); a.step(); });
+  // (the frame on the screen before the finger comes down: a software GPU takes seconds to draw
+  // one, and a lift that reaches the page seconds after the touch is a long press, not a tap)
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   const tt = await page.evaluate(() => { const a = window.__app, r = a.records.find((q) => q.num === '35'); const v = a.camera.position.clone().set(r.cx, r.base + 9, r.cz).project(a.camera); const b = a.renderer.domElement.getBoundingClientRect(); return [b.left + (v.x + 1) / 2 * b.width, b.top + (1 - v.y) / 2 * b.height]; });
   await touch('touchStart', [tt]); await page.waitForTimeout(60); await touch('touchEnd', []);
   await page.waitForTimeout(500);
@@ -79,6 +82,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 
   // 7 a two-finger tap zooms out
   s0 = await state();
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await touch('touchStart', [[150, 400], [240, 400]]); await page.waitForTimeout(80); await touch('touchEnd', []);
   await page.waitForTimeout(900);
   await page.evaluate(() => { const a = window.__app; for (let i = 0; i < 80 && a.fly; i++) a.stepFly(performance.now() + 2000); });

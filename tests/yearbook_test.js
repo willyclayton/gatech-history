@@ -1,11 +1,18 @@
-// The Yearbook (guidebook 6.25b): the whole screen; the year at the top, one picture with ‹ ›, every
-// picture inside its box and clear of the caption, the year rolling on past its last picture
-// (skipping years without pictures), the grid (‹ › go from year to year there), the map's year
-// following, a year without pictures, the photograph viewer, the keys, Esc, a click on the dark
-// closing it and the book reopening at the same picture; then at phone size: the whole screen,
-// nothing wider, the controls big enough to tap, a swipe, a tap on the dark.
-// Screenshots: yearbook_desk.png, yearbook_grid.png, yearbook_phone.png, yearbook_phone_grid.png.
-const { chromium } = require('playwright');
+// The Yearbook (guidebook 6.27): the whole screen; every year's pictures in one grid that scrolls,
+// like a phone's photo library.
+// Desktop: it opens at the map's year, the year and how many pictures in the head; the years at
+// once (a click on the year) go to any year in one click, a year without pictures to its run, which
+// says why and where the Library has them; the last year comes to the top too; the bar at the
+// right edge goes across the years in one drag; - and + (and ctrl with the wheel) make the pictures
+// smaller or bigger, the picture under the pointer staying put; ← → go a year at a time; a picture
+// opens full screen and Esc comes back to it; the map's clock moving takes the grid along; Map,
+// × and Esc close it and leave the map at the year last looked at, and it opens again where it was.
+// Phone (real touches, DevTools touch input): the whole screen and nothing wider, every control
+// big enough; a pinch changes how many pictures a row and opens nothing; a finger drags the bar at
+// the edge; a picture opens full screen and a pull down closes it; the phone's Back closes the
+// years, then the yearbook, and leaves nothing in the history.
+// Screenshots: yearbook_desk.png, yearbook_years.png, yearbook_big.png, yearbook_phone.png, yearbook_phone_small.png.
+const { chromium, devices } = require('playwright');
 const fs = require('fs'), pathm = require('path');
 const ROOT = pathm.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.txt': 'text/plain' };
@@ -14,141 +21,255 @@ const serve = (page) => page.route('http://localhost:8123/**', (route) => {
   if (!fs.existsSync(f)) return route.fulfill({ status: 404, body: 'nf' });
   route.fulfill({ status: 200, body: fs.readFileSync(f), headers: { 'content-type': TYPES[pathm.extname(f)] || 'application/octet-stream' } });
 });
-const out = [], ok = (n, p, i) => out.push(`${p ? 'PASS' : 'FAIL'} ${n}${i !== undefined ? ' (' + i + ')' : ''}`);
+const out = [];
+const ok = (n, p, i) => { const l = `${p ? 'PASS' : 'FAIL'} ${n}${i !== undefined && i !== '' ? ' (' + i + ')' : ''}`; out.push(l); console.log(l); };
 
-async function load(browser, w, h, year) {
-  const page = await browser.newPage({ viewport: { width: w, height: h } });
+async function load(browser, opts, year) {
+  const page = await browser.newPage(opts);
   await serve(page);
   const logs = []; page.on('pageerror', (e) => logs.push('pageerror: ' + e.message));
   await page.goto(`http://localhost:8123/gatech/?still=2&year=${year}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__stillDone || window.__error, null, { timeout: 300000 });
   return { page, logs };
 }
-const st = (page) => page.evaluate(() => { const y = window.__app.yearbook; return { year: y.year, idx: y.idx, view: y.view, clock: Math.round(window.__app.clock.year), open: y.isOpen(), n: y.data ? y.rows().length : 0 }; });
-const settle = (page) => page.waitForTimeout(250);
-const shown = (page, sel) => page.$eval(sel, (e) => !!e.offsetParent && !e.hidden).catch(() => false);
+// what the yearbook shows
+const st = (page) => page.evaluate(() => {
+  const y = window.__app.yearbook, sc = y.scroller;
+  return { open: y.isOpen(), year: y.year, y1: y.sec?.y1, head: document.querySelector('.yk-year').textContent, count: document.querySelector('.yk-count').textContent,
+    across: +getComputedStyle(y.el).getPropertyValue('--yk-across'), level: y.level, top: Math.round(sc.scrollTop), clock: Math.round(window.__app.clock.year),
+    lb: document.body.classList.contains('lb-open'), years: !y.picker.hidden };
+});
+const settle = (page, ms = 300) => page.waitForTimeout(ms);
+// the section of a year: its top against the grid's scroll
+const secTop = (page, y) => page.evaluate((y) => { const yb = window.__app.yearbook, s = yb.secOf(y); return { y: s.y, y1: s.y1, top: s.top, scroll: yb.scroller.scrollTop, max: yb.scroller.scrollHeight - yb.scroller.clientHeight }; }, y);
+// the picture at a point of the screen (the tile's number), and how many pictures a row has
+const tileAt = (page, p) => page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest?.('.yk-tile')?.dataset.i ?? null, p);
+const rowOf = (page, y) => page.evaluate((y) => {
+  const sec = document.querySelector(`.yk-yr[data-y="${y}"]`); if (!sec) return 0;
+  const t = [...sec.querySelectorAll('.yk-tile')], top = Math.round(t[0]?.getBoundingClientRect().top ?? 0);
+  return t.filter((e) => Math.abs(Math.round(e.getBoundingClientRect().top) - top) < 2).length;
+}, y);
 
 (async () => {
   const browser = await chromium.launch();
   // ---------------------------------------------------------------- desktop
   {
-    const { page, logs } = await load(browser, 1280, 800, 1925);
-    await page.click('#ybBook'); await page.waitForSelector('.yk-pic img'); await settle(page);
+    const { page, logs } = await load(browser, { viewport: { width: 1280, height: 800 } }, 1925);
+    const counts = await page.evaluate(async () => { const d = await window.__app.yearbook.load(); return d.counts; });
+    await page.click('#ybBook'); await page.waitForSelector('.yk-tile img'); await settle(page);
     let s = await st(page);
     const full = await page.$eval('#yearbook', (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(','); });
     ok('the yearbook fills the window', full === '0,0,1280,800', full);
-    ok('the book button opens the yearbook on the map\'s year, one picture', s.open && s.year === 1925 && s.view === 'one' && s.idx === 0 && s.n > 1, JSON.stringify(s));
-    ok('the year is at the top', (await page.textContent('.yk-year')).trim() === '1925');
-    const head = await page.$$eval('#yearbook .yk-head button', (b) => b.length);
-    ok('the head holds only the grid button and the close button', head === 2, head);
-    const cap = await page.textContent('.yk-capt'), credit = await page.textContent('.yk-credit');
-    ok('a caption and a credit under the picture', cap.trim().length > 0 && credit.trim().length > 0, `${cap.slice(0, 30)} | ${credit.slice(0, 40)}`);
-    await page.click('.yk-nav.next'); await settle(page);
-    s = await st(page); ok('› goes to the next picture', s.idx === 1 && s.year === 1925, s.idx);
+    ok('the book button opens it at the map\'s year, the year and how many pictures in the head', s.open && s.year === 1925 && s.head === '1925' && s.count === `${counts[1925]} pictures`, JSON.stringify(s));
+    let t = await secTop(page, 1925);
+    ok('...that year at the top of the grid', Math.abs(t.top - t.scroll) < 2, JSON.stringify(t));
+    const per = await rowOf(page, 1925);
+    ok('pictures across as the head says (about 270 px each)', per === s.across && s.across === 5, `${per} a row, --yk-across ${s.across}`);
+    const boxes = await page.evaluate(() => [...document.querySelectorAll('.yk-yr[data-y="1925"] .yk-tile')].slice(0, 12).map((t) => {
+      const a = t.querySelector('.yk-ph').getBoundingClientRect(), b = t.getBoundingClientRect();
+      return Math.abs(a.width - a.height) < 2 && a.left >= b.left - 1 && a.right <= b.right + 1;
+    }).every(Boolean));
+    ok('square tiles at five a row', boxes);
     await page.screenshot({ path: 'yearbook_desk.png', timeout: 150000 });
-    // every picture inside its box, clear of the caption and the arrows (1955: tall and wide ones)
-    const bad = await page.evaluate(async () => {
-      const y = window.__app.yearbook, out = [];
-      y.go(1955);
-      for (let k = 0; k < Math.min(14, y.rows().length); k++) {
-        y.idx = k; y.render();
-        const im = document.querySelector('.yk-pic img');
-        if (!im.complete) await new Promise((r) => { im.addEventListener('load', r); setTimeout(r, 4000); });
-        await new Promise((r) => requestAnimationFrame(r));
-        const a = im.getBoundingClientRect(), box = document.querySelector('.yk-pic').getBoundingClientRect(), cap = document.querySelector('.yk-cap').getBoundingClientRect();
-        const nl = document.querySelector('.yk-nav.prev').getBoundingClientRect(), nr = document.querySelector('.yk-nav.next').getBoundingClientRect();
-        if (!im.classList.contains('fit') || a.height < box.height - 2 && a.width < box.width - 2 && a.width < im.naturalWidth * 2.5 - 2) out.push(`${k}: not as big as it could be (${Math.round(a.width)}x${Math.round(a.height)} in ${Math.round(box.width)}x${Math.round(box.height)})`);
-        if (!a.height || a.top < box.top - 1 || a.bottom > box.bottom + 1 || a.left < box.left - 1 || a.right > box.right + 1 || a.bottom > cap.top + 1 || a.left < nl.right || a.right > nr.left) out.push(`${k}: ${Math.round(a.width)}x${Math.round(a.height)} at ${Math.round(a.top)}-${Math.round(a.bottom)}`);
-      }
-      y.go(1925, { idx: 1 });
-      return out;
+
+    // the years at once
+    await page.click('.yk-yearbtn'); await settle(page);
+    const yrs = await page.evaluate(() => {
+      const p = document.querySelector('.yk-picker'), b = [...p.querySelectorAll('button[data-y]')];
+      return { shown: !p.hidden && !!p.getClientRects().length, n: b.length, first: b[0]?.dataset.y, last: b[b.length - 1]?.dataset.y, cur: p.querySelector('button.cur')?.dataset.y,
+        exp: document.querySelector('.yk-yearbtn').getAttribute('aria-expanded'), none: b.filter((x) => x.classList.contains('none')).length };
     });
-    ok('every picture stays inside its box, clear of the caption and the arrows', !bad.length, bad.join('; '));
-    // the end of the year, then on to the next year with pictures; and back
-    await page.evaluate(() => { const y = window.__app.yearbook; y.idx = y.rows().length - 1; y.render(); });
-    await page.click('.yk-nav.next'); await settle(page);
-    s = await st(page); ok('› past the last picture goes on to the next year, and the map follows', s.year === 1926 && s.clock === 1926 && s.idx === 0, JSON.stringify(s));
-    await page.keyboard.press('ArrowLeft'); await settle(page);
-    s = await st(page); ok('← on the first picture goes back to the last picture of the year before', s.year === 1925 && s.idx === s.n - 1, JSON.stringify(s));
-    // skipping years without pictures
-    const gap = await page.evaluate(() => { const y = window.__app.yearbook; for (let t = 1888; t < 2026; t++) if (y.cnt(t) && !y.cnt(t + 1)) return [t, y.stepYear(t, 1)]; return null; });
-    if (gap) {
-      await page.evaluate((t) => { const y = window.__app.yearbook; y.go(t, { idx: 'last' }); }, gap[0]);
-      await page.click('.yk-nav.next'); await settle(page);
-      s = await st(page); ok('› skips the years without pictures', s.year === gap[1] && s.idx === 0, `${gap[0]} -> ${s.year}`);
-    }
-    // the grid
-    await page.evaluate(() => window.__app.yearbook.go(1925)); await settle(page);
-    await page.click('.yk-gridbtn'); await settle(page);
+    ok('a click on the year shows every year at once, this one marked', yrs.shown && yrs.n === 2026 - 1885 + 1 && yrs.first === '1885' && yrs.last === '2026' && yrs.cur === '1925' && yrs.exp === 'true', JSON.stringify(yrs));
+    await page.screenshot({ path: 'yearbook_years.png', timeout: 150000 });
+    await page.click('.yk-picker button[data-y="2005"]'); await settle(page);
+    s = await st(page); t = await secTop(page, 2005);
+    ok('...a year there: the grid at that year, in one click', !s.years && s.year === 2005 && s.head === '2005' && Math.abs(t.top - t.scroll) < 2, JSON.stringify(s));
+    // a year without pictures: its run of years, why, and where to read them
+    await page.click('.yk-yearbtn'); await settle(page, 150);
+    await page.click('.yk-picker button[data-y="1990"]'); await settle(page);
     s = await st(page);
-    const tiles = await page.$$eval('.yk-tile', (e) => e.length);
-    ok('the grid button shows every picture of the year', s.view === 'grid' && tiles === s.n && await shown(page, '.yk-grid') && !(await shown(page, '.yk-cap')), `${tiles} of ${s.n}`);
-    await page.screenshot({ path: 'yearbook_grid.png', timeout: 150000 });
-    await page.click('.yk-nav.next'); await settle(page);
-    s = await st(page); ok('› in the grid goes to the next year\'s grid', s.view === 'grid' && s.year === 1926 && s.clock === 1926, JSON.stringify(s));
-    await page.click('.yk-nav.prev'); await settle(page);
-    s = await st(page); ok('‹ in the grid goes back a year', s.view === 'grid' && s.year === 1925, JSON.stringify(s));
-    await page.click('.yk-tile[data-k="5"]'); await settle(page);
-    s = await st(page); ok('a tile opens that picture', s.view === 'one' && s.idx === 5 && await shown(page, '.yk-pic img'), JSON.stringify(s));
-    // full screen, and Esc closes only that
-    await page.click('.yk-pic img'); await settle(page);
-    ok('a click on the picture opens it full screen', await page.evaluate(() => document.body.classList.contains('lb-open')));
-    await page.keyboard.press('Escape'); await settle(page);
-    s = await st(page); ok('Esc closes the full screen first, not the yearbook', s.open && !(await page.evaluate(() => document.body.classList.contains('lb-open'))));
-    // a year without pictures, from the map
-    const empty = await page.evaluate(() => { const y = window.__app.yearbook; for (let t = 1985; t < 2026; t++) if (!y.cnt(t)) return t; return null; });
-    if (empty) {
-      await page.evaluate((t) => { window.__app.clock.set(t, { quiet: true }); }, empty); await settle(page);
-      s = await st(page); const msg = await page.textContent('.yk-pic');
-      ok('the yearbook follows the map to a year without pictures, and says so', s.year === empty && /No pictures from/.test(msg), `${empty}: ${msg.slice(0, 40)}`);
-      await page.click('.yk-nav.prev'); await settle(page);
-      s = await st(page); const back = await page.evaluate((t) => window.__app.yearbook.stepYear(t, -1), empty);
-      ok('‹ from there goes to the last picture of the year before with pictures', s.year === back && s.idx === s.n - 1, JSON.stringify(s));
-    }
-    await page.keyboard.press('Escape'); await settle(page);
-    s = await st(page); ok('Esc closes the yearbook', !s.open);
-    await page.keyboard.press('KeyY'); await settle(page);
-    s = await st(page); ok('Y opens it again', s.open);
-    // a click on the dark beside the picture closes it; the book opens it again at the same picture
-    await page.evaluate(() => window.__app.yearbook.go(1925, { idx: 3 })); await settle(page);
-    const dark = await page.evaluate(() => { const a = document.querySelector('.yk-pic img').getBoundingClientRect(), b = document.querySelector('.yk-nav.prev').getBoundingClientRect(); return [Math.round((b.right + a.left) / 2), Math.round(a.top + 20)]; });
-    await page.mouse.click(dark[0], dark[1]); await settle(page);
-    s = await st(page); ok('a click on the dark beside the picture closes it', !s.open, dark.join(','));
+    const run = await page.evaluate(() => { const yb = window.__app.yearbook, sc = yb.secOf(1990); return { y: sc.y, y1: sc.y1 }; });
+    const gap = await page.evaluate((y) => {
+      const sec = document.querySelector(`.yk-yr.yk-gap[data-y="${y}"]`); if (!sec) return null;
+      const links = [...sec.querySelectorAll('a')].map((a) => ({ t: a.textContent, h: a.href, tg: a.target, rel: a.rel }));
+      return { note: sec.querySelector('.yk-gapnote').textContent, links };
+    }, run.y);
+    ok('a year without pictures: its run of years in the head', s.year === run.y && s.y1 === run.y1 && s.head === `${run.y}–${run.y1}` && run.y <= 1990 && run.y1 >= 1990 && s.count === '', JSON.stringify([s.head, s.count, run]));
+    ok('...saying why there are none, and where the Library has them',
+      !!gap && /copyright/.test(gap.note) && gap.links.some((l) => l.t === '1990' && l.h === 'https://hdl.handle.net/1853/43976') && gap.links.some((l) => /Technique/.test(l.t) && l.h === 'https://hdl.handle.net/1853/7740')
+      && gap.links.every((l) => l.tg === '_blank' && /noopener/.test(l.rel)), gap ? gap.note.slice(0, 90) + '… ' + gap.links.length + ' links' : 'no note');
+    // the last year comes to the top as well (2026 has five pictures)
+    await page.click('.yk-yearbtn'); await settle(page, 150);
+    await page.click('.yk-picker button[data-y="2026"]'); await settle(page);
+    s = await st(page); t = await secTop(page, 2026);
+    ok('the last year comes to the top too, and the head names it', s.head === '2026' && Math.abs(t.top - t.scroll) < 2, JSON.stringify(t));
+    // a year at a time
+    await page.keyboard.press('ArrowLeft'); await settle(page);
+    s = await st(page);
+    ok('← goes back a year', s.year === 2025 && s.head === '2025', s.head);
+    await page.keyboard.press('ArrowRight'); await settle(page);
+    s = await st(page);
+    ok('→ goes on a year', s.year === 2026, s.head);
+
+    // the bar at the right edge: across the years in one drag
+    const bar = await page.$eval('.yk-scrub', (e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, top: r.top, bottom: r.bottom }; });
+    await page.mouse.move(bar.x, bar.top + 3); await page.mouse.down(); await settle(page, 100);
+    s = await st(page);
+    const scrub0 = await page.evaluate(() => ({ cls: document.getElementById('yearbook').classList.contains('scrubbing'), bubble: document.querySelector('.yk-bubble').textContent }));
+    ok('the bar at the edge: its top is the first year', s.year === 1885 && scrub0.cls && scrub0.bubble === s.head, `${s.head}, bubble ${scrub0.bubble}`);
+    await page.mouse.move(bar.x, (bar.top + bar.bottom) / 2, { steps: 6 }); await settle(page, 100);
+    const mid = await st(page);
+    await page.mouse.move(bar.x, bar.bottom - 2, { steps: 6 }); await settle(page, 100);
+    s = await st(page);
+    ok('...dragged to its foot, the last; the middle, a year between', s.year === 2026 && mid.year > 1900 && mid.year < 2020, `${mid.head}, then ${s.head}`);
+    await page.mouse.up(); await settle(page, 700);
+    ok('...and the bubble goes when it is let go', await page.evaluate(() => !document.getElementById('yearbook').classList.contains('scrubbing')));
+
+    // smaller and bigger, the picture under the pointer kept in its row (the grid reflows: with
+    // another number a row it may be a column or two over, never a row up or down)
+    await page.click('.yk-yearbtn'); await settle(page, 150);
+    await page.click('.yk-picker button[data-y="1925"]'); await settle(page);
+    const sr = await page.$eval('.yk-scroll', (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 3]; });
+    const kept = (i) => page.evaluate(([i, y]) => { const r = document.querySelector(`.yk-tile[data-i="${i}"]`).getBoundingClientRect(); return r.top <= y && r.bottom >= y; }, [i, sr[1]]);
+    const a0 = await tileAt(page, sr);
+    let n0 = (await st(page)).across;
+    await page.keyboard.press('-'); await settle(page, 450);
+    s = await st(page);
+    ok('- makes the pictures smaller, more a row; the picture in the middle stays in its row', s.across > n0 && await kept(a0), `${n0} -> ${s.across} a row; picture ${a0} under the pointer now ${await tileAt(page, sr)}`);
+    n0 = s.across;
+    for (let k = 0; k < 3; k++) { await page.keyboard.press('+'); await settle(page, 450); }
+    s = await st(page);
+    const big = await page.evaluate(() => ({ mode: document.getElementById('yearbook').dataset.across, cap: getComputedStyle(document.querySelector('.yk-yr[data-y="1925"] .yk-tc')).display }));
+    ok('+ makes them bigger, fewer a row; at two a row each picture whole, with its caption', s.across === 2 && big.mode === 'big' && big.cap !== 'none' && await kept(a0), `${n0} -> ${s.across} a row, ${JSON.stringify(big)}`);
+    await page.screenshot({ path: 'yearbook_big.png', timeout: 150000 });
+    // ctrl and the wheel (a laptop's pinch)
+    n0 = s.across;
+    await page.mouse.move(sr[0], sr[1]);
+    await page.keyboard.down('Control'); await page.mouse.wheel(0, 120); await page.keyboard.up('Control'); await settle(page, 450);
+    s = await st(page);
+    ok('ctrl with the wheel down: smaller', s.across > n0, `${n0} -> ${s.across}`);
+    await page.evaluate(() => window.__app.yearbook.setLevel(2)); await settle(page, 400);
+
+    // a picture full screen, and back to it
+    const pick = await page.evaluate(() => { const t = document.querySelectorAll('.yk-yr[data-y="1925"] .yk-tile')[2]; return { i: t.dataset.i, src: window.__app.yearbook.all[+t.dataset.i].r.src, page: window.__app.yearbook.all[+t.dataset.i].r.page }; });
+    await page.click(`.yk-tile[data-i="${pick.i}"]`); await settle(page, 600);
+    const lb = await page.evaluate(() => {
+      const tr = document.querySelector('.lb-track'), k = Math.round(tr.scrollLeft / tr.clientWidth), sl = tr.children[k];
+      const im = sl.querySelector('img'), meta = sl.querySelector('.lb-meta');
+      return { on: document.body.classList.contains('lb-open'), src: im.dataset.src || im.getAttribute('src'), tag: meta?.tagName, href: meta?.href };
+    });
+    ok('a click on a picture opens it full screen', lb.on && lb.src === pick.src, JSON.stringify(lb));
+    ok('...its credit a link to where it was found', !pick.page || (lb.tag === 'A' && lb.href === pick.page), `${lb.tag} ${lb.href}`);
+    await page.keyboard.press('Escape'); await settle(page, 400);
+    s = await st(page);
+    const back = await page.evaluate((i) => document.activeElement?.dataset?.i === i, pick.i);
+    ok('Esc closes the full screen, not the yearbook, and comes back to the picture', s.open && !s.lb && back, JSON.stringify({ open: s.open, lb: s.lb, focus: back }));
+
+    // the map's clock moving takes the grid along
+    await page.evaluate(() => window.__app.clock.set(1962, { quiet: true })); await settle(page);
+    s = await st(page);
+    ok('the map\'s year changing takes the grid there', s.year === (await page.evaluate(() => window.__app.yearbook.secOf(1962).y)), s.head);
+
+    // Map closes it, at the year last looked at
+    await page.click('.yk-yearbtn'); await settle(page, 150);
+    await page.click('.yk-picker button[data-y="1955"]'); await settle(page);
+    const top55 = (await st(page)).top;
+    await page.click('.yk-back'); await settle(page);
+    s = await st(page);
+    ok('Map closes it, and the map is at the year last looked at', !s.open && s.clock === 1955, JSON.stringify({ open: s.open, clock: s.clock }));
     await page.click('#ybBook'); await settle(page);
-    s = await st(page); ok('the book opens it again at the same picture', s.open && s.year === 1925 && s.idx === 3 && s.view === 'one', JSON.stringify(s));
+    s = await st(page);
+    ok('...the book opens it again where it was', s.open && s.year === 1955 && Math.abs(s.top - top55) < 2, `${s.head} at ${s.top} (was ${top55})`);
+    // the way out: ×, Esc (the years first), Y
+    await page.click('.yk-close'); await settle(page);
+    ok('× closes it', !(await st(page)).open);
+    await page.keyboard.press('KeyY'); await settle(page);
+    ok('Y opens it', (await st(page)).open);
+    await page.click('.yk-yearbtn'); await settle(page, 150);
+    await page.keyboard.press('Escape'); await settle(page, 150);
+    s = await st(page);
+    ok('Esc closes the years first', s.open && !s.years);
+    await page.keyboard.press('Escape'); await settle(page);
+    ok('...then the yearbook', !(await st(page)).open);
+    // the keys stay inside while it is open
+    await page.click('#ybBook'); await settle(page);
+    let inside = true;
+    for (let k = 0; k < 12; k++) { await page.keyboard.press('Tab'); inside = inside && await page.evaluate(() => document.getElementById('yearbook').contains(document.activeElement)); }
+    ok('Tab goes round inside it', inside);
     ok('no page errors (desktop)', !logs.length, logs.join(' | '));
     await page.close();
   }
   // ---------------------------------------------------------------- phone
   {
-    const { page, logs } = await load(browser, 390, 844, 1956);
-    await page.click('#ybBook'); await page.waitForSelector('.yk-pic img'); await settle(page);
-    const sw = await page.evaluate(() => document.documentElement.scrollWidth);
-    ok('no sideways scroll at 390 px', sw <= 390, sw);
-    const small = await page.$$eval('#yearbook button', (bs) => bs.filter((b) => b.offsetParent && !b.closest('.yk-tiles')).map((b) => { const r = b.getBoundingClientRect(); return [b.className, Math.round(r.width), Math.round(r.height)]; }).filter(([, w, h]) => w < 40 || h < 40));
-    ok('every control at least 40 px', !small.length, JSON.stringify(small));
+    const { page, logs } = await load(browser, { ...devices['iPhone 13'] }, 1956);
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], i) => ({ x, y, id: i + 1, radiusX: 6, radiusY: 6, force: 1 })) });
+    const gesture = async (from, to, n = 12, dt = 16) => {
+      await touch('touchStart', from);
+      for (let k = 1; k <= n; k++) { await touch('touchMove', from.map(([x, y], i) => [x + (to[i][0] - x) * k / n, y + (to[i][1] - y) * k / n])); await page.waitForTimeout(dt); }
+      await touch('touchEnd', []);
+    };
+    await page.tap('#ybBook'); await page.waitForSelector('.yk-tile img'); await settle(page, 500);
+    let s = await st(page);
+    const W = await page.evaluate(() => [innerWidth, innerHeight]);
     const full = await page.$eval('#yearbook', (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(','); });
-    ok('the yearbook fills the screen', full === '0,0,390,844', full);
+    ok('the yearbook fills the screen', full === `0,0,${W[0]},${W[1]}`, full);
+    const wide = await page.evaluate(() => ({ page: document.documentElement.scrollWidth, grid: document.querySelector('.yk-scroll').scrollWidth - document.querySelector('.yk-scroll').clientWidth }));
+    ok('nothing wider than the screen', wide.page <= W[0] && wide.grid <= 0, JSON.stringify(wide));
+    const small = await page.evaluate(() => [...document.querySelectorAll('#yearbook .yk-head button, #yearbook .yk-back, #yearbook .yk-scrub')].map((b) => { const r = b.getBoundingClientRect(); return [b.className, Math.round(r.width), Math.round(r.height)]; }).filter(([, w, h]) => w < 40 || h < 40));
+    ok('every control at least 40 px', !small.length, JSON.stringify(small));
+    ok('three pictures a row to begin with, at the map\'s year', s.across === 3 && await rowOf(page, s.year) === 3 && s.year === 1956, JSON.stringify(s));
+    ok('a word on the pinch, the first time', await page.evaluate(() => document.querySelector('.yk-hint').classList.contains('on')));
     await page.screenshot({ path: 'yearbook_phone.png', timeout: 150000 });
-    await page.click('.yk-nav.next'); await settle(page);
-    let s = await st(page); ok('› on a phone', s.idx === 1, s.idx);
-    const box = await page.$eval('.yk-one', (e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
-    await page.mouse.move(box[0] + 80, box[1]); await page.mouse.down(); await page.mouse.move(box[0] - 20, box[1], { steps: 4 }); await page.mouse.move(box[0] - 80, box[1], { steps: 4 }); await page.mouse.up(); await settle(page);
-    s = await st(page); ok('a swipe to the left goes on, and neither closes it nor opens the viewer', s.idx === 2 && s.open && !(await page.evaluate(() => document.body.classList.contains('lb-open'))), JSON.stringify(s));
-    await page.click('.yk-gridbtn'); await settle(page);
-    const cols = await page.$$eval('.yk-tile', (t) => new Set(t.slice(0, 8).map((e) => Math.round(e.getBoundingClientRect().left))).size);
-    ok('the grid on a phone: at least three pictures a row', cols >= 3, cols);
-    await page.screenshot({ path: 'yearbook_phone_grid.png', timeout: 150000 });
-    await page.click('.yk-gridbtn'); await settle(page);
-    const above = await page.evaluate(() => { const a = document.querySelector('.yk-pic img').getBoundingClientRect(), b = document.querySelector('.yk-body').getBoundingClientRect(); return [195, Math.round((b.top + a.top) / 2), Math.round(a.top - b.top)]; });
-    if (above[2] > 24) {
-      await page.mouse.click(above[0], above[1]); await settle(page);
-      s = await st(page); ok('a tap on the dark above the picture closes it', !s.open, above.join(','));
-    }
+
+    // a pinch: bigger (fewer a row), then smaller (more), and nothing opened
+    const g = await page.$eval('.yk-scroll', (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+    await gesture([[g[0], g[1] - 50], [g[0], g[1] + 50]], [[g[0], g[1] - 120], [g[0], g[1] + 120]]); await settle(page, 600);
+    s = await st(page);
+    ok('fingers spread: bigger pictures, fewer a row', s.across < 3 && s.open && !s.lb, `${s.across} a row`);
+    await gesture([[g[0], g[1] - 120], [g[0], g[1] + 120]], [[g[0], g[1] - 40], [g[0], g[1] + 40]]); await settle(page, 600);
+    await gesture([[g[0], g[1] - 120], [g[0], g[1] + 120]], [[g[0], g[1] - 40], [g[0], g[1] + 40]]); await settle(page, 600);
+    s = await st(page);
+    ok('fingers pinched: smaller pictures, more a row', s.across >= 6 && s.open && !s.lb, `${s.across} a row`);
+    ok('...and the page itself does not zoom', await page.evaluate(() => (window.visualViewport?.scale ?? 1) === 1));
+    await page.screenshot({ path: 'yearbook_phone_small.png', timeout: 150000 });
+    await page.evaluate(() => window.__app.yearbook.setLevel(2)); await settle(page, 400);
+
+    // the bar at the edge, with a finger
+    const bar = await page.$eval('.yk-scrub', (e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, top: r.top, bottom: r.bottom }; });
+    await gesture([[bar.x, bar.top + 3]], [[bar.x, bar.bottom - 3]], 10, 20); await settle(page, 300);
+    s = await st(page);
+    ok('a finger drags the bar at the edge to the last year', s.year === 2026, s.head);
+    await gesture([[bar.x, bar.bottom - 3]], [[bar.x, (bar.top + bar.bottom) / 2]], 8, 20); await settle(page, 300);
+    s = await st(page);
+    ok('...and back to the middle years', s.year > 1900 && s.year < 2020, s.head);
+
+    // a picture full screen; a pull down closes it, back to the grid
+    await page.evaluate(() => window.__app.yearbook.jump(1956)); await settle(page, 300);
+    const tile = await page.$eval('.yk-yr[data-y="1956"] .yk-tile', (e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+    await touch('touchStart', [tile]); await page.waitForTimeout(60); await touch('touchEnd', []); await settle(page, 700);
+    s = await st(page);
+    ok('a tap on a picture opens it full screen', s.lb, JSON.stringify(s));
+    await gesture([[W[0] / 2, W[1] / 2]], [[W[0] / 2, W[1] / 2 + 260]], 10, 20); await settle(page, 600);
+    s = await st(page);
+    ok('...a pull down closes it, and the yearbook stays', !s.lb && s.open, JSON.stringify({ lb: s.lb, open: s.open }));
+
+    // the phone's Back: the years, then the yearbook; nothing left in the history
+    await page.tap('.yk-yearbtn'); await settle(page, 300);
+    ok('the years at once fit the screen', await page.evaluate(() => { const r = document.querySelector('.yk-pk').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }));
+    await page.evaluate(() => history.back()); await settle(page, 500);
+    s = await st(page);
+    ok('Back closes the years, and leaves the yearbook', s.open && !s.years, JSON.stringify({ open: s.open, years: s.years }));
+    await page.evaluate(() => history.back()); await settle(page, 500);
+    s = await st(page);
+    const h = await page.evaluate(() => history.state);
+    ok('...Back again closes the yearbook, and nothing of the page\'s is left in the history', !s.open && !h?.back, JSON.stringify(h));
+    await page.tap('#ybBook'); await settle(page, 400);
+    await page.tap('.yk-back'); await settle(page, 400);
+    ok('Map, at the foot, closes it', !(await st(page)).open);
     ok('no page errors (phone)', !logs.length, logs.join(' | '));
     await page.close();
   }
-  console.log(out.join('\n'));
   await browser.close();
   process.exit(out.some((l) => l.startsWith('FAIL')) ? 1 : 0);
 })();

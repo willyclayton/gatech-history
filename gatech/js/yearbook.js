@@ -1,31 +1,59 @@
-// The Yearbook: the pictures of one year, one at a time, over the whole screen (the book button,
-// or Y). The year is at the top. ‹ and › go through its pictures and on into the next year that
-// has pictures (or back into the one before); the grid button shows all of the year's pictures at
-// once (there ‹ › go from year to year), and a tap on one goes back to it. A tap on the picture
-// opens it in the photograph viewer, to zoom; a swipe goes on or back. Under the picture, its
-// caption and its credit (linked to the source: some licences ask for the credit to be shown).
-// ×, Esc, or a tap on the dark around the picture closes it; opened again on the same year, it is
-// at the same picture. The yearbook follows the map's year and moves it. Guidebook 6.23 (the
-// data) and 6.25b (this, as made simple on 4 December 2026).
+// The Yearbook (the book button on the year bar, or Y): every year's pictures over the whole
+// screen, one year after another, like a phone's photo library (guidebook 6.27).
+//   - The pictures of all the years in one grid that scrolls, each year under its own heading;
+//     the year at the top of the screen is the year in the head.
+//   - Pinch the grid (or ctrl and the wheel, or + and -) for bigger or smaller pictures: one,
+//     two, three... up to eight across on a phone. At one and two across, the captions show.
+//   - Years in a moment: drag the bar at the right edge (a bubble says the year), or tap the year
+//     in the head for every year at once, by decade, and tap one.
+//   - A tap on a picture opens it full screen (the photograph viewer: swipe for the next, pull
+//     down or Back to come back to the grid, at the same picture).
+//   - The way out: Map at the foot, the ×, Esc, or the phone's Back; the map is then at the year
+//     last looked at.
+// Years without pictures are one line each run: why there are none, and for 1978-1994 the
+// Library's scans of the Blue Print (copyrighted: linked, never shown). Guidebook 6.23 (the data).
 import { YEAR0, YEAR1 } from './data/site.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-// "Public domain (published 1955 without a copyright notice)" -> "Public domain"
-const shortLicence = (l) => String(l || '').split(' (')[0];
+
+// The Library's scans of the years whose yearbooks and newspapers are in copyright (each Blue Print
+// from 1978 prints a notice; guidebook 6.23.6): links only. Handles checked 4 December 2026 on
+// repository.gatech.edu (the Blueprint collection, 1853/12189; the Technique, 1853/7740).
+const BLUE_PRINT = { 1978: 41696, 1979: 41697, 1980: 41892, 1981: 41931, 1982: 41967, 1983: 42022, 1984: 42070, 1985: 42281,
+  1986: 38532, 1987: 42619, 1988: 43069, 1989: 43407, 1990: 43976, 1991: 44113, 1992: 44125, 1993: 44310, 1994: 44459 };
+const TECHNIQUE = 7740;
+const hdl = (n) => `https://hdl.handle.net/1853/${n}`;
+
+// pictures across, level by level (0: one, the biggest); a wide screen goes by a tile's width
+const ACROSS_PHONE = [1, 2, 3, 4, 6, 8];
+const TILE_WIDE = [620, 400, 270, 190, 130, 90];
+const STEP = 1.45;                      // (a pinch spread by this much is one level)
 
 export class Yearbook {
   constructor(app) {
     this.app = app;
     this.el = document.getElementById('yearbook');
     this.$ = (sel) => this.el.querySelector(sel);
-    this.data = null; this.loading = null;
-    this.year = null; this.idx = 0; this.view = 'one';
-    this.swipeT = 0;                    // (when a swipe ended: the click that follows it is not a tap)
+    this.scroller = this.$('.yk-scroll');
+    this.allEl = this.$('.yk-all');
+    this.picker = this.$('.yk-picker');
+    this.data = null; this.loading = null; this.built = false;
+    this.year = null;                   // the year at the top of the grid
+    this.sec = null;                    // its section ({ y, y1, top, el })
+    this.offs = [];                     // every section, in order, with its top in the grid
+    let lv = null;
+    try { lv = parseInt(localStorage.getItem('gt-yb-level') ?? '', 10); } catch (e) { /* ignore */ }
+    this.level = Number.isFinite(lv) ? Math.max(0, Math.min(ACROSS_PHONE.length - 1, lv)) : 2;
     document.getElementById('ybBook')?.addEventListener('click', () => (this.isOpen() ? this.close() : this.open()));
     this.wire();
   }
 
   isOpen() { return !this.el.classList.contains('hidden'); }
+
+  // the yearbook's own layer over it, for the phone's Back (shared/app/back.js)
+  backLayers() {
+    return [{ id: 'yb-years', el: () => this.picker, open: () => this.isOpen() && !this.picker.hidden, close: () => this.closePicker() }];
+  }
 
   async load() {
     if (this.data) return this.data;
@@ -49,28 +77,38 @@ export class Yearbook {
     document.body.classList.add('yearbook-open');
     document.getElementById('toast')?.classList.remove('on');
     document.getElementById('ybBook')?.setAttribute('aria-pressed', 'true');
-    this.el.focus({ preventScroll: true });
     await this.load();
+    if (!this.isOpen()) return;
+    if (!this.built) this.build();
+    this.applyLevel();
     const y = Math.round(this.app.clock.year);
-    this.view = 'one';
-    // the same year as when it was closed: the same picture (a tap that closed it by mistake costs nothing)
-    if (y === this.year) this.render(); else this.go(y);
+    // the same year as when it was closed: the same place in the grid (a tap that closed it by
+    // mistake costs nothing); another year: that year at the top
+    if (!(this.sec && y >= this.sec.y && y <= this.sec.y1)) this.jump(y);
+    else this.onScroll(true);
+    this.scroller.focus({ preventScroll: true });
+    this.hint();
   }
 
   close() {
     if (!this.isOpen()) return;
+    this.closePicker();
     const had = this.el.contains(document.activeElement);
     this.el.classList.add('hidden');
     document.body.classList.remove('yearbook-open');
     const b = document.getElementById('ybBook');
     b?.setAttribute('aria-pressed', 'false');
     if (had) b?.focus({ preventScroll: true });
+    // the map comes to the year last looked at (a run of years without pictures: its first year,
+    // unless the map is in it already)
+    const s = this.sec, now = Math.round(this.app.clock.year);
+    if (s && !(now >= s.y && now <= s.y1)) { this.app.clock.pause?.(); this.app.clock.set(s.y, { quiet: true }); }
   }
 
-  // the clock moved (the year bar, [ ], the tour): follow it while open
+  // the clock moved (the year bar, [ ], the tour): the grid goes to that year while open
   follow(y) {
     y = Math.round(y);
-    if (this.isOpen() && this.data && y !== this.year) this.go(y, { fromClock: true });
+    if (this.isOpen() && this.built && !(this.sec && y >= this.sec.y && y <= this.sec.y1)) this.jump(y);
   }
 
   // -------------------------------------------------------------- data --
@@ -79,139 +117,342 @@ export class Yearbook {
     return (this.data.years[String(y)] || [])
       .map(([cat, src, thumb, cap, credit, licence, page, building, kind]) => ({ cat, src, thumb, cap, credit, licence, page, building, kind }));
   }
-  rows() { return this.rowsOf(this.year); }
-  // the next (dir 1) or last (dir -1) year with pictures, or null
-  stepYear(y, dir) { for (let t = y + dir; t >= YEAR0 && t <= YEAR1; t += dir) if (this.cnt(t)) return t; return null; }
 
-  // ------------------------------------------------------------ moving --
-  go(y, o = {}) {
-    y = Math.max(YEAR0, Math.min(YEAR1, y));
-    this.year = y;
-    const n = this.cnt(y);
-    this.idx = o.idx === 'last' ? Math.max(0, n - 1) : Math.min(o.idx ?? 0, Math.max(0, n - 1));
-    // the map follows the yearbook (unless the map is what moved)
-    if (!o.fromClock && Math.round(this.app.clock.year) !== y) { this.app.clock.pause?.(); this.app.clock.set(y, { quiet: true }); }
-    this.render();
-  }
-  next() {
-    if (this.view === 'one' && this.idx < this.cnt(this.year) - 1) { this.idx++; this.render(); return; }
-    const q = this.stepYear(this.year, 1); if (q) this.go(q);
-  }
-  prev() {
-    if (this.view === 'one' && this.idx > 0) { this.idx--; this.render(); return; }
-    const p = this.stepYear(this.year, -1); if (p) this.go(p, { idx: this.view === 'one' ? 'last' : 0 });
-  }
-  setView(v) { this.view = v; this.render(); }
-  fullScreen() {
-    const list = this.rows(); if (!list.length) return;
-    this.app.ui.openGallery?.(list.map((r) => ({ src: r.src, cap: r.cap, year: this.year, credit: r.credit, licence: r.licence })), this.idx, `${this.year}`);
-  }
-
-  // ----------------------------------------------------------- drawing --
-  render() {
-    const list = this.rows(), n = list.length, grid = this.view === 'grid';
-    this.$('.yk-year').textContent = this.year;
-    const gb = this.$('.yk-gridbtn');
-    gb.classList.toggle('on', grid); gb.setAttribute('aria-pressed', grid);
-    gb.setAttribute('aria-label', grid ? 'Back to one picture' : 'All the pictures of this year');
-    this.$('.yk-one').hidden = grid; this.$('.yk-grid').hidden = !grid;
-    const pv = this.$('.yk-nav.prev'), nx = this.$('.yk-nav.next');
-    pv.disabled = !((!grid && this.idx > 0) || this.stepYear(this.year, -1) != null);
-    nx.disabled = !((!grid && this.idx < n - 1) || this.stepYear(this.year, 1) != null);
-    pv.setAttribute('aria-label', grid ? 'The year before' : 'Previous picture');
-    nx.setAttribute('aria-label', grid ? 'The year after' : 'Next picture');
-    const cap = this.$('.yk-cap');
-    if (!n) {
-      const none = `<div class="yk-none">No pictures from ${this.year}</div>`;
-      this.$('.yk-pic').innerHTML = none; this.$('.yk-grid').innerHTML = none; cap.hidden = true;
-      return;
+  // ------------------------------------------------------------ the grid --
+  build() {
+    this.built = true;
+    const all = this.all = [];          // every picture in order: { y, r }
+    const html = [];
+    let gap = null;
+    const flush = () => { if (gap) html.push(this.gapHTML(gap.y, gap.y1)); gap = null; };
+    for (let y = YEAR0; y <= YEAR1; y++) {
+      const rows = this.rowsOf(y);
+      if (!rows.length) { if (gap) gap.y1 = y; else gap = { y, y1: y }; continue; }
+      flush();
+      const tiles = rows.map((r) => {
+        const i = all.push({ y, r }) - 1;
+        return `<button type="button" class="yk-tile" data-i="${i}" aria-label="${esc(r.cap)}">`
+          + `<span class="yk-ph"><img loading="lazy" decoding="async" alt="" src="${esc(r.thumb || r.src)}" draggable="false"></span>`
+          + `<span class="yk-tc">${esc(r.cap)}</span></button>`;
+      }).join('');
+      html.push(`<section class="yk-yr" data-y="${y}" data-y1="${y}"><h3 class="yk-yh"><span class="yk-yn">${y}</span>`
+        + `<span class="yk-yc">${rows.length} picture${rows.length === 1 ? '' : 's'}</span></h3><div class="yk-tiles">${tiles}</div></section>`);
     }
-    if (grid) { this.renderGrid(list); cap.hidden = true; return; }
-    const r = list[this.idx], pic = this.$('.yk-pic');
-    pic.innerHTML = `<img alt="${esc(r.cap)}" src="${esc(r.src)}" draggable="false">`;
-    // drawn as big as the screen allows once its size is known (style.css, .yk-pic img.fit)
-    const im = pic.firstChild, at = r.src;
-    const fit = () => { if (!im.naturalWidth) return; im.style.setProperty('--r', (im.naturalWidth / im.naturalHeight).toFixed(4)); im.style.setProperty('--w', `${Math.round(im.naturalWidth * 2.5)}px`); im.classList.add('fit'); };
-    if (im.complete) fit(); else im.addEventListener('load', fit);
-    // a dropped load is tried once more; then it says so, and a tap tries again
-    im.onerror = () => {
-      if (!im.isConnected) return;
-      if (!im.dataset.retry) { im.dataset.retry = '1'; setTimeout(() => { if (im.isConnected) im.src = `${at}${at.includes('?') ? '&' : '?'}retry=1`; }, 1000); return; }
-      pic.innerHTML = `<button type="button" class="yk-none">This picture did not load. Tap to try again.</button>`;
-      pic.firstChild.onclick = (e) => { e.stopPropagation(); this.render(); };
-    };
-    cap.hidden = false;
-    this.$('.yk-capt').textContent = r.cap;
-    const a = this.$('.yk-credit');
-    a.textContent = [shortLicence(r.licence), r.credit].filter(Boolean).join(' · ');
-    a.title = [r.credit, r.licence].filter(Boolean).join(' · ');
-    if (r.page) a.href = r.page; else a.removeAttribute('href');
-    if (list[this.idx + 1]) { const im = new Image(); im.src = list[this.idx + 1].src; }
+    flush();
+    this.allEl.innerHTML = html.join('');
+    // (a picture that does not load leaves a dark square, not a broken icon)
+    this.allEl.querySelectorAll('.yk-ph img').forEach((im) => im.addEventListener('error', () => im.closest('.yk-tile')?.classList.add('bad'), { once: true }));
+    this.buildPicker();
   }
 
-  renderGrid(list) {
-    const g = this.$('.yk-grid');
-    g.innerHTML = `<div class="yk-tiles">${list.map((r, k) => `<button type="button" class="yk-tile${k === this.idx ? ' cur' : ''}" data-k="${k}" aria-label="${esc(r.cap)}">`
-      + `<img loading="lazy" decoding="async" alt="" src="${esc(r.thumb || r.src)}"></button>`).join('')}</div>`;
-    g.querySelectorAll('.yk-tile img').forEach((im) => im.addEventListener('error', () => im.closest('.yk-tile')?.remove()));
-    requestAnimationFrame(() => {
-      const t = g.querySelector('.yk-tile.cur');
-      if (t && this.idx > 0) t.scrollIntoView({ block: 'center' }); else g.scrollTop = 0;
-    });
+  gapHTML(y0, y1) {
+    const label = y0 === y1 ? `${y0}` : `${y0}–${y1}`;
+    let note;
+    if (y1 >= 1978) {
+      const bp = [];
+      for (let y = y0; y <= y1; y++) if (BLUE_PRINT[y]) bp.push(`<a href="${hdl(BLUE_PRINT[y])}" target="_blank" rel="noopener">${y}</a>`);
+      note = `No pictures here yet. The yearbooks and the student paper of ${y0 === y1 ? 'this year are' : 'these years are'} in copyright, so their photographs cannot be shown, and few openly licensed photographs of the campus were taken before 2004.`
+        + ` The Georgia Tech Library has them to read: ${bp.length ? `the <i>Blue Print</i> of ${bp.join(', ')}; ` : ''}<a href="${hdl(TECHNIQUE)}" target="_blank" rel="noopener">the <i>Technique</i></a>.`;
+    } else note = `No pictures of ${y0 === y1 ? 'this year' : 'these years'} have been found yet.`;
+    return `<section class="yk-yr yk-gap" data-y="${y0}" data-y1="${y1}"><h3 class="yk-yh"><span class="yk-yn">${label}</span></h3><p class="yk-gapnote">${note}</p></section>`;
+  }
+
+  // pictures across at a level, for the grid's width now
+  across(level = this.level) {
+    const w = this.scroller.clientWidth || innerWidth;
+    if (w < 600) return ACROSS_PHONE[level];
+    return Math.max(2, Math.round(w / TILE_WIDE[level]));
+  }
+  applyLevel() {
+    const n = this.across();
+    this.el.style.setProperty('--yk-across', n);
+    this.el.dataset.across = n <= 2 ? 'big' : n <= 4 ? 'mid' : 'small';
+    this.layout();
+  }
+
+  // where each section starts (for the year in the head and the bar at the edge)
+  layout() {
+    const secs = this.allEl.children;
+    // (the grid ends at least a screen below the last year's start, so that a jump to a year with
+    // few pictures, 2026's five, brings it to the top and names it in the head)
+    const last = secs[secs.length - 1];
+    if (last) this.allEl.style.paddingBottom = `calc(env(safe-area-inset-bottom) + ${Math.max(96, Math.round(this.scroller.clientHeight - last.offsetHeight))}px)`;
+    this.offs = [];
+    for (const el of secs) this.offs.push({ y: +el.dataset.y, y1: +el.dataset.y1, top: el.offsetTop, el });
+    this.drawTicks();
+    this.onScroll(true);
+  }
+  secAt(top) {
+    const o = this.offs; let lo = 0, hi = o.length - 1, k = 0;
+    while (lo <= hi) { const m = (lo + hi) >> 1; if (o[m].top <= top) { k = m; lo = m + 1; } else hi = m - 1; }
+    return o[k];
+  }
+  secOf(y) {
+    for (const s of this.offs) if (y <= s.y1) return s;
+    return this.offs[this.offs.length - 1];
+  }
+  jump(y, smooth = false) {
+    const s = this.secOf(Math.max(YEAR0, Math.min(YEAR1, y)));
+    if (!s) return;
+    this.scroller.scrollTo({ top: s.top, behavior: smooth ? 'smooth' : 'auto' });
+    this.onScroll(true);
+  }
+  // the year at the top of the grid: in the head, and the bar's place
+  onScroll(now = false) {
+    if (!now) { if (this.raf) return; this.raf = requestAnimationFrame(() => { this.raf = 0; this.onScroll(true); }); return; }
+    const sc = this.scroller;
+    const s = this.secAt(sc.scrollTop + 12);
+    if (s && s !== this.sec) {
+      this.sec = s; this.year = s.y;
+      this.$('.yk-year').textContent = s.y === s.y1 ? s.y : `${s.y}–${s.y1}`;
+      const n = this.cnt(s.y);
+      this.$('.yk-count').textContent = n ? `${n} picture${n === 1 ? '' : 's'}` : '';
+    }
+    const max = sc.scrollHeight - sc.clientHeight, f = max > 0 ? sc.scrollTop / max : 0;
+    const track = this.$('.yk-scrub'), th = this.$('.yk-thumb');
+    const room = track.clientHeight - th.offsetHeight;
+    th.style.transform = `translateY(${Math.round(f * room)}px)`;
+    this.$('.yk-bubble').textContent = this.$('.yk-year').textContent;
+    this.$('.yk-bubble').style.transform = `translateY(${Math.round(f * room)}px)`;
+  }
+
+  // ------------------------------------------- the bar at the right edge --
+  drawTicks() {
+    const sc = this.scroller, track = this.$('.yk-scrub'), ticks = this.$('.yk-ticks');
+    const max = sc.scrollHeight - sc.clientHeight, room = track.clientHeight - this.$('.yk-thumb').offsetHeight;
+    if (max <= 0 || room <= 0) { ticks.innerHTML = ''; return; }
+    let last = -99;
+    const out = [];
+    for (let d = Math.ceil(YEAR0 / 10) * 10; d <= YEAR1; d += 10) {
+      const s = this.secOf(d);
+      const px = Math.round(Math.min(1, s.top / max) * room);
+      if (px - last < 22) continue;     // (where the years are thin, the decades crowd: one in a while)
+      last = px;
+      out.push(`<span style="top:${px}px">${d}</span>`);
+    }
+    ticks.innerHTML = out.join('');
+  }
+  scrubTo(clientY) {
+    const sc = this.scroller, track = this.$('.yk-scrub'), th = this.$('.yk-thumb');
+    const r = track.getBoundingClientRect(), room = r.height - th.offsetHeight;
+    const f = Math.max(0, Math.min(1, (clientY - r.top - th.offsetHeight / 2) / Math.max(1, room)));
+    sc.scrollTop = f * (sc.scrollHeight - sc.clientHeight);
+    this.onScroll(true);
+  }
+
+  // ---------------------------------------------------- the years at once --
+  buildPicker() {
+    const rows = [];
+    for (let d = Math.floor(YEAR0 / 10) * 10; d <= YEAR1; d += 10) {
+      const cells = [];
+      for (let y = d; y < d + 10; y++) {
+        if (y < YEAR0 || y > YEAR1) { cells.push('<span></span>'); continue; }
+        const n = this.cnt(y);
+        cells.push(`<button type="button" data-y="${y}" class="${n ? 'has' : 'none'}" aria-label="${y}: ${n ? n + ' picture' + (n === 1 ? '' : 's') : 'no pictures'}">${y}<small>${n || ''}</small></button>`);
+      }
+      rows.push(`<div class="yk-dec"><span class="yk-decl">${d}s</span><div class="yk-decy">${cells.join('')}</div></div>`);
+    }
+    this.picker.innerHTML = `<div class="yk-pk" role="dialog" aria-label="Choose a year"><div class="yk-pkhead"><span>Choose a year</span>`
+      + `<button type="button" class="yk-btn yk-pkclose" aria-label="Close the years"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>`
+      + `<div class="yk-pkbody">${rows.join('')}</div></div>`;
+  }
+  openPicker() {
+    if (!this.built) return;
+    this.picker.hidden = false;
+    this.$('.yk-yearbtn').setAttribute('aria-expanded', 'true');
+    this.picker.querySelectorAll('button[data-y]').forEach((b) => b.classList.toggle('cur', !!this.sec && +b.dataset.y >= this.sec.y && +b.dataset.y <= this.sec.y1));
+    const cur = this.picker.querySelector('button.cur');
+    const body = this.picker.querySelector('.yk-pkbody');
+    if (cur) body.scrollTop = cur.closest('.yk-dec').offsetTop - body.clientHeight / 2 + 24;
+    (cur || this.picker.querySelector('button[data-y]'))?.focus({ preventScroll: true });
+  }
+  closePicker() {
+    if (this.picker.hidden) return;
+    const had = this.picker.contains(document.activeElement);
+    this.picker.hidden = true;
+    this.$('.yk-yearbtn').setAttribute('aria-expanded', 'false');
+    if (had) this.$('.yk-yearbtn').focus({ preventScroll: true });
+  }
+
+  // --------------------------------------------------- bigger and smaller --
+  // to a level, the picture under `at` (a point of the screen) kept under it; the pictures in view
+  // glide from where they were to where they are now
+  setLevel(level, at = null) {
+    level = Math.max(0, Math.min(ACROSS_PHONE.length - 1, level));
+    const sc = this.scroller, scale = this.pinchScale || 1;
+    if (level === this.level && scale === 1) return;
+    const sr = sc.getBoundingClientRect();
+    const p = at || { x: sr.left + sr.width / 2, y: sr.top + sr.height / 3 };
+    // the anchor: the picture at the point, and where on it the point is; in a run of steps at
+    // the same point (three presses of +, a pinch in two goes), the picture the run began with,
+    // so that it stays at the point however the rows reflow
+    let anchor = null;
+    const now = performance.now(), run = this.zoomRun;
+    if (run && now - run.t < 1500 && Math.abs(run.x - p.x) < 6 && Math.abs(run.y - p.y) < 6) {
+      const r = this.allEl.querySelector(`.yk-tile[data-i="${run.i}"]`)?.getBoundingClientRect();
+      if (r && r.top <= p.y && r.bottom >= p.y) anchor = { i: run.i, fy: (p.y - r.top) / r.height };   // (not scrolled away since)
+    }
+    const t0 = anchor ? null : document.elementFromPoint(p.x, p.y)?.closest?.('.yk-tile');
+    if (t0) { const r = t0.getBoundingClientRect(); anchor = { i: t0.dataset.i, fy: (p.y - r.top) / r.height }; }
+    this.zoomRun = anchor ? { i: anchor.i, x: p.x, y: p.y, t: now } : null;
+    const before = new Map();
+    for (const t of this.tilesInView()) before.set(t.dataset.i, t.getBoundingClientRect());
+    this.allEl.style.transform = ''; this.allEl.style.transformOrigin = ''; this.pinchScale = 1;
+    this.level = level;
+    try { localStorage.setItem('gt-yb-level', String(level)); } catch (e) { /* ignore */ }
+    this.applyLevel();
+    if (anchor) {
+      const t = this.allEl.querySelector(`.yk-tile[data-i="${anchor.i}"]`);
+      if (t) { const r = t.getBoundingClientRect(); sc.scrollTop += r.top + r.height * anchor.fy - p.y; }
+    }
+    this.onScroll(true);
+    for (const t of this.tilesInView()) {
+      const a = before.get(t.dataset.i); if (!a) continue;
+      const b = t.getBoundingClientRect(); if (!b.width) continue;
+      t.animate?.([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})` }, { transform: 'none' }],
+        { duration: 240, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    }
+  }
+  tilesInView() {
+    const sc = this.scroller, top = sc.scrollTop - 40, bot = sc.scrollTop + sc.clientHeight + 40, out = [];
+    for (const s of this.offs) {
+      if (s.top > bot) break;
+      const end = s.top + s.el.offsetHeight;
+      if (end < top) continue;
+      for (const t of s.el.querySelectorAll('.yk-tile')) { if (out.length > 160) return out; out.push(t); }
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------- full screen --
+  show(i) {
+    const all = this.all, it = all[i]; if (!it) return;
+    // the viewer gets the pictures round this one, a few years either way (a phone does not lay
+    // out two thousand slides for one look), at most 120 each side, whole years
+    let a = Math.max(0, i - 120), b = Math.min(all.length - 1, i + 120);
+    while (a > 0 && a < i && all[a - 1].y === all[a].y) a--;
+    while (b < all.length - 1 && b > i && all[b + 1].y === all[b].y) b++;
+    const list = all.slice(a, b + 1).map(({ y, r }) => ({ src: r.src, cap: r.cap, year: y, credit: r.credit, licence: r.licence, page: r.page }));
+    this.app.ui.openGallery?.(list, i - a, '', { onClose: (k) => this.reveal(a + k) });
+  }
+  // back from the viewer: the picture last looked at is in view in the grid
+  reveal(i) {
+    if (!this.isOpen()) return;
+    const t = this.allEl.querySelector(`.yk-tile[data-i="${i}"]`); if (!t) return;
+    const sc = this.scroller, r = t.getBoundingClientRect(), sr = sc.getBoundingClientRect();
+    if (r.top < sr.top + 8 || r.bottom > sr.bottom - 70) sc.scrollTop += r.top - sr.top - (sr.height - r.height) / 2;
+    this.onScroll(true);
+    t.focus({ preventScroll: true });
+  }
+
+  // a word on the pinch, the first two times on a touch screen
+  hint() {
+    if (!matchMedia('(pointer: coarse)').matches) return;
+    let n = 0;
+    try { n = parseInt(localStorage.getItem('gt-yb-hint') || '0', 10); localStorage.setItem('gt-yb-hint', String(n + 1)); } catch (e) { return; }
+    if (n >= 2) return;
+    const h = this.$('.yk-hint');
+    h.classList.add('on');
+    clearTimeout(this.hintT); this.hintT = setTimeout(() => h.classList.remove('on'), 3200);
   }
 
   // -------------------------------------------------------------- wiring --
   wire() {
-    const $ = this.$;
-    $('.yk-gridbtn').addEventListener('click', () => this.setView(this.view === 'grid' ? 'one' : 'grid'));
+    const $ = this.$, sc = this.scroller;
     $('.yk-close').addEventListener('click', () => this.close());
-    $('.yk-nav.prev').addEventListener('click', (e) => { e.stopPropagation(); this.prev(); });
-    $('.yk-nav.next').addEventListener('click', (e) => { e.stopPropagation(); this.next(); });
-    $('.yk-grid').addEventListener('click', (e) => {
-      const t = e.target.closest('.yk-tile'); if (!t) return;
-      this.idx = +t.dataset.k; this.setView('one');
+    $('.yk-back').addEventListener('click', () => this.close());
+    $('.yk-yearbtn').addEventListener('click', () => (this.picker.hidden ? this.openPicker() : this.closePicker()));
+    sc.addEventListener('scroll', () => { this.onScroll(); this.el.classList.add('scrolling'); clearTimeout(this.scT); this.scT = setTimeout(() => this.el.classList.remove('scrolling'), 900); }, { passive: true });
+    sc.addEventListener('click', (e) => {
+      if (performance.now() - (this.pinchT || 0) < 400) return;
+      const t = e.target.closest('.yk-tile'); if (t) this.show(+t.dataset.i);
     });
-    // a swipe across the picture goes on or back
-    let p0 = null;
-    const one = $('.yk-one');
-    one.addEventListener('pointerdown', (e) => { p0 = e.target.closest('button') ? null : { x: e.clientX, y: e.clientY }; });
-    one.addEventListener('pointercancel', () => { p0 = null; });
-    one.addEventListener('pointerup', (e) => {
-      if (!p0) return;
-      const dx = e.clientX - p0.x, dy = e.clientY - p0.y; p0 = null;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { this.swipeT = performance.now(); dx < 0 ? this.next() : this.prev(); }
+    // the years at once: a year, or the dark round them
+    this.picker.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-y]');
+      if (b) { this.closePicker(); this.jump(+b.dataset.y); return; }
+      if (e.target.closest('.yk-pkclose') || !e.target.closest('.yk-pk')) this.closePicker();
     });
-    // a click: on the picture, the photograph viewer; on the dark around it, close
-    this.el.addEventListener('click', (e) => {
-      if (performance.now() - this.swipeT < 500) return;
-      const t = e.target;
-      if (t.closest('.yk-pic img')) { this.fullScreen(); return; }
-      if (t.closest('button, a, .yk-capt, .yk-year, .yk-none')) return;
-      this.close();
+    // the bar at the edge: touch it anywhere, drag it
+    const track = $('.yk-scrub');
+    let dragging = false;
+    track.addEventListener('pointerdown', (e) => {
+      dragging = true; track.setPointerCapture?.(e.pointerId);
+      this.el.classList.add('scrubbing'); this.scrubTo(e.clientY); e.preventDefault();
     });
+    track.addEventListener('pointermove', (e) => { if (dragging) this.scrubTo(e.clientY); });
+    const up = () => { if (!dragging) return; dragging = false; setTimeout(() => this.el.classList.remove('scrubbing'), 500); };
+    track.addEventListener('pointerup', up); track.addEventListener('pointercancel', up);
+    // a pinch on the grid: the pictures follow the fingers, and settle at the nearest level
+    let pin = null;
+    const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    sc.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 2) return;
+      const t = e.touches, mx = (t[0].clientX + t[1].clientX) / 2, my = (t[0].clientY + t[1].clientY) / 2;
+      const ar = this.allEl.getBoundingClientRect();
+      pin = { d0: Math.max(10, dist(t)), mx, my, s: 1 };
+      this.allEl.style.transformOrigin = `${mx - ar.left}px ${my - ar.top}px`;
+    }, { passive: true });
+    sc.addEventListener('touchmove', (e) => {
+      if (!pin || e.touches.length !== 2) return;
+      if (e.cancelable) e.preventDefault();
+      // (past the last level either way the pictures give a little, no more)
+      let s = dist(e.touches) / pin.d0;
+      const lo = this.level === ACROSS_PHONE.length - 1 ? 0.9 : 0.4, hi = this.level === 0 ? 1.1 : 2.6;
+      s = Math.max(lo, Math.min(hi, s));
+      pin.s = s; this.pinchScale = s;
+      this.allEl.style.transform = `scale(${s})`;
+    }, { passive: false });
+    const endPinch = () => {
+      if (!pin) return;
+      const p = pin; pin = null; this.pinchT = performance.now();
+      const steps = Math.round(Math.log(p.s) / Math.log(STEP));
+      this.setLevel(this.level - steps, { x: p.mx, y: p.my });
+      if (!steps) { this.allEl.style.transform = ''; this.allEl.style.transformOrigin = ''; this.pinchScale = 1; }
+    };
+    sc.addEventListener('touchend', (e) => { if (pin && e.touches.length < 2) endPinch(); });
+    sc.addEventListener('touchcancel', endPinch);
+    // ctrl and the wheel (a laptop's pinch): a level at a time, at the pointer
+    let acc = 0, accT = 0;
+    sc.addEventListener('wheel', (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      if (performance.now() - accT > 400) acc = 0;
+      accT = performance.now(); acc += e.deltaY;
+      if (Math.abs(acc) < 40) return;
+      this.setLevel(this.level + (acc > 0 ? 1 : -1), { x: e.clientX, y: e.clientY }); acc = -Math.sign(acc) * 200;
+    }, { passive: false });
+    addEventListener('resize', () => { if (this.isOpen() && this.built) { const y = this.year; this.applyLevel(); if (y != null) this.jump(y); } });
     // keys: taken before the map's while the yearbook is open
     addEventListener('keydown', (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(e.target?.tagName || '')) return;
       if (document.body.classList.contains('lb-open')) return;
       if (e.code === 'KeyY') { e.preventDefault(); this.isOpen() ? this.close() : this.open(); return; }
-      if (!this.isOpen() || !this.data) return;
+      if (!this.isOpen() || !this.built) return;
       const take = () => { e.preventDefault(); e.stopImmediatePropagation(); };
       if (e.key === 'Tab') {             // (a modal: the focus goes round inside it)
-        const f = [...this.el.querySelectorAll('button, a[href]')].filter((b) => !b.disabled && b.offsetParent);
+        const box = this.picker.hidden ? this.el : this.picker;
+        const f = [...box.querySelectorAll('button, a[href]')].filter((b) => !b.disabled && b.offsetParent && b.getBoundingClientRect().height);
         const i = f.indexOf(document.activeElement);
         if (!f.length) { take(); return; }
         if (e.shiftKey && i <= 0) { take(); f[f.length - 1].focus(); } else if (!e.shiftKey && (i === -1 || i === f.length - 1)) { take(); f[0].focus(); }
         return;
       }
+      const yearStep = (dir) => {
+        const k = this.offs.indexOf(this.sec), s = this.offs[Math.max(0, Math.min(this.offs.length - 1, k + dir))];
+        if (s) this.jump(s.y);
+      };
       switch (e.key) {
-        case 'Escape': take(); this.close(); break;
-        case 'ArrowRight': take(); this.next(); break;
-        case 'ArrowLeft': take(); this.prev(); break;
-        case 'ArrowDown': take(); { const q = this.stepYear(this.year, 1); if (q) this.go(q); } break;
-        case 'ArrowUp': take(); { const p = this.stepYear(this.year, -1); if (p) this.go(p); } break;
-        case 'g': case 'G': take(); this.setView(this.view === 'grid' ? 'one' : 'grid'); break;
-        case 'f': case 'F': take(); this.fullScreen(); break;
+        case 'Escape': take(); if (!this.picker.hidden) this.closePicker(); else this.close(); break;
+        case 'ArrowRight': take(); yearStep(1); break;
+        case 'ArrowLeft': take(); yearStep(-1); break;
+        case '+': case '=': take(); this.setLevel(this.level - 1); break;
+        case '-': case '_': take(); this.setLevel(this.level + 1); break;
         case 'w': case 'W': case 'a': case 'A': case 's': case 'S': case 'd': case 'D': e.stopImmediatePropagation(); break;   // no panning the map behind
+        case 'ArrowUp': case 'ArrowDown': case 'PageUp': case 'PageDown': case 'Home': case 'End': case ' ':
+          e.stopImmediatePropagation();  // (the grid scrolls; the map behind does not move)
+          if (!this.el.contains(document.activeElement) || document.activeElement === this.el) sc.focus({ preventScroll: true });
+          break;
       }
     }, true);
   }

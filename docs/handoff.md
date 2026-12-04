@@ -90,6 +90,32 @@ twice; both readings are in 4.18.2.
   on no picture (the second east walk, the steps to Fowler Street);
 - the other lawns and greens with walks dated only by the buildings near them.
 
+Between tasks, at the owner's request: **the way back to the map on a phone** (guidebook 6.26;
+"my navigation is sticky on mobile ... I keep having to hit the x"). A tap on a building or a name
+opens its card without flying the map round to it; a tap waits 280 ms for a second (two zoom in);
+a tap on open ground puts the card away; the card opens short on a phone (about 190 px, against
+the old card's 345: the map stays in view above it) and opens whole when pulled up or tapped,
+back to short and away when pulled down; the phone's Back closes the last thing opened, with one
+entry of the page's in the history (`shared/app/back.js`; a new layer goes in the shell's
+`backLayers` or `main.js`'s `spotLayers`); drags and pinches that start on a name move the map.
+And **the Yearbook as a photo library** (6.27; "like Google Photos ... I don't want to click 100
+times"): one grid of every year, a pinch for 1 to 8 a row, the bar at the right edge across all
+the years in one drag, every year at once behind the year at the top, Map at the foot. The empty
+years from 1978 say why and link the Library's scans (6.23.10). Tests: `tests/touch_nav.js`
+(new), `tests/yearbook_test.js` (rewritten), `tests/yearbook_lb_test.js`.
+
+**For Fable:**
+- the picture is lifted above a card by half of what the card covers counted from the foot of
+  the screen (`applyViewOffset`, `bottomCover`), the dock included: with a short card the lift
+  is more than the free band's middle needs (the building sits about 60 px above it). A lift by
+  half the card's own height, and `revealPoint`'s band from the view chips' foot, would centre it;
+- a third, middle height for the card (the photographs in view, the map still above them), if the
+  owner wants one after using the two.
+
+**Open (the owner's, or anyone with the rights):** the photographs of 1978-2003. They exist by the
+thousand in the Blue Print and the *Technique*, which are in copyright (6.23.10); permission from
+the Georgia Tech Library's Archives to show them, credited, is the one way to fill those years.
+
 ## Latest: the "Fable high" tasks, session of 2–3 December 2026 (where it stopped)
 
 The work list is `docs/playbook.md` section 9, "Fable high". Done in this session, each in its

@@ -33,7 +33,7 @@ export class LabelLayer {
     el.querySelector('.txt').textContent = item.short || item.text;
     el.setAttribute('aria-label', item.text);
     el.title = item.text;
-    el.addEventListener('click', (e) => { e.stopPropagation(); this.onSelect?.(item.id); });
+    el.addEventListener('click', (e) => { e.stopPropagation(); this.onSelect?.(item.id, e); });
     el.addEventListener('pointerdown', (e) => e.stopPropagation());
     this.root.appendChild(el);
     const it = { ...item, el, txt: el.querySelector('.txt'), w: 0, h: 0, shown: false, occluded: false, pos: new THREE.Vector3() };

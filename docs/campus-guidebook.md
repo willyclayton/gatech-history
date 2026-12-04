@@ -3304,6 +3304,40 @@ is replaced by the reviewer's note, a Commons picture's is not (its own was writ
 `yb_review.py` skips everything already in a review. Still empty: 1982, 1987-1995, 1997-2003
 (the Duke *Chronicle* scans, "PD US no notice 1989", fill 1981-1986 with basketball).
 
+#### 6.23.10 1978 to 2003: why the years are empty, and where to read them (4 December 2026)
+
+The owner: "There's also like no photos from like 1988 onwards in the yearbook ... There should be
+a shit ton. Go figure that out for all the missing years." The photographs exist, by the thousand,
+in the Blue Print, the *Technique* and the *Alumnus*; what is missing is the right to show them:
+
+- **Every Blue Print from 1978 prints a copyright notice.** The text of each volume of 1978-1988
+  in the Georgia Tech Library's repository (SMARTech) has one: "Copyright © 1978 by Blair C.
+  Caplan and the Board of Student Publications, Georgia Institute of Technology. All rights
+  reserved." (searched on 4 December, each year by its own editor; the OCR of 1988 reads "1987").
+  From 1 March 1989 a book is in copyright with no notice at all (none was found in the text of
+  1989 and 1990). Before 1978 the yearbook uses only the volumes printed without a notice (4.9c;
+  those with one are left out, `BP_NOTICE`); from 1978 there are none such.
+- **The Technique's scans** say "Unless otherwise noted, all materials are protected under U.S.
+  Copyright Law and all rights are reserved."
+- **Openly licensed photographs of the campus are rare before 2004** (digital cameras, Flickr and
+  Wikimedia Commons came later): the search of 2 December found 19 dated 1978-2003 (6.23.9); the
+  1996 Olympics give 1996 its three.
+
+So the empty years say so, and send the visitor to the Library (`gapHTML` in `yearbook.js`): a run
+of empty years from 1978 on says the yearbooks and the paper of those years are in copyright and
+that few openly licensed photographs were taken before 2004, and links the Blue Print of each of
+its years that SMARTech has (handles in `BLUE_PRINT`, checked one by one: 1978 `1853/41696` to
+1994 `1853/44459`) and the *Technique*'s collection (`1853/7740`). An empty year before 1978 says
+only that no pictures have been found yet.
+
+What would fill them, for whoever takes it up: (1) permission from Georgia Tech (the Library's
+Archives) to show the Blue Print's and the *Technique*'s photographs of 1978-2003 here, credited,
+which is the one way to "a ton" of them; (2) photographs taken by federal employees in their work
+(public domain): the 1996 Olympics' coverage by federal agencies, NASA's, the National Archives'
+(a search of Wikimedia Commons for 1987-2003 was under way on 4 December; what it finds goes in
+6.23.11); (3) photographs by alumni under an open licence (an ask on the Alumni Association's
+pages).
+
 ### 6.24 The navigation cleanup (2 December 2026)
 
 The owner found the site clunky: too many buttons at once, a More pane with no way to close it,
@@ -3425,6 +3459,139 @@ flex box of definite size instead. Code: `gatech/js/yearbook.js`, `#yearbook` in
 `.yk-*` at the end of `style.css`. Tests: `tests/yearbook_test.js` (31 checks: every picture of a
 year inside its box and clear of the caption and the arrows, the click on the dark, the reopening,
 a swipe that neither closes nor opens the viewer), `tests/yearbook_lb_test.js`.
+
+### 6.26 The way back to the map on a phone (4 December 2026)
+
+The owner: "my navigation is sticky on mobile. Redesign it. Also make it easy to get back to main
+screen. I keep having to hit the x in top right." What made it sticky, found on an iPhone 13's
+screen (390 x 664) with real touches:
+
+- **Every tap moved the map.** A tap on a building flew the camera round to frame it
+  (`flyToRecord`), so a mistaken tap took the visitor somewhere else, and a tap on a name did the
+  same.
+- **The card left almost no map.** On a phone it ran from about 156 px to the dock (52 % of the
+  height, max): about 55 px of map between the view chips and the card, and the picture, lifted by
+  half the card to keep the building clear of it, put the building under the chips.
+- **The only way out was the card's ×.** The phone's back gesture left the page; a tap on the map
+  did nothing; a sheet could not be pulled down.
+- **The page itself moved.** A drag or a pinch that started on a name was the page's (it scrolled
+  or zoomed the page, not the map); a quick second tap on a button zoomed the page; the page
+  bounced.
+
+What it does now:
+
+- **A tap opens the card and the map stays put.** The picture is lifted above the card as before
+  (`applyViewOffset`); only if that is not enough, the map slides the building into view (550 ms,
+  distance and heading kept: `revealPoint`, which never flies round). The mouse is unchanged (a
+  click frames the building, `flyToRecord`). A finger counts within its width: when the point
+  itself is on no building, a ring of points 10 px, then 20 px round it is tried
+  (`pickRecordAt`). A tap on a name opens its card the same way.
+- **A tap is told from a double tap.** The shell waits 280 ms after a tap (at most 10 px and 500 ms
+  of finger, where a phone's long press begins) for a second one: two within 330 ms and 36 px zoom in there and open nothing; one
+  alone opens the building's card, or, on open ground, puts away the card or the places sheet
+  (`dismiss`). A two-finger tap zooms out (6.14). The fingers are counted on the whole window,
+  so a pinch whose first finger lands on a name or the card is still a pinch, not a tap.
+- **The card has two heights on a phone.** It opens short: the name, two lines, the main actions,
+  and how many photographs there are with the first one small (about 190 px; the map in view from
+  the chips to about 310 px). Pulled up, or a tap on its words or on the photographs' count, it
+  opens whole: every word, the facts, the photographs, up to the top bar. Pulled down, the whole
+  card goes back to short, and the short one goes away (`swipeToClose` with `grow` and `shrink`,
+  `ui.growInfo` / `shrinkInfo`, the `full` class). The places sheet and the photograph viewer
+  go away when pulled down too. A grabber bar at the top of each sheet shows it can be pulled.
+- **Back closes what is open, the last opened first** (`shared/app/back.js`): the photograph, the
+  card, the places sheet, the menu, the help, the welcome, walking, flying, the tour, and the
+  spot's own (`spotLayers` in `main.js`): the Yearbook and its years, your Tech years, the
+  directions, the plan, the ride. The page keeps **one** entry of its own in the history while
+  anything is open; Back takes the visitor to the entry before it and the page closes the top
+  layer, then puts its entry back if more are open. When the last layer is closed another way (×,
+  Esc, a tap on the map, a pull) the page steps back over its entry itself, so nothing of the
+  page's is left in the history once the map is all there is. Which layers are open is read off
+  the page (a `MutationObserver` on the class and `hidden` of the page and of each layer, and a
+  look every 1.5 s for elements made later: `watchLayers`), so no button has to tell Back.
+- **The page does not move under a finger.** `overscroll-behavior: none` on the page; a name is
+  `touch-action: none` and hands its pointer to the map (`touchmap.js`: a drag or a pinch that
+  starts on a name moves the map; the name's click is dropped after a drag, `justDragged`);
+  buttons are `touch-action: manipulation` (no double-tap zoom).
+
+Pitfalls met on the way:
+
+- **One history entry, not one per layer.** With an entry a layer, a layer that opens as another
+  closes (the Yearbook over a card) pushed and popped in the same moment; the browser applies
+  history moves later than they are asked for, the moves crossed, and the page ended off its own
+  entry (Back then left the site). One entry, looked at 60 ms after a change (`settle`), and a
+  flag for the page's own step back (`pending`, its `popstate` is not the visitor's).
+- **`history.replaceState(null, ...)` wipes the entry's state.** The card writes the place into the
+  address; it keeps `history.state` now.
+- **A test that drives the page with `?still=2` must step flights.** With the loop stopped, a
+  flight's promise resolves only when the flight is stepped (`stepFly`): awaiting `flyTo` hung the
+  test until it was killed, silently. Step it; print each result as it comes.
+- **The lift above the card eases in over frames** (`applyViewOffset(dt)`): measure where a building
+  is drawn after `applyViewOffset(1)`, not after a frame or two.
+- **The names look again whether a building hides them six a frame, and all but the main ones
+  stay down while the view moves** (`labels.js`): after the camera jumps, a name can stay hidden
+  for a second. Drawing `items / 6` frames at an iPhone's pixel ratio took minutes; the test has
+  every name look at once, takes the view as stopped and places them (`freshNames`).
+- **A two-finger tap must end within 300 ms, a tap within 500 ms**: two browsers drawing at once on
+  the test machine made the test's taps slower than that (run the touch tests one at a time).
+  And a software GPU takes seconds to draw one frame at a phone's pixel ratio: a finger lifted
+  while a frame is drawn reaches the page seconds later, a long press, not a tap. The tests wait
+  for the frame to be on the screen (two `requestAnimationFrame`s) before a finger comes down.
+
+Code: `shared/app/back.js` (`Back`, `watchLayers`, `swipeToClose`), `shared/app/shell.js` (the
+taps, `revealPoint`, the shell's layers), `shared/app/ui.js` (`growInfo`, `shrinkInfo`, the
+photographs' count), `shared/engine/touchmap.js` and `labels.js` (names), `gatech/js/main.js`
+(`pickRecordAt`, `tapAt`, `dismiss`, `spotLayers`), the end of `shared/ui.css` ("the way back")
+and the phone block of `gatech/style.css`. Test: `tests/touch_nav.js` (real touches on an
+iPhone 13's screen: 36 checks).
+
+### 6.27 The Yearbook as a photo library (4 December 2026)
+
+The owner: "make the yearbook almost like Google Photos or like how Apple Photos work, where I can
+like pinch in and out and it will adjust the size of the photos ... Also allow me to change the
+year too ... if I'm in 1910 and I have to get to 2026, I don't want to click 100 times." The one
+picture with ‹ › of 6.25b is replaced by one grid of every year's pictures, the way a phone's
+photo library is:
+
+- **The whole screen** (as in 6.25b). At the top: the year at the top of the grid (a button, ⌄),
+  how many pictures it has, and ×.
+- **One grid of every year** (2,097 pictures in 118 years), each year under its heading, the
+  oldest first. A run of years without pictures is one heading ("1987–1995") with a line saying
+  why and where the Library has them (6.23.10).
+- **A pinch** makes the pictures bigger or smaller: the grid follows the fingers, then settles at
+  the nearest of six sizes (1, 2, 3, 4, 6 or 8 a row on a phone; about 620, 400, 270, 190, 130 or
+  90 px wide on a wider screen); the picture between the fingers stays in its row, and the
+  pictures in view glide to their new places. At one or two a row each picture is whole (4:3,
+  not cropped) with its caption. Ctrl with the wheel (a laptop's pinch) and + / − do the same.
+  The size is remembered (`gt-yb-level`). A word on the pinch shows the first two times.
+- **Years in one move**: the bar at the right edge (drag it, or touch it anywhere: the year in a
+  gold bubble beside the finger, the decades marked while it moves): 1910 to 2026 in one drag.
+  The year at the top opens every year at once, by decade (five a row on a phone, ten wider; the
+  years with pictures bright, with how many): any year in one tap. ← → go a year at a time.
+- **A picture** opens in the photograph viewer (pinch to zoom in it; its credit a link to its source
+  page; pulled down on a phone, it closes), back in the grid at the picture last looked at.
+- **Out**: Map (a pill at the foot, under the thumb), ×, Esc (the years first), the phone's Back
+  (the years first, 6.26). The map comes to the year last looked at; opened again on the same
+  year, the grid is where it was.
+- **The map's clock** moving (the tour, a class year) takes the grid to that year (`follow`).
+
+Why the bar and the decades rather than a scroll wheel of years: each goes anywhere in one move,
+and both work as well with a mouse. Weight: the grid shows only the small pictures (`_s.jpg`,
+`loading="lazy"`: the test checks that no full-size picture is asked for); its 2,097 buttons are
+made the first time it opens; the viewer is given at most 120 pictures either side of the one
+tapped (whole years).
+
+Pitfalls: the last year (2026, five pictures) could not come to the top, so the head named 2025
+after a jump to 2026: the grid ends at least a screen below the last year's start (`layout`). With
+another number a row, the picture under the pointer can move a column or two (the grid reflows):
+it is kept in its row, the test checks that and no more. In a run of steps at the same point
+(three presses of +, within a second and a half of each other) the picture the run began with is
+the one kept, not whichever came under the point after the last step: the first test pressed −
+then + three times and found its picture three rows away. A click that follows a pinch is
+dropped (400 ms), or the pinch's second finger opens a picture.
+
+Code: `gatech/js/yearbook.js`, `#yearbook` in `index.html`, the 6.27 block of `style.css`.
+Tests: `tests/yearbook_test.js` (47 checks, desktop and a phone with real touches),
+`tests/yearbook_lb_test.js` (the viewer on a bad line).
 
 ## 7. Testing
 
@@ -4351,3 +4518,19 @@ Append newest last, one line per change, with the date.
   from the county's photograph of 2000; a second walk down the east side and the steps to Fowler
   Street on today's map only. Read twice; the readings differed on the east side, where one walk
   of 1949 had been taken for two of today's, and on the ring's size (left as today's map).
+- **2026-12-04 (the way back to the map on a phone)**: the owner found the navigation "sticky"
+  on a phone and the card's × the only way out (6.26). A tap on a building or a name opens its
+  card and no longer flies the map round to it (the picture lifts above the card; the map slides
+  only when that is not enough); a tap waits 280 ms for a second (two zoom in), a tap on open
+  ground puts the card away; the card opens short on a phone (the name, two lines, the actions,
+  how many photographs), whole when pulled up or tapped, back to short and away when pulled
+  down; the phone's Back closes the last thing opened, with one entry of the page's in the
+  history (`shared/app/back.js`); a drag or a pinch that starts on a name moves the map; the
+  page itself no longer scrolls, zooms or bounces under a finger. Test: `tests/touch_nav.js`.
+- **2026-12-04 (the Yearbook as a photo library)**: the owner asked for it to work like Google
+  Photos or Apple Photos, with a quick way across the years (6.27). One grid of every year's
+  pictures; a pinch (ctrl with the wheel, + / −) for 1 to 8 a row, the picture between the
+  fingers kept in its row; the bar at the right edge across all the years in one drag; the year
+  at the top opens every year at once; Map at the foot, ×, Esc and Back to go back. The empty
+  years from 1978 say why (the Blue Print prints a copyright notice from 1978) and link the
+  Library's scans of the Blue Print and the *Technique* (6.23.10).

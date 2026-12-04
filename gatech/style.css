@@ -336,6 +336,8 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; background: #
 .lb-slide figcaption { max-width: min(760px, 100%); display: flex; flex-direction: column; gap: 4px; color: #ece9e2; text-align: center; }
 .lb-slide .lb-cap { font-size: 14.5px; line-height: 1.45; }
 .lb-slide .lb-meta { color: #a9a59c; font-size: 12px; }
+.lb-slide a.lb-meta { text-decoration: none; }
+.lb-slide a.lb-meta:hover { color: #ece9e2; text-decoration: underline; }
 .lb-slide img:not([src]) { min-width: min(320px, 80vw); min-height: 200px; }  /* not started yet: a dark frame, not a broken icon */
 .lb-slide.lb-failed img { width: min(320px, 80vw); height: 200px; min-width: 0; min-height: 0; opacity: 0; cursor: pointer; }
 .lb-slide.lb-failed figcaption { position: relative; }   /* the note sits in the photograph's place, above the caption */
@@ -394,6 +396,8 @@ body.riding .joystick, body.riding #walkHud .climb { display: none !important; }
   body.blueprint-on .buzz-btn { bottom: calc(var(--dock-top, 70px) + 12px); }
   body.touring .tour { bottom: calc(var(--dock-top, 150px) + 10px); }
   #info { top: auto; left: 8px; right: 8px; width: auto; bottom: calc(var(--dock-top, 150px) + 10px); max-height: min(52vh, calc(100vh - var(--dock-top, 150px) - 130px)); overflow-y: auto; }
+  /* (the card whole, pulled up: up to the top bar; guidebook 6.26) */
+  #info.full { max-height: calc(100vh - var(--dock-top, 150px) - 74px); }
   body:not(.street-view) .mini-map { bottom: calc(var(--dock-top, 150px) + 12px); }
 }
 @media (max-width: 600px) {
@@ -624,6 +628,14 @@ body.blueprint-on .yearbook, body.touring .yearbook { display: none; }
 .act-main .act:hover { filter: brightness(1.12); }
 .act-main .act svg { width: 16px; height: 16px; fill: currentColor; flex: none; }
 .act-main .act-icon { margin-left: auto; padding: 7px; }
+/* a phone's short card: how many photographs, the first one small (a tap opens the card whole) */
+.act-main .act.act-photos { display: none; }
+@media (max-width: 860px) {
+  .act-main { flex-wrap: wrap; }
+  .act-main .act { white-space: nowrap; }
+  .act-main .act.act-photos { display: inline-flex; padding: 3px 11px 3px 3px; gap: 7px; font-variant-numeric: tabular-nums; }
+  .act-photos img { width: 30px; height: 30px; border-radius: 7px; object-fit: cover; flex: none; background: rgba(255,255,255,.08); }
+}
 .act-main .act-icon span { display: none; }
 
 }
@@ -642,14 +654,15 @@ input#ybSlider::-moz-range-thumb { width: 14px; height: 14px; background: var(--
 @media (max-width: 860px) { #toolbar > .seg { flex: 2 1 0; } }
 
 /* ======================================================================
-   The Yearbook (guidebook 6.25b): the whole screen, the map faint behind it.
-   The year at the top, one picture as big as the screen allows with ‹ › at
-   its sides, a grid of the year's pictures behind one button, a caption and
-   the credit. ×, Esc, or a tap on the dark around the picture closes it.
+   The Yearbook (guidebook 6.27): the whole screen, the map faint behind it.
+   Every year's pictures in one grid that scrolls, like a phone's photo
+   library: the year at the top in the head (a tap: every year at once), a
+   pinch for bigger or smaller pictures, the bar at the right edge to go
+   years in a moment, Map at the foot (and ×, Esc, Back) to go back.
    ====================================================================== */
-.yearbook { --yk-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+.yearbook { --yk-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; --yk-across: 3; --yk-gap: 3px; --yk-thumb: 46px;
   position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; overflow: hidden; outline: none;
-  background: rgba(6, 9, 13, .94); color: var(--text); animation: lbIn .18s var(--ease, ease-out); }
+  background: rgba(6, 9, 13, .97); color: var(--text); animation: lbIn .18s var(--ease, ease-out); }
 .yearbook.hidden { display: none; }
 .yearbook * { box-sizing: border-box; }
 /* while it is open, the map's own controls and names are hidden behind it: only the map shows, faintly
@@ -657,58 +670,101 @@ input#ybSlider::-moz-range-thumb { width: 14px; height: 14px; background: var(--
 body.yearbook-open > :not(#app):not(#yearbook):not(#lightbox) { visibility: hidden; }
 body.yearbook-open #labels { opacity: 0; }
 .yearbook button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
-.yearbook button:focus-visible { outline: 2px solid #e8d08c; outline-offset: 2px; }
-.yk-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding: calc(env(safe-area-inset-top) + 10px) max(14px, env(safe-area-inset-right)) 6px max(14px, env(safe-area-inset-left)); }
-.yk-year { margin: 0; font: 700 40px/1 var(--yk-serif); color: #f3e7c4; font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.01em; }
-.yearbook .yk-btn { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; color: var(--text);
+.yearbook button:focus-visible, .yearbook a:focus-visible { outline: 2px solid #e8d08c; outline-offset: 2px; }
+
+.yk-head { flex: none; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid rgba(255, 255, 255, .07);
+  padding: calc(env(safe-area-inset-top) + 8px) max(12px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left)); }
+.yearbook .yk-yearbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 46px; padding: 0 8px 0 6px; border-radius: 10px; }
+.yearbook .yk-yearbtn:hover { background: rgba(255, 255, 255, .06); }
+.yk-year { font: 700 36px/1 var(--yk-serif); color: #f3e7c4; font-variant-numeric: lining-nums tabular-nums; letter-spacing: -.01em; white-space: nowrap; }
+.yk-chev { width: 18px; height: 18px; color: #c9b98d; transition: transform .2s; flex: none; }
+.yk-yearbtn[aria-expanded="true"] .yk-chev { transform: rotate(180deg); }
+.yk-count { flex: 1; min-width: 0; color: var(--muted); font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.yearbook .yk-btn { flex: none; width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; color: var(--text);
   background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .16); }
 .yearbook .yk-btn:hover { background: rgba(255, 255, 255, .14); }
-.yearbook .yk-btn.on { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
 .yk-btn svg { width: 18px; height: 18px; }
-.yk-body { flex: 1; min-height: 0; position: relative; overflow: hidden; }
-.yk-one, .yk-grid { position: absolute; inset: 0; }
-.yk-one[hidden], .yk-grid[hidden], .yk-cap[hidden] { display: none; }
-.yk-one { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-/* (a flex box of definite size: a picture's max-height in per cent holds in it, not in a grid cell).
-   Loaded, a picture is drawn as big as the box allows (--r its shape), up to 2.5 times its own
-   size (--w): the scans are mostly 680 px or less, half a desktop screen at their own size */
-.yk-pic { position: absolute; inset: 0 84px; display: flex; align-items: center; justify-content: center; pointer-events: none; container-type: size; }
-.yk-pic img { max-width: 100%; max-height: 100%; min-width: 0; min-height: 0; width: auto; height: auto; object-fit: contain; display: block; pointer-events: auto;
-  border-radius: 4px; background: #1a1d22; cursor: zoom-in; -webkit-user-drag: none; box-shadow: 0 12px 40px rgba(0, 0, 0, .55); }
-.yk-pic img.fit { width: min(100cqw, 100cqh * var(--r), var(--w)); height: auto; }
-.yk-none { color: var(--muted); font-size: 17px; text-align: center; padding: 20px; pointer-events: auto; }
-.yearbook .yk-nav { position: absolute; z-index: 2; top: 50%; margin-top: -28px; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
-  background: rgba(12, 16, 22, .78); border: 1px solid rgba(255, 255, 255, .2); color: var(--text); }
-.yearbook .yk-nav:hover:not(:disabled) { border-color: var(--accent); background: rgba(24, 30, 40, .9); }
-.yearbook .yk-nav:disabled { opacity: .22; cursor: default; }
-.yk-nav svg { width: 26px; height: 26px; }
-.yk-nav.prev { left: max(14px, env(safe-area-inset-left)); } .yk-nav.next { right: max(14px, env(safe-area-inset-right)); }
-.yk-grid { overflow-y: auto; padding: 4px 88px 16px; scrollbar-color: #3a4252 transparent; overscroll-behavior: contain; }
-.yk-grid .yk-none { padding-top: 48px; }
-.yk-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; max-width: 1500px; margin: 0 auto; }
-.yearbook .yk-tile { aspect-ratio: 1; border-radius: 6px; overflow: hidden; background: #1b222d; display: block; width: 100%; }
-.yk-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.yearbook .yk-tile:hover img { filter: brightness(1.12); }
-.yk-tile.cur { outline: 3px solid #e8d08c; outline-offset: -3px; }
-/* the caption box keeps one height, so the picture and the arrows stay put from picture to picture */
-.yk-cap { flex: none; min-height: 84px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; text-align: center;
-  padding: 8px 24px calc(env(safe-area-inset-bottom) + 14px); }
-.yk-capt { margin: 0; max-width: 900px; font-size: 16px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.yk-credit { max-width: min(900px, 100%); font-size: 12.5px; color: var(--muted); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.yk-credit[href]:hover { color: var(--text); text-decoration: underline; }
+
+/* the grid of every year */
+.yk-body { flex: 1; min-height: 0; position: relative; }
+.yk-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; outline: none; scrollbar-width: none; }
+.yk-scroll::-webkit-scrollbar { display: none; }
+.yk-all { padding: 0 max(0px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 96px) max(0px, env(safe-area-inset-left)); }
+.yk-yh { margin: 0; display: flex; align-items: baseline; gap: 10px; padding: 20px 14px 9px; font: 700 23px/1.1 var(--yk-serif); color: #f3e7c4;
+  font-variant-numeric: lining-nums tabular-nums; }
+.yk-yc { font: 500 12.5px/1 var(--sans, system-ui, sans-serif); color: var(--muted); }
+.yk-tiles { display: grid; grid-template-columns: repeat(var(--yk-across), minmax(0, 1fr)); gap: var(--yk-gap); }
+.yearbook .yk-tile { display: block; position: relative; width: 100%; text-align: left; background: #151a21; -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.yk-ph { display: block; aspect-ratio: 1; overflow: hidden; background: #151a21; }
+.yk-ph img { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
+.yk-tile.bad .yk-ph img { visibility: hidden; }
+.yk-tc { display: none; }
+.yearbook .yk-tile:hover .yk-ph img { filter: brightness(1.12); }
+.yearbook .yk-tile:focus-visible { outline: 3px solid #e8d08c; outline-offset: -3px; z-index: 1; }
+/* one or two across: each picture whole, with its caption */
+.yearbook[data-across="big"] { --yk-gap: 16px 12px; }
+.yearbook[data-across="big"] .yk-tiles { padding: 0 12px; }
+.yearbook[data-across="big"] .yk-tile { background: none; }
+.yearbook[data-across="big"] .yk-ph { aspect-ratio: 4 / 3; border-radius: 8px; background: #0e1217; }
+.yearbook[data-across="big"] .yk-ph img { object-fit: contain; }
+.yearbook[data-across="big"] .yk-tc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  margin-top: 6px; min-height: 2.7em; font-size: 13.5px; line-height: 1.35; color: #d9d4c8; }
+.yearbook[data-across="small"] { --yk-gap: 2px; }
+.yearbook[data-across="small"] .yk-yh { padding: 14px 12px 7px; font-size: 19px; }
+/* a run of years without pictures: one line, and where to read them */
+.yk-gap .yk-yh { color: #a9a294; font-size: 19px; }
+.yk-gapnote { margin: 0 14px 4px; max-width: 660px; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+.yk-gapnote a { color: #e8d08c; }
+
+/* the bar at the right edge: drag it (or touch it anywhere) to go years in a moment */
+.yk-scrub { position: absolute; z-index: 3; top: 8px; right: 0; bottom: calc(env(safe-area-inset-bottom) + 86px); width: 40px; touch-action: none; cursor: ns-resize; }
+.yk-thumb { position: absolute; top: 0; right: 4px; width: 6px; height: var(--yk-thumb); border-radius: 4px; background: rgba(255, 255, 255, .32);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); transition: width .15s, right .15s, background .15s; }
+.yearbook.scrolling .yk-thumb, .yearbook.scrubbing .yk-thumb, .yk-scrub:hover .yk-thumb { width: 12px; right: 3px; background: #e8d08c; }
+.yk-ticks { position: absolute; top: calc(var(--yk-thumb) / 2); right: 22px; bottom: 0; opacity: 0; transition: opacity .25s; pointer-events: none; }
+.yearbook.scrolling .yk-ticks, .yearbook.scrubbing .yk-ticks, .yk-scrub:hover .yk-ticks { opacity: 1; }
+.yk-ticks span { position: absolute; right: 0; transform: translateY(-50%); padding: 2px 7px; border-radius: 9px; white-space: nowrap;
+  background: rgba(10, 13, 18, .82); color: #d7d1c3; font: 600 11.5px/1.2 var(--sans, system-ui, sans-serif); font-variant-numeric: tabular-nums; }
+.yk-bubble { position: absolute; top: calc(var(--yk-thumb) / 2 - 20px); right: 30px; height: 40px; padding: 0 16px; border-radius: 20px; display: flex; align-items: center;
+  background: #e8d08c; color: #1c160a; font: 700 22px/1 var(--yk-serif); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .5); opacity: 0; transition: opacity .15s; pointer-events: none; }
+.yearbook.scrubbing .yk-bubble { opacity: 1; }
+.yearbook.scrubbing .yk-ticks span { opacity: .55; }
+
+/* the years at once, by decade */
+.yk-picker { position: absolute; inset: 0; z-index: 6; display: flex; justify-content: center; align-items: flex-start; padding: 6px 8px;
+  background: rgba(4, 6, 9, .62); }
+.yk-picker[hidden] { display: none; }
+.yk-pk { width: min(600px, 100%); max-height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: 16px;
+  background: #11161d; border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 20px 60px rgba(0, 0, 0, .6); animation: lbIn .16s var(--ease, ease-out); }
+.yk-pkhead { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 16px; font-weight: 650; }
+.yk-pkbody { overflow-y: auto; overscroll-behavior: contain; padding: 0 10px 12px; }
+.yk-dec { display: grid; grid-template-columns: 50px 1fr; align-items: center; gap: 6px; padding: 5px 0; border-top: 1px solid rgba(255, 255, 255, .06); }
+.yk-decl { color: var(--muted); font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.yk-decy { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.yearbook .yk-decy button { height: 44px; border-radius: 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: 14.5px; line-height: 1; font-variant-numeric: tabular-nums; background: rgba(255, 255, 255, .07); }
+.yearbook .yk-decy button small { font-size: 10px; color: var(--muted); min-height: 10px; }
+.yearbook .yk-decy button.none { color: #6f7682; background: transparent; }
+.yearbook .yk-decy button:hover { background: rgba(255, 255, 255, .15); }
+.yearbook .yk-decy button.cur { background: #e8d08c; color: #1c160a; }
+.yearbook .yk-decy button.cur small { color: #4d3f1d; }
+@media (min-width: 620px) { .yk-decy { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+
+/* the way back to the map, under the thumb; and a word on the pinch */
+.yearbook .yk-back { position: absolute; z-index: 4; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 18px); transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 6px; height: 50px; padding: 0 24px 0 16px; border-radius: 25px; color: #fff; font-size: 16.5px; font-weight: 650;
+  background: rgba(24, 29, 37, .92); border: 1px solid rgba(255, 255, 255, .22); box-shadow: 0 8px 30px rgba(0, 0, 0, .55);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.yearbook .yk-back:hover { background: rgba(36, 43, 54, .95); }
+.yk-back svg { width: 20px; height: 20px; }
+.yk-hint { position: absolute; z-index: 4; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 80px); transform: translateX(-50%); padding: 7px 14px; border-radius: 16px;
+  background: rgba(232, 208, 140, .96); color: #1c160a; font-size: 13px; font-weight: 600; white-space: nowrap; opacity: 0; transition: opacity .3s; pointer-events: none; }
+.yk-hint.on { opacity: 1; }
 
 @media (max-width: 760px) {
-  .yk-head { padding: calc(env(safe-area-inset-top) + 8px) 10px 6px; }
-  .yk-year { font-size: 32px; }
-  .yearbook .yk-btn { width: 44px; height: 44px; }
-  .yk-pic { inset: 0 4px; }            /* the picture the screen's width; the arrows over its edges */
-  .yearbook .yk-nav { width: 44px; height: 44px; margin-top: -22px; }
-  .yk-nav svg { width: 22px; height: 22px; }
-  .yk-nav.prev { left: 8px; } .yk-nav.next { right: 8px; }
-  .yk-grid { padding: 2px 58px 10px; }
-  .yk-tiles { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 4px; }
-  .yk-cap { min-height: 76px; padding: 8px 14px calc(env(safe-area-inset-bottom) + 10px); }
-  .yk-capt { font-size: 14.5px; }
-  .yk-credit { font-size: 11.5px; }
+  .yk-year { font-size: 31px; }
+  .yk-count { font-size: 12.5px; }
+  .yk-yh { padding: 18px 12px 8px; font-size: 21px; }
 }

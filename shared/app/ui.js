@@ -1,6 +1,8 @@
 // DOM wiring for the page: places list, info card, toolbar,
 // cutaway bar, settings, help, compass and walk HUD. The page supplies the
 // markup (see gatech/index.html); the app supplies places, names and actions.
+import { swipeToClose } from './back.js';
+
 const $ = (id) => document.getElementById(id);
 
 export function createUI(app, act) {
@@ -53,7 +55,7 @@ export function createUI(app, act) {
     const o = open ?? !el.classList.contains('open');
     el.classList.toggle('open', o);
     $('placesBtn').setAttribute('aria-expanded', String(o));
-    if (o) $('info').classList.add('hidden');
+    if (o && !$('info').classList.contains('hidden')) hideInfo();
   };
   let placesPref = null;
   try { placesPref = localStorage.getItem(key('places')); } catch (e) { /* ignore */ }
@@ -168,17 +170,54 @@ export function createUI(app, act) {
     for (const a of (p.actions || []).filter((q) => q.icon === 'dir')) btn(a.label, () => a.run(), 'dir');
     if (interior && (state.mode !== 'orbit' || (!state.section && !state.xray))) btn('Cutaway', () => { act.setMode('orbit'); act.selectPlace(p.id); }, 'cut');
     if (p.walk || !interior) btn(interior ? 'Walk inside' : 'Walk here', () => app.enterWalkAt(p), 'walk');
+    // (a phone's card opens short, without its photographs: how many there are, the first one
+    // small, and a tap opens the card whole; guidebook 6.26)
+    const allPh = sets.length > 1 ? sets.flatMap((s) => s.photos) : (p.photos || []);
+    if (allPh.length) {
+      const b = btn(`${allPh.length}`, () => growInfo(), null, 'act-photos');
+      b.title = `${allPh.length} photograph${allPh.length === 1 ? '' : 's'}`;
+      const im = document.createElement('img'); im.alt = ''; im.decoding = 'async'; im.src = allPh[0].thumb || allPh[0].src;
+      im.addEventListener('error', () => im.remove());
+      b.prepend(im);
+      b.setAttribute('aria-label', `${allPh.length} photograph${allPh.length === 1 ? '' : 's'}: open the whole card`);
+    }
     const sh = btn('', () => {
       const u = new URL(location.href); u.search = ''; u.searchParams.set('place', p.id);
       if (navigator.share && coarse) navigator.share({ title: p.name, url: u.toString() }).catch(() => {});
       else navigator.clipboard?.writeText(u.toString()).then(() => toast('Link copied'), () => toast(u.toString()));
     }, 'share', 'act-icon');
     sh.title = 'Share a link to this place'; sh.setAttribute('aria-label', 'Share a link to this place');
-    info.classList.remove('expanded');
+    info.classList.remove('expanded', 'full');
+    info.scrollTop = 0;
     info.classList.remove('hidden');
     if (innerWidth <= 860) togglePlaces(false);
-    try { const u = new URL(location.href); u.searchParams.set('place', p.id); history.replaceState(null, '', u); } catch (e) { /* file:// */ }
+    // (the address names the place; the history entry's own state, back.js's, is kept)
+    try { const u = new URL(location.href); u.searchParams.set('place', p.id); history.replaceState(history.state, '', u); } catch (e) { /* file:// */ }
   }
+  // a phone's card has two heights (guidebook 6.26): short when it opens (the name, two lines, the
+  // main actions, the map in view above it) and whole (every word, the photographs), pulled up or
+  // tapped; pulled down, the whole card goes back to short, and the short one away
+  function growInfo() {
+    const info = $('info');
+    if (info.classList.contains('hidden') || info.classList.contains('full') || innerWidth > 860) return false;
+    info.classList.add('full', 'expanded');
+    info.scrollTop = 0;
+    return true;
+  }
+  function shrinkInfo() {
+    const info = $('info');
+    if (!info.classList.contains('full')) return false;
+    info.classList.remove('full', 'expanded');
+    const rm = $('infoReadMore'); if (rm) rm.textContent = 'Read more';
+    info.scrollTop = 0;
+    return true;
+  }
+  // (a tap on the short card's words opens it whole; its buttons, links and photographs are their own)
+  $('info').addEventListener('click', (e) => {
+    if (innerWidth > 860 || $('info').classList.contains('full')) return;
+    if (e.target.closest('button, a, input, select, label, figure, .info-close')) return;
+    growInfo();
+  });
   function hideInfo() {
     $('info').classList.add('hidden');
     app.labels.select(null);
@@ -362,6 +401,8 @@ export function createUI(app, act) {
     showInfo,
     toast,
     closeMore,
+    togglePlaces,
+    showHelp,
     syncMode(m) {
       syncMode(m);
       $('walkHud').classList.toggle('hidden', m === 'orbit');
@@ -387,7 +428,7 @@ export function createUI(app, act) {
       if (on) syncSectionBar();
     },
     syncLabels(on) { press('labelsBtn', on); $('labelsChk').checked = on; },
-    hideInfo,
+    hideInfo, growInfo, shrinkInfo,
     // pixels at the bottom of the screen covered by a sheet (used to re-centre the view)
     bottomCover() {
       let c = 0;
@@ -415,7 +456,10 @@ export function createUI(app, act) {
 
   // the photographs full screen: swipe (or scroll, or the arrows, or the arrow keys) from one to
   // the next; each with its caption, year, credit and licence. Nothing here leaves the page.
-  function openGallery(list, at = 0, title = '') {
+  // the photographs full screen: swipe (or ‹ ›) from one to the next; ×, Esc, a tap on the dark
+  // round one, pulling it down, or the phone's Back close it. `opts.onClose(i)` hears which one
+  // was in view when it closed (the yearbook's grid comes back to it)
+  function openGallery(list, at = 0, title = '', opts = {}) {
     let lb = $('lightbox');
     if (!lb) {
       lb = document.createElement('div'); lb.id = 'lightbox'; lb.className = 'lightbox'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Photographs');
@@ -423,7 +467,15 @@ export function createUI(app, act) {
         + '<button class="lb-nav lb-prev" type="button" aria-label="Previous photograph">‹</button><button class="lb-nav lb-next" type="button" aria-label="Next photograph">›</button>';
       document.body.appendChild(lb);
       const track = lb.querySelector('.lb-track');
-      const close = () => { lb.classList.remove('on'); document.body.classList.remove('lb-open'); };
+      const close = () => {
+        if (!lb.classList.contains('on')) return;
+        const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+        lb.classList.remove('on'); document.body.classList.remove('lb-open');
+        const f = lb._onClose; lb._onClose = null;
+        try { f?.(i); } catch (e) { console.error(e); }
+      };
+      // (pulled down on a phone, at its own size: zoomed in, a finger moves the photograph instead)
+      swipeToClose(lb, close, { when: () => coarse && (window.visualViewport?.scale ?? 1) <= 1.01 });
       const go = (d) => { const w = track.clientWidth; track.scrollTo({ left: Math.round(track.scrollLeft / w + d) * w, behavior: 'smooth' }); };
       lb.querySelector('.lb-close').addEventListener('click', close);
       lb.querySelector('.lb-prev').addEventListener('click', () => go(-1));
@@ -452,10 +504,13 @@ export function createUI(app, act) {
       const img = document.createElement('img'); img.decoding = 'async'; img.dataset.src = ph.src; img.alt = ph.cap || title;
       const cap = document.createElement('figcaption');
       const c = document.createElement('span'); c.className = 'lb-cap'; c.textContent = ph.cap || title;
-      const m = document.createElement('span'); m.className = 'lb-meta'; m.textContent = [ph.year, ph.credit, ph.licence].filter(Boolean).join(' · ');
+      // (the credit links to the picture's own page where it has one: some licences ask for it)
+      const m = document.createElement(ph.page ? 'a' : 'span'); m.className = 'lb-meta'; m.textContent = [ph.year, ph.credit, ph.licence].filter(Boolean).join(' · ');
+      if (ph.page) { m.href = ph.page; m.target = '_blank'; m.rel = 'noopener'; }
       cap.append(c, m); s.append(img, cap); track.appendChild(s);
     }
     lb.classList.toggle('single', list.length < 2);
+    lb._onClose = opts.onClose || null;
     lb.classList.add('on'); document.body.classList.add('lb-open');
     track.scrollLeft = at * track.clientWidth;
     requestAnimationFrame(() => { track.scrollLeft = at * track.clientWidth; lb._count(); });

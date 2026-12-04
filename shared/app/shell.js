@@ -47,6 +47,7 @@ import { WalkWorld } from '../engine/walkworld.js';
 import { installAtmosphere } from '../engine/atmosphere.js';
 import { createUI } from './ui.js';
 import { createTour } from './tour.js';
+import { Back, watchLayers, swipeToClose } from './back.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -227,8 +228,18 @@ export class SpotApp {
 
     // ---- labels
     const reservedIds = ['toolbar', 'sectionBar', 'tour', 'info', 'compass', 'homeBtn', 'placesBtn', 'places', 'settings', ...(cfg.reserved || [])];
+    // (a name's tap; on a touch screen the map stays where it is, the card opens, and the place
+    // is slid into view above the card if the card would cover it: a finger often taps a name
+    // only to read about it, and a flight to the place's own view lost the map the visitor had)
     this.labels = new LabelLayer($('labels'), camera, {
-      onSelect: (id) => this.selectPlace(id),
+      onSelect: (id, e) => {
+        if (this.touchMap?.justDragged()) return;
+        const touch = e?.pointerType ? e.pointerType === 'touch' : matchMedia('(pointer: coarse)').matches;
+        if (!touch || this.state.mode !== 'orbit' || this.tour?.active) { this.selectPlace(id); return; }
+        const p = this.placeById(id);
+        this.selectPlace(id, { noMove: true });
+        if (p && !this.isInterior(p)) this.revealPoint(this.placeWorldPos(p));
+      },
       reserved: () => {
         const out = [];
         const tb = document.querySelector('.topbar');
@@ -258,6 +269,28 @@ export class SpotApp {
     this.setupMapNavigation();
     // touch screens: map gestures (drag the ground, pinch, twist, tilt) where the spot asks for them
     if (cfg.touchMap) this.touchMap = new TouchMap(this);
+    // the way back to the map (back.js): the phone's back gesture closes what is open, the last
+    // opened first; a sheet at the foot of a phone's screen goes away when pulled down. The spot
+    // adds its own layers (`spotLayers`)
+    this.back = new Back();
+    const shown = (id) => { const el = $(id); return !!el && !el.classList.contains('hidden'); };
+    this.backLayers = [
+      { id: 'welcome', el: () => $('welcome'), open: () => shown('welcome'), close: () => $('welcome')?.classList.add('hidden') },
+      { id: 'walk', open: () => state.mode === 'walk', close: () => this.setMode('orbit') },
+      { id: 'fly', open: () => state.mode === 'fly', close: () => this.setMode('orbit') },
+      { id: 'tour', open: () => !!this.tour?.active, close: () => this.tour.stop() },
+      { id: 'places', el: () => $('places'), open: () => innerWidth <= 860 && !!$('places')?.classList.contains('open'), close: () => this.ui.togglePlaces(false) },
+      { id: 'info', el: () => $('info'), open: () => shown('info'), close: () => this.ui.hideInfo() },
+      { id: 'menu', el: () => $('settings'), open: () => shown('settings'), close: () => this.ui.closeMore() },
+      { id: 'help', el: () => $('help'), open: () => shown('help'), close: () => this.ui.showHelp(false) },
+      { id: 'photo', open: () => document.body.classList.contains('lb-open'), close: () => document.querySelector('#lightbox .lb-close')?.click() },
+    ];
+    // (a spot's own layers, the yearbook say, follow the shell's: `spotLayers`, the same form)
+    this.backWatch = watchLayers(this.back, [...this.backLayers, ...(this.spotLayers?.() || [])]);
+    // (a phone's card: pulled up, it opens whole; pulled down, a whole card goes back to short and a
+    // short one away)
+    if ($('info')) swipeToClose($('info'), () => this.ui.hideInfo(), { grow: () => this.ui.growInfo(), shrink: () => this.ui.shrinkInfo() });
+    if ($('places')) swipeToClose($('places'), () => this.ui.togglePlaces(false), { when: () => innerWidth <= 860 && $('places').classList.contains('open') });
 
     // ---- initial view
     const views = { ...cfg.views };
@@ -626,6 +659,31 @@ export class SpotApp {
     return this.flyTo(pos, tgt);
   }
 
+  // On a phone a card covers the foot of the screen: if what was just picked is under it, or off
+  // the screen, slide the map just enough to show it above the card (the distance, the heading
+  // and the tilt kept); if it is in view, the map does not move.
+  revealPoint(p) {
+    if (!p || this.state.mode !== 'orbit' || this.tour?.active || this.STILL) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const cam = this.camera.clone();
+      cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+      const W = innerWidth, H = innerHeight;
+      const cover = this.ui.bottomCover(), lift = cover * 0.5;      // (applyViewOffset raises the picture by half the card)
+      const top = Math.min(H * 0.3, 150), bottom = H - cover - 16;
+      const s = p.clone().project(cam);
+      const sx = (s.x + 1) / 2 * W, sy = (1 - s.y) / 2 * H - lift;
+      if (s.z < 1 && sx > 16 && sx < W - 16 && sy > top && sy < bottom) return;
+      const want = new THREE.Vector2(sx > 16 && sx < W - 16 ? sx : W / 2, top + (bottom - top) * 0.45 + lift);
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(new THREE.Vector2((want.x / W) * 2 - 1, -(want.y / H) * 2 + 1), cam);
+      const hit = new THREE.Vector3();
+      if (!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -p.y), hit)) return;
+      const d = p.clone().sub(hit); d.y = 0;
+      if (d.length() > 4000) return;
+      this.flyTo(this.camera.position.clone().add(d), this.controls.target.clone().add(d), 550, { free: true });
+    }));
+  }
+
   flyHome() {
     const { state } = this;
     if (state.mode !== 'orbit') this.setMode('orbit');
@@ -785,17 +843,41 @@ export class SpotApp {
       this.flyTo(pos, hit.point);
     };
     dom.addEventListener('dblclick', (e) => focusAt(e.clientX, e.clientY));
-    let last = null;
-    // timings use when each touch happened (event.timeStamp), not when it was handled
-    let down = null;
-    dom.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') down = { x: e.clientX, y: e.clientY, t: e.timeStamp }; });
-    dom.addEventListener('pointerup', (e) => {
-      if (e.pointerType !== 'touch' || !down) return;
-      const d = down; down = null;
-      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10 || e.timeStamp - d.t > 300) { last = null; return; }
-      const now = e.timeStamp;
-      if (last && now - last.t < 350 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 30) { last = null; focusAt(e.clientX, e.clientY); } else last = { x: e.clientX, y: e.clientY, t: now };
+    // A finger's taps on the map, told apart here: two quick ones zoom in where they are; one
+    // alone, once no second has followed, goes to the spot (`onMapTap`: a building's card, or a
+    // tap on open ground putting away what is open). Before, the first tap of two opened a card
+    // and flew the camera to the building, and the second then zoomed: the map jumped twice.
+    // A finger that was part of a gesture of two (the other one on the map, on a name or on a
+    // button) is not a tap: every finger on the screen is counted, on the whole window. (Timings
+    // use when each touch happened, event.timeStamp, not when it was handled.)
+    let last = null, single = 0, multi = false, down = null;
+    const fingers = new Set();
+    addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch') return;
+      if (e.isPrimary) { fingers.clear(); multi = false; }     // (the first finger of a new touch: none is left over)
+      fingers.add(e.pointerId);
+      if (fingers.size > 1) { multi = true; down = null; last = null; clearTimeout(single); }
+    }, true);
+    dom.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch' || fingers.size > 1) return;
+      down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp };
     });
+    const lift = (e) => {
+      if (e.pointerType !== 'touch' || !fingers.delete(e.pointerId)) return;
+      const d = down, wasMulti = multi;
+      if (!fingers.size) multi = false;
+      if (!d || d.id !== e.pointerId) return;
+      down = null;
+      if (e.type !== 'pointerup' || wasMulti) return;
+      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10 || e.timeStamp - d.t > 500) { last = null; return; }   // (500 ms: a phone's long press)
+      const now = e.timeStamp, x = e.clientX, y = e.clientY;
+      clearTimeout(single);
+      if (last && now - last.t < 330 && Math.hypot(x - last.x, y - last.y) < 36) { last = null; focusAt(x, y); return; }
+      last = { x, y, t: now };
+      single = setTimeout(() => { last = null; this.onMapTap?.(x, y); }, 280);
+    };
+    addEventListener('pointerup', lift, true);
+    addEventListener('pointercancel', lift, true);
   }
 
   // Errors show up as a short note on screen (most visitors use phones, where
