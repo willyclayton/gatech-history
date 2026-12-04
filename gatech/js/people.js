@@ -247,7 +247,7 @@ export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, reco
     for (let i = 0; i < p.length - 1; i++) {
       const a = p[i], b = p[i + 1], mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
       if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.2 || !inCore(mx, mz)) continue;
-      edges.push({ a, b, mx, mz, year: nearYear(mx, mz, 40), cross: r.fw === 'crossing' });
+      edges.push({ a, b, mx, mz, year: Math.max(nearYear(mx, mz, 40), r.from || 0), cross: r.fw === 'crossing' });
     }
   }
   graph(edges);

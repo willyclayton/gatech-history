@@ -2041,6 +2041,77 @@ Street east of x −89.5 lies 5 to 13 m off the line the photograph shows and is
 today. A building stands on the photograph south of Third Street's west end (about
 −213…−196 × −86…−77) that the model does not have.
 
+#### 4.18.2 The lawn south of Tech Tower: its walks dated by the pictures (4 December 2026)
+
+The owner's report of 4 December 2026: "an enormous cross in front of Tech Tower and the Swann
+Building, way back in the early 1900s". The model drew today's walks (OpenStreetMap) a piece at a
+time from the years of the buildings near their ends (`nearYear`, 5.13), so the two diagonals
+across the lawn between Tech Tower, the Swann Building, North Avenue and Fowler Street stood
+there from the 1880s. No picture of before 1949 has them.
+
+**The pictures, each read twice** (by me, enlarged; then by an agent given the crops with a 2 m
+grid in the frame and the questions, not my answers; its answers kept in the session's notes):
+
+| Picture | What it shows of the lawn |
+|---|---|
+| The students' campus map of 1908 (Junior C.E. '08, `evidence/grant-field/img/gta-gtanno190809-000a.jpg`) | No walk across the lawn ("CAMPUS."). Bands of three to five wavy lines inside its west, north, east and south edges, with gaps; the map has no legend (walks, a drive or planted borders). |
+| The bird's-eye drawing in *The Blue Print* of 1915 (`bp1915-birdseye.jpg`; a drawing, not registered) | One straight diagonal from steps at the corner of North Avenue and Fowler Street to the back of the lawn, a little west of the tower, where it meets a curving drive with steps up to a terrace. No walk along the east side inside the lawn. |
+| The aerial photograph of 1 March 1949 (registered, `evidence/grant-field/rectified`) | Both diagonals, about 4 m wide, crossing plainly at about (34, 90): no ring, no bed. One walk, about 3 m, down the east side from the junction at the north-east corner (66, 64), along x 73–80, joining the diagonal in a Y near the corner, where paving opens onto the street corner (80–92 × 128–136). The north-west end of the diagonal is under trees from about (18, 76). Five light discs 4–5 m across (beds or bushes; not walks). |
+| The county's photograph of 2000 | A ring round a big tree where the diagonals crossed; the two southern arms leave its south side apart, so the walks make a V there. In the south-east quarter a short white walk beside the diagonal and a white bar across its north-west end (the start of today's walk to the east side; the rest under trees). The north half and the east side under trees. |
+| The county's photograph of 2022 | The short walk of the south-east quarter; the east side in shadow. |
+
+**Where the readings agree** (all drawn): no walk across the lawn in 1908; one diagonal in 1915;
+in 1949 the X with its plain crossing, the walk down the east side, the junction at the
+north-east corner and the paving at the south-east corner; in 2000 the ring and the walks of the
+south-east quarter.
+
+**Where they differ, and what was done:**
+
+- The east side north of z 84. Today's map has two walks there, one from the junction at (66, 64)
+  and one from beside Knowles Dormitory at (67, 56), meeting at (75, 79). My first reading took
+  both for the walk of 1949; the second reading saw one, from the junction. Looked at again: one
+  walk, from the junction, and grey ground where the second one starts (68–71 × 56–64). The
+  second walk now waits for today's map: no photograph between shows the east side (trees in
+  2000, shadow in 2022).
+- The ring. The second reading measures it on the photograph of 2000 at 8–9 m in radius round
+  (35.5, 86), its arms leaving it 10 m apart. Today's map draws it about 3.5 m in radius round
+  (36.5, 89), the arms 5 m apart. Drawn as today's map. Still open: either the ring was made
+  smaller after 2000, or the map is off.
+
+**What the model shows.** `WALK_FROM` in `history.js` lists the middle of each of today's walks it
+dates. `main.js` sets `from` on the matching way, and the walks, their lamps and the passers-by
+read it. What stands inside the lawn's box (benches, a flagpole) waits until 1949 as well.
+
+- Before 1949: an open lawn. The diagonal of 1915 waits until the drawing is registered.
+- 1949: the two diagonals; the east walk from the junction; the walks and steps at the north-east
+  junction; the paving and steps at the south-east corner; the plain crossing. The crossing is
+  two short pieces through the middle (`OLD_STREETS`), shown until 2000. That follows the rule of
+  the car park on the Hill (4.18): from the first picture that has it to the first that has
+  something else in its place. A gap in the X from 1950 would have shown a shape no picture has.
+- 2000: the ring, and the walks of the south-east quarter.
+- Today's map only (2026): the second walk down the east side, and the steps from the east walk
+  down to Fowler Street (under trees in 1949, 2000 and 2022).
+
+The north-west end of the diagonal (the last 7 m, under trees in 1949) is drawn with the rest of
+the diagonal from 1949: the walk cannot have stopped in the grass, and the 1915 drawing has it
+reaching the back of the lawn. The drives along the north and west sides of the lawn (service
+ways on today's map; the bands of 1908, the curving drive of 1915) are dated by the buildings near
+them, as before.
+
+**Checks.** Views from 170 m straight down on 1900, 1949, 1960, 1999, 2000 and 2026
+(`tests/probe.js`).
+
+**Open (for Fable, handoff):**
+
+- Register the map of 1908 and the drawing of 1915. With the drawing registered, the
+  north-west–south-east diagonal can start by 1915.
+- Find when the ring was made. The county's server has no photograph between 1949 and 2000 (11.1)
+  and the USGS maps do not draw walks; the photographs in *The Blue Print* and the *Alumnus* of
+  1950–1977 that look across the lawn at Tech Tower may show the crossing.
+- Date the second east walk and the steps to Fowler Street from a photograph taken in winter, or
+  from the ground.
+- Read the size of the ring on a recent photograph.
+
 ### 4.19 A sheet fitted on street lines: Sanborn sheet 57 and the streets west of Plum Street (December 2026)
 
 Sheet 57 of the 1911 atlas (volume 1) is the ground from Hemphill Avenue south-west to Marietta
@@ -3872,6 +3943,11 @@ Known gaps at Georgia Tech:
   server has none; the USGS's 1993 and 1999 orthophotos are behind EarthExplorer, blocked here).
   The 2014 wave holds buildings the photograph comparison could not date (4.7.2): worth a look
   whether many of them plainly stand on the 2000 photograph.
+- The lawn south of Tech Tower (4.18.2): the diagonal of 1915 waits for the drawing to be
+  registered; when the ring at the crossing was made is not known (the plain crossing of 1949 is
+  shown until the photograph of 2000 has the ring); the second walk down the east side and the
+  steps to Fowler Street are on no picture before today's map; the ring reads 8–9 m in radius in
+  2000 and 3.5 m on today's map.
 - Positions and sizes of the lost buildings are approximate.
 - Aerial demolitions: `decide` returns no `gone` list yet, though `catalog.js` can draw them.
 - Streets: the Sanborn sheets' streets of 1911 are drawn where they differ (4.8b), and today's
@@ -4267,3 +4343,11 @@ Append newest last, one line per change, with the date.
   photographs named; a `HAND` year after the last edition dates only a stretch on no edition.
   The 33 whose year moved by more than a decade were read a second time: 26 agree; the seven
   read differently are left as they were, both readings in 4.20.1.
+- **2026-12-04 (the lawn south of Tech Tower)**: the owner's report of "an enormous cross in front
+  of Tech Tower and the Swann Building in the early 1900s" (4.18.2). Today's walks on the lawn are
+  dated by the pictures (`WALK_FROM`, new): an open lawn until 1949 (the map of 1908 has no walk
+  across it); the two diagonals, the east walk and the corner paving from the aerial photograph
+  of 1949, crossing plainly until 2000; the ring and the short walks of the south-east quarter
+  from the county's photograph of 2000; a second walk down the east side and the steps to Fowler
+  Street on today's map only. Read twice; the readings differed on the east side, where one walk
+  of 1949 had been taken for two of today's, and on the ring's size (left as today's map).

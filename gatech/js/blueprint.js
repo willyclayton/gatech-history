@@ -61,7 +61,7 @@ export class Blueprint {
       const mid = pts[Math.floor(pts.length / 2)];
       const walk = WALK.has(rd.c) || rd.c === 'service';
       let y0 = 0;
-      if (walk) y0 = app.nearYear ? app.nearYear(mid[0], mid[1]) : 0;
+      if (walk) y0 = Math.max(app.nearYear ? app.nearYear(mid[0], mid[1]) : 0, rd.from || 0);
       else if (rd.c === 'motorway' || rd.c === 'motorway_link') y0 = 1951;
       // (a stretch a map proves was not there yet: as in the 3D view)
       if (!walk && app.streetUntil) y0 = Math.max(y0, app.streetUntil(mid[0], mid[1], rd.name));

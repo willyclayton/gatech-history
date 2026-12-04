@@ -640,6 +640,35 @@ export const GROUND_FROM = [
   // 2001-03 at the earliest
   { box: [100, -140, 250, 140], y: 2003, src: 'not on the aerial photographs of 1949, 1952 and 1974' },
 ];
+// WALK_FROM: today's walks across an open lawn, dated by the pictures rather than by the buildings
+// near their ends (which drew them a piece at a time, from the 1880s). `walks`: the middle of each
+// of today's walks it dates (a point within a metre of the middle of the way, by its length); each
+// is shown whole from `y`, the year of the first picture that shows it. `box`: what stands on the
+// lawn (benches, a flagpole) waits as well
+export const WALK_FROM = [
+  // the lawn south of Tech Tower, east of the Swann Building, to North Avenue (guidebook 4.18.2,
+  // read twice). The students' campus map of 1908 (Junior C.E. '08: evidence/grant-field) draws
+  // it as open ground with no walk across it (bands of lines along its edges, which the map does
+  // not explain); the bird's-eye drawing in The Blue Print of 1915 one diagonal walk, from steps
+  // at the corner of North Avenue and Fowler Street; the aerial photograph of 1 March 1949 the two
+  // diagonals crossing as today's do (the north-west end under trees), one walk down the east side
+  // from the junction at the north-east corner, and paving at the south-east corner
+  { y: 1949, src: 'not on the campus map of 1908; on the aerial photograph of 1949', box: [-8, 68, 90, 134],
+    walks: [[52.5, 75.2], [12.0, 110.1], [25.9, 79.6], [16.2, 69.8], [59.2, 108.5], [80.0, 93.6], [64.2, 55.8], [65.9, 62.6],
+      [80.3, 126.0], [83.7, 129.1], [86.8, 133.8]] },
+  // the circle where the diagonals cross, and the short walks in the south-east quarter: not on
+  // the photograph of 1949 (the walks cross plainly there: OLD_STREETS); on the county's
+  // photograph of 2000 (the walk to the east side by its first metres, the rest under trees; the
+  // last few metres to the corner with the walk they end)
+  { y: 2000, src: 'not on the aerial photograph of 1949; on the aerial photograph of 2000',
+    walks: [[33.7, 86.4], [71.7, 103.7], [74.5, 116.2], [81.2, 125.2]] },
+  // on no picture before today's map: the second walk down the north end of the east side, from
+  // beside Knowles Dormitory (the photograph of 1949 has one walk there, from the junction, and
+  // open ground where this one starts), and the steps from the east walk down to Fowler Street
+  // (under trees in 1949, 2000 and 2022)
+  { y: 2026, src: 'on no picture before today\'s map (the photographs of 1949, 2000 and 2022)',
+    walks: [[71.3, 65.2], [75.6, 76.7], [65.6, 55.4], [81.4, 92.8], [87.7, 92.7], [95.0, 92.7]] },
+];
 export const OLD_STREETS = [
   // Fowler Street behind the west stand: on the Sanborn maps and on the aerial photograph of 1949
   // (pavement x 92..102); the west upper deck of 1967 was built over it
@@ -663,6 +692,12 @@ export const OLD_STREETS = [
     p: [[-136.5, -412.6], [-121.3, -414.8], [-108.3, -410.9], [-99.6, -401.7], [-94.8, -388.7], [-94.1, -375.7], [-97, -358.3], [-101.7, -343], [-109.3, -330], [-121.3, -319.1], [-136.5, -310.4], [-153.9, -302.2],
       [-171.3, -300.4], [-186.5, -301.3], [-197.4, -305], [-202.8, -314.8], [-205.7, -327.8], [-206.5, -340.9], [-207.2, -353.9], [-204.3, -367], [-197.4, -377.8], [-186.5, -387.6], [-173.5, -395.2], [-158.3, -403.9],
       [-147.4, -408.7], [-136.5, -412.6]] },
+  // the lawn south of Tech Tower (WALK_FROM): on the photograph of 1949 its two diagonal walks
+  // cross plainly, where today's meet a circle (on the county's photograph of 2000). When the
+  // circle was made is not recorded: the crossing is shown from the first picture that has it to
+  // the first that has the circle instead (as the car park on the Hill, 4.18)
+  { name: '', c: 'path', w: 2.6, y: 1949, gone: 2000, why: 'not recorded: a circle there on the aerial photograph of 2000', src: 'aerial photograph of 1949', p: [[33.7, 86.4], [39.0, 91.7]] },
+  { name: '', c: 'path', w: 2.6, y: 1949, gone: 2000, why: 'not recorded: a circle there on the aerial photograph of 2000', src: 'aerial photograph of 1949', p: [[39.0, 86.4], [33.5, 91.6]] },
 ];
 // OLD_GROUND: paving that is no longer there, traced on a registered photograph (ring, in the
 // frame): shown from the first picture that shows it (y) until the first evidence it was gone

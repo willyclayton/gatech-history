@@ -72,6 +72,24 @@ Then, also at the owner's request: **Tech Tower's roof** ("looks off"; guidebook
    a later lane where I saw a drive (both readings in 4.20.1). The photographs of 2003 are off by
    5-8 m and blurred: read a stretch on the 2000 and 2005 photographs before trusting 2003.
 
+Between tasks, at the owner's request: **the lawn south of Tech Tower** ("an enormous cross in
+front of Tech Tower and the Swann Building way back in the early 1900s"; guidebook 4.18.2). Today's
+walks there are dated by the pictures (`WALK_FROM` in `history.js`, read by `main.js`, the lamps
+and the passers-by): an open lawn until 1949, the X with its plain crossing from the aerial
+photograph of 1949 (the crossing until 2000), the ring and the short walks of the south-east
+quarter from 2000, a second east walk and the steps to Fowler Street on today's map only. Read
+twice; both readings are in 4.18.2.
+
+**For Fable:**
+- register the students' campus map of 1908 and the bird's-eye drawing of 1915
+  (`evidence/grant-field/img/gta-gtanno190809-000a.jpg`, `bp1915-birdseye.jpg`): the drawing has
+  the north-west–south-east diagonal, from steps at the street corner, by 1915;
+- when the ring at the crossing was made: no county photograph before 2000; the Blue Print's and
+  the Alumnus's photographs across the lawn, 1950–1977, may show it;
+- the ring's size (8–9 m in radius on the photograph of 2000, 3.5 m on today's map) and the walks
+  on no picture (the second east walk, the steps to Fowler Street);
+- the other lawns and greens with walks dated only by the buildings near them.
+
 ## Latest: the "Fable high" tasks, session of 2–3 December 2026 (where it stopped)
 
 The work list is `docs/playbook.md` section 9, "Fable high". Done in this session, each in its

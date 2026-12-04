@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { SpotApp } from '../../shared/app/shell.js';
 import { loadTextures } from '../../shared/engine/materials.js';
 import { SITE, HEIGHTMAP, YEAR1 } from './data/site.js';
-import { STREET_FROM, OLD_STREETS, STREET_FIX, GROUND_FROM, OLD_GROUND } from './data/history.js';
+import { STREET_FROM, OLD_STREETS, STREET_FIX, GROUND_FROM, OLD_GROUND, WALK_FROM } from './data/history.js';
 import { GROUPS, makePlaces, placeFor } from './data/places.js';
 import { Blueprint } from './blueprint.js';
 import { buildCatalog, inPolys, inRing, standing } from './catalog.js';
@@ -145,6 +145,25 @@ class GaTech extends SpotApp {
     // (and along a street that came later by name (STREET_FROM with `name`): what lies within
     // 22 m of its line, its own pavements and cycle tracks, waits with it)
     const S0 = osm.scale;
+    // (and today's walks that a picture dates (WALK_FROM): each whole from its picture's year,
+    // `from` on the way itself, which the walks, their lamps and passers-by read; what stands in
+    // the entry's box waits as well)
+    const midOf = (p) => {
+      let T = 0; for (let i = 1; i < p.length; i++) T += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+      let acc = 0;
+      for (let i = 1; i < p.length; i++) {
+        const l = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+        if (acc + l >= T / 2) { const t = l ? (T / 2 - acc) / l : 0; return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * t, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * t]; }
+        acc += l;
+      }
+      return p[p.length - 1];
+    };
+    for (const r of osm.roads) {
+      if (!['footway', 'path', 'steps', 'pedestrian'].includes(r.c) || r.p.length < 2) continue;
+      const m = midOf(r.p.map(([x, z]) => [x / S0, z / S0]));
+      for (const f of WALK_FROM) if (f.walks.some(([x, z]) => Math.hypot(x - m[0], z - m[1]) < 1)) r.from = f.y;
+    }
+    const walkBox = (x, z) => { let g = 0; for (const f of WALK_FROM) if (f.box && x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3]) g = Math.max(g, f.y); return g; };
     const lateStreets = STREET_FROM.filter((f) => f.name).map((f) => ({ ...f, lines: osm.roads.filter((r) => (r.name || '').startsWith(f.name)).map((r) => r.p.map(([x, z]) => [x / S0, z / S0])) }));
     const nearLine = (L, x, z, d) => {
       for (let i = 1; i < L.length; i++) {
@@ -281,7 +300,7 @@ class GaTech extends SpotApp {
     scene.add(buildPeople({ osm, terrain, quality, nearYear, records }));
     scene.add(buildTraffic({ osm, terrain, quality, until: sbUntil }));
     // benches, bins, bicycle racks, fountains where they are mapped
-    scene.add(buildFurniture({ osm, terrain, nearYear }));
+    scene.add(buildFurniture({ osm, terrain, nearYear: (x, z, r) => Math.max(nearYear(x, z, r), walkBox(x, z)) }));
     // grass blades round the viewer at street level
     this.grass = new Grass({ terrain, land: terrain.land1, walks: terrain.land3, landFrame: new THREE.Vector3(LAND.x0, LAND.z0, LAND.size), quality });
     scene.add(this.grass.mesh);

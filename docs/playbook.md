@@ -313,6 +313,14 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     they disagree, leave the model and write both down (guidebook 4.14.4). The sun of the 1949
     survey was near due south, about 48.5° high: shadows fall north, 0.88 times the height.
 
+- **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
+  buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest
+  building beside it: the two diagonals on the lawn south of Tech Tower stood from the 1880s,
+  and the map of 1908 has no walk there (guidebook 4.18.2). Date such walks from the pictures
+  (`WALK_FROM`). Where one shape gave way to another at an unrecorded date (a plain crossing, a
+  ring by 2000), show the old shape until the first picture that has the new one: a gap
+  between them is a shape no picture has either.
+
 ## 9. Outstanding work, and which model it suits
 
 "Fable high" = the frontier model at high effort: judgement on evidence, new mechanisms in the
@@ -329,7 +337,9 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   streets with a first year; the Hill's big car park of 1949, the road across today's Tech
   Green, Cherry Street north of Fourth, Plum Street's end. Left, data only (Opus or Sonnet,
   one sheet at a time): the smaller car parks and drives of 1949, the lawn's walks, the
-  other precincts.
+  other precincts. (The lawn south of Tech Tower done 4 December at the owner's request,
+  guidebook 4.18.2: `WALK_FROM`, today's walks dated by the pictures. Left, Fable: register the
+  1908 map and the 1915 drawing; when the ring at the crossing was made; the other lawns.)
 - (done 3 December, guidebook 4.16) Pitched roofs the photographs show where lidar/OSM give
   flat: fifteen buildings fitted to the lidar survey (`gen_roofs.py`, `pitched.json`); a table
   `roof` does not override the lidar, a measured roof replaces it, and the fraternity houses
