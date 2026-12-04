@@ -429,6 +429,57 @@ is s3's shadow band.
 house two storeys ("its height is not measured"). Not changed here; a height for each from its
 shadow is open.
 
+## Second reading of the sixteen (4 December 2026)
+
+The sixteen roofs traced on 3 December were read again by a second reader, given the crops of
+the source prints at 0.1 m/px and the question (where each roof ends and its shadow begins), not
+my reading. **The rule for a change:** an edge moves only where both readings put it more than
+1 m from the trace, on the same side, and only as far as the nearer of the two (what both
+readings see as roof, or both as ground); where they disagree, the trace stays. Both rings and
+the verdict are in the trace (`reread`: `ring_mine`, `ring_second`, `verdict`, `ring`).
+
+**The sun.** Near due south and about 48.5° high: the photograph was taken close to local noon
+(about 12:50 EST). The second reader computed the sun for 1 March 1949 (NOAA's formulae) and
+matched it to the shadows: azimuth 180° ± 3°, 48.7° high. A shadow on level ground is about
+0.88 times the height that casts it, and falls north. ("A little east of south" and "about 10°
+west of north on Brittain Drive", above, came from the gable shadows of houses turned with the
+street; the Hill's notes said south-east, corrected there.)
+
+Corrected in `HOUSES49` (north edges out of the shadow unless said; the other edges as traced):
+
+- e1: north −268 → −263. The second reading also sees ground at the north-west corner
+  (279.85…283.3 × −262.45…−258.8) and the north-east (298.6…300.5): kept as roof (mine: perhaps
+  yard; the readings disagree).
+- e2: north −250 → −247; south −236 → −234.7 (both: to where e3's shadow begins).
+- e3: north −234 → −231.9. The second reading's north-east corner (297.5…300 × −231.9…−228.6,
+  ground) is kept as roof.
+- e4: north −219 → −217.3.
+- e6: north −190 → −187.6; south −179 → −177.5 (the second reading −176.2).
+- The Fourth Street house: north −268 → −265; south −251 → −249.8. Neither reading sees its
+  north eave (shadow and north slope are one black from −270.3): −265 is where an even roof puts
+  it, the ridge at −257.3 and the south eave at −249.6, and an eave about 6 m up would throw
+  the shadow to −270.3.
+- Its shed: north −247 → −245.8; south −230 → −229. Flat, about 4.5 m high (its shadow).
+- w5: north −259 → −256.2.
+- w4: north −237 → −233.4.
+- w2: north −192 → −189.5; south −180 → −178.6. The second reading's south-east corner
+  (237.6…240 × −185…−177.8, ground) is kept as roof.
+- s3: the north edge 3.2–3.7 m south, along mine: (180.7, −197.4) to (199.6, −203). It no
+  longer overlaps `h49-br-s4`. The second reading carries the south edge 3.3–4 m farther south,
+  to where s2's shadow begins; I cannot read it there: kept.
+- s2: the north and south edges 3–4.5 m south, along mine (the nearer): (176.5, −183.6)
+  (198.7, −187.6) (200.8, −176.9) (179, −172.5). The second reading sees roof only east of
+  x 184.6 (the dark ground west of it not roof): the west end kept.
+
+Not changed:
+
+- e5: mine as traced; the second reading an L, with a west wing to x 279 over −203.2…−197.5.
+- w1, w3, s1: I cannot split roof from shadow (w1, w3) or from shadow and trees (s1); the
+  second reading guesses their north eaves (w1 −204.3/−206.7, w3 −173.7, s1 a narrower roof,
+  x 191.9…205.8). Both readings in the trace.
+
+Heights are still not measured (open, below).
+
 ## Still open
 
 - Streets: Third Street straight to Williams Street in 1949; Fourth Street east of Techwood Drive
@@ -440,9 +491,11 @@ shadow is open.
 - ΑΕΠ's earlier house, Hayes and Gray Houses' year, ΑΧΩ's east wing, `ml-6ff444fd-080e-0` on the
   photograph of 2000; Phi Delta Theta's wings in 1949.
 - Sheet 49 of 1911 east of x 250 needs a third control point.
-- (4 December) The sixteen houses of 1949 already in the model: a second reading of their north
-  edges (their shadows), then the corrections both readings agree on (mine is in the trace's
-  `reread`).
+- (4 December) The sixteen houses of 1949 already in the model: twelve corrected on two readings
+  (above). Left, where the readings disagree or neither sees the edge: e5's west wing; the north
+  eaves of w1, w3, s1 and the Fourth Street house; s3's south edge and s2's west end; the corners
+  at e1 (north-west), e3 (north-east), w2 (south-east). Another print of the same flight, or the
+  oblique of 1934–36 once its camera is fitted, could settle them.
 - (4 December) South of North Avenue: once sheet 49 has its third point, the five roofs of 1949
   (E1–E5 above) can end or replace `sb554`, `sb555`, `sb559`, `sb556`.
 - (4 December) The north end of the Brittain Drive block, north of z −270: buildings square to

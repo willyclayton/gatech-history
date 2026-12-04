@@ -113,7 +113,9 @@ z −140 east of Cherry and z −90 west of it), W. Kimball (z 30), Hemphill Av.
 
 ## 1949 (aerial survey, flown 1 March 1949)
 
-Sun from the south-east; shadows fall north-west.
+Sun near due south, about 48.5° high (close to local noon); shadows fall north, about 0.88 times
+the height that casts them. (Corrected 4 December 2026, from "south-east, shadows north-west":
+two readings of the houses north of Third Street, `evidence/east-dorms/rectified/differences.md`.)
 
 - Sheet, not model (campus ground, east of Hemphill Avenue):
   - large building west of Coon, −153…−131 × −57…−23 and −153…−128 × −25…−9 (see 4);

@@ -1600,9 +1600,9 @@ roof's shadow. The verdicts, item by item, are in `evidence/east-dorms/rectified
   dump or a JSON of rings; `--save` keeps the 0.1 m resampling for profiles). The spec of the
   pilot (`evidence/grant-field/rectified/specs/1949-gsu-aerial.spec.json`) covers the ground
   east of the stadium and north of Third Street too.
-- **Three tones.** The sun stood about 46–48° high, a little east of south (1 March, latitude
-  33.8°; the shadows fall north, about 10° west of north, not north-west as the spec's note
-  says). On the print a shadow on the ground reads about 10–20 of 255, a north roof slope 40–46,
+- **Three tones.** The sun stood about 48.5° high, near due south (1 March, latitude 33.8°,
+  close to local noon; the shadows fall north, not north-west as the spec's note said; first
+  read here as "a little east of south", corrected in 4.14.4). On the print a shadow on the ground reads about 10–20 of 255, a north roof slope 40–46,
   a south slope 60–110. A roof's north edge is where its shadow begins; a ridge is the step from
   the north slope's tone to the south slope's. A strip's mean tone every 0.5 m across the roof
   (a profile) shows both better than the eye.
@@ -1614,11 +1614,35 @@ roof's shadow. The verdicts, item by item, are in `evidence/east-dorms/rectified
   yard); the rest written down. `HOUSES49` entries take a fourth element now: `{what, lv, more}`
   (what it is when not a house, storeys when its shadow gives them, a sentence for the card).
 - **What it did not change.** The sixteen houses already in the model, traced the same way,
-  wait for their own second reading (mine of each is in the trace file, `reread`). The houses
+  waited for their own second reading (done the same day: 4.14.4). The houses
   south of North Avenue (five roofs, both readings) wait for Sanborn sheet 49's third control
   point: the sheet's houses on that ground lie 12–16 m off, and drawing the photograph's would
   show each house twice. The renderer lays a gable's ridge along an outline's longer side; one
   house whose shadow says otherwise (`h49-br-n4`) is drawn rising to a point instead.
+
+#### 4.14.4 Two readings of one outline: what moves (4 December 2026)
+
+The sixteen 1949 houses already in the model (`HOUSES49`) were read a second time by an agent
+given the 0.1 m crops and the question, not my reading (`evidence/east-dorms/rectified/differences.md`,
+"Second reading of the sixteen"). Two readings of a roof rarely agree everywhere, so a rule:
+
+- **An edge moves only where both readings put it more than 1 m from the model, on the same
+  side, and only as far as the nearer of the two.** That keeps what both see as roof and drops
+  what both see as ground; where they disagree (a corner one reads as ground, a wing only one
+  sees, an eave neither can split from its shadow), the model stays as it is and both rings go
+  into the trace (`reread`: `ring_mine`, `ring_second`, `verdict`).
+- Twelve changed: ten north edges 1.2–5 m south (out of the shadow), five south edges 1–1.5 m
+  further south; on Brittain Drive `h49-br-s2` moved 3–4.5 m south and `h49-br-s3`'s north edge
+  3.2–3.7 m, which also ends the overlap of `h49-br-s3` and `h49-br-s4`. Four stay as traced
+  (e5, w1, w3, s1).
+- **The sun** was near due south, about 48.5° high (close to local noon, about 12:50 EST: the
+  second reader's sun table for 1 March 1949 against the shadows, azimuth 180° ± 3°). A shadow on
+  level ground is 0.88 times the height that casts it. The earlier "a little east of south" came
+  from the gable shadows of houses turned with Brittain Drive; the Hill's note "south-east" is
+  corrected.
+- A north eave hidden in the black (shadow and north slope as one, the Fourth Street house) is
+  put where an even roof puts it, from the ridge and the south eave, when the shadow's far edge
+  agrees; the card does not claim more than the photograph.
 
 ### 4.15 Facade records: a building's windows as counted on a photograph (December 2026)
 
@@ -4185,3 +4209,9 @@ Append newest last, one line per change, with the date.
   return's 37.4, and the main block's edge returns at 17.2–17.5 m against the fitted eaves of
   16.2 (4.16.1). The top stage has a dormer between two round turrets on each face, and no
   corner pinnacles (the descriptions corrected).
+- **2026-12-04 (the sixteen 1949 houses, second reading)**: twelve of the sixteen roofs north of
+  Third Street corrected where both readings agree (4.14.4): north edges out of their shadows,
+  1.2–5 m; on Brittain Drive s2 3–4.5 m south and s3's north edge 3.2–3.7 m (no more overlap
+  of `h49-br-s3` and `-s4`).
+  Four as traced, both readings written in the trace. The sun of 1 March 1949 was near due south
+  (not south-east), 48.5° high.

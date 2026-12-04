@@ -434,21 +434,26 @@ export const TRACED = [
 // good to about 2 m; none identified; only those read with fair confidence
 // (evidence/east-dorms/rectified has the rest). Shown from the photograph, and while the USGS
 // map of 1954 still shows their blocks built up. A roof's north edge is where its shadow on the
-// ground begins: the sun stood about 48° high, a little east of south (differences.md, the
-// re-reading of 4 December 2026).
+// ground begins: the sun stood about 48° high, near due south (differences.md, the re-reading
+// of 4 December 2026). The sixteen read on 3 December had taken in that shadow: on 4 December
+// two readings moved an edge where both put it more than 1 m off on the same side, as far as
+// the nearer of the two; w1, w3, e5 and s1 are as traced (one reading could not split roof from
+// shadow, or the two disagree).
 const HOUSES49 = [
   // east side of Techwood Drive, Third to Fourth Street, and one on Fourth Street with its shed
-  ['tw-e1', 'hip', [[279.5, -268], [299.5, -268], [299.5, -251], [279.5, -251]]], ['tw-e2', 'gable', [[281.5, -250], [293, -250], [293, -236], [281.5, -236]]],
-  ['tw-e3', 'hip', [[281, -234], [300, -234], [300, -221], [281, -221]]], ['tw-e4', 'gable', [[283, -219], [294, -219], [294, -207], [283, -207]]],
-  ['tw-e5', 'hip', [[282, -203], [300, -203], [300, -192], [282, -192]]], ['tw-e6', 'hip', [[281, -190], [300, -190], [300, -179], [281, -179]]],
-  ['fourth', 'gable', [[330, -268], [347, -268], [347, -251], [330, -251]]], ['fourth-shed', 'flat', [[349.5, -247], [357, -247], [357, -230], [349.5, -230]]],
+  ['tw-e1', 'hip', [[279.5, -263], [299.5, -263], [299.5, -251], [279.5, -251]]], ['tw-e2', 'gable', [[281.5, -247], [293, -247], [293, -234.7], [281.5, -234.7]]],
+  ['tw-e3', 'hip', [[281, -231.9], [300, -231.9], [300, -221], [281, -221]]], ['tw-e4', 'gable', [[283, -217.3], [294, -217.3], [294, -207], [283, -207]]],
+  ['tw-e5', 'hip', [[282, -203], [300, -203], [300, -192], [282, -192]]], ['tw-e6', 'hip', [[281, -187.6], [300, -187.6], [300, -177.5], [281, -177.5]]],
+  ['fourth', 'gable', [[330, -265], [347, -265], [347, -249.8], [330, -249.8]], {
+    more: 'Its north eave is hidden in its own shadow: the outline puts it where an even roof would, from the ridge and the south eave.' }],
+  ['fourth-shed', 'flat', [[349.5, -245.8], [357, -245.8], [357, -229], [349.5, -229]]],
   // west side of Techwood Drive
-  ['tw-w1', 'gable', [[227, -207], [240, -207], [240, -194], [227, -194]]], ['tw-w2', 'gable', [[228, -192], [240, -192], [240, -180], [228, -180]]],
-  ['tw-w3', 'gable', [[226, -178], [240, -178], [240, -163], [226, -163]]], ['tw-w4', 'gable', [[228, -237], [241, -237], [241, -223], [228, -223]]],
-  ['tw-w5', 'hip', [[229.5, -259], [241, -259], [241, -240], [229.5, -240]]],
+  ['tw-w1', 'gable', [[227, -207], [240, -207], [240, -194], [227, -194]]], ['tw-w2', 'gable', [[228, -189.5], [240, -189.5], [240, -178.6], [228, -178.6]]],
+  ['tw-w3', 'gable', [[226, -178], [240, -178], [240, -163], [226, -163]]], ['tw-w4', 'gable', [[228, -233.4], [241, -233.4], [241, -223], [228, -223]]],
+  ['tw-w5', 'hip', [[229.5, -256.2], [241, -256.2], [241, -240], [229.5, -240]]],
   // Brittain Drive, turned with the street
-  ['br-s1', 'gable', [[180, -171], [203, -177], [206, -162], [183, -157]]], ['br-s2', 'gable', [[176, -186], [198, -191], [200, -181], [178, -177]]],
-  ['br-s3', 'gable', [[180, -201], [199, -206], [201, -195], [182, -190]]],
+  ['br-s1', 'gable', [[180, -171], [203, -177], [206, -162], [183, -157]]], ['br-s2', 'gable', [[176.5, -183.6], [198.7, -187.6], [200.8, -176.9], [179, -172.5]]],
+  ['br-s3', 'gable', [[180.7, -197.4], [199.6, -203], [201, -195], [182, -190]]],
   // the north end of the row on Brittain Drive, under trees, and two garages on the rear drive:
   // kept on 4 December 2026 on a ridge line or a gable's shadow (two readings each)
   ['br-s4', 'gable', [[179, -211], [190, -213.3], [191.5, -202.5], [179, -202.5]]],

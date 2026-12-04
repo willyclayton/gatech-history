@@ -308,6 +308,10 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     profile across the roof shows them), and put the north edge where the shadow begins
     (guidebook 4.14.3). Look at the prints at 0.1 m (`tools/crop49.py`), not the cached
     mosaic at 0.25.
+50. Two readings of an outline rarely agree everywhere. Move an edge only where both put it more
+    than 1 m from the model, on the same side, and only as far as the nearer of the two; where
+    they disagree, leave the model and write both down (guidebook 4.14.4). The sun of the 1949
+    survey was near due south, about 48.5° high: shadows fall north, 0.88 times the height.
 
 ## 9. Outstanding work, and which model it suits
 
@@ -380,7 +384,9 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   December, Opus task 2, guidebook 4.14.3: seven kept on two readings, one dropped, the rest
   written down in `evidence/east-dorms/rectified/differences.md`. Left: the houses south of
   North Avenue, after sheet 49's third control point (Fable); the buildings square to Fourth
-  Street at the north end of the Brittain Drive block; heights from the shadows.)
+  Street at the north end of the Brittain Drive block; heights from the shadows. The sixteen
+  already in the model: twelve corrected on a second reading the same day, guidebook 4.14.4;
+  the edges the readings disagree on are written down.)
 - The list to work down, in order: `docs/opus-tasks.md` (4 December; tasks 8–9, the audit's
   `CHECKED` and Neely, moved there from Fable's list for Opus 5.5 at max effort).
 - (done 3 December) The Greek houses from the Blue Prints' text (guidebook 4.9h); left: Sigma Chi's

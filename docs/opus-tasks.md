@@ -84,8 +84,9 @@ their `.json`; regenerate with `tools/gen_rectify.py` if the cache is gone).
 - **Done 4 December 2026** (commit `7997755`; guidebook 4.14.3; the verdicts in
   `differences.md`, "Re-read on 4 December 2026"). Seven kept on two readings each (`h49-br-s4`, `-n1`…`-n4`, two garages), one
   dropped, the rest written down. The finding: the outlines of 3 December take in each roof's
-  shadow (1.5–6 m on the north side); the sixteen already in the model wait for a second
-  reading. New tool: `tools/crop49.py` (the prints at 0.1 m, enlarged, with a 1 m grid).
+  shadow (1.5–6 m on the north side); the sixteen already in the model waited for a second
+  reading (done the same day, its own commit: twelve corrected where both readings agree,
+  guidebook 4.14.4). New tool: `tools/crop49.py` (the prints at 0.1 m, enlarged, with a 1 m grid).
 
 ## 3. The smaller car parks and drives of 1949 on the Hill (Opus or Sonnet)
 

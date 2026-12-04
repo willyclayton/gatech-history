@@ -53,8 +53,11 @@ Then, also at the owner's request: **Tech Tower's roof** ("looks off"; guidebook
    building at the north end of Brittain Drive, two garages on the rear drive. Dropped: a bright
    yard. Not drawn, written down: a small roof behind Techwood Drive, a second gabled building
    north of the row, the buildings square to Fourth Street at the block's north end.
-   The sixteen houses already in the model have the same error. My reading of each is in the
-   trace (`reread`, not applied); they change once a second reading agrees (next commit).
+   The sixteen houses already in the model had the same error: after a second reading, twelve
+   are corrected where both readings agree (4.14.4: an edge moves only where both put it more
+   than 1 m off on the same side, as far as the nearer reading); e5, w1, w3 and s1 stay as
+   traced. Both readings of each are in the trace (`reread`); what they disagree on is under
+   "Still open" in the verdicts. The sun of the 1949 survey was near due south, not south-east.
 
    **For Fable:**
    - Sanborn sheet 49 (south of North Avenue) needs a third control point: its houses lie 12–16 m
