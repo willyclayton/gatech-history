@@ -444,7 +444,7 @@ export function createUI(app, act) {
       let seen = false;
       try { seen = localStorage.getItem(key('welcome')) === '1'; } catch (e) { /* ignore */ }
       const q = new URLSearchParams(location.search);
-      if (seen || q.has('still') || q.has('place') || q.has('walk') || q.has('section')) return;
+      if (seen || q.has('still') || q.has('place') || q.has('walk') || q.has('section') || q.has('yearbook')) return;
       $('welcome').classList.remove('hidden');
       try { localStorage.setItem(key('welcome'), '1'); } catch (e) { /* ignore */ }
     },

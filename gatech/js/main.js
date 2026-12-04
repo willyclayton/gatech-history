@@ -364,9 +364,13 @@ class GaTech extends SpotApp {
     this.clock.onNote = (t) => { if (!this.tour?.active) this.ui.toast?.(t, 6500, 'wide'); };
     this.BUILD = BUILD;   // (the buildings' uniforms, for tests)
     const p = this.params;
-    const start = p.has('year') ? parseFloat(p.get('year')) : p.has('tour') || p.has('place') ? YEAR1 : 1885;
+    // a link to the Yearbook (?yearbook=1950): it opens at that year once the page is ready, over
+    // the map of that year (a bare ?yearbook: at the year the map opens on)
+    const ybY = parseInt(p.get('yearbook') ?? '', 10);
+    this.wantYearbook = p.has('yearbook') ? (Number.isFinite(ybY) ? ybY : true) : null;
+    const start = p.has('year') ? parseFloat(p.get('year')) : Number.isFinite(ybY) ? ybY : p.has('tour') || p.has('place') ? YEAR1 : 1885;
     this.clock.set(start);
-    if (p.has('play') || !(p.has('year') || p.has('place') || p.has('tour') || p.has('still'))) this.wantPlay = true;
+    if (p.has('play') || !(p.has('year') || p.has('place') || p.has('tour') || p.has('still') || p.has('yearbook'))) this.wantPlay = true;
     // the camera turns slowly round the campus while the clock plays, until the visitor takes over
     this.follow = !p.has('view');
     this.clock.onPlay = () => { this.follow = true; };
@@ -776,6 +780,11 @@ class GaTech extends SpotApp {
     const f = frameRecords(this, recs, { az: Math.atan2(p[0] - t[0], p[2] - t[2]), elev: 0.62, minR: 130, pad: 10 });
     if (f) f.pos.lerp(f.target, 0.35);
     return f;
+  }
+  // once the page is ready: a link to the Yearbook opens it
+  async init() {
+    await super.init();
+    if (this.wantYearbook != null) this.yearbook.open(this.wantYearbook === true ? undefined : this.wantYearbook);
   }
   // the page opens on the campus of its year (unless a view, place, tour or walk was asked for)
   startView(params) {
