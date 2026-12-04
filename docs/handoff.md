@@ -34,11 +34,16 @@ Then, also at the owner's request: **Tech Tower's roof** ("looks off"; guidebook
   with its tip at 43 m.
 - A `gen_roofs.py` bug is fixed: every unit's ring was the last one's, which left walls missing
   under the units of ten buildings.
+- The second reading (an agent given the plots and photographs, not the numbers) agrees on the
+  tower: the shaft 6.3 × 6.4 m with the outline's 0.8 m offset, the cornice at 26.1 m, the
+  spire's slope 3.5. Written down and left as they are: the apex (about 38.3 m against the
+  highest return's 37.4) and the main block's eaves (edge returns 17.2–17.5 m against the
+  fitted 16.2). On `main` from then.
 
 **For Fable:**
 - cross gables in the roof model (Tech Tower's pavilions and middle cross roof, Lyman's
   pediment);
-- the tower's top stage (gabled dormers, corner pinnacles);
+- the tower's top stage (a gabled dormer between two round turrets on each face; 4.16.1);
 - the Shop's tower of 1888, which is not a twin of Tech Tower's (guidebook 11.1).
 
 2. The unsure 1949 houses east of the campus (4.14.3; the verdicts in

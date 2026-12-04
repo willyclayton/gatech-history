@@ -335,7 +335,7 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   (Tech Tower, 4 December, guidebook 4.16.1, at the owner's request) Roofs fitted (`skip`,
   `fit: 'profile'`), the tower measured on the survey, the ring bug fixed. Left, Fable: cross
   gables in the roof model (Tech Tower's pavilions and middle roof, Lyman's pediment); the
-  tower's dormers and pinnacles.
+  tower's dormers and turrets.
 - (sheet 57 done 3 December, guidebook 4.19) Registering Sanborn sheet 57 and the West
   Hemphill sheets: sheet 57 fitted on the lines of three surviving streets, 96 buildings and
   five streets in the model, the streets' ends and Tech Parkway's start from the USGS maps.

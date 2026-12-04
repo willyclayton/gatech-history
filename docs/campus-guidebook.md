@@ -1762,7 +1762,7 @@ can return nothing; a cut that ends inside the outline does not split it.
   and those of about 1895, 1910 and 2019 (Wikimedia Commons) all show the same form:
   - a grey slate hipped roof, with cross gables over the end pavilions;
   - the tower: a brick shaft, a cornice (with the TECH letters from 1918), a top stage with a
-    gabled dormer on each face and pinnacles at the corners, then a steep spire of pale
+    gabled dormer on each face between two turrets, then a steep spire of pale
     grey-green fish-scale slate with a finial.
 - The Sanborn sheet of 1899 (`evidence/hill/rectified/`) draws today's whole outline. It letters
   the north wing CHAPEL, the main block 3½ storeys and the tower 7.
@@ -1799,7 +1799,7 @@ and the spire's class 5):
 |---|---|---|
 | Spire tip | 37.3–37.4 m | x 5.6, z 31.0 |
 | Cornice and TECH signs | 26–27.8 m | x 1.3–9.8 |
-| Dormers and pinnacles | to 29–29.6 m | |
+| Dormers and turrets | to 29–29.6 m | |
 
 The shaft is a **6.6 m square**:
 - Its size is the front projection that the outline gives the tower (x 3.1–9.7, z 33.3–34.4),
@@ -1836,7 +1836,7 @@ ten buildings of several units change; every other number is identical (compared
 field).
 
 **Left** (11.1 and `evidence/roofs/README.md`):
-- the top stage's dormers and corner pinnacles (to 29.6 m);
+- the top stage's dormers and the turrets beside them (to 30 m);
 - the cross gables over the pavilions, and the middle cross roof rising to 25 m (the roof model
   has no cross gables: Lyman's pediment is the same item);
 - the north wing's deck, wider than the flat strip on the photographs;
@@ -1844,6 +1844,48 @@ field).
 - the Shop's tower of 1888–1892, a fixed 25 m shaft with an 8 m spire in `buildings.js`. On
   the photograph of 1888 it has its own design (a round opening in the top stage), not a twin
   of this one; its heights are not measured.
+
+**The second reading** (4 December 2026: an agent given the survey's plots, the photographs of
+about 1895 and 2019, the county's of 2010 and 2020, and the questions, not these numbers). It
+agrees on the tower:
+- the shaft 6.3 × 6.4 m (each face ±0.35; the north face 27.7–28.35, which no picture shows),
+  centred at x 5.55, z 31.2 on the survey, with OpenStreetMap's front projection 0.8–0.9 m east
+  of it: the offset above. (OpenStreetMap's own tower part is 2.35 m north, 1.1 m east and
+  1.5 m too big each way; about half of it is the main roof.)
+- the cornice at 26.1 m (±0.2): a camera fitted to the photograph of 2019 on the façade's ends
+  and eaves puts it there exactly, and the letters' tops at 27.8 m, as the survey has them;
+- the spire's faces at a slope of 3.5 (74°; the model's 3.45).
+
+Where it differs, the model is left as it is and both are written down:
+- **The apex.** About 38.3 m (37.6–38.9, from lines fitted to the faces and from the photographs
+  of 1895 and 2019) against 37.4 here, the highest return, which it takes for a lower bound: a
+  return rarely falls on the very tip. The slates begin about 28.5 m up, 5.5 m wide, above the
+  letters and the turrets' caps (the model's pyramid is 5.15 m wide there). A gold finial stands
+  1.2–1.4 m above the slates (not drawn).
+- **The main block's edges.** Returns at 17.2–17.5 m along the eaves, against the fitted 16.2
+  (`fit: 'profile'`). Beside the tower the roof falls at 39–45° from about 22 m; on the tower's
+  axis a ridge rises to 25.0 m about 4 m north of it (the middle cross roof above) and ends in a
+  hip falling north at 40°; beyond x −1 and x 11 the returns level off at 18–20 m (decks or
+  rooftop plant: not settled). An edge return reads the highest point under the laser's
+  footprint and a fitted plane can sit low at the eaves, so neither settles the eaves to a metre.
+
+It also read, for what is not drawn:
+- The TECH letters stand on all four faces (tops 27.7–27.8 m) in front of a low brick parapet,
+  with lamps at the corners.
+- Each face has a gabled brick wall dormer in its middle (apex 29.6–30.3 m) between two round
+  brick turrets with white conical caps (tips 29.6–30.0 m), 0.9–1 m in from the corners. The
+  white cones at the corners of a view from the south are the side faces' turrets seen edge-on:
+  the survey has nothing above 27.9 m at the corners themselves, so there are no corner
+  pinnacles (as this section said before).
+- In 1895: the same dormers; posts with flat flared caps in the turrets' places; a low
+  balustrade across each corner (top about 27.5 m); no letters; a slender rod for a finial; the
+  slate plain, with roundels and a band of darker slates a third of the way up. The pyramid's
+  slope and height are the same within its error; its foot may have reached lower then (to the
+  balustrade on the south-west hip), which is not settled.
+- The colour. On the photographs of 2019 the fish-scale slates are a pale blue-green (median
+  a3c4ca on the south view); the county's photographs give 778579–839687 (2010) and
+  6e7e90–6f7985 (2020), the model's 7f8b85 between them. All agree only that the spire is greener
+  or bluer than the grey main roof; the model keeps the aerial colour, like the main roof's.
 
 ### 4.17 A building that went up in parts (`stages`, December 2026)
 
@@ -3875,7 +3917,8 @@ Found while writing this guide (not fixed; this guide changes no code):
   one. Look at it as Sigma Chi was looked at (`tools/aerial_crop.py`, 4.7.2b) before changing it.
 
 - **Tech Tower's roof, what is not drawn** (4.16.1).
-  - The top stage's gabled dormers and corner pinnacles (to 29.6 m on the survey).
+  - The top stage's gabled dormers and the round turrets beside them (to 30 m on the survey;
+    the second reading of 4.16.1: there are no corner pinnacles).
   - The cross gables over the end pavilions, and the middle cross roof rising to 25 m behind the
     tower. These need cross gables in the roof model (Fable: a renderer and `gen_roofs.py`
     change, the same as Lyman's pediment).
@@ -4136,3 +4179,9 @@ Append newest last, one line per change, with the date.
   in `evidence/east-dorms/rectified/differences.md`. The outlines of 3 December take in each
   roof's shadow (1.5–6 m on the north side): the sixteen already in the model wait for a second
   reading (playbook pitfall 49).
+- **2026-12-04 (Tech Tower, the second reading)**: it agrees on the tower (the shaft 6.3 × 6.4 m
+  on the survey, with the outline's 0.8 m offset; the cornice at 26.1 m; the spire's slope 3.5).
+  Written down, the model left as it is: the apex about 38.3 m (37.6–38.9) against the highest
+  return's 37.4, and the main block's edge returns at 17.2–17.5 m against the fitted eaves of
+  16.2 (4.16.1). The top stage has a dormer between two round turrets on each face, and no
+  corner pinnacles (the descriptions corrected).

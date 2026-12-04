@@ -52,9 +52,11 @@ Building's sheet from the north-east was hidden by the model's trees: check it f
 - **Tech Tower**: the main block's fit is poor (misfit 1.31 m, 27% of returns within 0.5 m).
   Least squares followed its cross gables over the pavilions and the middle cross roof (25 m
   behind the tower), so the eaves come from the binned medians (`fit: 'profile'`). These are the
-  same missing cross gables as Lyman's. The tower's top stage (dormers, corner pinnacles to
-  29.6 m) and the porch roof (6.2 m) are not drawn. The north wing's deck is wider than the flat
-  strip on the photographs.
+  same missing cross gables as Lyman's. The tower's top stage (a dormer between two round turrets
+  on each face, to 30 m; no corner pinnacles: 4.16.1) and the porch roof (6.2 m) are not drawn.
+  The north wing's deck is wider than the flat strip on the photographs. The second reading
+  (4.16.1) puts the main block's edge returns at 17.2–17.5 m against the fitted eaves of 16.2:
+  not settled.
 - **Dormers, chimneys, coped and shaped gables, stair towers** (Harris, Brown, Cloudman,
   Guggenheim in the photographs): Level 2 features, not drawn.
 - The roofs are those of 2018. Where a roof was rebuilt between the photograph and the survey
