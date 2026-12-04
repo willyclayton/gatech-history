@@ -7,12 +7,12 @@ The classes are in the tool's head and in the accuracy plan, section 8. Parts of
 
 | class | records |
 |---|---|
-| picture | 974 |
+| picture | 981 |
 | dated | 548 |
 | seen | 6,191 |
 | today | 109 |
 | rule | 1,750 |
-| all | 9,572 |
+| all | 9,579 |
 
 ## By precinct and era
 
@@ -58,7 +58,7 @@ Records standing at some time in the era (a record counts in every era it stands
 | 1885–1899 | 0 | 0 | 0 | 0 | 0 |
 | 1900–1919 | 21 | 0 | 0 | 0 | 0 |
 | 1920–1945 | 19 | 5 | 0 | 0 | 0 |
-| 1946–1969 | 31 | 11 | 1 | 0 | 0 |
+| 1946–1969 | 38 | 11 | 1 | 0 | 0 |
 | 1970–1999 | 0 | 12 | 1 | 0 | 0 |
 | 2000–2026 | 0 | 12 | 8 | 0 | 0 |
 
@@ -69,8 +69,8 @@ Records standing at some time in the era (a record counts in every era it stands
 | 1885–1899 | 0 | 0 | 0 | 0 | 0 |
 | 1900–1919 | 0 | 0 | 0 | 0 | 0 |
 | 1920–1945 | 0 | 3 | 0 | 0 | 0 |
-| 1946–1969 | 3 | 8 | 5 | 0 | 0 |
-| 1970–1999 | 6 | 15 | 10 | 0 | 0 |
+| 1946–1969 | 4 | 8 | 4 | 0 | 0 |
+| 1970–1999 | 7 | 15 | 9 | 0 | 0 |
 | 2000–2026 | 5 | 27 | 49 | 1 | 0 |
 
 ### 6 West of Cherry Street
@@ -81,8 +81,8 @@ Records standing at some time in the era (a record counts in every era it stands
 | 1900–1919 | 148 | 0 | 0 | 0 | 0 |
 | 1920–1945 | 141 | 0 | 0 | 0 | 0 |
 | 1946–1969 | 146 | 13 | 0 | 0 | 0 |
-| 1970–1999 | 7 | 29 | 0 | 0 | 0 |
-| 2000–2026 | 2 | 36 | 19 | 0 | 0 |
+| 1970–1999 | 8 | 29 | 0 | 0 | 0 |
+| 2000–2026 | 3 | 36 | 19 | 0 | 0 |
 
 ### 7 West Campus and West Hemphill
 
@@ -93,7 +93,7 @@ Records standing at some time in the era (a record counts in every era it stands
 | 1920–1945 | 2 | 2 | 0 | 0 | 1393 |
 | 1946–1969 | 5 | 14 | 2 | 0 | 1393 |
 | 1970–1999 | 5 | 48 | 2 | 0 | 0 |
-| 2000–2026 | 3 | 52 | 67 | 0 | 0 |
+| 2000–2026 | 5 | 52 | 67 | 0 | 0 |
 
 ### 8 The city round the campus
 
@@ -102,8 +102,8 @@ Records standing at some time in the era (a record counts in every era it stands
 | 1885–1899 | 0 | 17 | 0 | 0 | 0 |
 | 1900–1919 | 451 | 81 | 10 | 0 | 0 |
 | 1920–1945 | 534 | 155 | 10 | 0 | 357 |
-| 1946–1969 | 353 | 219 | 53 | 0 | 357 |
-| 1970–1999 | 99 | 280 | 75 | 0 | 357 |
+| 1946–1969 | 351 | 219 | 53 | 0 | 357 |
+| 1970–1999 | 97 | 280 | 75 | 0 | 357 |
 | 2000–2026 | 1 | 383 | 6030 | 108 | 357 |
 
 ## Map shapes without a name (checked first)
@@ -117,17 +117,16 @@ four editions and on the county's photographs of 2000–2022.
 | map-t12 | -178, -20 | 1911–1967 | on the Sanborn map of 1911 and the edition of 1954; Weber SST I (1968) on its ground. Holds |
 | map-t14 | -138, 48 | 1954–1968 | a small shed on the edition of 1954 only. Holds |
 | map-t15 | -119, 49 | 1954–1967 | a small shed on the editions of 1954 and 1968. Holds |
-| map-t16 | 929, 169 | 1954–1984 | DUPLICATE: the map's church at North Avenue and West Peachtree Street is North Avenue Presbyterian Church, which the model already shows (r4271534, from 1900) in today's outline: two buildings drawn on one 1954-1984. Next: drop the map shape |
-| map-t17 | 969, 170 | 1954–1984 | DUPLICATE: the east half of the same church (see map-t16). Next: drop the map shape |
-| map-t18 | -1044, 511 | 1954–1984 | a church (cross) on all four editions, but the shape takes in the staff of the map's cross (a narrow stem on its north side); a car park in 2000. Next: re-outline without the stem |
+| map-t18 | -1045, 515 | 1954–1984 | a church (cross) on all four editions, but the shape took in the staff of the map's cross (a narrow stem on its north side, x -1050..-1043, z 485..503, over the street); a car park in 2000 and 2003. ACTED ON 4 December 2026 (read twice: the building's own north wall at z 503-505): outlined without the stem (MAP_AUDIT ring) |
 | map-t19 | -701, 582 | 1954–1984 | on all four editions; rows of flats on its ground in 2000. Holds |
 | map-t2 | -1196, -518 | 1954–1984 | a church (cross) on the editions of 1954, 1973 and 1983. Holds |
-| map-t20 | -228, -842 | 1983–1984 | ENDS TOO EARLY: first on the edition of 1983, and a building stands on it on the photographs of 2000 and 2003; a building site by 2005. Next: shown until 2003, gone by 2005 |
+| map-t20 | -231, -833 | 1983–2005 | ENDED TOO EARLY: first on the edition of 1983; a building stands on it on the photographs of 2000 and 2003; by 2005 only its north block is left (x -228..-208, z -873..-851), a building site round it; that block stands in 2006, gone (a lawn) in 2007. ACTED ON 4 December 2026 (read twice): split at the block's south wall (z -851): the south and west part shown until 2003, gone by 2005; the north block is map-t20-n (MAP_AUDIT split). Left: the map's west edge is 3.5-5.5 m west of the roof (second reading only) |
+| map-t20-n | -222, -864 | 1983–2007 | the north block of map-t20, which stood on alone on the photographs of 2005 and 2006. ACTED ON 4 December 2026 (read twice): shown until 2006, gone by 2007 (a lawn on the photograph of 2007) |
 | map-t21 | -320, -787 | 1983–1984 | ENDS TOO EARLY, and is part of Neely: the block north of the reactor dome; stands on every photograph 2000-2012, gone by 2015 (Wikipedia: the reactor building torn down after 1999, "the remainder removed as of 2015"). Next: see lost-neely below |
 | map-t22 | -303, -748 | 1983–1984 | ENDS TOO EARLY, and is the Neely reactor: the round dome (about 25 m across, centre near -313, -750) stands on the photographs of 2000, 2003 and 2005, gone by 2007. Next: see lost-neely below |
-| map-t23 | -651, -742 | 1983–1984 | ENDS TOO EARLY: a building (its roof broken up) stands on the photographs of 2000-2008; gone by 2010. Next: shown until 2008, gone by 2010 |
-| map-t24 | -135, -726 | 1983–2002 | already gone: cleared ground on the photograph of 2000 (the model keeps it to 2002). Next: gone by 2000 |
-| map-t25 | -708, -692 | 1983–1984 | ENDS TOO EARLY: a dark-roofed building stands on the photographs of 2000-2008; gone by 2010. Next: shown until 2008, gone by 2010 |
+| map-t23 | -651, -742 | 1983–2010 | ENDED TOO EARLY: a building (its roof broken up) stands on the photographs of 2000-2008; gone by 2010 (open ground crossed by paths). ACTED ON 4 December 2026 (read twice): shown until 2008, gone by 2010. Left: the outline is the 1983 purple blob, about 5 m past the roof on the west and short of its north and east corners (the roof about 33 x 30 m, turned 35 degrees); not re-outlined |
+| map-t24 | -135, -726 | 1983–2000 | already gone: cleared ground on the photograph of 2000 (the model kept it to 2002). ACTED ON 4 December 2026 (read twice): gone by 2000 |
+| map-t25 | -708, -692 | 1983–2010 | ENDED TOO EARLY: a dark-roofed building stands on the photographs of 2000-2008; gone by 2010 (cleared ground). ACTED ON 4 December 2026 (read twice): shown until 2008, gone by 2010. Left: the outline covers about half the roof (the map's lettering is printed over the purple and the tracing left its dark pixels out; the roof about 37 x 30 m, turned 35 degrees); not re-outlined |
 | map-t27 | -91, -646 | 1983–2002 | a building on the photograph of 2000; the Ford ES&T Building by 2005. Holds |
 | map-t28 | -128, -525 | 1983–2005 | a building on the photographs of 2000 and 2003; the Klaus building going up in 2005. Holds |
 | map-t3 | -1241, -370 | 1954–1984 | on all four editions; a scrapyard on its ground in 2000. Holds |
@@ -135,8 +134,11 @@ four editions and on the county's photographs of 2000–2022.
 | map-t5 | 866, -299 | 1954–2000 | a church (cross) on all four editions; a building site in 2000 (Midtown Center, 2001). Holds |
 | map72-du72 | 233, -453 | 1972–2000 | a house of the campus map of 1972; the present house on its ground in 2000. Holds |
 | map72-ka72 | 275, -449 | 1972–2000 | not looked at yet |
+| map72-sigmachi | 231, -341 | 1952–2000 | not looked at yet |
 | map72-thetachi | 219, -552 | 1957–2002 | not looked at yet |
 | lost-neely | -345, -661 | 1963–2000 | WRONG BUILDING: drawn on the USGS shape at -345, -661 (gen_topo.py `keep` names it Neely), but that is the large flat-roofed block that stood until 2005-07, the Electronics Research Building (1966) on whose site the Marcus Nanotechnology Building went up (Wikipedia, Marcus Nanotechnology Building); the reactor is map-t22 and its block map-t21. Next: move Neely onto map-t21/t22 (1963; the dome gone by 2007, the block by 2015), and draw the 1983 shape at -345, -661 as the Electronics Research Building (1966, gone by 2007) |
+| map-t16 | | no longer shown | DUPLICATE: the map's church at North Avenue and Peachtree Street is North Avenue Presbyterian Church, which the model already shows (r4271534, from 1900) in today's outline: two buildings drawn on one 1954-1984. ACTED ON 4 December 2026 (read twice: the photographs of 2000 and 2003 show the one building where the maps draw two blocks): not drawn (MAP_AUDIT drop) |
+| map-t17 | | no longer shown | DUPLICATE: the east half of the same church (see map-t16). ACTED ON 4 December 2026: not drawn (MAP_AUDIT drop) |
 
 ## Shown by a rule
 
@@ -156,7 +158,6 @@ Shown from the first map or photograph that has them; a year from the Fact Books
 | 4 | w42706800 | Westminster Christian Fellowship (WCF) | 346 | 2000 | aerial |
 | 4 | w42706815 | ΧΨ | 305 | 2000 | record |
 | 4 | w42706816 | ΑΧΩ | 331 | 2000 | record |
-| 5 | w42706784 | ΣΧ | 324 | 1954 | usgs |
 | 5 | r302113 | ΔΣΦ | 307 | 1955 | record |
 | 5 | w42726152 | ΚΣ | 311 | 1960 | record |
 | 5 | w42725913 | ΣΦΕ | 326 | 1967 | record |
@@ -168,6 +169,7 @@ Shown from the first map or photograph that has them; a year from the Fact Books
 | 5 | w42706609 | ΠΚΦ | 336 | 2000 | record |
 | 5 | w42706610 | ΦΚΘ | 318 | 2000 | record |
 | 5 | w42706780 | ΘΞ | 329A | 2000 | record |
+| 5 | w42706784 | ΣΧ | 324 | 2000 | record |
 | 5 | w42706813 | Catholic Center | 341 | 2000 | aerial |
 | 5 | w42725899 | ΔΥ | 309 | 2000 | record |
 | 5 | w42725942 | Grace House | 343 | 2000 | aerial |

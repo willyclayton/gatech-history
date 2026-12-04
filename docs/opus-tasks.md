@@ -132,7 +132,7 @@ their `.json`; regenerate with `tools/gen_rectify.py` if the cache is gone).
 - **Do.** The two small ones first (trace from the 1949 photograph; `TRACED` or `SB_SEEN`, as the
   building's record allows). Knowles only if the sheet and the photographs agree on its outline;
   otherwise write what they show and leave it.
-- **Done 4 December 2026** (guidebook 4.14.5; both readings in the Grant Field trace):
+- **Done 4 December 2026** (commit eb436b2; guidebook 4.14.5; both readings in the Grant Field trace):
   - The pool-side shape is paving, not a building. Nothing is drawn.
   - The Fowler Street group (`fowler49`, from 1949 since 3 December) has its north wall moved from
     z −106 to −99.7, out of its shadow. The rest is kept, as the readings disagree there.
@@ -194,6 +194,15 @@ their `.json`; regenerate with `tools/gen_rectify.py` if the cache is gone).
   `phone_ui.js` and `perf_phone.js` (heap about 200 MB; budget 250 MB).
 - **Done when** the report (`python3 tools/gen_audit.py gatech /tmp/audit.json`) and the cards say
   the new ends, and `CHECKED` says "acted on" for each.
+- **Done 4 December 2026** (guidebook 4.21.1; each item read twice, the dates agreed):
+  - `MAP_AUDIT` in `history.js` (`drop`, `ring`, `seen`/`gone`/`why`, `split`), read in
+    `catalog.js`'s loop over `mapLost`. The cards name the photographs.
+  - `t16` and `t17` are dropped; `t18` is outlined without the cross's staff.
+  - `t20` is split at its north block's south wall (z −851, both readings): the rest stands to 2003
+    (gone by 2005), the block (`map-t20-n`) to 2006 (gone by 2007).
+  - `t23` and `t25` stand to 2008 (gone by 2010); `t24` is gone by 2000.
+  - No overlaps in the new years. Left: the outlines of `t20`, `t23` and `t25`, which fit their
+    roofs badly (written down in 4.21.1).
 
 ### 9. The Neely reactor (`lost-neely`, `map-t21`, `map-t22`)
 

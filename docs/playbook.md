@@ -415,7 +415,10 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   unnamed USGS shapes looked at. Left, Fable high: act on `CHECKED` in `gen_audit.py` (Neely on
   the wrong building, five 1983 shapes ending decades early, the church duplicates); the switch
   "only what a source of this year shows". (`gen_aerial.py` re-run on unsquashed tiles the
-  same day, pitfall 37.)
+  same day, pitfall 37.) (Done 4 December, Opus task 8, guidebook 4.21.1: `MAP_AUDIT`, the
+  church duplicates dropped, `t18` without the cross's staff, `t20` split, `t23`–`t25` ended on
+  the photographs. Left: Neely, Opus task 9; the outlines of `t20`, `t23`, `t25`, which fit
+  their roofs badly.)
 - New precincts from scratch: Peters Park and the open ground, north of Third Street, West
   Campus.
 - Photofit of the 1934–36 oblique to carry the 1949 houses back to 1936.

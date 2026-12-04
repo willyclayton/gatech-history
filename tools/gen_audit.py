@@ -41,8 +41,9 @@ CLASSES = ['picture', 'dated', 'seen', 'today', 'rule']
 
 # What a look at the pictures found (3 December 2026): the four USGS editions (tools/gen_topo.py)
 # and Fulton County's photographs of 2000-2015, a window round each shape (photographs fetched in
-# the rectangle's own shape, see gen_aerial.py `fetch`). NOTHING HERE HAS BEEN ACTED ON YET: each
-# entry says what was seen and, after "Next:", what the model should do (docs/handoff.md).
+# the rectangle's own shape, see gen_aerial.py `fetch`). Each entry says what was seen and, after
+# "Next:", what the model should do; "ACTED ON" says what was done after a second look and a second
+# reading (4 December 2026, guidebook 4.21.1: MAP_AUDIT in gatech/js/data/history.js).
 CHECKED = {'gatech': {
     'map-t1': 'a church (cross) on all four editions; a car park on its ground on the photograph of 2000. Holds',
     'map-t2': 'a church (cross) on the editions of 1954, 1973 and 1983. Holds',
@@ -52,16 +53,17 @@ CHECKED = {'gatech': {
     'map-t12': 'on the Sanborn map of 1911 and the edition of 1954; Weber SST I (1968) on its ground. Holds',
     'map-t14': 'a small shed on the edition of 1954 only. Holds',
     'map-t15': 'a small shed on the editions of 1954 and 1968. Holds',
-    'map-t16': 'DUPLICATE: the map\'s church at North Avenue and West Peachtree Street is North Avenue Presbyterian Church, which the model already shows (r4271534, from 1900) in today\'s outline: two buildings drawn on one 1954-1984. Next: drop the map shape',
-    'map-t17': 'DUPLICATE: the east half of the same church (see map-t16). Next: drop the map shape',
-    'map-t18': 'a church (cross) on all four editions, but the shape takes in the staff of the map\'s cross (a narrow stem on its north side); a car park in 2000. Next: re-outline without the stem',
+    'map-t16': 'DUPLICATE: the map\'s church at North Avenue and Peachtree Street is North Avenue Presbyterian Church, which the model already shows (r4271534, from 1900) in today\'s outline: two buildings drawn on one 1954-1984. ACTED ON 4 December 2026 (read twice: the photographs of 2000 and 2003 show the one building where the maps draw two blocks): not drawn (MAP_AUDIT drop)',
+    'map-t17': 'DUPLICATE: the east half of the same church (see map-t16). ACTED ON 4 December 2026: not drawn (MAP_AUDIT drop)',
+    'map-t18': 'a church (cross) on all four editions, but the shape took in the staff of the map\'s cross (a narrow stem on its north side, x -1050..-1043, z 485..503, over the street); a car park in 2000 and 2003. ACTED ON 4 December 2026 (read twice: the building\'s own north wall at z 503-505): outlined without the stem (MAP_AUDIT ring)',
     'map-t19': 'on all four editions; rows of flats on its ground in 2000. Holds',
-    'map-t20': 'ENDS TOO EARLY: first on the edition of 1983, and a building stands on it on the photographs of 2000 and 2003; a building site by 2005. Next: shown until 2003, gone by 2005',
+    'map-t20': 'ENDED TOO EARLY: first on the edition of 1983; a building stands on it on the photographs of 2000 and 2003; by 2005 only its north block is left (x -228..-208, z -873..-851), a building site round it; that block stands in 2006, gone (a lawn) in 2007. ACTED ON 4 December 2026 (read twice): split at the block\'s south wall (z -851): the south and west part shown until 2003, gone by 2005; the north block is map-t20-n (MAP_AUDIT split). Left: the map\'s west edge is 3.5-5.5 m west of the roof (second reading only)',
+    'map-t20-n': 'the north block of map-t20, which stood on alone on the photographs of 2005 and 2006. ACTED ON 4 December 2026 (read twice): shown until 2006, gone by 2007 (a lawn on the photograph of 2007)',
     'map-t21': 'ENDS TOO EARLY, and is part of Neely: the block north of the reactor dome; stands on every photograph 2000-2012, gone by 2015 (Wikipedia: the reactor building torn down after 1999, "the remainder removed as of 2015"). Next: see lost-neely below',
     'map-t22': 'ENDS TOO EARLY, and is the Neely reactor: the round dome (about 25 m across, centre near -313, -750) stands on the photographs of 2000, 2003 and 2005, gone by 2007. Next: see lost-neely below',
-    'map-t23': 'ENDS TOO EARLY: a building (its roof broken up) stands on the photographs of 2000-2008; gone by 2010. Next: shown until 2008, gone by 2010',
-    'map-t24': 'already gone: cleared ground on the photograph of 2000 (the model keeps it to 2002). Next: gone by 2000',
-    'map-t25': 'ENDS TOO EARLY: a dark-roofed building stands on the photographs of 2000-2008; gone by 2010. Next: shown until 2008, gone by 2010',
+    'map-t23': 'ENDED TOO EARLY: a building (its roof broken up) stands on the photographs of 2000-2008; gone by 2010 (open ground crossed by paths). ACTED ON 4 December 2026 (read twice): shown until 2008, gone by 2010. Left: the outline is the 1983 purple blob, about 5 m past the roof on the west and short of its north and east corners (the roof about 33 x 30 m, turned 35 degrees); not re-outlined',
+    'map-t24': 'already gone: cleared ground on the photograph of 2000 (the model kept it to 2002). ACTED ON 4 December 2026 (read twice): gone by 2000',
+    'map-t25': 'ENDED TOO EARLY: a dark-roofed building stands on the photographs of 2000-2008; gone by 2010 (cleared ground). ACTED ON 4 December 2026 (read twice): shown until 2008, gone by 2010. Left: the outline covers about half the roof (the map\'s lettering is printed over the purple and the tracing left its dark pixels out; the roof about 37 x 30 m, turned 35 degrees); not re-outlined',
     'map-t27': 'a building on the photograph of 2000; the Ford ES&T Building by 2005. Holds',
     'map-t28': 'a building on the photographs of 2000 and 2003; the Klaus building going up in 2005. Holds',
     'map72-du72': 'a house of the campus map of 1972; the present house on its ground in 2000. Holds',

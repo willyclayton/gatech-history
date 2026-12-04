@@ -191,6 +191,23 @@ the Olympics and Paralympics on campus were added (1996 has 16).
    - the low structure at its north-east corner (90…93 × −103…−99, seen by one reading);
    - the dark area south of the Knowles row (67…86 × 50…74).
 
+8. The audit's map shapes acted on (4.21.1; stretch task 8), each read twice on the USGS editions
+   and the county's photographs (the dates agreed).
+   - `MAP_AUDIT` in `history.js`, read in `catalog.js`'s loop over `mapLost`: `drop`, `ring`,
+     `seen`/`gone`/`why` (the card names the photographs) and `split` (parts that went at
+     different times).
+   - `t16`/`t17` (North Avenue Presbyterian Church, drawn twice) are dropped. `t18` loses the
+     staff of the map's cross.
+   - `t20` is split at its north block's south wall (z −851): the rest stands to 2003 (gone by
+     2005), the block, `map-t20-n`, to 2006 (gone by 2007).
+   - `t23` and `t25` stand to 2008 (gone by 2010); `t24` is gone by 2000.
+
+   **Left:**
+   - the outlines of `t23` and `t25`: map blobs that fit their roofs badly (`t25`'s is cut by the
+     map's lettering). A re-outline from the photograph of 2000 needs two readings of the
+     corners: the second reader's are in 4.21.1;
+   - `t20`'s west edge, 3.5–5.5 m west of the roof (one reading).
+
 ## Latest: the "Fable high" tasks, session of 2–3 December 2026 (where it stopped)
 
 The work list is `docs/playbook.md` section 9, "Fable high". Done in this session, each in its
@@ -208,8 +225,9 @@ own commit on `main` (guidebook sections in brackets):
    evidence class (`evidenceOf` in `catalog.js`); `node tools/dump_catalog.mjs gatech --audit`
    and `tools/gen_audit.py` write `tools/data/audit_report.md` (counts by precinct and era, the
    map shapes, GT's undated buildings). The 20 unnamed USGS shapes were looked at on the four
-   editions and the county photographs 2000–2015. **Findings, none acted on yet** (each written
-   in `CHECKED` in `gen_audit.py` with a "Next:"):
+   editions and the county photographs 2000–2015. **Findings** (each written in `CHECKED` in
+   `gen_audit.py` with a "Next:"; acted on 4 December 2026, Opus task 8, 4.21.1, all but Neely,
+   which is Opus task 9):
    - `lost-neely` is on the wrong building: its shape at (−345, −661) is the big flat block that
      stood until 2005–07 (most likely the Electronics Research Building, 1966, the Marcus
      building's site). The reactor dome is `map-t22` (to 2005), its block `map-t21` (to 2012).

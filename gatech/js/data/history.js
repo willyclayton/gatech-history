@@ -525,6 +525,35 @@ export const SB_NAMED = {
   sb755: { nm: 'Blacksmith and Wagon Maker', what: 'The sheet of 1911 letters it “Bl. Sm. & wagon maker”, at 697 Marietta Street.' },
 };
 
+// What a second look at the pictures found about the USGS maps' unnamed shapes (data/topo.json
+// `lost`, drawn by catalog.js from the first map that has them), keyed by the shape's id: the
+// audit's findings (tools/gen_audit.py CHECKED), each read twice on the four editions and the
+// county's photographs (guidebook 4.21.1).
+//   drop    another record draws the same building: the shape is not drawn (the reason)
+//   ring    the outline drawn instead of the map's (ringWhy: what it leaves out)
+//   seen    the last of the county's photographs that shows it standing; gone: the first that
+//           shows it gone, its end (before the maps' and a later building's); why: what is there
+//   split   parts of the shape that stood longer: { id (added to the shape's), part, ring, seen,
+//           gone, why }; the shape's own `ring` is then the rest
+export const MAP_AUDIT = {
+  t16: { drop: 'the map’s church at North Avenue and Peachtree Street is North Avenue Presbyterian Church (r4271534), drawn from 1900 in today’s outline: the photographs of 2000 and 2003 show that one building where the maps draw two blocks' },
+  t17: { drop: 'the east half of the same church (t16)' },
+  t18: { ring: [[-1046, 503], [-1053, 505], [-1053, 524], [-1048, 527], [-1039, 527], [-1035, 521], [-1035, 516], [-1037, 515], [-1037, 506], [-1041, 503]],
+    ringWhy: 'without the staff of the cross the map sets over it' },
+  // (its north block stood on alone in 2005 and 2006: the line between the parts is that block's
+  // south wall on those photographs, z -851 in both readings)
+  t20: { part: 'The south and west part', ringWhy: 'without its north block, which stood longer',
+    ring: [[-235, -851], [-235, -843], [-238, -840], [-255, -839], [-255, -811], [-252, -810], [-243, -817], [-238, -817], [-232, -820],
+      [-229, -825], [-216, -827], [-200, -834], [-200, -838], [-206, -844], [-210, -846], [-213, -845], [-218, -850], [-218, -851]],
+    seen: 2003, gone: 2005, why: 'a building site in its place',
+    split: [{ id: '-n', part: 'The north block', ringWhy: 'its north end, which stood longer than the rest',
+      ring: [[-210, -873], [-218, -877], [-233, -873], [-233, -854], [-235, -853], [-235, -851], [-218, -851], [-218, -853], [-212, -855], [-212, -859], [-210, -860]],
+      seen: 2006, gone: 2007, why: 'a lawn in its place' }] },
+  t23: { seen: 2008, gone: 2010, why: 'open ground crossed by paths in its place' },
+  t24: { gone: 2000, why: 'cleared ground' },
+  t25: { seen: 2008, gone: 2010, why: 'cleared ground in its place' },
+};
+
 export const LOST = [
   // (the Shop: the outline of the Sanborn sheets of 1899 and 1911, which agree with each other and
   // with the roofs on the aerial photograph of 1949 (evidence/hill/rectified): a two-storey

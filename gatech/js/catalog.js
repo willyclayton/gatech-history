@@ -8,7 +8,7 @@
 // topo (data/topo.json, from tools/gen_topo.py) is what the USGS topographic
 // maps of 1954–1983 show: which of today's buildings each edition draws
 // (`seen`) and the outlines of buildings since demolished (`lost`).
-import { BY_NUM, BY_NAME, LOST, LOST72, TRACED, TECHWOOD, SB_GONE, SB_SEEN, SB_NAMED } from './data/history.js';
+import { BY_NUM, BY_NAME, LOST, LOST72, TRACED, TECHWOOD, SB_GONE, SB_SEEN, SB_NAMED, MAP_AUDIT } from './data/history.js';
 import { PLAN, PLAN_SRC } from './data/gtplan.js';
 import { TOWERS } from './data/towers.js';
 import { TECHWOOD_PLAN, TECHWOOD_GRID } from './data/techwood.js';
@@ -442,32 +442,46 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   const campusRecs = out.filter((r) => r.campus && !r.lost);
   for (const M of mapLost) {
     if (usedMap.has(M.id) || (M.kind && M.kind !== 'church')) continue;
+    // what a second look at the pictures found (history.js MAP_AUDIT): another record draws the
+    // same building (`drop`), the outline without what is not the building (`ring`), the county's
+    // photographs that show it standing and gone (`seen`, `gone`), a part that stood longer (`split`)
+    const A = MAP_AUDIT[M.id] || {};
+    if (A.drop) continue;
     const eds = M.editions, last = eds[eds.length - 1], sbFirst = SBSEEN['map-' + M.id], first = sbFirst && sbFirst < eds[0] ? sbFirst : eds[0];
     const next = EDS[EDS.indexOf(last) + 1];
     // gone: by the next map that leaves it off; else before the building that rose on its
     // ground; else (still on the last map) after the last map
     const offMap = M.goneBy || next || 0;
     const cleared = M.cleared ? M.cleared[2] - 1 : 0;
-    const gone = offMap && cleared ? Math.min(offMap, cleared) : offMap || cleared || last + 1;
-    if (gone <= first) continue;
-    const goneText = offMap && (!cleared || offMap <= cleared) ? `by ${offMap} (not on that map)` : cleared ? `before ${M.cleared[2]}` : `not recorded (on the maps until ${last})`;
-    const ring = M.ring.map(([x, z]) => [x, z]);
-    const [cx, cz] = centroid(ring);
     const church = M.kind === 'church';
-    const campus = !church && campusRecs.some((r) => Math.abs(r.cx - cx) < 160 && Math.abs(r.cz - cz) < 160);
     const list = eds.length > 2 ? `maps of ${eds[0]}–${last}` : eds.length === 2 ? `maps of ${eds.join(' and ')}` : `map of ${eds[0]}`;
-    const note = (church ? `A church (marked with a cross on the USGS topographic ${list}).` : `A building on the USGS topographic ${list}, gone today.`)
-      + (M.cleared ? ` ${M.cleared[1] || 'A later building'} (${M.cleared[2]}) stands on its ground.` : '')
-      + ` Its name, height and the years it was built and pulled down are not recorded here: it appears from the first map that draws it, in the outline the map gives`
-      + (!offMap && !cleared ? ', until the last; the revised maps did not always take demolished buildings off, so it may have gone sooner.' : '.')
-      + (sbFirst && sbFirst < eds[0] ? ` It is also on the Sanborn fire-insurance map of ${sbFirst}, and appears from then.` : '');
-    out.push({
-      id: 'map-' + M.id, name: church ? 'Church' : 'Building', fullName: '', num: '', campus, built: first, gone, approx: false, undated: true,
-      seenBy: first, mapBy: first, mapAfter: sbFirst && sbFirst < eds[0] ? 0 : M.before || 0, goneText, yt: '', src: sbFirst && sbFirst < eds[0] ? `Sanborn fire-insurance map of ${sbFirst}; USGS topographic maps` : 'USGS topographic maps', polys: [[ring]], minH: 0,
-      h: church ? 12 : 2 * 3.8 + 1.2, levels: church ? 1 : 2, storey: church ? 9 : 3.8, look: church ? 'oldbrick' : 'brick',
-      roof: church && ring.length === 4 ? 'gable' : 'flat', note, arch: '', from: 'map', lost: true, maplost: true,
-      cx, cz, area: Math.abs(ringArea(ring)), base: 0,
-    });
+    for (const P of [{ ...A, id: '' }, ...(A.split || [])]) {
+      // (a photograph's end comes before the maps' and before a later building's: it is evidence
+      // of the building itself)
+      const gone = P.gone || (offMap && cleared ? Math.min(offMap, cleared) : offMap || cleared || last + 1);
+      if (gone <= first) continue;
+      const photo = P.gone ? `the county’s aerial photograph of ${P.gone}` : '';
+      const goneText = P.gone ? `by ${P.gone} (not on ${photo}${P.seen ? `; it stands on that of ${P.seen}` : ''})`
+        : offMap && (!cleared || offMap <= cleared) ? `by ${offMap} (not on that map)` : cleared ? `before ${M.cleared[2]}` : `not recorded (on the maps until ${last})`;
+      const ring = (P.ring || M.ring).map(([x, z]) => [x, z]);
+      const [cx, cz] = centroid(ring);
+      const campus = !church && campusRecs.some((r) => Math.abs(r.cx - cx) < 160 && Math.abs(r.cz - cz) < 160);
+      const note = (church ? `A church (marked with a cross on the USGS topographic ${list}).` : P.part ? `${P.part} of a building on the USGS topographic ${list}, gone today.` : `A building on the USGS topographic ${list}, gone today.`)
+        + (M.cleared ? ` ${M.cleared[1] || 'A later building'} (${M.cleared[2]}) stands on its ground.` : '')
+        + ` Its name, height and the years it was built and pulled down are not recorded here: it appears from the first map that draws it, in the outline the map gives`
+        + (P.ringWhy ? ` (${P.ringWhy})` : '')
+        + (P.gone ? `. ${P.seen ? `Fulton County’s aerial photographs show it standing until ${P.seen} and gone by ${P.gone}` : `It is not on ${photo}`}${P.why ? ` (${P.why})` : ''}.`
+          : !offMap && !cleared ? ', until the last; the revised maps did not always take demolished buildings off, so it may have gone sooner.' : '.')
+        + (sbFirst && sbFirst < eds[0] ? ` It is also on the Sanborn fire-insurance map of ${sbFirst}, and appears from then.` : '');
+      const src = (sbFirst && sbFirst < eds[0] ? `Sanborn fire-insurance map of ${sbFirst}; USGS topographic maps` : 'USGS topographic maps') + (P.gone ? '; Fulton County aerial photographs' : '');
+      out.push({
+        id: 'map-' + M.id + P.id, name: church ? 'Church' : 'Building', fullName: '', num: '', campus, built: first, gone, approx: false, undated: true,
+        seenBy: first, mapBy: first, mapAfter: sbFirst && sbFirst < eds[0] ? 0 : M.before || 0, goneText, yt: '', src, polys: [[ring]], minH: 0,
+        h: church ? 12 : 2 * 3.8 + 1.2, levels: church ? 1 : 2, storey: church ? 9 : 3.8, look: church ? 'oldbrick' : 'brick',
+        roof: church && ring.length === 4 ? 'gable' : 'flat', note, arch: '', from: 'map', lost: true, maplost: true,
+        cx, cz, area: Math.abs(ringArea(ring)), base: 0,
+      });
+    }
   }
 
   // Buildings on the Sanborn fire-insurance maps of 1899 and 1911 since demolished: the frame

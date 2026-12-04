@@ -2446,8 +2446,8 @@ Georgia Tech's buildings without a recorded year. Totals (3 December): 970 pictu
 6,152 seen, 137 today, 1,750 rule (main records, parts and hidden ones left out).
 
 **The map shapes, checked first** (each on the four USGS editions and the county's photographs of
-2000–2015): no phantom among them, but three kinds of error, none fixed yet (`CHECKED` says what
-to do; docs/handoff.md has the list):
+2000–2015): no phantom among them, but three kinds of error (`CHECKED` says what to do; the
+duplicates and the ends were acted on 4 December, 4.21.1; Neely is Opus task 9):
 
 - *Duplicates*: `map-t16`/`t17` are North Avenue Presbyterian Church, already drawn in today's
   outline; both are shown 1954–1984.
@@ -2461,7 +2461,72 @@ to do; docs/handoff.md has the list):
   (Wikipedia: "the remainder removed as of 2015").
 
 **Not done yet**: the app switch "only what a source of this year shows" (the plan's third
-point); acting on `CHECKED`; checking the "seen" records beyond the map shapes.
+point); acting on `CHECKED` for Neely (Opus task 9); checking the "seen" records beyond the map
+shapes.
+
+#### 4.21.1 The map shapes acted on (4 December 2026)
+
+Opus task 8: the `CHECKED` entries above for the shapes of the USGS maps. I looked at each again
+on the four editions and the county's photographs (crops at 0.25–0.5 m a pixel, enlarged); a
+second reader was given the crops and the questions, not my answers. The two readings agree on
+every date. Where they differed on a line, the line both support was taken, or the shape was left.
+
+**The table.** `MAP_AUDIT` in `history.js`, keyed by the shape's id (`t1`…`t28`, the order of
+`data/topo.json` `lost`), is read where `catalog.js` builds the shapes that stand no longer (the
+loop over `mapLost`). As with the Sanborn ends (`SB_GONE`), `gone` is the first picture without
+the building, and the card says the last that shows it:
+
+- `drop`: the shape is not drawn (the value is the reason).
+- `ring` with `ringWhy`: an outline in place of the map's; the card says what it leaves out.
+- `seen`, `gone`, `why`: the last of the county's photographs that shows it standing, the first
+  without it, and what is on its ground then. The card reads "Fulton County's aerial photographs
+  show it standing until `seen` and gone by `gone` (`why`)", and the source adds the photographs.
+  A photograph's end comes before the maps' and before a later building's.
+- `split`: parts that went at different times, each with its own `id` (added to the shape's:
+  `map-t20-n`), `part` (the card's first words), `ring`, `seen` and `gone`. The shape's own
+  `ring` is then the rest.
+
+**What changed**
+
+| Shape | Was | Now | On the photographs |
+|---|---|---|---|
+| `t16`, `t17` | a church 1954–1984 | not drawn | 2000, 2003: one building where the maps draw two blocks, North Avenue Presbyterian Church (`r4271534`, drawn from 1900 in today's outline) |
+| `t18` | a church, with the staff of the map's cross on its north side | the same, without the staff (north wall at z 503–505) | 2000, 2003: a car park |
+| `t20` | 1983–1984 | split at z −851: the south and west part to 2003, gone by 2005; the north block (`map-t20-n`) to 2006, gone by 2007 | 2005, 2006: the north block alone, a building site round it; 2007: a lawn |
+| `t23` | 1983–1984 | to 2008, gone by 2010 | 2010: open ground crossed by paths |
+| `t24` | to 2002 (the year before the Ford ES&T Building) | gone by 2000 | 2000: cleared ground |
+| `t25` | 1983–1984 | to 2008, gone by 2010 | 2010: cleared ground |
+
+**The second reading** (questions and answers in the session's scratch, not kept):
+
+- It agreed on every date above; on what `t16` and `t17` are; on the staff of `t18`'s cross
+  (x −1050…−1043, z 485…503, the stem and the street it crosses); and on the church's own north
+  wall (z 504–505).
+- It put the line between `t20`'s parts at z −851, the north block's south wall on the
+  photographs of 2005 and 2006. My first reading had used the notch in the map's outline
+  (z −853). Measured again, I read −851 too, and the split is there. It also found that the
+  notch is not an edge: the tracing left out darker pixels of the map there.
+- It found misfits in outlines that this task did not change (below).
+
+**Checks.** No record that stands in the new years overlaps the lengthened shapes, the parts of
+`t20` or `t18`'s new outline (a shapely script over the `--full` dump). The cards were read in the
+dump. `CHECKED` says "ACTED ON" for each, and the report (`tools/data/audit_report.md`) gives the
+new years.
+
+**Looked at and left** (the task was the ends; these are outlines):
+
+- `t23`: the outline is the 1983 purple blob, about 5 m past the roof on the west and short of its
+  north and east corners (the roof about 33 × 30 m, turned 35°; second reading).
+- `t25`: the outline covers about half the roof. Lettering is printed over the 1983 purple, and the
+  tracing left its dark pixels out (both readings); the purple itself lies 5–8 m north-west of the
+  roof (the roof about 37 × 30 m, turned 35°; second reading).
+- `t20`: the map's west edge is 3.5–5.5 m west of the roof (second reading only). On the
+  photograph of 2000 the building reached further west and south than the map's shape (a west
+  wing to x −264).
+- `t16`, `t17`: North Avenue Presbyterian Church is drawn from 1900 in today's outline, larger than
+  the maps' blocks, which cover only its northern 15–18 m. Whether today's outline held in
+  1900–1983 is a question for the church's own record.
+- `t21`, `t22` and `lost-neely`: Opus task 9.
 
 ## 5. Rendering realism
 
@@ -4887,3 +4952,14 @@ Append newest last, one line per change, with the date.
   The 1949 sun was at azimuth 182° ± 2°. On these sheets roofs lean east of their walls by
   0.7–3.7 m, so read east and west edges from the shadows' ends. Both readings are in the
   Grant Field trace (`reread`).
+- **2026-12-04 (the map shapes acted on, Opus task 8)**: 4.21.1. `MAP_AUDIT` in `history.js`
+  acts on the audit's findings for the USGS shapes, each read twice on the maps and the county's
+  photographs, and `catalog.js` reads it in the loop over `mapLost`:
+  - `t16` and `t17` are not drawn: they are North Avenue Presbyterian Church, already drawn.
+  - `t18` loses the staff of the map's cross.
+  - `t20` is split at the south wall of its north block: the rest to 2003 (gone by 2005), the
+    block (`map-t20-n`) to 2006 (gone by 2007).
+  - `t23` and `t25` stand to 2008 (gone by 2010); `t24` is gone by 2000.
+
+  The cards name the photographs. `CHECKED` says "ACTED ON". Three outlines that fit their roofs
+  badly (`t20`, `t23`, `t25`) are written down and left.
