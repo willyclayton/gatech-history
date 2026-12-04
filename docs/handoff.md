@@ -6,6 +6,28 @@ Read this first in a new session; it is written so the chat that produced it can
 
 ## Latest: the Opus tasks (`docs/opus-tasks.md`), session of 4 December 2026
 
+**Where it stopped (4 December 2026, 14:35 UTC, at the owner's request).** Tasks 1–6, 8 and 9
+are done and on `main`; task 7 is not; task 10 is new. What is left, in order:
+
+1. **Run the tests on task 9's commit first.** It was committed when the owner asked to stop:
+   `tour_test.js main tour` had passed 9 of its 10 stops without an error when it was stopped;
+   `phone_ui.js` and `perf_phone.js` (heap about 200.9 MB at task 8; budget 250 MB) were not run
+   on it. Task 9 changes data only (`history.js`, `catalog.js`'s `what`, `topo.json`'s `t26`),
+   no renderer code. Renders of 1990 (eye level and from the air) look right (4.21.2).
+2. **Task 7, photographs.** Openverse refused at 13:34 UTC ("expected available in 10476
+   seconds", so after about 16:30 UTC): run `python3 tools/gen_openverse.py <cat.json>` again
+   (cached queries are kept), then review every new photograph before committing
+   `gatech/data/openverse.json`. Wikimedia: `python3 tools/gen_commons.py <cat.json>` has not been
+   run; Wikipedia's API answered two requests at 14:25 UTC, so it may be quiet enough. The second
+   pictures for Towers Hall's wall and Tech Tower's attic row (`evidence/facades/`) are still to
+   find. The dump: `node tools/dump_catalog.mjs gatech --full > <scratch>/cat.json`.
+3. **Task 10** (new, `docs/opus-tasks.md`): the map shapes first drawn in 1983 that the campus
+   map of 1972 already has (the Neely block at least), read twice, with a `first` year in
+   `MAP_AUDIT`.
+4. **For Fable** (item 9 below and `docs/opus-tasks.md`, "Left for Fable"): no rooftop plant on
+   domes (one word in `buildings.js`), a dome rise of its own for a record, the unused `reactor`
+   code.
+
 Working down `docs/opus-tasks.md` in order, one commit each, on Opus 5.5 at max effort (every
 picture looked at enlarged; a second reading by an agent for a changed shape; guidebook sections
 in brackets):
@@ -207,6 +229,37 @@ the Olympics and Paralympics on campus were added (1996 has 16).
      map's lettering). A re-outline from the photograph of 2000 needs two readings of the
      corners: the second reader's are in 4.21.1;
    - `t20`'s west edge, 3.5–5.5 m west of the roof (one reading).
+9. The Neely reactor and the Electronics Research Building (4.21.2; stretch task 9), read twice
+   on the USGS editions and the county's photographs (the readings agree on every year, and
+   within 1.5 m on the outlines).
+   - `lost-neely` is the reactor's dome: a circle 25.4 m across fitted on the photograph of
+     2000, 1963 (Fact Books, 87), standing on the photograph of 2006, gone by 2007. One floor
+     with plain walls (`look: 'mech'`): the Blue Print's photograph of 1974 shows no windows.
+   - `map-t22` (the dome) is not drawn. `map-t21`, the block north of it, stands until 2012,
+     gone by 2015; its card says it was part of the centre (`MAP_AUDIT` `what`).
+   - The shape at (−345, −661) is `lost-elecres`, the Electronics Research Building (Fact Books
+     79, 1965): the Alumnus of November/December 1964 puts it "just south of the Frank H. Neely
+     Nuclear Research Center". It stands until 2006, gone by 2007, outlined from its roof on the
+     photograph of 2000. `gen_topo.py` names the shape; the Marcus building's card names it.
+
+   **Left:**
+   - For Fable (renderer): a dome rise of its own for a record. The reactor hall's walls stand
+     taller than its low dome on the photograph of 1974, while `roof: 'dome'` rises half the
+     height. The hall is white with vertical ribs; `mech` walls are grey and plain.
+     `buildings.js`'s `reactor` branch is now unused and can go.
+   - For Fable (renderer, one word): the random rooftop plant lands on domes. `flatRoof` in
+     `buildings.js` ("rooftop plant on the bigger flat roofs") leaves out hip, gable and pyramid
+     roofs but not `dome`, so a domed record over 300 m² gets boxes at its apex: Neely's dome
+     (a render of 1990 shows one) and `seen-crcdome00` (2000–2004), which has had them since it
+     was added. Add `'dome'` to the list and render both.
+   - For Opus (task 10): the campus map of 1972 draws the Neely block, the dome and the
+     Electronics Research Building; the block is shown only from 1983 (the first USGS edition
+     that has it). The other 1983 shapes may be on the 1972 map too.
+   - `map-t21`'s outline is the map's: only the north half of the building, 4–5 m west of it. The
+     readings differ on its east wing's west edge, so it is not re-outlined.
+   - Leads not used: Georgia Tech's history of the reactor (the remainder demolished in 2013),
+     known only from a search engine's quotation, since the proxy refused me.gatech.edu; the
+     American Nuclear Society's "early 2010", which the photographs contradict.
 
 ## Latest: the "Fable high" tasks, session of 2–3 December 2026 (where it stopped)
 
@@ -227,7 +280,7 @@ own commit on `main` (guidebook sections in brackets):
    map shapes, GT's undated buildings). The 20 unnamed USGS shapes were looked at on the four
    editions and the county photographs 2000–2015. **Findings** (each written in `CHECKED` in
    `gen_audit.py` with a "Next:"; acted on 4 December 2026, Opus task 8, 4.21.1, all but Neely,
-   which is Opus task 9):
+   which is Opus task 9, done the same day, 4.21.2):
    - `lost-neely` is on the wrong building: its shape at (−345, −661) is the big flat block that
      stood until 2005–07 (most likely the Electronics Research Building, 1966, the Marcus
      building's site). The reactor dome is `map-t22` (to 2005), its block `map-t21` (to 2012).

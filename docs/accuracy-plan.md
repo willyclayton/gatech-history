@@ -201,7 +201,8 @@ guidebook 4.21); the unnamed USGS shapes were checked first, as planned: no phan
 lost building on the wrong shape (Neely), five ending decades early and two duplicates, all
 written down and not yet acted on (handoff). The switch is not built yet. (4 December: the
 duplicates, `t18`'s outline and the ends acted on, each read twice: `MAP_AUDIT`, guidebook
-4.21.1. Neely is Opus task 9.)
+4.21.1. Neely is Opus task 9, done the same day: the dome is Neely and the shape it sat on the
+Electronics Research Building, guidebook 4.21.2.)
 
 ## 9. Pilot results
 

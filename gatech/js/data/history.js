@@ -113,7 +113,7 @@ export const BY_NUM = {
   '165': { lv: 4, look: 'brick', nm: 'Whitaker Building' },
   '147': { y: 2003, lv: 4, look: 'brick', nm: 'Ford ES&T Building', note: 'The Ford Environmental Science and Technology Building, completed in 2003.', src: 'GT School of Civil and Environmental Engineering' },
   '167': { lv: 4, look: 'brick', nm: 'Molecular Science and Engineering Building' },
-  '181': { y: 2009, lv: 4, look: 'glass', nm: 'Marcus Nanotechnology Building', note: 'Opened on 24 April 2009 on the site of the Neely Nuclear Research Center (1963–2000).' },
+  '181': { y: 2009, lv: 4, look: 'glass', nm: 'Marcus Nanotechnology Building', note: 'Opened on 24 April 2009 on the site of the Electronics Research Building (1965–2007).' },
   '148': { lv: 5, look: 'deck', nm: 'North Campus Parking Deck' },
   '61': { lv: 3, look: 'concrete', nm: 'GTRI North Building' },
   '61A': { lv: 3, look: 'concrete', nm: 'GTRI South Building' },
@@ -535,6 +535,7 @@ export const SB_NAMED = {
 //           shows it gone, its end (before the maps' and a later building's); why: what is there
 //   split   parts of the shape that stood longer: { id (added to the shape's), part, ring, seen,
 //           gone, why }; the shape's own `ring` is then the rest
+//   what    a sentence for the card: what the building was part of
 export const MAP_AUDIT = {
   t16: { drop: 'the map’s church at North Avenue and Peachtree Street is North Avenue Presbyterian Church (r4271534), drawn from 1900 in today’s outline: the photographs of 2000 and 2003 show that one building where the maps draw two blocks' },
   t17: { drop: 'the east half of the same church (t16)' },
@@ -549,6 +550,11 @@ export const MAP_AUDIT = {
     split: [{ id: '-n', part: 'The north block', ringWhy: 'its north end, which stood longer than the rest',
       ring: [[-210, -873], [-218, -877], [-233, -873], [-233, -854], [-235, -853], [-235, -851], [-218, -851], [-218, -853], [-212, -855], [-212, -859], [-210, -860]],
       seen: 2006, gone: 2007, why: 'a lawn in its place' }] },
+  // (Neely's: the block north of the reactor's dome stood on after it (guidebook 4.21.2); the dome
+  // itself is LOST `neely`, in its round outline on the photograph of 2000)
+  t21: { seen: 2012, gone: 2015, why: 'landscaped ground with a path in its place',
+    what: 'It stood just north of the dome of the Neely Nuclear Research Center’s reactor, part of the same centre, and outlived the dome.' },
+  t22: { drop: 'the dome of the Neely reactor, drawn as Neely (LOST `neely`) in its round outline on the county’s photograph of 2000; the rest of the map’s shape is grass and a corner of the block t21' },
   t23: { seen: 2008, gone: 2010, why: 'open ground crossed by paths in its place' },
   t24: { gone: 2000, why: 'cleared ground' },
   t25: { seen: 2008, gone: 2010, why: 'cleared ground in its place' },
@@ -605,8 +611,35 @@ export const LOST = [
   { id: 'hightower', map: 'Hightower', nm: 'Hightower Textile Building', y: 1949, g: 2002, lv: 3, look: 'buff', fac: { ww: 0.93, sill: 0.18, head: 0.78, top: 'flat', on: 'photographs of 1953 and 1955' },
     ring: [[-273, -278], [-235, -278], [-235, -229], [-231, -229], [-231, -205], [-279, -205], [-279, -229], [-273, -229]],
     note: 'The Hightower Textile Engineering Building, finished in 1949. It flooded whenever it rained; it was demolished in 2002 to make Tech Green. Its outline is traced from the aerial photograph of 1 March 1949, on which it is already roofed, and the county’s photograph of 2000; its height is not measured (shown as three storeys).' },
-  { id: 'neely', map: 'Neely', nm: 'Neely Nuclear Research Center', y: 1963, g: 2000, at: [-350, -690], w: 46, d: 36, rot: 0, lv: 3, look: 'concrete', reactor: true,
-    note: 'Georgia Tech’s research reactor, completed in 1963; it was shut down after the 1996 Olympics and the building demolished in 2000. The Marcus Nanotechnology Building stands on its site.' },
+  // (Neely: the reactor's dome, a circle fitted to its edge on the county's photograph of 2000
+  // (centre -312.75, -745.7, 25.4 m across; the second reading 26 m, its centre within 0.3 m), on
+  // every photograph to 2006, a building site in 2007. Until 4 December 2026 it was drawn on the
+  // USGS shape at -345, -661, which is the Electronics Research Building (below). The year: the
+  // Fact Books' building 87, "Neely", 1963. Height not measured: 13.2 m to the top of the
+  // renderer's dome, as the record had it. One floor (Wikipedia's infobox) and plain walls
+  // (`mech`): the photograph of 1974 shows a ribbed round hall without windows, its walls taller
+  // than its low dome. guidebook 4.21.2)
+  { id: 'neely', nm: 'Neely Nuclear Research Center', y: 1963, g: 2007,
+    gt: 'by 2007 (a building site on the county’s aerial photograph of 2007; the dome stands on that of 2006)',
+    at: [-312.75, -745.7], round: 12.7, h: 13.2, lv: 1, look: 'mech', roof: 'dome',
+    note: 'The reactor building of the Frank H. Neely Nuclear Research Center, Georgia Tech’s research reactor: a round hall with ribbed walls under a dome, a tall stack beside it (the Blue Print’s photograph of 1974). Built in 1963 (the Fact Books, building 87). The reactor was defueled because of the nearby 1996 Olympics and decommissioned in November 1999 (Wikipedia); the dome itself stands on Fulton County’s aerial photographs until 2006 and is gone, a building site, on that of 2007. Its outline is the dome on the photograph of 2000; its height is not measured (shown 13 m to the top of the dome). The centre’s block north of it stood on until 2012–15.' },
+  // (the Electronics Research Building: the Alumnus of November/December 1964 (SMARTech
+  // 1853/51109, p. 33) puts it "between State Street and Atlantic Drive, facing Sixth, just south
+  // of the Frank H. Neely Nuclear Research Center"; the Marcus Nanotechnology Building went up on
+  // its site (Wikipedia, Marcus Nanotechnology Building), and this is the only building on that
+  // site on the county's photographs of 2000-2006; the Fact Books' building 79, "Electronic
+  // Research", 1965, listed to the edition of 2007 (Wikipedia: 1966). Its outline: the roof as
+  // traced on the photograph of 2000, the second reading within 1.5 m on every side, in place of
+  // the 1983 map's shape (`map`), which is turned 3.6 degrees and falls 3-7 m short on the north
+  // and 4-5 m on the east. The south wall lies 1.7 m further south east of x -344 (my reading; the
+  // second gives -650 for the whole wall; each edge moves from the map's line only as far as the
+  // nearer reading, 4.14.4). Two storeys: the drawing of 1966 and the Blue Print's photograph of
+  // 1974, from the street; the article of 1964 gives three floors, two at ground level on a
+  // sloping lot. guidebook 4.21.2)
+  { id: 'elecres', map: 'Electronics Research', nm: 'Electronics Research Building', y: 1965, yt: '1965 (the Fact Books; Wikipedia gives 1966)', g: 2007,
+    gt: 'by 2007 (a building site on the county’s aerial photograph of 2007; it stands on that of 2006)', lv: 2, look: 'concrete',
+    ring: [[-375.7, -678.8], [-310.4, -678.8], [-310.4, -648.4], [-344, -648.4], [-344, -650.1], [-375.7, -650.1]],
+    note: 'The Engineering Experiment Station’s Electronics Research Building, the Fact Books’ building 79. The Georgia Tech Alumnus of November/December 1964 found it under construction “just south of the Frank H. Neely Nuclear Research Center”, three floors, two of them at ground level on a sloping lot, to be finished by September 1965. The Station’s drawing of 1966 (Bothwell and Nash, architects) shows a brick block beside a wing of white panels and tall windows over a glazed ground floor; the Blue Print’s photograph of 1974 shows that wing and its sign. It stands on Fulton County’s aerial photographs until 2006; that of 2007 shows the building site of the Marcus Nanotechnology Building. Its outline is the roof on the photograph of 2000; its height is not measured (two storeys, as the street front shows them).' },
   { id: 'crum', nm: 'Crum & Forster Building (rear)', y: 1928, g: 2013, at: [605, -335], w: 34, d: 26, rot: 0, lv: 2, look: 'oldbrick',
     note: 'Two-thirds of the 1928 office building on Spring Street were demolished in September 2013 to clear the site for Coda; a court made Georgia Tech keep the front.' },
   { id: 'deltachi2005', nm: 'Delta Chi house (2005)', y: 2005, g: 2017, gt: 'for the house of 2018', fp: 'w42725945', lv: 2, look: 'house', roof: 'hip',

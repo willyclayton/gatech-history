@@ -172,6 +172,10 @@ their `.json`; regenerate with `tools/gen_rectify.py` if the cache is gone).
 - **Wikimedia.** `python3 tools/gen_commons.py /tmp/cat.json` (1,431 geotagged files waiting) and
   the second pictures of Towers Hall's wall and Tech Tower's attic row (`evidence/facades/`),
   at a quiet hour: Wikimedia answers 429 when busy. Its User-Agent rule is in `CLAUDE.md`.
+- **Not done yet (4 December 2026, the session stopped at 14:35 UTC).** Openverse refused at
+  13:34 UTC, available again after about 16:30 UTC; `gen_commons.py` not run (Wikipedia's API
+  answered at 14:25 UTC). Nothing of this task is committed. See `docs/handoff.md`, "Where it
+  stopped".
 
 ---
 
@@ -194,7 +198,7 @@ their `.json`; regenerate with `tools/gen_rectify.py` if the cache is gone).
   `phone_ui.js` and `perf_phone.js` (heap about 200 MB; budget 250 MB).
 - **Done when** the report (`python3 tools/gen_audit.py gatech /tmp/audit.json`) and the cards say
   the new ends, and `CHECKED` says "acted on" for each.
-- **Done 4 December 2026** (guidebook 4.21.1; each item read twice, the dates agreed):
+- **Done 4 December 2026** (commit bfc0880; guidebook 4.21.1; each item read twice, the dates agreed):
   - `MAP_AUDIT` in `history.js` (`drop`, `ring`, `seen`/`gone`/`why`, `split`), read in
     `catalog.js`'s loop over `mapLost`. The cards name the photographs.
   - `t16` and `t17` are dropped; `t18` is outlined without the cross's staff.
@@ -215,6 +219,35 @@ their `.json`; regenerate with `tools/gen_rectify.py` if the cache is gone).
   round outline from the photograph of 2000), give the block its own end, and give the shape at
   −345, −661 the Electronics Research Building's name if the Fact Books' building 79 (1965,
   listed until 2007) and the photographs agree. If anything is unclear, write it down and stop.
+- **Done 4 December 2026** (guidebook 4.21.2; read twice, the readings agree on every year and
+  within 1.5 m on the outlines):
+  - `lost-neely` is the dome: a circle 25.4 m across fitted on the photograph of 2000 (centre
+    −312.75, −745.7; the second reading 26 m, its centre within 0.3 m). 1963 (Fact Books, 87),
+    standing on the photograph of 2006, gone by 2007. One floor with plain walls, as the Blue
+    Print's photograph of 1974 and Wikipedia show it.
+  - `map-t22` is not drawn. `map-t21` stands until 2012, gone by 2015, and its card says it was
+    part of the centre (a new `MAP_AUDIT` field, `what`).
+  - The shape at −345, −661 is `lost-elecres`, the Electronics Research Building: the Alumnus of
+    November/December 1964 puts it "just south of the Frank H. Neely Nuclear Research Center";
+    Fact Books 79, 1965 (Wikipedia: 1966); standing on the photograph of 2006, gone by 2007;
+    outlined from its roof on the photograph of 2000. `gen_topo.py` names the shape.
+  - Left: `map-t21`'s outline; for Fable, the dome's proportions, the unused `reactor` code and
+    the rooftop plant that the renderer puts on domes; the campus map of 1972, which draws the
+    block, the dome and the building (task 10).
+
+### 10. The shapes first drawn in 1983, on the campus map of 1972
+
+- **What.** The campus map of 1972 (registered; the `map72-*` houses come from it) draws the
+  Neely block (`map-t21`) that the model shows only from the USGS edition of 1983, and maybe
+  others first drawn in 1983 (`t20`, `t23`, `t25`). The USGS maps of 1954–1973 leave many campus
+  buildings off, so the 1983 start is late, not wrong.
+- **Do.** Look at each 1983 shape on the 1972 map (mind its offset: near Neely its shapes lie
+  roughly 8–9 m west and 8–11 m north of the photographs', by eye). A second reading for each,
+  since it moves a year by more than a decade. Then add a first year to `MAP_AUDIT` (a field such as `first: 1972`, read where
+  `catalog.js` sets `first` from the editions and `SBSEEN`, the card saying the campus map of
+  1972 shows it). Check overlaps with what stands in 1972–1983.
+- **Done when** each shape on the 1972 map appears from 1972, its card says so, and those not on
+  it are written down.
 
 ---
 
@@ -222,5 +255,6 @@ their `.json`; regenerate with `tools/gen_rectify.py` if the cache is gone).
 
 Registration work (the 1949 mosaic for West Hemphill; Sanborn sheets 65, 66, 73, 74 and 58's
 west third); the switch "only what a source of this year shows"; renderer changes (a band-of-glass
-`fac`; a height stage for Kappa Sigma's floor of 1993–94); Delta Upsilon's `du72` after its
+`fac`; a height stage for Kappa Sigma's floor of 1993–94; a dome rise of its own and no rooftop
+plant on domes, for Neely's reactor); Delta Upsilon's `du72` after its
 addition of 1976 and Kappa Alpha's `ka72` before 1972. See `docs/handoff.md`.

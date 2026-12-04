@@ -444,7 +444,8 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     if (usedMap.has(M.id) || (M.kind && M.kind !== 'church')) continue;
     // what a second look at the pictures found (history.js MAP_AUDIT): another record draws the
     // same building (`drop`), the outline without what is not the building (`ring`), the county's
-    // photographs that show it standing and gone (`seen`, `gone`), a part that stood longer (`split`)
+    // photographs that show it standing and gone (`seen`, `gone`), a part that stood longer (`split`),
+    // what it was part of (`what`)
     const A = MAP_AUDIT[M.id] || {};
     if (A.drop) continue;
     const eds = M.editions, last = eds[eds.length - 1], sbFirst = SBSEEN['map-' + M.id], first = sbFirst && sbFirst < eds[0] ? sbFirst : eds[0];
@@ -467,6 +468,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       const [cx, cz] = centroid(ring);
       const campus = !church && campusRecs.some((r) => Math.abs(r.cx - cx) < 160 && Math.abs(r.cz - cz) < 160);
       const note = (church ? `A church (marked with a cross on the USGS topographic ${list}).` : P.part ? `${P.part} of a building on the USGS topographic ${list}, gone today.` : `A building on the USGS topographic ${list}, gone today.`)
+        + (P.what ? ` ${P.what}` : '')
         + (M.cleared ? ` ${M.cleared[1] || 'A later building'} (${M.cleared[2]}) stands on its ground.` : '')
         + ` Its name, height and the years it was built and pulled down are not recorded here: it appears from the first map that draws it, in the outline the map gives`
         + (P.ringWhy ? ` (${P.ringWhy})` : '')

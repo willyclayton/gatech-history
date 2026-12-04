@@ -64,7 +64,7 @@ SITES = {
             (-135, -726, ''), (-708, -691, ''), (-91, -646, ''), (-131, -519, ''),
             # the lost buildings in the history (history.js LOST, `map:`)
             (-240, -215, 'Hightower'), (233, -96, 'Naval Armory'), (-39, -14, 'Shop'),
-            (-345, -661, 'Neely'), (178, -100, 'Heisman'), (72, 9, 'Knowles'),
+            (-345, -661, 'Electronics Research'), (178, -100, 'Heisman'), (72, 9, 'Knowles'),
         ],
         # areas whose shapes are drawn another way (the stadium's stands, stand by stand)
         skip=[(95, -62, 268, 140)],

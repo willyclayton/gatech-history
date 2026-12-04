@@ -317,6 +317,16 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     buildings 7–12 m high, under 0.5 m north–south. Read a north or south edge off the roof, but
     an east or west wall from the end of the shadow cast north, which stands on the ground
     (guidebook 4.14.5).
+52. A record's look draws windows, a row for every storey. A hall without windows (Neely's
+    reactor on the Blue Print's photograph of 1974) takes the plain style (`look: 'mech'`), or the
+    model shows rows of windows that no picture has (guidebook 4.21.2).
+53. The USGS maps of 1954–1973 leave many campus buildings off: the Neely centre (1963) and the
+    Electronics Research Building (1965) are first drawn in 1983. A map shape's first edition is
+    a late start, not a date. Look at the campus map of 1972 and the dated sources before taking it.
+54. A search engine's quotation of a page is a lead, not a source: read the page before a fact
+    goes on a card (Wikipedia's API answers one article a request; go slowly). And read the
+    lettering on a picture yourself: the architects of 1966 were on the drawing, which no text
+    search finds.
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest
@@ -418,7 +428,9 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   same day, pitfall 37.) (Done 4 December, Opus task 8, guidebook 4.21.1: `MAP_AUDIT`, the
   church duplicates dropped, `t18` without the cross's staff, `t20` split, `t23`–`t25` ended on
   the photographs. Left: Neely, Opus task 9; the outlines of `t20`, `t23`, `t25`, which fit
-  their roofs badly.)
+  their roofs badly.) (Neely done 4 December, Opus task 9, guidebook 4.21.2: the dome is Neely,
+  the block ends in 2012–15, the shape at −345, −661 is the Electronics Research Building. Left,
+  Opus task 10: the shapes first drawn in 1983 that the campus map of 1972 already has.)
 - New precincts from scratch: Peters Park and the open ground, north of Third Street, West
   Campus.
 - Photofit of the 1934–36 oblique to carry the 1949 houses back to 1936.
@@ -453,7 +465,8 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   Wikimedia Commons (guidebook 6.23.11, `yearbook/findings/search-1987-2003.md`) found only 1996;
   thirteen added. Left, for the owner: permission from the Archives for 1978-2003 (6.23.10).
 - The list to work down, in order: `docs/opus-tasks.md` (4 December; tasks 8–9, the audit's
-  `CHECKED` and Neely, moved there from Fable's list for Opus 5.5 at max effort).
+  `CHECKED` and Neely, moved there from Fable's list for Opus 5.5 at max effort; both done 4
+  December; task 10, the 1983 shapes on the campus map of 1972, added that day).
 - (done 3 December) The Greek houses from the Blue Prints' text (guidebook 4.9h); left: Sigma Chi's
   USGS start against the 1972 map, Kappa Sigma's added floor, `du72` after 1976, `ka72` before 1972.
   (Sigma Chi done 4 December, Opus task 1, guidebook 4.7.10b: today's house from 2000, the house of

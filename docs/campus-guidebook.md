@@ -1217,7 +1217,9 @@ them (`query=dc.title:"Blue Print, 1971"`, handles 1853/36253, 36652, 36858, 373
 - **Not used**: 1974 Academics p.49, a building whose sign reads "Electronics Research,
   Engineering Experiment Station". It is the Fact Book's "79 Electronic Research (1965)", last
   listed in 2007, which is not in the catalogue: it needs a footprint before it can carry a photograph
-  (the 2000–2007 aerials and the 1972 map are where to look). Also not used: the next page's
+  (the 2000–2007 aerials and the 1972 map are where to look; done 4 December 2026, `lost-elecres`,
+  4.21.2, but the photograph still can't be used: the volume prints a copyright notice, 6.23.12).
+  Also not used: the next page's
   unnamed EES building and the Neely reactor dome (which has photographs already); 1971's "Tech
   Grows on" construction views; the fraternities' group photographs in front of their houses
   (ΑΤΩ 1971 and 1974, ΔΣΦ 1971), because the captions name the people, not the house or its address.
@@ -2447,7 +2449,7 @@ Georgia Tech's buildings without a recorded year. Totals (3 December): 970 pictu
 
 **The map shapes, checked first** (each on the four USGS editions and the county's photographs of
 2000–2015): no phantom among them, but three kinds of error (`CHECKED` says what to do; the
-duplicates and the ends were acted on 4 December, 4.21.1; Neely is Opus task 9):
+duplicates and the ends were acted on 4 December, 4.21.1; Neely and the wrong building, 4.21.2):
 
 - *Duplicates*: `map-t16`/`t17` are North Avenue Presbyterian Church, already drawn in today's
   outline; both are shown 1954–1984.
@@ -2458,11 +2460,11 @@ duplicates and the ends were acted on 4 December, 4.21.1; Neely is Opus task 9):
   flat block that stood to 2005–07, most likely the Electronics Research Building (1966; the
   Marcus building went up on its site, Wikipedia). The reactor's dome (about 25 m across, near
   (−313, −750)) is `map-t22`, standing to 2005, and the block north of it `map-t21`, to 2012
-  (Wikipedia: "the remainder removed as of 2015").
+  (Wikipedia: "the remainder removed as of 2015"). Acted on 4 December: 4.21.2.
 
 **Not done yet**: the app switch "only what a source of this year shows" (the plan's third
-point); acting on `CHECKED` for Neely (Opus task 9); checking the "seen" records beyond the map
-shapes.
+point); checking the "seen" records beyond the map shapes. (Acting on `CHECKED` for Neely, once
+listed here, is done: 4.21.2.)
 
 #### 4.21.1 The map shapes acted on (4 December 2026)
 
@@ -2526,7 +2528,139 @@ new years.
 - `t16`, `t17`: North Avenue Presbyterian Church is drawn from 1900 in today's outline, larger than
   the maps' blocks, which cover only its northern 15–18 m. Whether today's outline held in
   1900–1983 is a question for the church's own record.
-- `t21`, `t22` and `lost-neely`: Opus task 9.
+- `t21`, `t22` and `lost-neely`: Opus task 9, done the same day (4.21.2).
+
+#### 4.21.2 The Neely reactor and the Electronics Research Building (4 December 2026)
+
+Opus task 9. `lost-neely` was drawn on the USGS shape at (−345, −661) (`gen_topo.py`'s `keep`
+named it Neely), 1963–2000, with the renderer's round reactor hall (`reactor`) rising through it.
+The audit (4.21) found that shape to be another building and the reactor's dome to be `map-t22`.
+I looked again at the four USGS editions and the county's photographs of 2000–2015 (crops at
+0.25 m a pixel, enlarged, with a 2 m grid) and read the sources. A second reader was given the
+crops and the questions, not my answers (its notes in the session's scratch, not kept). The two
+readings agree on every year and on the dome; on the outlines they agree within 1.5 m.
+
+**What changed**
+
+| Record | Was | Now |
+|---|---|---|
+| `lost-neely` | the shape at (−345, −661), 1963–2000 | the reactor's dome: a circle 25.4 m across centred at (−312.75, −745.7); 1963, standing on the photograph of 2006, gone by 2007 |
+| `map-t22` | a 1983 shape, 1983–1984 | not drawn (`MAP_AUDIT` `drop`): it is the dome, `lost-neely` |
+| `map-t21` | 1983–1984 | to 2012, gone by 2015; the card says it was part of the Neely centre |
+| the shape at (−345, −661) (`t26`) | Neely | `lost-elecres`, the Electronics Research Building: 1965, standing on the photograph of 2006, gone by 2007; outlined from its roof on the photograph of 2000 |
+| `181`, the Marcus Nanotechnology Building | "on the site of the Neely Nuclear Research Center (1963–2000)" | "on the site of the Electronics Research Building (1965–2007)" |
+
+`MAP_AUDIT` has a new field, `what`: a sentence the card adds after its first (what the building
+was part of). `LOST` records already take `round` (a circle about `at`), so the dome needed no new
+code. `gen_topo.py`'s `keep` now names the shape at (−345, −661) "Electronics Research", and
+`topo.json`'s `t26` says the same (one field, as a re-run writes it).
+
+**The dome** (`lost-neely`)
+
+- Circles fitted to the dome's edge on each photograph (the bright roof against its shadow and
+  the ground): 2000, centre (−312.75, −745.72), 25.44 m across (78 points, rms 0.15 m); 2005,
+  (−310.7, −746.5), 25.1 m; 2006, (−315.5, −745.9), 28.2 m (rms 0.42 m); 2003, (−317.4, −751.7),
+  26.9 m (blurred, and the whole photograph lies 4–5 m north-west). The outline is the fit of
+  2000, the sharpest. The second reading: centre (−313.0, −745.6), 26 m across; standing on the
+  photographs of 2000, 2003, 2005 and 2006; gone on that of 2007 (bare earth, an excavator).
+- The year: 1963, the Fact Books' building 87 ("Neely, Frank H. Research Center", 1963, listed in
+  every edition to 2011; 87A, "Neely Storage Facility", 1979, to 2005), and Wikipedia ("The
+  research reactor would be completed in 1963"; infobox: completed 1963). Wikipedia's infobox
+  gives 2000 for the demolition; the photographs show the dome standing until 2006.
+- The Blue Print's photograph of 1974 (Academics p. 49) shows a white round hall with vertical
+  ribs and no windows, its walls taller than its low dome, and a tall stack beside it. The page's
+  gutter cuts the hall, so its height can't be measured there. Wikipedia's infobox gives one
+  floor. The record is now one floor with plain walls (`look: 'mech'`, the style without
+  windows; until now `concrete`, three storeys, which drew three rows of windows) and keeps its
+  height, 13.2 m to the top of the dome, as before. The renderer's dome (`roof: 'dome'`) rises
+  min(0.55 × 25.4, 0.5 × 13.2) = 6.6 m over walls of 6.6 m: lower walls and a higher dome than
+  the photograph's. A dome rise of its own for a record is a renderer change (handoff, Fable).
+
+**The block north of it** (`map-t21`): standing on every photograph from 2000 to 2012, gone by
+2015 (landscaped ground with a curving path), in both readings. Wikipedia: "The reactor building
+was torn down after the decommissioning, with the remainder removed as of 2015"; its coordinate
+(33.779609, −84.39815) falls on this block, at about (−313, −777) (from `osm.json`'s origin, to a
+few metres); the Fact Books list building 87
+after the dome had gone (the editions of 2007–2011). It is shown until 2012, gone by 2015, and its
+card says that it was part of the centre and outlived the dome.
+
+**The Electronics Research Building** (`lost-elecres`)
+
+- Which building: the Georgia Tech Alumnus of November/December 1964 (SMARTech 1853/51109,
+  p. 33): "Construction is already underway on this building which will be between State Street
+  and Atlantic Drive, facing Sixth, just south of the Frank H. Neely Nuclear Research Center".
+  The outline lies between today's State Street (x about −405) and Atlantic Drive (x about −279),
+  south of the dome; whether the street along its south side (Ferst Drive today) was Sixth Street
+  then is not checked. Wikipedia's Marcus Nanotechnology Building: "constructed on the site of the
+  Electronics Research Building, the former home of GTRI's Information and Communications
+  Laboratory"; "The Electronics Research Building, established in 1966, was demolished, and
+  construction began in Fall 2006/Spring 2007". On the photographs of 2000–2006 it is the only
+  building on that site.
+- The article also gives: "Two of the three floors will be ground level" (the lot has "a sharp
+  drop-off"); "should be completed by September, 1965"; "designed by Bothwell and Associates,
+  Architects"; about 55,000 square feet for about 125 researchers; foundations for two more floors
+  and radar on the roof; Georgia Tech red brick with oyster-white precast panels and tinted grey
+  glass.
+- The year: 1965, the Fact Books' building 79 ("Electronic Research", 1965, listed to the edition
+  of 2007). Wikipedia gives 1966. The Station's advertisement in the Alumnus of September 1966
+  (1853/51137, p. 17: "Available on the campus now are excellent facilities") shows it in a
+  drawing lettered "Electronics Research Building, Georgia Institute of Technology, Bothwell and
+  Nash Architects" (in the Yearbook for 1966, `alum51137_p17_50_67`). The card gives 1965 and says
+  that Wikipedia gives 1966. Standing on the photograph of 2006, a building site on that of 2007.
+- The outline is the roof on the photograph of 2000. My reading: x −375.7 to −310.4; z −678.8
+  on the north; on the south −650.1 west of x −344 and −648.4 east of it. The second reading:
+  x −376 (−377) to −310, z −680 to −650. The map's shape is turned 3.6° and falls 3–7 m short on
+  the north and 4–5 m on the east. Each edge moves from the map's line only as far as the nearer
+  reading (4.14.4); that is mine everywhere, within 0.5 m.
+- The height: two storeys (`lv: 2`, 9.2 m), as the drawing of 1966 and the Blue Print's
+  photograph of 1974 show the street front. The article's three floors, two of them at ground
+  level, mean the other side may show three. Not measured.
+
+**Leads, not on the cards**
+
+- Georgia Tech's own history of the reactor, as a search engine quotes it: the contractor began
+  dismantling in November 1999, and "in 2013, the remainder of the Neely building was
+  demolished". That agrees with the photographs (the block stands in 2012), but the network proxy
+  refused the page (me.gatech.edu), so it is not read and not used.
+- The American Nuclear Society (October 2025, as a search engine quotes it): the Neely building
+  was "demolished in early 2010". The photographs contradict it (the dome was gone by 2007; the
+  block stands in 2010 and 2012). Not used.
+- Wikipedia (both articles read through its API on 4 December, two requests): the reactor ran
+  "from 1961 until 1995" and "was shut down in 1988"; it "was defueled due to safety concerns
+  related to the nearby 1996 Summer Olympics events" and "decommissioned in November 1999". The
+  card uses only the last two, which do not conflict. "The building that housed the reactor was
+  demolished to make way for the Marcus Nanotechnology Research Center": its site was part of
+  that building's site in 2007, but the Marcus building stands on the Electronics Research
+  Building's ground; the dome's became a lawn (2010–2012).
+
+**Looked at and left**
+
+- The campus map of 1972 (the crop of task 8, registered as for `map72-*`) draws all three: the
+  block, the dome (a dark circle) and the Electronics Research Building, the map's shapes
+  roughly 8–9 m west and 8–11 m north of the photographs' here (by eye on the crop). `map-t21` could appear from 1972, not 1983: an
+  11-year move, which wants a second reading, and the map shapes have no field for a first year
+  from the campus map yet (`first` = the first USGS edition or a Sanborn sheet). The same may hold
+  for the other shapes first drawn in 1983 (`t20`, `t23`, `t25`). Written down as Opus task 10
+  (and in the handoff). The USGS maps of 1954–1973 draw none of the centre's buildings nor the Electronics
+  Research Building, so their absence there proves nothing (10.2).
+- The block's own year: the Radioisotopes Laboratory was dedicated on 7 January 1959 and the
+  reactor completed in 1963 (Wikipedia); which of the centre's buildings the block was is not
+  recorded.
+- `map-t21`'s outline is the map's. It covers only the north half of the building (to z −777;
+  the roof reaches −765, its east wing −760) and lies 4–5 m west of the roof (both readings). The
+  readings differ on the wing's west edge (−312 or −306), so it is not re-outlined.
+- The dome's proportions and its ribs (above), and its colour: `mech` walls are grey, the
+  photograph's white. buildings.js's `reactor` branch is now unused (handoff, Fable).
+- A render of 1990 (eye level and from the air) shows the dome as a plain round hall under its
+  dome, the block north of it and the Electronics Research Building south-west. It also shows a
+  box of rooftop plant on the dome's apex: the random plant of the bigger flat roofs does not
+  leave out `roof: 'dome'` (so `seen-crcdome00` has it too). A renderer change, left for Fable
+  (handoff).
+- The drawing of 1966 is in the Yearbook but not on `lost-elecres`'s card. The Blue Print's
+  photograph of 1974 can't be used as a picture: that volume prints a copyright notice (6.23.12).
+  Its facts can.
+- The record's look is `concrete` (the white wing). The brick block of the drawing is not shown
+  apart.
 
 ## 5. Rendering realism
 
@@ -4963,3 +5097,13 @@ Append newest last, one line per change, with the date.
 
   The cards name the photographs. `CHECKED` says "ACTED ON". Three outlines that fit their roofs
   badly (`t20`, `t23`, `t25`) are written down and left.
+- **2026-12-04 (the Neely reactor, Opus task 9)**: 4.21.2. Read twice.
+  - `lost-neely` is now the reactor's dome: a circle 25.4 m across fitted on the photograph of
+    2000, 1963 (Fact Books, building 87), standing until 2006, gone by 2007.
+  - `map-t22` (the dome) is not drawn. `map-t21`, the block north of it, stands until 2012, gone
+    by 2015, and its card says it was part of the centre (`MAP_AUDIT` `what`).
+  - The USGS shape at (−345, −661), drawn as Neely until now, is `lost-elecres`, the Electronics
+    Research Building: 1965 (Fact Books, building 79), placed "just south of the Frank H. Neely
+    Nuclear Research Center" by the Alumnus of November/December 1964. It stands until 2006, gone
+    by 2007, outlined from its roof on the photograph of 2000.
+  - The Marcus Nanotechnology Building's card names it.
