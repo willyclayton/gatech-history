@@ -390,10 +390,14 @@ export const TRACED = [
     parts: [{ ring: [[200.3, -130.3], [222.5, -130.3], [222.5, -66.7], [200.3, -66.7]], g: 2002.9, gt: 'not gone: under the north stand’s upper deck since 2003' }],
     src: 'Georgia Tech Fact Books (building 18: 1982); outline from Fulton County’s aerial photographs of 2000 and 2022',
     note: 'The Athletic Association’s offices and training rooms at the north-east corner of the stadium, on the ground of the Naval Armory (gone in 1980); the Fact Books give 1982. Today’s map draws it only as part of the stadium, so its outline here is traced from the county’s aerial photographs of 2000 and 2022; its height is not measured (shown as three storeys). Its west block has been under the north stand’s upper deck since the rebuilding of 2003.' },
+  // (the north wall at z -99.7, not -106: the dark band north of it, to the walk, is its shadow
+  // on the ground; two readings of the photograph agree, 4 December 2026, guidebook 4.14.5, and
+  // the edge moves as far as the nearer of the two (4.14.4). Elsewhere the readings do not both
+  // put an edge more than 1 m away, so the hull stays as traced)
   { id: 'fowler49', map: 't10', y: 1949, lv: 2, roof: 'gable',
-    ring: [[56, -106], [89.5, -106], [89.5, -101], [91, -101], [91, -70], [56, -70]],
+    ring: [[56, -99.7], [91, -99.7], [91, -70], [56, -70]],
     src: 'aerial photograph of 1 March 1949 (Aerial Survey of Atlanta, Georgia State University Library); USGS topographic maps',
-    note: 'A group of shop-like buildings with pitched roofs on Fowler Street, between the Emerson Building and Daniel Laboratory, on the aerial photograph of 1 March 1949; the USGS maps of 1954 to 1983 draw it as one block, and its ground was a car park on the county’s photograph of 2000. Its name and the year it was built are not recorded here: it is shown from the photograph that first shows it, as the hull of its roofs (the single roofs cannot be told apart at the photograph’s scale).' },
+    note: 'A group of shop-like buildings with pitched roofs on Fowler Street, between the Emerson Building and Daniel Laboratory, on the aerial photograph of 1 March 1949: along its north side a range roofed east to west, with three ventilators on its ridge and eaves about 7 m high (from its shadow), and east of it a block with a row of ventilators down its middle. The USGS maps of 1954 to 1983 draw it as one block, and its ground was a car park on the county’s photograph of 2000. Its name and the year it was built are not recorded here: it is shown from the photograph that first shows it, as the hull of its roofs (south of the north range, the roofs cannot be told from their shadows at the photograph’s scale).' },
   { id: 'poolannex49', y: 1949, g: 1995, gt: 'not recorded (shown with the swimming pool it adjoined, until 1995)', lv: 1, roof: 'flat',
     ring: [[203, -85.5], [214.5, -85.5], [214.5, -77], [203, -77]],
     src: 'aerial photograph of 1 March 1949 (Aerial Survey of Atlanta, Georgia State University Library)',

@@ -74,6 +74,24 @@ Still open: the walled yard; the sloped roof between the armory and the east sta
 white rings at (210, -107) and (210, -96.5); the flat-roofed building north of Bobby Dodd Way on
 the 2000 photograph; Fowler Street "not opened" north of z -100 in 1911.
 
+## Read twice (4 December 2026, Opus task 5)
+
+Three leftovers were read again on sheets 41 and 42 at 0.1 m a pixel, once by me and once by a
+second reader given the crops and the questions; both readings are in
+`1949-gsu-aerial.trace.json` (`reread`), and the guidebook's 4.14.5 has the reasoning.
+
+- **The small building west of the pool wing** (150.5…159 × −78.5…−71): paving, not a building
+  (no shadow north of it, no shaded west face). Not drawn.
+- **The group on Fowler Street** (item 6, `fowler49`): its north wall is at z −99.7. The black
+  band from there to the walk (−106) is its shadow on the ground, and the hull moved. The north
+  range is gabled east–west with three ventilators on its ridge, eaves about 7 m. What stands
+  south of it is read differently by the two readings and is left as traced.
+- **Knowles** (item 5): left on the 1911 outline. The ground-level walls of the photograph, after
+  its own offset (+1.9 m x, −1.7 m z near Lyman Hall and Daniel Laboratory), are 0.1–2.7 m from
+  it.
+- **The sun** at azimuth 182° ± 2°. Roofs on these sheets lean 0.7–3.7 m east of their walls;
+  the north–south lean is under 0.5 m.
+
 ## 1899 (Sanborn sheet 109)
 
 Covers the campus to Fowler Street (x ≈ 96); the athletic field is not on it.

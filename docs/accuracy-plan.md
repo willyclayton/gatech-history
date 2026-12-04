@@ -211,7 +211,7 @@ Against the acceptance test of section 3, for Grant Field in 1952:
 
 | Test | Result |
 |---|---|
-| Nothing missing | Not yet. The North Avenue front is in (a straight stucco wall of eleven gateways between two towers; the towers are plain blocks: their curved Mission gables, windows and the six flagpoles are not drawn; the two "booths" traced on the 1949 photograph are these towers). Missing: the wooden seats at the north end on game days; the walled yard and terraces north of the west stand; a small building by the pool (150..159 x -79..-71); the scoreboard; goalposts |
+| Nothing missing | Not yet. The North Avenue front is in (a straight stucco wall of eleven gateways between two towers; the towers are plain blocks: their curved Mission gables, windows and the six flagpoles are not drawn; the two "booths" traced on the 1949 photograph are these towers). Missing: the wooden seats at the north end on game days; the walled yard and terraces north of the west stand; the scoreboard; goalposts. (The "small building by the pool", 150..159 x -79..-71, is paving: two readings of the 1949 photograph agree, 4 December 2026, guidebook 4.14.5) |
 | Nothing extra | Passed in the block (the map expert found no phantom in 1949, 1954, 2000 or 2022) |
 | Position within 2 m | Passed for everything traced on the 1949 photograph, with one caveat: that photograph's own fit is up to 3 m off toward the west stand |
 | Height within 10% | Not measured: the stands' rakes are from the texts (west) or assumed (east and south: riser 0.33 m); the buildings' heights are as before |

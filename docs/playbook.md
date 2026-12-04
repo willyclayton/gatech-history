@@ -312,6 +312,11 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     than 1 m from the model, on the same side, and only as far as the nearer of the two; where
     they disagree, leave the model and write both down (guidebook 4.14.4). The sun of the 1949
     survey was near due south, about 48.5° high: shadows fall north, 0.88 times the height.
+51. On the 1949 sheets a raised roof leans east of its walls: the camera sees the shaded west
+    faces, so a dark strip along a west wall is a face, not a shadow. The lean is 0.7–3.7 m for
+    buildings 7–12 m high, under 0.5 m north–south. Read a north or south edge off the roof, but
+    an east or west wall from the end of the shadow cast north, which stands on the ground
+    (guidebook 4.14.5).
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest
@@ -424,7 +429,10 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
 - Second readings: the library's front is the west one (done; left out of the model for its two
   storeys of 1955); Towers Hall's wall and Tech Tower's attic row still need a second picture
   (fetch Wikimedia's at a quiet hour: it answered 429).
-- The Grant Field open items in `docs/accuracy-plan.md` section 9 that are tracing work.
+- The Grant Field open items in `docs/accuracy-plan.md` section 9 that are tracing work. (Done 4
+  December, Opus task 5, guidebook 4.14.5: the pool-side shape is paving, Fowler Street's group
+  lost its shadow, Knowles kept. Left: what stands south of the Fowler Street range; the walled
+  yard; the rings east of the gymnasium.)
 - (done 3 December, inside the registered mosaics) Ends for the Sanborn buildings shown through
   1911/1954 where the 1949 aerial covers them (`SB_GONE`, and `SB_SEEN` for those still
   standing; guidebook 4.14.2). Left: 360 shown to 1954 outside the registered mosaics, which

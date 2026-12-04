@@ -1664,6 +1664,57 @@ given the 0.1 m crops and the question, not my reading (`evidence/east-dorms/rec
   put where an even roof puts it, from the ridge and the south eave, when the shadow's far edge
   agrees; the card does not claim more than the photograph.
 
+#### 4.14.5 Grant Field's leftovers, read twice (4 December 2026)
+
+Opus task 5 asked about three things on the 1949 photograph (sheets 41 and 42) around Grant
+Field. I read each first (`mine`). A second reader was given the 0.1 m crops and the questions,
+not my answers. Both readings are in `evidence/grant-field/rectified/1949-gsu-aerial.trace.json`
+(`reread` on each feature), and the rule of 4.14.4 decides what moves.
+
+- **The "small building by the pool"** (150…159 × −79…−71) is paving, not a building.
+  - Both readings agree. No shadow lies along its north edge: under this sun, any roof 0.5 m or
+    higher would leave a black band there. It has no shaded west face, and its surface is an
+    even, saturated white.
+  - Nothing is drawn. The model had already left it out on the second look of 3 December; the
+    accuracy plan's "missing" list no longer names it.
+- **Fowler Street's group of 1949** (`TRACED` `fowler49`, the hull of its roofs): its north wall
+  moved from z −106 to −99.7.
+  - Both readings see the 6–7 m black band north of the roofs, with the walk bright beyond it,
+    as the group's shadow on the ground.
+  - Both see the north range as a gabled roof running east–west, with three ventilators on its
+    ridge (x ≈ 63.8, 70, 76.5) and eaves about 7 m high (from the shadow).
+  - Both see a block east of it with a row of ventilators down its middle (x ≈ 86.8): a low
+    north–south ridge (mine) or flat behind a parapet (second).
+  - The edge moved as far as the nearer reading.
+  - South of the north range the readings disagree, so the rest of the hull stays as traced. The
+    second reader puts a steep gable at z −83.8…−75.2 and an L-shaped flat roof against Lyman
+    Hall; I could not tell those from their shadows.
+  - The card now says what can be told apart.
+- **Knowles Dormitory stays on the 1899 and 1911 Sanborn outline.**
+  - **My reading:** the photograph's row is 3–6 m east and 1.5–4 m north of the outline, and
+    13–14 m wide against 11.7.
+  - **The second reading** measured the walls at ground level, from the ends of the shadows in
+    the gaps between the blocks (±0.3 m). The east walls are at x 87.7–90.1 and the west walls
+    at 72.3–76.2. The row runs from z −16.1 to 50.25.
+  - **The photograph's own offset** at ground level, measured near Lyman Hall and Daniel
+    Laboratory, is +1.9 m in x and −1.7 m in z. With it taken off, those walls fall 0.1–2.7 m
+    from the 1911 outline:
+    - the dining hall within 0.1–0.5 m;
+    - the block at z 0…9 within 0.8–1.9 m (against the outline with its gallery);
+    - the main block's east wall 2.7 m east, and its south end 1.6 m north.
+  - So the photograph bears the sheet out to about its own error, and gives no better outline.
+    Knowles stays as it is: the task's rule changes it only where the two agree on a new outline.
+- **The sun** stood at azimuth 182° ± 2° (shadows 2° east of north), measured by the second reader
+  on light-tower shadows and wall edges on three sheets. That agrees with 4.14.4 (180° ± 3°). A
+  south-south-east sun would slant a 7.4 m shadow edge by 4.3 m; under 0.2 m is measured.
+- **A caution for tracing on these sheets.** Raised roofs lean east of their walls, by 0.7–3.7 m
+  for buildings 7–12 m high: the camera sees their shaded west faces. The light towers' lamp
+  heads lean 4–5.4 m at about 15 m.
+  - The north–south lean is under 0.5 m. So a north or south edge can be read off the roof, but
+    an east or west edge needs the lean taken off, or the shadow's end used (the end of a shadow
+    cast north is the wall's x).
+  - The registration's 1–2 m holds at ground level.
+
 ### 4.15 Facade records: a building's windows as counted on a photograph (December 2026)
 
 Level 1 of `docs/accuracy-plan.md`, section 7: the mechanism is in, no building has a record
@@ -4824,3 +4875,15 @@ Append newest last, one line per change, with the date.
   captions now give the printed words: the 1924 drawing is the new Chemistry Building, and the
   1926 "lacrosse snapshots" are the Relay Carnival on Grant Field. The 1926 teams are the
   basketball team and eight baseball players, and the Techwood Drive drawing gets its architects.
+- **2026-12-04 (Grant Field's leftovers, Opus task 5)**: 4.14.5. Two readings of the 1949
+  photograph agree on three things:
+  - The "small building by the pool" is paving: nothing is drawn, and the accuracy plan's
+    missing list no longer names it.
+  - The Fowler Street group's north wall is at z −99.7, not −106: the band north of it was its
+    shadow, and the hull moved.
+  - Knowles stays on the Sanborn outline: after the photograph's own offset, the walls it shows
+    fall within 0.1–2.7 m of it.
+
+  The 1949 sun was at azimuth 182° ± 2°. On these sheets roofs lean east of their walls by
+  0.7–3.7 m, so read east and west edges from the shadows' ends. Both readings are in the
+  Grant Field trace (`reread`).

@@ -174,6 +174,23 @@ the Olympics and Paralympics on campus were added (1996 has 16).
      printed sideways~~ done 4 December 2026 (guidebook 6.23.13): `TURN` and the `turn` stage;
      fourteen turned, the two of 1922 upright already, five captions read from the pages.
 
+5. Grant Field's leftovers (4.14.5), read twice on the 1949 photograph (both readings in the
+   Grant Field trace, `reread`).
+   - **The "small building by the pool"** is paving. Nothing is drawn.
+   - **Fowler Street's group** (`fowler49`): its north wall is at z −99.7, not −106. The hull
+     moved; the rest stays as traced, because south of the gabled north range the readings
+     disagree.
+   - **Knowles stays on the 1911 Sanborn outline.** The photograph's walls fall within 0.1–2.7 m
+     of it once its own offset is taken off, so it gives no better outline.
+   - **For anyone tracing on sheets 41 and 42:** roofs lean east of their walls by 0.7–3.7 m.
+     Read east and west edges from the ends of the shadows.
+
+   **Left:**
+   - what stands south of the Fowler Street range: a steep gable and an L-shaped roof, or
+     shadows (a third look, or a photograph of the 1950s);
+   - the low structure at its north-east corner (90…93 × −103…−99, seen by one reading);
+   - the dark area south of the Knowles row (67…86 × 50…74).
+
 ## Latest: the "Fable high" tasks, session of 2–3 December 2026 (where it stopped)
 
 The work list is `docs/playbook.md` section 9, "Fable high". Done in this session, each in its

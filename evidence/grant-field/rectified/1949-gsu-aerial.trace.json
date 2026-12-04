@@ -639,7 +639,49 @@
      150.5,
      -71
     ]
-   ]
+   ],
+   "reread": {
+    "status": "two readings (mine, and a second reader given the crops and the questions, not my answers), 4 December 2026, the registered sheets 41 and 42 at 0.1 m/px (Opus task 5; guidebook 4.14.5)",
+    "ring_mine": [
+     [
+      149.2,
+      -78.2
+     ],
+     [
+      159.5,
+      -78.2
+     ],
+     [
+      159.5,
+      -71.3
+     ],
+     [
+      149.2,
+      -71.3
+     ]
+    ],
+    "note": "a bright white rectangle; no shadow north of its west half (149.5..154.5: the same medium grey as further north); a 1.5 m darker band and a dark blob (a bush or tree) north of its east half: paving or a concrete apron, not a roof (fair)",
+    "ring_second": [
+     [
+      149.8,
+      -78.3
+     ],
+     [
+      159.2,
+      -78.3
+     ],
+     [
+      159.2,
+      -71.3
+     ],
+     [
+      149.8,
+      -71.3
+     ]
+    ],
+    "note_second": "paving or open ground, not a roofed building (good): no cast shadow north of it (the ground there reads 141-233, every cast shadow 7-35), no shaded west facade, an even saturated surface without ridge or vents; small dark patches north-east of it (shrubs or a low wall, 1.5 m at most)",
+    "verdict": "not a building: both readings see paving. Nothing is drawn (the model had already left it out on the second look of 3 December)"
+   }
   },
   {
    "what": "two round white rings about 7 m across, east of the gymnasium (not identified)",
@@ -770,7 +812,192 @@
      75,
      60
     ]
-   ]
+   ],
+   "reread": {
+    "status": "two readings (mine, and a second reader given the crops and the questions, not my answers), 4 December 2026, the registered sheets 41 and 42 at 0.1 m/px (Opus task 5; guidebook 4.14.5)",
+    "note": "light roof x 78..91/92 from z about -15.5 to 49, black east-west bands at -2.5..0.5 and 8..12 (shadows of the blocks south of them), a black north-south strip x 74.5..78 (z -20..36, 71..77 at 36..41: a dark roof along the west side, not a shadow under a south sun), a dark straight-edged area 74..86.5 x 49.5..64 south of it. Against the Sanborn outline (brick 73.8..85.5 x 1..53.5, gallery 71.2..73.8, dining hall -13.9..1, bath rooms 53.5..62.9) the row is 3..6 m farther east and 1.5..4 m farther north, its main roof 13..14 m wide against 11.7: only just within the photograph's error (roofs lean 1..3 m east)",
+    "blocks_second": {
+     "block0": [
+      [
+       78.5,
+       -40.0
+      ],
+      [
+       93.5,
+       -40.0
+      ],
+      [
+       93.5,
+       -20.9
+      ],
+      [
+       78.0,
+       -20.9
+      ],
+      [
+       77.8,
+       -24.0
+      ],
+      [
+       78.5,
+       -28.0
+      ]
+     ],
+     "block1": [
+      [
+       77.2,
+       -15.9
+      ],
+      [
+       89.5,
+       -15.9
+      ],
+      [
+       89.0,
+       -2.8
+      ],
+      [
+       76.9,
+       -2.8
+      ],
+      [
+       77.1,
+       -9.0
+      ]
+     ],
+     "block2": [
+      [
+       77.8,
+       0.4
+      ],
+      [
+       90.0,
+       0.4
+      ],
+      [
+       90.0,
+       9.3
+      ],
+      [
+       88.0,
+       9.5
+      ],
+      [
+       84.0,
+       10.1
+      ],
+      [
+       80.0,
+       8.6
+      ],
+      [
+       78.0,
+       8.9
+      ],
+      [
+       76.5,
+       8.2
+      ],
+      [
+       74.65,
+       8.1
+      ],
+      [
+       74.65,
+       2.3
+      ],
+      [
+       77.5,
+       2.3
+      ]
+     ],
+     "block3_4": [
+      [
+       77.9,
+       12.0
+      ],
+      [
+       90.5,
+       12.0
+      ],
+      [
+       90.7,
+       16.0
+      ],
+      [
+       90.5,
+       22.0
+      ],
+      [
+       90.3,
+       30.0
+      ],
+      [
+       90.0,
+       36.0
+      ],
+      [
+       90.0,
+       38.4
+      ],
+      [
+       88.7,
+       38.4
+      ],
+      [
+       88.5,
+       45.0
+      ],
+      [
+       88.4,
+       50.25
+      ],
+      [
+       76.0,
+       50.25
+      ],
+      [
+       76.0,
+       48.1
+      ],
+      [
+       73.2,
+       48.1
+      ],
+      [
+       73.2,
+       42.4
+      ],
+      [
+       76.6,
+       42.4
+      ],
+      [
+       76.6,
+       39.0
+      ],
+      [
+       77.1,
+       36.0
+      ],
+      [
+       77.6,
+       30.0
+      ],
+      [
+       77.7,
+       22.0
+      ],
+      [
+       78.0,
+       16.0
+      ]
+     ]
+    },
+    "walls_second": "ground-level walls from the ends of the gap shadows (good, +-0.3 m): block 1 (z -16.1) x 76.2..87.7; block 2 (z 0.2) x 72.3..89.3; block 3 (z 11.9) x 75.0..90.1; block 4's west wing (z 42.4) west wall x 71.0, 7.5 m high. South end z 50.25; north end of the separate blocks z -16.1 (block 0, z -40..-20.9, is the south end of the range along the lane)",
+    "note_second": "the dark strips west of the blocks are shaded west facades seen through the lean (0.25-0.3 m a metre of height) or a dark-roofed west range: not told apart. The gaps between the blocks are filled by shadow: open passages or low links, not told apart. South of the row a dark grey area x 67..85.5, z 50..74 with straight north and east edges: a low dark roof, evergreens or dark paving, not told apart",
+    "verdict": "left as it is (the 1899 and 1911 Sanborn outline, guidebook 4.14 and differences.md item 5). Taking off the photograph's ground-level offset measured near Lyman Hall and Daniel Laboratory (+1.9 m in x, -1.7 m in z), the second reading's walls fall 0.1..2.7 m from the outline: the dining hall (block 1) within 0.1..0.5 m, the block at z 0..9 within 0.8..1.9 m of the outline with its gallery, the main block's east wall 2.7 m east, its south end 1.6 m north. The photograph does not give a better outline than the sheet"
+   }
   },
   {
    "what": "Techwood Drive, kerb to kerb at z -10",
@@ -795,6 +1022,297 @@
     ]
    ],
    "note": "centre about x 255.5 at z -10; cars parked along both kerbs"
+  },
+  {
+   "what": "group of buildings on Fowler Street between Daniel Laboratory and the Emerson Building (the model's TRACED fowler49, the hull of its roofs)",
+   "kind": "building",
+   "certainty": "north wall read +-0.5 m by two readings; the other edges are the hull traced on 3 December",
+   "ring": [
+    [
+     56,
+     -99.7
+    ],
+    [
+     91,
+     -99.7
+    ],
+    [
+     91,
+     -70
+    ],
+    [
+     56,
+     -70
+    ]
+   ],
+   "reread": {
+    "status": "two readings (mine, and a second reader given the crops and the questions, not my answers), 4 December 2026, the registered sheets 41 and 42 at 0.1 m/px (Opus task 5; guidebook 4.14.5)",
+    "ring_before": [
+     [
+      56,
+      -106
+     ],
+     [
+      89.5,
+      -106
+     ],
+     [
+      89.5,
+      -101
+     ],
+     [
+      91,
+      -101
+     ],
+     [
+      91,
+      -70
+     ],
+     [
+      56,
+      -70
+     ]
+    ],
+    "note": "a black band x 56.5..89.5, z -105.8..-99.5 with straight edges and the bright walk north of it with no shadow on it: the shadow on the ground of the range to its south (north wall at -99.5; 6.3 m of shadow, eaves about 7 m). Range B 57.5..80.5 x -99.5..-89.5: gabled, ridge east-west at z -94.8, three ventilators on it at x 63.8, 70.0, 76.5 (good). Block C 80.5..93.5 x -99.5..about -76: an even mid-grey roof with a north-south line of ventilators at x 86.8 (z -94.2, -88.8, -84.2), its west edge x 80.5 to z -90 then a diagonal to (85, -82.5) and x 83..84 to -76 (fair). South of the range: black 56..82 x -89.5..-80.5 (a shadow or a steep north slope), a bright strip 60..83 x -80.5..-75.5 (a lit south slope, a flat roof or a lit wall), black 67.5..90 x -75.5..-61 (shadows and/or a dark roof): poor. The c.1952 oblique (Blue Print 1952) shows one large dark roof with small light ventilators and a white-walled low east front with one row of windows",
+    "roofs_second": {
+     "A": [
+      [
+       56.9,
+       -99.7
+      ],
+      [
+       79.8,
+       -99.3
+      ],
+      [
+       79.8,
+       -88.8
+      ],
+      [
+       56.9,
+       -89.8
+      ]
+     ],
+     "B": [
+      [
+       80.8,
+       -99.2
+      ],
+      [
+       92.5,
+       -99.2
+      ],
+      [
+       92.5,
+       -77.0
+      ],
+      [
+       90.5,
+       -74.5
+      ],
+      [
+       88.0,
+       -75.2
+      ],
+      [
+       84.0,
+       -75.2
+      ],
+      [
+       83.3,
+       -75.3
+      ],
+      [
+       83.2,
+       -79.7
+      ],
+      [
+       82.6,
+       -83.8
+      ],
+      [
+       80.8,
+       -84.0
+      ]
+     ],
+     "B_NE_low_structure": [
+      [
+       90.3,
+       -102.8
+      ],
+      [
+       93.3,
+       -102.8
+      ],
+      [
+       93.3,
+       -99.3
+      ],
+      [
+       90.3,
+       -99.3
+      ]
+     ],
+     "C": [
+      [
+       59.0,
+       -75.7
+      ],
+      [
+       68.0,
+       -75.2
+      ],
+      [
+       81.0,
+       -75.0
+      ],
+      [
+       82.7,
+       -75.3
+      ],
+      [
+       83.2,
+       -79.7
+      ],
+      [
+       82.6,
+       -83.8
+      ],
+      [
+       60.0,
+       -83.8
+      ],
+      [
+       59.6,
+       -79.7
+      ]
+     ],
+     "D": [
+      [
+       56.2,
+       -58.0
+      ],
+      [
+       56.2,
+       -66.3
+      ],
+      [
+       59.2,
+       -66.3
+      ],
+      [
+       59.2,
+       -75.7
+      ],
+      [
+       67.3,
+       -75.7
+      ],
+      [
+       67.3,
+       -68.0
+      ],
+      [
+       65.8,
+       -67.0
+      ],
+      [
+       65.8,
+       -58.0
+      ]
+     ],
+     "Em": [
+      [
+       67.4,
+       -66.1
+      ],
+      [
+       81.0,
+       -66.1
+      ],
+      [
+       81.0,
+       -65.2
+      ],
+      [
+       82.5,
+       -64.0
+      ],
+      [
+       84.0,
+       -63.0
+      ],
+      [
+       86.0,
+       -61.7
+      ],
+      [
+       88.3,
+       -60.4
+      ],
+      [
+       86.0,
+       -58.6
+      ],
+      [
+       84.0,
+       -57.6
+      ],
+      [
+       82.5,
+       -56.6
+      ],
+      [
+       81.0,
+       -55.8
+      ],
+      [
+       67.4,
+       -56.3
+      ]
+     ],
+     "E": [
+      [
+       81.0,
+       -67.7
+      ],
+      [
+       92.5,
+       -67.7
+      ],
+      [
+       92.5,
+       -58.0
+      ],
+      [
+       86.0,
+       -58.6
+      ],
+      [
+       88.3,
+       -60.4
+      ],
+      [
+       86.0,
+       -61.7
+      ],
+      [
+       84.0,
+       -63.0
+      ],
+      [
+       82.5,
+       -64.0
+      ],
+      [
+       81.0,
+       -65.2
+      ]
+     ]
+    },
+    "note_second": "A: gabled east-west roof 56.9..79.8 x -99.7..-88.8, ridge z -95.0..-94.3 with three vents at x 63.7, 69.9, 76.3; eave 6.8 m from its 6.0 m shadow (good). B: flat or low-pitched behind a parapet, 80.8..92.5 x -99.2..about -75.2, vents at x 86.7; 8.1 m from its shadow (good); its west edge straight at 80.8 to z -84, the black wedge there read as C's shadow on B's roof (poor). C: a steep east-west gable 59..83.2 x -83.8..-75.2, ridge z -79.7, its north slope self-shadowed (poor height). D: an L-shaped flat roof against Lyman Hall's north end, 56.2..67.3 x -75.7..-58 (poor). Em and E: the north edges of roofs on today's Emerson footprint and along the lane. Roofs in this photograph lean 0.7..3.7 m east of their walls (the camera sees the shaded west facades); the north-south lean is under 0.5 m",
+    "verdict": "north edge moved from -106 to -99.7 (both readings put it 6.2..6.8 m south of the trace; as far as the nearer reading, 4.14.4). The other edges kept: south of the north range the readings disagree (C, D and the black bands), and the east edge is a roof image that leans about 2.8 m east of its wall"
+   }
   }
  ]
 }

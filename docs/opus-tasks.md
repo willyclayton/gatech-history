@@ -132,6 +132,12 @@ their `.json`; regenerate with `tools/gen_rectify.py` if the cache is gone).
 - **Do.** The two small ones first (trace from the 1949 photograph; `TRACED` or `SB_SEEN`, as the
   building's record allows). Knowles only if the sheet and the photographs agree on its outline;
   otherwise write what they show and leave it.
+- **Done 4 December 2026** (guidebook 4.14.5; both readings in the Grant Field trace):
+  - The pool-side shape is paving, not a building. Nothing is drawn.
+  - The Fowler Street group (`fowler49`, from 1949 since 3 December) has its north wall moved from
+    z −106 to −99.7, out of its shadow. The rest is kept, as the readings disagree there.
+  - Knowles is left on the Sanborn outline: the photograph's walls are within 0.1–2.7 m of it
+    after the photograph's own offset.
 
 ## 6. Yearbook caption and rights corrections (Sonnet or Haiku)
 
