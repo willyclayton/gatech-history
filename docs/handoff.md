@@ -170,8 +170,9 @@ the Olympics and Paralympics on campus were added (1996 has 16).
    **Left (Opus or Sonnet):**
    - look at the title and contents pages of 1933–1955 by eye for a notice printed over a picture
      (they were checked by their text only; 1956–1972 by eye);
-   - a table of quarter turns in `gen_yearbook.py` for the sixteen cut-outs of 1922–1927 that are
-     printed sideways (their review notes say so; each to be looked at to choose the turn).
+   - ~~a table of quarter turns in `gen_yearbook.py` for the sixteen cut-outs of 1922–1927 that are
+     printed sideways~~ done 4 December 2026 (guidebook 6.23.13): `TURN` and the `turn` stage;
+     fourteen turned, the two of 1922 upright already, five captions read from the pages.
 
 ## Latest: the "Fable high" tasks, session of 2–3 December 2026 (where it stopped)
 

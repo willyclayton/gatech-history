@@ -23,6 +23,9 @@ resumes from its cache, then `merge`):
             listed in tools/data/yearbook_reject.txt (files deleted, items removed).
   shrink    Bring every image to the size rules (680 px / 260 px, light blur, grayscale scans);
             idempotent: files already small enough are left alone.
+  turn      Turn the pictures printed sideways upright (TURN: each looked at to choose the turn;
+            a new cut-out is turned when it is cut); idempotent: a file is turned only while it
+            still has the shape it was cut in.
   commons   Openly licensed photographs of Georgia Tech from 1978 on (Wikimedia Commons, Flickr
             CC), from the reviewed list tools/.yb-cache/commons_candidates.json (yearbook/sources/):
             downloaded once, saved at the size rules.
@@ -206,9 +209,39 @@ def save_jpeg(im, f, small):
     im.save(f, quality=62 if small else 64, optimize=True, progressive=not small)
 
 
+# Pictures printed sideways (their review notes say so), each looked at to choose the turn
+# (guidebook 6.23.13): src -> (degrees counter-clockwise, the shape it was cut in). -90 is a
+# clockwise quarter turn, for a picture whose top is at the left (90: its top at the right). The
+# two class photographs of 1922 are upright already (only their pages were printed sideways).
+TURN = {
+    'img/yb/1924/alum50982_p10_78_87.jpg': (-90, 'tall'), 'img/yb/1924/alum50983_p11_88_85.jpg': (90, 'tall'),
+    'img/yb/1925/alum50978_p8_36_72.jpg': (-90, 'tall'), 'img/yb/1925/alum50986_p6_62_87.jpg': (-90, 'tall'),
+    'img/yb/1925/alum50987_p10_36_77.jpg': (-90, 'tall'), 'img/yb/1925/alum50987_p23_52_87.jpg': (-90, 'tall'),
+    'img/yb/1925/alum50989_p14_21_44.jpg': (-90, 'tall'), 'img/yb/1926/alum50994_p10_77_90.jpg': (-90, 'tall'),
+    'img/yb/1926/alum50995_p10_43_70.jpg': (-90, 'tall'), 'img/yb/1926/alum50995_p16_73_74.jpg': (-90, 'tall'),
+    'img/yb/1926/alum50995_p6_83_78.jpg': (-90, 'tall'), 'img/yb/1926/alum50996_p11_47_90.jpg': (90, 'tall'),
+    'img/yb/1927/alum51007_p14_40_18.jpg': (-90, 'tall'), 'img/yb/1927/bp1927_vol_p186_57_61.jpg': (-90, 'tall'),
+}
+
+
+def turn(_):
+    """Turn the files of TURN that still have the shape they were cut in (src and thumbnail): an
+    exact quarter turn, saved again at the same quality (without save_jpeg's second blur)."""
+    n = 0
+    for src, (deg, shape) in TURN.items():
+        for q in (src, src.replace('.jpg', '_s.jpg')):
+            p = os.path.join(ROOT, 'gatech', q); small = q.endswith('_s.jpg')
+            if not os.path.exists(p): continue
+            im = Image.open(p); im.load()
+            if (im.height > im.width) != (shape == 'tall'): continue
+            im.rotate(deg, expand=True).save(p, quality=62 if small else 64, optimize=True, progressive=not small); n += 1
+    print('turned', n)
+
+
 def save_crop(img, box, year, ident, pad=4):
     x0, y0, x1, y1 = box
     c = img.crop((max(0, x0 - pad), max(0, y0 - pad), min(img.width, x1 + pad), min(img.height, y1 + pad)))
+    if f'img/yb/{year}/{ident}.jpg' in TURN: c = c.rotate(TURN[f'img/yb/{year}/{ident}.jpg'][0], expand=True)
     d = os.path.join(IMG, str(year)); os.makedirs(d, exist_ok=True)
     save_jpeg(c, os.path.join(d, ident + '.jpg'), False)
     save_jpeg(c, os.path.join(d, ident + '_s.jpg'), True)
@@ -762,7 +795,8 @@ def caption(it, note):
         return it['cap']
     c = re.sub(r'\s*\((?:[^)]*(?:caption|reviewed|remote|judged|Alumnus|Blue Print|file)[^)]*)\)', '', note).strip(' ;,.')
     c = re.sub(r'(?i)\s*\([^)]*(?:sideways|rotated|whole page|gutter|compare|similar to|second |strip|torn|tinted|cut splits|left half|page with text|small|posed|informal|\?)[^)]*\)', '', c)
-    c = re.sub(r'(?i),\s*(?:in )?(?:colou?r|new|sepia|faded|blurry|dim|small|cropped|halftone)$', '', c)
+    c = re.sub(r'(?i),\s*(?:in )?(?:colou?r|new|sepia|faded|blurry|dim|small|cropped|halftone|close crop|'
+               r'(?:small )?scan (?:streaks|edge)(?: at (?:left|right|top|bottom))?)$', '', c)
     if len(c) > 8 and not re.search(r'(?i)unclear|stiff|filler|dull|blurry|unreadable|garbled|score|caption', c):
         return c[:1].upper() + c[1:]
     return it['cap']
@@ -898,11 +932,11 @@ def main():
     a, _, b = yr.partition('-'); years = (int(a), int(b or a))
     os.makedirs(os.path.join(CACHE, 'items'), exist_ok=True)
     {'bp': stage_bp, 'alumnus': stage_alumnus, 'technique': stage_technique, 'archive': stage_archive,
-     'usg': stage_usg, 'commons': stage_commons, 'clean': clean, 'shrink': shrink, 'merge': lambda _: merge(), 'all': run_all}[stage](years)
+     'usg': stage_usg, 'commons': stage_commons, 'clean': clean, 'shrink': shrink, 'turn': turn, 'merge': lambda _: merge(), 'all': run_all}[stage](years)
 
 
 def run_all(years):
-    for f in (stage_bp, stage_technique, stage_archive, stage_alumnus, stage_usg, stage_commons, clean, shrink):
+    for f in (stage_bp, stage_technique, stage_archive, stage_alumnus, stage_usg, stage_commons, clean, shrink, turn):
         print('==', f.__name__, flush=True); f(years)
     merge()
 

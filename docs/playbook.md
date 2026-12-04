@@ -339,6 +339,15 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
   (all three in the guidebook's 10.2). A car's close-ups from its side, front and back found the
   fourth: a rounded body's bevel hid the lamps and grille.
 
+- **A Yearbook review note is its caption, so write it as one.** `caption()` in `gen_yearbook.py`
+  shows the note in place of the printed caption, without its brackets of working notes. But a
+  note that says "caption" outside brackets is not shown at all, nor is the reviewer's
+  description: the 1926 basketball team was shown as "From the Georgia Tech Alumnus, 1926"
+  because its note said "with captions". A word like "rotated" after a comma is shown as it
+  stands. Keep the working notes (sideways, the page, "reviewed again") in brackets. When a
+  picture is printed sideways, turn it (`TURN`, guidebook 6.23.13) and read its printed caption
+  then (6.23.13 found five captions that way).
+
 ## 9. Outstanding work, and which model it suits
 
 "Fable high" = the frontier model at high effort: judgement on evidence, new mechanisms in the
@@ -445,8 +454,8 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
 - (done 4 December, Opus task 6, guidebook 6.23.12) Yearbook caption and rights corrections in `evidence/grant-field/observations-repo.md` and
   `tools/data/yearbook_report.md` (the Lyman Hall picture captioned Carnegie, the Rose Bowl
   drawing, the 1974 copyright notice), through `gen_yearbook.py`'s review files. Left: look at
-  1933–1955 by eye for a notice printed over a picture (checked by text only); a table of quarter
-  turns for the sixteen sideways cut-outs of 1922–1927.
+  1933–1955 by eye for a notice printed over a picture (checked by text only). (The table of
+  quarter turns for the sideways cut-outs of 1922–1927 is done: `TURN`, guidebook 6.23.13.)
 - (done 3 December) Fixing `tests/yearbook_lb_test.js` (now opens the viewer from the Story
   view's full-screen button) and `tests/streets_test.js` (it asked for a view that never existed;
   desktop now names the shell's default view, the phone West Campus).

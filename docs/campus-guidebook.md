@@ -3520,7 +3520,63 @@ shapes of three stadium pieces. The aerial itself is cached only
 **Left for later.** Sixteen cut-outs of 1922–1927 whose review notes say they are printed sideways
 or rotated are still shown sideways. They are all in `review-1920-1934.tsv`, notes matching
 `sideways|rotated`. The generator has no way to turn a picture: it needs a table of the quarter
-turns, applied when cutting, with each picture looked at to choose the turn.
+turns, applied when cutting, with each picture looked at to choose the turn (done: 6.23.13).
+
+#### 6.23.13 The sideways pictures of 1924–1927, turned upright (4 December 2026)
+
+The sixteen rows of 6.23.12 were looked at one by one, enlarged:
+
+- **Two of 1922 need no turn.** The Sophomore and Junior classes massed on the stands
+  (`bp1922_vol_p107_4_28`, `p99_4_30`) were printed sideways on their pages, but the cut-outs are
+  upright already.
+- **Fourteen of 1924–1927 were sideways.**
+  - Twelve turn a quarter clockwise: the picture's top was at the left.
+  - Two turn counter-clockwise, their top at the right: the 1924 Chemistry drawing and the 1926
+    relay meet.
+  - All fourteen were looked at again after turning: every picture's people, buildings and
+    printed words stand upright.
+
+How it is done (`tools/gen_yearbook.py`):
+
+- **`TURN`** holds each file with its turn and the shape it was cut in (all fourteen were tall).
+  `save_crop` turns a picture when it is cut, so a new cache does not bring a sideways picture back.
+- **The `turn` stage** turns the files already cut, the picture and its thumbnail. It is an exact
+  quarter turn, saved again at the same quality without `save_jpeg`'s second blur.
+  - It turns a file only while the file still has the shape it was cut in, so running it twice
+    changes nothing.
+  - `all` runs it after `shrink`.
+- **For a new sideways picture:** add a row to `TURN` after looking at the picture, then run
+  `turn` and `merge`.
+
+**Five captions changed**, because the printed captions can now be read:
+
+| Year | File | Was | Now |
+|---|---|---|---|
+| 1924 | `alum50983_p11_88_85` | a large campus building, rotated | the new Chemistry Building, under the headline "Contract To Be Let Soon" (the issue's page, PDF p. 11) |
+| 1926 | `alum50994_p10_77_90` | From the Georgia Tech Alumnus, 1926 | the basketball team, with Coach Hansen, managers S. W. Pruitt and D. B. Bates, and George Wilde, captain |
+| 1926 | `alum50995_p6_83_78` | team in white posed in rows | baseball players: Florid, Snead, Conn, Jordan, Chaisson, Fleming, Edwards, Gaston |
+| 1926 | `alum50995_p16_73_74` | a new campaign building under construction | another Greater Tech expansion unit, then under construction on Techwood Drive (Bush-Brown and Stowell with Herbert Gailey) |
+| 1926 | `alum50996_p11_47_90` | lacrosse snapshots on Grant Field | "Southern Record Breakers": the Relay Carnival on Grant Field, April 10 (the issue's page, p. 247) |
+
+- **The basketball team's full list of names** is kept in the review note (its brackets are not
+  shown). The Alumnus lists them standing left to right, then kneeling. The photograph shows
+  nine standing and seven kneeling.
+- **The relay meet stays off Grant Field's card.** `stadium()` skips other sports, as it did
+  for the old "lacrosse" note.
+- **Why the basketball team showed no description.** Its old note said "with captions", and
+  `caption()` rejects a note that says "caption" outside its brackets. It then fell back to the
+  cut-out's own caption, "From the Georgia Tech Alumnus, 1926". Working notes go in brackets
+  (playbook section 8).
+- **Seven other captions ended in a working note.** Five ended in ", scan streaks" (1965 twice,
+  1973, 1975, 1977), one in ", small scan edge at left" (1965) and one in ", close crop" (1967).
+  `caption()` now drops these at the end of a note, as it already dropped ", faded" or ", sepia".
+  A search of every shown caption for such words finds no others.
+
+`merge` changed only these five captions in `yearbook.json`. It wrote `stadium.json` in another
+order again (6.23.11), and the committed file was kept: nothing in it changed.
+
+The 1943 football team cut sideways (`alum51063_p13_32_57`, `review-1935-1977.tsv`) is not shown
+(`keep=no`, a bad cut-out) and was left.
 
 ### 6.24 The navigation cleanup (2 December 2026)
 
@@ -4761,3 +4817,10 @@ Append newest last, one line per change, with the date.
   photograph of 1944. Grant Field's card has 77 pictures of the stadium and 104 of the game.
   1956–1972 were looked at by eye for a notice; 1933–1955 by their text only. A correction line
   was added to 4.9e.
+- **2026-12-04 (the sideways Yearbook pictures)**: 6.23.13. Fourteen cut-outs of 1924–1927 were
+  printed sideways and are now turned upright. The two of 1922 were upright already. Each turn was
+  chosen by looking at the picture. `gen_yearbook.py` has a `TURN` table, applied when a picture
+  is cut, and a `turn` stage for the files already cut (run it twice and nothing changes). Five
+  captions now give the printed words: the 1924 drawing is the new Chemistry Building, and the
+  1926 "lacrosse snapshots" are the Relay Carnival on Grant Field. The 1926 teams are the
+  basketball team and eight baseball players, and the Techwood Drive drawing gets its architects.
