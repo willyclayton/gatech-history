@@ -281,6 +281,9 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     Sigma Chi's house of 1952 there, and today's stands only from the photograph of 2000. Compare
     the 1972 map and the photograph of 2000 before taking a map's year for a Greek house; set the
     maps aside with `noMap` (section 4).
+41. The county's photographs of different years are not equally well placed: on Sigma Chi's block
+    that of 2003 lies 6.5–7 m west of the others. Line each year's crop up on a building that
+    stands in all of them (or on that of 2022) before measuring an edge on it.
 
 ## 9. Outstanding work, and which model it suits
 

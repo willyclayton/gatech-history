@@ -770,6 +770,9 @@ python3 tools/sheet_crop.py out.jpg 190 -380 270 -300 6 --cat /tmp/cat.json --id
 - The photographs are the county's orthophotos, not registered by control points here: good to
   about 2 m on the ground, worse on tall roofs (they lean). Compare outlines, not corners.
 - Three years side by side (2000, 2003, 2005) settle most questions; 2008 and 2010 are leaf-on.
+- The years are not equally well placed: on Sigma Chi's block the photograph of 2003 lies 6.5–7 m
+  west of the others, that of 2005 about 2 m (found by lining each up on that of 2022). Line each
+  year's crop up on a building that stands in all of them before reading an edge.
 
 #### 4.7.3 The university's historic preservation plan (`gen_gtplan.py`)
 
@@ -985,7 +988,12 @@ skipped), and 324 is dated by the photograph (`by: 2000`, "standing by 2000 (aer
 photograph)"); the house of 1952 is `LOST72` `sigmachi` (1952–2000; `by` from the Blue Prints, the
 ring from the 1972 map, flat roofs and `look: 'brick'` from the photograph of 1953; height not
 known, so the default two storeys). Today's building's own year is not recorded (a web search
-found none).
+found none). A second reading of the same pictures (an agent given the crops and the question,
+not this answer) agreed: today's building on the photographs of 2000, 2003, 2005 and 2022 (on
+that of 2000 the rounded end and the north-east step), and the map's rectangle a smaller building
+with the same north-west wall line, its corners within about 1 m of these. (Its offset, taken on
+one neighbour only, came out 1–2 m further south; that neighbour, Delta Sigma Phi's lot, shows no
+roof on the photograph of 2000, which is an open question of its own: 11.1.)
 
 The same may hold for any Greek house a USGS edition dates: compare the 1972 map and the
 photograph of 2000 before believing a map's year (10.2).
@@ -3682,6 +3690,12 @@ Found while writing this guide (not fixed; this guide changes no code):
   never go over buildings, `streetnames.js` `hidden`). Trying a few points along each street
   would bring them back; a renderer choice, for the owner or Fable.
 
+- **Delta Sigma Phi's lot (307, OSM r302113)**: shown from 1955 (the Blue Prints; the 1972 map)
+  in today's outline. The second reading of Sigma Chi's pictures (4.7.10b) noticed that this lot
+  has no roof on the county's photograph of 2000, and a flat-roofed building in today's outline
+  from that of 2003: today's building may be of 2000–2003, and the house of the 1950s another
+  one. Look at it as Sigma Chi was looked at (`tools/aerial_crop.py`, 4.7.2b) before changing it.
+
 ### 11.2 Changelog
 
 Append newest last, one line per change, with the date.
@@ -3902,3 +3916,6 @@ Append newest last, one line per change, with the date.
   the chapter's house of 1952 traced from the 1972 map (`LOST72` `sigmachi`, 1952–2000, flat roofs
   and brick from the Blue Print's photograph of 1953). `tools/aerial_crop.py` (new, 4.7.2b): the
   county's photographs of one lot at full resolution in the frame, with the USGS editions.
+- **2026-12-04 (Sigma Chi, the second reading)**: a second reading of the same pictures agreed
+  (4.7.10b); the county's photograph of 2003 lies 6.5–7 m west on that block (4.7.2b, playbook
+  pitfall 41); Delta Sigma Phi's lot (307) opened as a question (11.1).

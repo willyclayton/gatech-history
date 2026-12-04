@@ -15,9 +15,10 @@ in brackets):
    1952; that house traced from the 1972 map (`LOST72` `sigmachi`, 1952–2000, flat roofs and
    brick from the Blue Print's photograph of 1953). New tool: `tools/aerial_crop.py` (4.7.2b),
    the county's photographs of one lot at 0.15 m in the frame, with the USGS editions. The second
-   reading of these pictures (an agent given the crops and the question) was still running when
-   this was committed; it was pushed to the session branch only, and goes to `main` once the
-   reading agrees (if it does not, the model goes back and both readings are written down here).
+   reading (an agent given the crops and the question) agreed, corners within about 1 m
+   (`cfc3d76`, then on `main`). It noticed that Delta Sigma Phi's lot (307, shown from 1955 on
+   the Blue Prints and the 1972 map) has no roof on the photograph of 2000 and today's outline
+   from 2003: **open**, look at it as Sigma Chi was looked at (guidebook 11.1).
 
 ## Latest: the "Fable high" tasks, session of 2–3 December 2026 (where it stopped)
 
