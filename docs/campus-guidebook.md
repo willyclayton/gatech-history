@@ -3067,6 +3067,50 @@ open; the data file is unchanged), `#yearbook` in `index.html`, `.yk-*` at the e
 (`shared/ui.css`) hid an unprefixed `.lbl` in the end card. Test: `tests/yearbook_test.js` (23
 checks, desktop and phone). The mockups are not in the repository (a private comparison page).
 
+### 6.25b The Yearbook made simple, over the whole screen (4 December 2026)
+
+The owner found the yearbook of 6.25 too busy, above all on a phone ("a bunch of tabs and
+whatever... Doing too much"), and asked for one picture, a grid, a left and a right button, and
+only the year at the top; then for the whole screen ("there's no use in making it only like half
+the screen if you can't do anything anyway"), with a quick way out and the photograph as big as
+it can be. The shelf, the tabs, the progress segments, the *i* panel, the notes chip, the end
+card and the slideshow are gone. What the visitor sees:
+
+- **The whole screen**, the map faint behind it (94 % dark; the map's own controls, the street
+  names and the labels hidden while it is open, so no ghost of them shows through).
+- **At the top**: the grid button (left), the year (the only text up there), × (right).
+- **One picture**, drawn as big as the screen allows: the scans are mostly 680 px or less, so a
+  loaded picture is enlarged to fit (container units on `.yk-pic`, `--r` its shape), up to 2.5
+  times its own size. ‹ › at its sides (56 px; 44 on a phone, over the picture's edges); a swipe
+  does the same. Past the last picture › goes on to the first picture of the next year with
+  pictures; ‹ on the first goes back to the last picture of the year before with pictures.
+- **Under it**: the caption (up to two lines) and the credit line (licence and source, linked to
+  the source page: the CC BY pictures must show it). The box keeps one height, so the picture and
+  the arrows stay put from picture to picture.
+- **The grid**: all the year's pictures as square tiles; a tile goes back to that picture; ‹ ›
+  there go from year to year.
+- **A year without pictures** (the map can be on one): "No pictures from 1987"; ‹ › go on.
+- **A tap on the picture** opens it in the shared photograph viewer (`ui.openGallery`), which is
+  what lets a phone pinch to zoom into a newspaper page.
+- **Out**: ×, Esc, or a click or tap on the dark around the picture (not after a swipe). Opened
+  again on the same year it is at the same picture, so a stray tap costs nothing.
+- **The map follows** as before (`clock.set(y, {quiet})`; `follow` when the clock moves).
+- **Keys**: ←/→ picture, ↑/↓ year with pictures, G grid, F photograph viewer, Esc, Y; Tab keeps to
+  the yearbook (a modal dialog: `aria-modal`, the focus goes to it on opening and back to the
+  book button on closing); W A S D do not pan the map behind.
+- **The map draws five times a second while covered** (the yearbook or the photograph viewer,
+  `body.yearbook-open` / `body.lb-open`; `shared/app/shell.js` `startLoop`): it only shows
+  faintly, and a phone's battery and the yearbook's swipes are better for it. Tests that step
+  frames (`app.step`) are not affected, nor `?still=N`.
+
+This is the one panel that covers the year bar and the toolbar: the owner's choice (the rule for
+panels in `CLAUDE.md` names it). Pitfall met on the way: a picture's `max-height: 100%` does not
+hold in a grid cell whose row is `auto` (it overflowed the caption at 1280 x 800); `.yk-pic` is a
+flex box of definite size instead. Code: `gatech/js/yearbook.js`, `#yearbook` in `index.html`,
+`.yk-*` at the end of `style.css`. Tests: `tests/yearbook_test.js` (31 checks: every picture of a
+year inside its box and clear of the caption and the arrows, the click on the dark, the reopening,
+a swipe that neither closes nor opens the viewer), `tests/yearbook_lb_test.js`.
+
 ## 7. Testing
 
 The scripts are in `tests/` (see its README): run them from a scratch folder.
@@ -3919,3 +3963,7 @@ Append newest last, one line per change, with the date.
 - **2026-12-04 (Sigma Chi, the second reading)**: a second reading of the same pictures agreed
   (4.7.10b); the county's photograph of 2003 lies 6.5–7 m west on that block (4.7.2b, playbook
   pitfall 41); Delta Sigma Phi's lot (307) opened as a question (11.1).
+- **2026-12-04 (the Yearbook made simple)**: over the whole screen, the year at the top, one
+  picture as big as the screen allows with ‹ ›, a grid behind one button, the caption and the
+  credit; ×, Esc or a tap on the dark closes it (6.25b; the shelf, tabs, notes, end card and
+  slideshow of 6.25 removed). The map draws five times a second while covered.

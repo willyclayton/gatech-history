@@ -865,7 +865,15 @@ export class SpotApp {
       frames++;
       if (this.STILL && frames >= this.STILL) { renderer.setAnimationLoop(null); window.__stillDone = true; }
     };
-    renderer.setAnimationLoop(loop);
+    // under a full-screen layer (the Yearbook, the photograph viewer) the map shows only faintly
+    // through the dark: draw it five times a second, not sixty (a phone's battery, and the layer's
+    // own swipes stay smooth)
+    let skip = 0;
+    renderer.setAnimationLoop(() => {
+      const b = document.body.classList;
+      if (!this.STILL && (b.contains('yearbook-open') || b.contains('lb-open')) && (++skip % 12)) return;
+      loop();
+    });
     this.step = loop;   // one frame on demand (used by automated tests)
   }
 

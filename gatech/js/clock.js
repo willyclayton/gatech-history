@@ -146,7 +146,7 @@ export class YearClock {
     if (this._last !== undefined && !this._quiet) this.noteWave(this._last, Y);
     this._last = Y;
     $('ybYear').textContent = Y;
-    $('ybName').textContent = '';      // (the school's name is in the yearbook; the bar keeps to the count)
+    $('ybName').textContent = '';      // (the school's name is in the year's title, below; the bar keeps to the count)
     $('ybYear').title = `${schoolName(Y)}: type a year`;
     const n = this.count(Y);
     $('ybCount').textContent = `${n} building${n === 1 ? '' : 's'}`;

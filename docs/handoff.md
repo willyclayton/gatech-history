@@ -20,6 +20,13 @@ in brackets):
    the Blue Prints and the 1972 map) has no roof on the photograph of 2000 and today's outline
    from 2003: **open**, look at it as Sigma Chi was looked at (guidebook 11.1).
 
+Between tasks, at the owner's request: **the Yearbook made simple** (6.25b): over the whole
+screen, the year at the top, one picture as big as the screen allows with ‹ ›, a grid behind one
+button, the caption and the credit; ×, Esc or a tap on the dark closes it. The shelf, tabs, notes,
+end card and slideshow of 6.25 are gone. The map draws five times a second while the yearbook or
+the photograph viewer covers it (`shell.js`). Next, also asked by the owner: Tech Tower's roof
+("looks off"), to be checked against photographs.
+
 ## Latest: the "Fable high" tasks, session of 2–3 December 2026 (where it stopped)
 
 The work list is `docs/playbook.md` section 9, "Fable high". Done in this session, each in its

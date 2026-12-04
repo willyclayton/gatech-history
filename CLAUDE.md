@@ -58,7 +58,8 @@ material goes in as new subsections, never renumbering.
   Sanborn sheet 57's buildings; the rounded line reads 199 or 212 MB, guidebook 10.2; budget 250 MB, 8.3). WebGL screenshots are
   slow: give them 150 s.
 - Phones: every control must stay tappable at 390 px; panels become compact sheets
-  (`@media (max-width: 760px)`); never cover the year bar or the toolbar.
+  (`@media (max-width: 760px)`); never cover the year bar or the toolbar (one exception, the
+  owner's choice: the Yearbook is a full-screen layer with ×, Esc and a tap on the dark to close; 6.25b).
 
 ## Pitfalls worth remembering (details in guidebook 10.2)
 

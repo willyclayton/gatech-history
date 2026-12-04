@@ -14,7 +14,7 @@ writes its screenshots to the current folder, so run them from a scratch folder:
 | `tour_test.js main\|full\|stadium <prefix>` | Every tour stop: are the buildings it adds on screen, does the clock only go forward; a screenshot per stop |
 | `dir_test.js [from] [to]` | Walking directions: the steps, the route, the walk in street view |
 | `ride_test.js` | The scooter ride: the ride bar, 1x/2x/4x pace, pause, keys ignored, End |
-| `yearbook_test.js` | The Yearbook: shelf, tabs, Story and Grid, the year rolling on, the map following, keys, Esc; phone: no sideways scroll, 40 px controls |
+| `yearbook_test.js` | The Yearbook (full screen): one picture with ‹ ›, every picture in its box and clear of the caption, the year rolling on, the grid, the map following, a year without pictures, keys, Esc, a click on the dark, reopening at the same picture; phone: the whole screen, 40 px controls, a swipe, a tap on the dark |
 | `gallery_test.js` | A card's photographs full screen: tap, swipe, no links out, close |
 | `yearbook_lb_test.js` | The Yearbook's full-screen viewer on a bad line: only the nearby photographs load, a dropped load is retried, one that never loads says so and loads on a tap |
 | `touch_test.js` | Map gestures with real multi-touch: drag, flick, pinch, twist, tilt, taps |
