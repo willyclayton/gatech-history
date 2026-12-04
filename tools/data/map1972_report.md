@@ -37,7 +37,9 @@ Phi Kappa Sigma (1972), Sigma Nu (USGS 1954: the same courtyard building on the 
 - Lot was parking or empty in 1972: Pi Kappa Alpha, Phi Kappa Theta, Pi Kappa Phi, Phi Mu, Chi Psi,
   Alpha Phi.
 - A different or smaller house stood on the lot: Sigma Chi (kept at USGS 1954: the map's house is
-  another shape), Alpha Epsilon Pi (rebuilt; its sources say so), Delta Upsilon, Zeta Tau Alpha,
+  another shape; **settled 4 December 2026**: the map's rectangle is the chapter's house of 1952,
+  traced as `LOST72` `sigmachi`, and today's house is shown from the county's photograph of 2000;
+  `evidence/greek-row/chronology.md`), Alpha Epsilon Pi (rebuilt; its sources say so), Delta Upsilon, Zeta Tau Alpha,
   Alpha Gamma Delta, Tau Kappa Epsilon (two buildings, still on the 2000 photograph), Kappa Alpha
   (a courtyard house; an empty lot in 2000), Theta Xi (smaller then), Zeta Beta Tau (the long block
   without today's wing; uncertain).
@@ -58,6 +60,11 @@ Phi Kappa Sigma (1972), Sigma Nu (USGS 1954: the same courtyard building on the 
   - the lot of today's Kappa Alpha (310), at the corner of Fifth Street: a large house round a
     courtyard; on the 2000 photograph its northern half is a car park, a smaller building stands
     to the south-west. Shown 1972-2000.
+  - the lot of today's Sigma Chi (324), at the corner of Fourth Street (4 December 2026): the
+    chapter's house of 1952, a plain block of about 19 x 23.5 m (outline taken 8 m west and 2 m
+    north of the drawing, the offset of four neighbours the map draws in today's outlines); on the
+    2000 photograph today's house stands on its ground. Shown 1952-2000 (the Blue Prints of 1952
+    and 1953 give its first year; `LOST72` `sigmachi`).
   Looked at and left: Alpha Xi Delta (322: in 1972 small separate buildings, not today's shape;
   kept at 2009); Phi Sigma Kappa (319: the 1972 drawing there is a lot line); Tau Kappa Epsilon
   (327: the 1972 house matches the northern part of today's outline, so today's building may

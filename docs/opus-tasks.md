@@ -61,6 +61,11 @@ their `.json`; regenerate with `tools/gen_rectify.py` if the cache is gone).
   (`tools/gen_map1972.py sheet`); otherwise leave it out and say so.
 - **Done when** the card says "standing by 2000 (aerial photograph)" (or the year the photographs
   give), the tests pass, and the chronology file and `map1972_report.md` say what was done.
+- **Done 4 December 2026** (the commit after `a6b41f9`; pushed to the session branch first, to
+  `main` once the second reading agreed: `docs/handoff.md`). Today's outline is on the photographs of 2000, 2003,
+  2005 and 2022; 324 is `by: 2000` with `noMap: true`. The 1972 map's rectangle is the chapter's
+  house of 1952 (the Blue Prints of 1952–53, with a photograph of it): traced as `LOST72`
+  `sigmachi`, 1952–2000. Guidebook 4.7.10b; tool `tools/aerial_crop.py` (4.7.2b).
 
 ## 2. The unsure 1949 houses east of the campus (Opus)
 

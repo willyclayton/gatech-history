@@ -4,6 +4,21 @@
 
 Read this first in a new session; it is written so the chat that produced it can be cleared.
 
+## Latest: the Opus tasks (`docs/opus-tasks.md`), session of 4 December 2026
+
+Working down `docs/opus-tasks.md` in order, one commit each, on Opus 5.5 at max effort (every
+picture looked at enlarged; a second reading by an agent for a changed shape; guidebook sections
+in brackets):
+
+1. Sigma Chi's start year (4.7.10b): today's house (324) from 2000 on the county's photograph,
+   the USGS maps set aside (`noMap`, new in `catalog.js`), as they draw the chapter's house of
+   1952; that house traced from the 1972 map (`LOST72` `sigmachi`, 1952–2000, flat roofs and
+   brick from the Blue Print's photograph of 1953). New tool: `tools/aerial_crop.py` (4.7.2b),
+   the county's photographs of one lot at 0.15 m in the frame, with the USGS editions. The second
+   reading of these pictures (an agent given the crops and the question) was still running when
+   this was committed; it was pushed to the session branch only, and goes to `main` once the
+   reading agrees (if it does not, the model goes back and both readings are written down here).
+
 ## Latest: the "Fable high" tasks, session of 2–3 December 2026 (where it stopped)
 
 The work list is `docs/playbook.md` section 9, "Fable high". Done in this session, each in its
@@ -71,7 +86,8 @@ dated wrongly by the photographs, one by one.
   1955, Kappa Sigma 1960, Sigma Phi Epsilon 1967, Phi Kappa Tau 1967–68); Theta Chi's old pool
   house traced (1957–2002); Chi Psi, Delta Upsilon, Pi Kappa Phi, Phi Kappa Theta from 2000 and Phi
   Mu from 2005 on the county's photographs; Alpha Sigma Phi's label fixed. **Left for Fable**:
-  Sigma Chi is shown from 1954 (USGS) though the 1972 map draws another shape (today's is later);
+  Sigma Chi is shown from 1954 (USGS) though the 1972 map draws another shape (today's is later;
+  done 4 December, Opus task 1: today's house from 2000, the house of 1952 as `LOST72` `sigmachi`);
   Kappa Sigma's floor of 1993–94 is drawn in every year (a height stage); Delta Upsilon's 1972 house
   (`du72`) had an addition in 1976, so its outline after then is not known; Kappa Alpha's
   "crumbling little manse at the corner of Fifth and Techwood" (1967) may be `ka72` (from 1954).

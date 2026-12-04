@@ -73,6 +73,11 @@ one era at a time.
     python3 tools/gen_streets.py gatech [--debug DIR]
     node tools/dump_catalog.mjs gatech --audit > /tmp/audit.json && python3 tools/gen_audit.py gatech /tmp/audit.json
 
+    # the county's photographs of one lot at full resolution, in the frame, and with --usgs the
+    # four USGS editions of the same box (each moved by its shift): a building's years since 2000
+    # (guidebook 4.7.2b); then lay them side by side with sheet_crop.py at 6 px/m
+    python3 -I tools/aerial_crop.py x0 z0 x1 z1 [--res 0.15] [--years 2000,2003,2005] [--usgs]
+
     # before every commit
     python3 tools/stamp.py gatech
     # tests, from a scratch folder, NODE_PATH=$(npm root -g); WebGL renders need 150 s each
@@ -108,6 +113,14 @@ All in `gatech/js/data/history.js` unless said otherwise. Records are made by `b
 - **A building seen only on a picture, unidentified**: `TRACED` (`id`, `y` = the picture's year,
   `g`, `ring`, `src` the picture, `house: true` for a house). Shown only for the years the
   pictures prove (`g: 1950.4` = the one year 1949). Its card says it is unidentified.
+- **A house on the 1972 campus map that stands no longer** (or the house before today's on a
+  lot): `LOST72` (`id`, `by` the first year a source puts it there, `nm`, `full`, `ring` traced
+  on the map and moved back by the block's offset, `hole`, `roof`, `look` where a photograph
+  shows its walls, `g` the year it is gone by, `gt` and `src` in words). Guidebook 4.7.10.
+- **A USGS block that is not today's building** (the maps draw a building on the lot, but the
+  1972 map or a photograph shows it was the one before): `noMap: true` on the history entry sets
+  the maps' year aside (`mapSeen` in `catalog.js` `push`); give the entry its own `by` and `src`
+  from the picture that shows today's outline (Sigma Chi, 324: guidebook 4.7.10b).
 - **A Sanborn house that a later picture shows gone**: `SB_GONE = { sb123: [1949, 'a car park'] }`.
   A Sanborn name from the sheet's lettering: `SB_NAMED`. A Sanborn symbol that is not a building
   (hydrants, slivers inside a shop): `SB_NOT_BUILDINGS` in `catalog.js`.
@@ -264,6 +277,10 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 38. A map shape that "ends with the last map" (1983) can stand for decades after: look at the
     county's photographs of 2000 onwards before trusting the end (five did, guidebook 4.21).
 39. Check a lost building's shape is the right building: Neely's record sat on its neighbour.
+40. A USGS block inside today's outline can be the house before it: the maps of 1954–83 draw
+    Sigma Chi's house of 1952 there, and today's stands only from the photograph of 2000. Compare
+    the 1972 map and the photograph of 2000 before taking a map's year for a Greek house; set the
+    maps aside with `noMap` (section 4).
 
 ## 9. Outstanding work, and which model it suits
 
@@ -333,6 +350,8 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   `CHECKED` and Neely, moved there from Fable's list for Opus 5.5 at max effort).
 - (done 3 December) The Greek houses from the Blue Prints' text (guidebook 4.9h); left: Sigma Chi's
   USGS start against the 1972 map, Kappa Sigma's added floor, `du72` after 1976, `ka72` before 1972.
+  (Sigma Chi done 4 December, Opus task 1, guidebook 4.7.10b: today's house from 2000, the house of
+  1952 as `LOST72` `sigmachi`.)
 - (done 3 December) The Fact Book disagreements (`tools/data/factbook_report.md`, Reading
   column; the Recreation Center staged from the county's photographs, guidebook 4.17).
 

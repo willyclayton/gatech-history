@@ -241,6 +241,9 @@ Object.assign(BY_NUM, {
   '336': { ...GREEK, by: 2000, src: AIR(2000), note: 'Pi Kappa Phi’s house at 220 Ferst Drive, on the county’s aerial photograph of 2000 in today’s outline. The ground was a playing field on the campus map of 1972; the Blue Print of 1978 reports a new house of the chapter dedicated that May, and that of 1993 plans for another: which of these this is is not recorded here.' },
   '362': { ...GREEK, by: 2005, src: AIR(2005), note: 'Phi Mu’s house at 260 Ferst Drive: an empty lot on the county’s aerial photographs of 2000 and 2003, the house in today’s outline on that of 2005.' },
   '318': { ...GREEK, by: 2000, src: `${AIR(2000)}; reported by someone who knew the campus`, note: 'Phi Kappa Theta’s house at 800 Fowler Street, on the county’s aerial photograph of 2000 in today’s outline. The ground was a playing field on the campus map of 1972; the chapter took a house in 1969 and was planning a new one in 1982 (the Blue Prints).' },
+  // (`noMap`: the USGS maps of 1954–1983 draw a block on this lot, but it is the chapter's earlier
+  // house, which the campus map of 1972 draws in another outline (LOST72 `sigmachi`), not today's)
+  '324': { ...GREEK, by: 2000, noMap: true, src: AIR(2000), note: 'Sigma Chi’s house at 770 Techwood Drive, on the county’s aerial photograph of 2000 in today’s outline, with its rounded south-east end. The chapter’s earlier house of 1952 stood on this lot until then, in another outline (Georgia Tech’s campus map of 1972). When today’s house went up is not recorded here.' },
 });
 // on the county's aerial photograph of 2000 in today's outline (compared by eye; the photograph
 // comparison of gen_aerial.py had left them undated)
@@ -339,6 +342,14 @@ export const LOST72 = [
     gt: 'before 2003 (a building site on the county’s aerial photograph of 2003; Theta Chi’s present house of 2003 stands on its ground)',
     src: 'the Blue Print yearbooks of 1985 and 1993 (Georgia Tech Library, SMARTech); Georgia Tech campus map of 1972; Fulton County aerial photographs of 2000 and 2003 (outline traced on that of 2000, good to about 2 m)',
     note: 'Theta Chi’s house on Techwood Drive before today’s: a flat-roofed house round a courtyard with a swimming pool in it, on the county’s aerial photograph of 2000. The Blue Print of 1985 gives the chapter’s “acquisition of present house” as 1957, and that of 1993 tells how the brothers threw each other into the pool when the house round it was finished; Georgia Tech’s campus map of 1972 draws the courtyard building here. Its height is not recorded here.' },
+  // (traced on the map: on this block the map's drawing sits 8 m east and 2 m south of the
+  // footprints of four houses it draws in today's outlines (ΔΣΦ, ΦΚΤ, ΛΧΑ, ΦΚΣ), and the ring is
+  // moved back by that; good to about 2 m. The flat roofs and dark brick walls are the photograph of 1953's)
+  { id: 'sigmachi', by: 1952, nm: 'ΣΧ', full: 'Sigma Chi (former house)',
+    ring: [[230.8, -355.8], [245.2, -344.0], [230.6, -325.4], [216.0, -337.6]], roof: 'flat', look: 'brick', g: 2000,
+    gt: 'by 2000 (Sigma Chi’s present house stands on its ground on the county’s aerial photograph of 2000)',
+    src: 'the Blue Print yearbooks of 1952, 1953, 1969 and 1985 (Georgia Tech Library, SMARTech); Georgia Tech campus map of 1972 (outline); USGS topographic maps of 1954–1983; Fulton County aerial photograph of 2000',
+    note: 'Sigma Chi’s house at the corner of Techwood Drive and Fourth Street before today’s. The Blue Print of 1952 reports the chapter “opening the door to their new house on Techwood and Fifth Streets” that year, and that of 1953 its first year “in the new house located at the corner of Techwood and Fourth Streets”, with a photograph of it: a modern brick house with flat roofs and a glazed entrance. That of 1969 places the chapter at 770 Techwood, and that of 1985 gives the “acquisition of present house” as 1952. The USGS maps of 1954–1983 draw a building on this lot, and Georgia Tech’s campus map of 1972 this plain block of about 19 by 23 m. By the county’s aerial photograph of 2000 today’s house stood on its ground. Its height is not recorded here.' },
 ];
 
 // Buildings read off a registered picture of their years (evidence/<precinct>/rectified) that no

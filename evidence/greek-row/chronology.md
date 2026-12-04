@@ -116,6 +116,30 @@ Not in the text layer: Alpha Tau Omega, Delta Tau Delta, Zeta Beta Tau (blank), 
   "the guys at 770 Techwood" (1969); acquisition 1952. The model shows today's outline from 1954 (USGS),
   but the 1972 map draws another shape there: today's building is probably later than 1972. Not
   changed here (it needs the USGS shape set aside); for the next session.
+  **Settled 4 December 2026** (`docs/opus-tasks.md` task 1). The volumes' own words: "The chapter's
+  progress was climaxed this year by opening the door to their new house on Techwood and Fifth
+  Streets" (1952, Fraternities, the Beta Psi page); "This year the Sigs of Beta Psi are enjoying their
+  first year in the new house located at the corner of Techwood and Fourth Streets" (1953, p. 267,
+  with a drawing of the house), and on p. 268 a photograph captioned "The new house.": a modern house
+  with flat roofs, dark brick walls, a raised glazed entrance bay under a canopy and the letters ΣΧ
+  on the wall. Today's lot is at that corner (the street lettered FOURTH on the 1972 map runs along
+  its south-west side). On the lot:
+  - the USGS maps of 1954, 1968, 1973 and 1983 draw one black block, about 12 × 28 m, inside
+    today's outline (a symbol at 2 m a pixel; the same on every edition);
+  - the 1972 map draws a plain rectangle of about 19 × 23.5 m (corners as drawn 238.75, −353.8;
+    253.2, −342.0; 238.6, −323.4; 224.0, −335.6), not today's shape: on this block the map sits
+    8 m east and 1–3 m south of four houses it draws in today's outlines (ΔΣΦ, ΦΚΤ, ΛΧΑ, ΦΚΣ;
+    `gen_map1972.py local`), and moved back by (8, 2) the rectangle shares today's north-west wall
+    line, while its east corner lies 5 m outside today's outline;
+  - the county's photograph of 2000 shows today's building: a grey roof filling today's outline,
+    the rounded south-east end and the step on the north-east side included; those of 2003, 2005
+    and 2022 the same (2022 with a new metal roof).
+  So the house of 1952 is the 1972 map's rectangle, and today's house replaced it between 1985 (the
+  "present house" of 1952) and 2000. **Done**: today's house (324) is shown from 2000 ("standing by
+  2000 (aerial photograph)"), the USGS maps set aside for it (`noMap`); the house of 1952 is a
+  `LOST72` entry `sigmachi` (1952 to 2000, the 1972 map's rectangle moved back by the offset, flat
+  roofs and brick walls from the photograph of 1953). Its height is not known (drawn at the default
+  two storeys). No source found gives today's building's year (a web search, 4 December 2026).
 - **Kappa Alpha** (Alpha Sigma chapter): "Alpha Sigma's crumbling little manse at the corner of
   Fifth and Techwood" (1967); renovated (1976); acquisition 1954. The 1972 map's courtyard house
   on today's Kappa Alpha lot (`ka72`) may be it; not changed.

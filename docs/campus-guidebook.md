@@ -751,6 +751,26 @@ What worked, and what did not:
 - Demolitions are not detected yet (`gone` is always empty), though the catalog can draw them
   (4.8).
 
+#### 4.7.2b One lot at full resolution (`aerial_crop.py`, December 2026)
+
+A question about one building (when did today's house replace the one before?) wants its lot at
+0.15–0.3 m a pixel, not `gen_aerial.py`'s 0.6 m tiles. `tools/aerial_crop.py` asks the county's
+server for one rectangle only, in its own shape in degrees (10.2), reads back the extent the
+server used (`f=json`), and resamples the picture onto the frame's grid; with `--usgs` it writes
+the four USGS editions of the same box, each moved by its shift (`gen_streets.py` `SHIFT`):
+
+```
+python3 -I tools/aerial_crop.py 190 -380 270 -300 --res 0.15 --years 2000,2003,2005 --usgs
+python3 tools/sheet_crop.py out.jpg 190 -380 270 -300 6 --cat /tmp/cat.json --ids \
+    tools/.aerial-cache/crops/2000_190_-380_270_-300_0.15.png:2000 ...
+```
+
+- Crops go to `tools/.aerial-cache/crops/` (and `tools/.topo-cache/crops/`), each with a `.json`
+  of bounds, `m_per_px`, the request and the extent returned; a second run fetches nothing.
+- The photographs are the county's orthophotos, not registered by control points here: good to
+  about 2 m on the ground, worse on tall roofs (they lean). Compare outlines, not corners.
+- Three years side by side (2000, 2003, 2005) settle most questions; 2008 and 2010 are leaf-on.
+
 #### 4.7.3 The university's historic preservation plan (`gen_gtplan.py`)
 
 Appendix A, "Catalog of Resources", of Georgia Tech's 2023 update has a page per building: its
@@ -944,6 +964,31 @@ TIFF.
 - Other maps in the collection: 1947 (campus), 1968 (parking), 1991 (a master-plan slide:
   plans draw proposed buildings, do not date from them), 2002 ("Period of Construction",
   colour by era, the Greek houses in gold as not the Institute's).
+
+#### 4.7.10b A USGS block that is the house before today's (`noMap`, December 2026)
+
+Sigma Chi's house (324, 770 Techwood Drive) was shown from 1954 because every USGS edition
+(1954–1983) draws a block on its lot. The block is the chapter's earlier house:
+
+- The Blue Prints say the chapter opened "their new house on Techwood and Fifth Streets" in 1952
+  and spent 1953 "in the new house located at the corner of Techwood and Fourth Streets", with a
+  photograph: a modern house of dark brick with flat roofs (`evidence/greek-row/chronology.md`).
+- The USGS block (about 12 × 28 m, a symbol at 2 m a pixel) lies inside today's wider outline; the
+  1972 map draws a plain rectangle of about 19 × 23.5 m on the lot, not today's shape (moved back
+  by the block's offset, measured on four neighbours the map draws in today's outlines).
+- The county's photograph of 2000 (`aerial_crop.py`, 4.7.2b) shows today's building, rounded
+  south-east end included; so do those of 2003, 2005 and 2022.
+
+So the house of 1952 stood on the lot until it was replaced, between 1985 and 2000. In the data:
+`noMap: true` on 324's history entry sets the maps aside (`catalog.js` `push`: `mapSeen` is
+skipped), and 324 is dated by the photograph (`by: 2000`, "standing by 2000 (aerial
+photograph)"); the house of 1952 is `LOST72` `sigmachi` (1952–2000; `by` from the Blue Prints, the
+ring from the 1972 map, flat roofs and `look: 'brick'` from the photograph of 1953; height not
+known, so the default two storeys). Today's building's own year is not recorded (a web search
+found none).
+
+The same may hold for any Greek house a USGS edition dates: compare the 1972 map and the
+photograph of 2000 before believing a map's year (10.2).
 
 ### 4.8 Lost and demolished buildings
 
@@ -3485,6 +3530,10 @@ Rendering and testing
   local paper in the red channel, and check "not drawn" on streets that are certainly old.
 - **A rule of thumb for a precinct's streets is a guessed date.** "West Campus: from 1966" hid
   Eighth, Ninth, Curran and McMillan Streets, which the map of 1954 draws. Read the maps.
+- **A USGS block inside today's outline can be the building before it** (4.7.10b): the maps of
+  1954–1983 draw Sigma Chi's house of 1952, and today's house stands only from the photograph of
+  2000. A map's year dates "a building on the lot", not today's outline: check the 1972 map and the
+  photograph of 2000, and set the maps aside with `noMap` where they disagree.
 
 ## 11. Open items and changelog
 
@@ -3848,3 +3897,8 @@ Append newest last, one line per change, with the date.
   photograph of 2000 (`LOST72` `thetachi`, 1957–2002; today's house keeps 2003). By eye on the
   county's photographs: Chi Psi, Delta Upsilon, Pi Kappa Phi, Phi Kappa Theta from 2000, Phi Mu
   from 2005 (were 2009, 2002). Alpha Sigma Phi's house labelled ΑΣΦ (OpenStreetMap gives it ΑΓΔ).
+- **2026-12-04 (Sigma Chi's two houses)**: today's house (324) shown from 2000 on the county's
+  photograph (was 1954 from the USGS maps, which draw the house before it: `noMap`, new, 4.7.10b);
+  the chapter's house of 1952 traced from the 1972 map (`LOST72` `sigmachi`, 1952–2000, flat roofs
+  and brick from the Blue Print's photograph of 1953). `tools/aerial_crop.py` (new, 4.7.2b): the
+  county's photographs of one lot at full resolution in the frame, with the USGS editions.

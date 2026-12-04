@@ -224,7 +224,11 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     if (AY && (!seenBy || AY[0] < seenBy)) { seenBy = AY[0]; seenHow = 'aerial'; }
     const sbBy = undated ? SBSEEN[b.id] : null;     // on a Sanborn map (1899, 1911)
     if (sbBy && (!seenBy || sbBy < seenBy)) { seenBy = sbBy; seenHow = 'sanborn'; }
-    const ms = undated ? mapSeen[b.id] : null;      // [first edition showing it, last edition clearly without it]
+    // [first edition showing it, last edition clearly without it]; `noMap` on the history entry sets
+    // the USGS maps aside where the shape they draw on the ground is not this building (Sigma Chi,
+    // 324: every edition draws a narrow block inside today's wider outline, the campus map of 1972
+    // another house, and today's house is on the county's photograph of 2000)
+    const ms = undated && !H?.noMap ? mapSeen[b.id] : null;
     const mapBy = ms && (!seenBy || ms[0] < seenBy) ? ms[0] : null;
     if (mapBy) { seenBy = mapBy; seenHow = 'usgs'; }
     if (undated && LIDAR18.has(b.id) && (!seenBy || seenBy > 2018)) { seenBy = 2018; seenHow = 'lidar'; }
@@ -417,7 +421,8 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       src: L.src || 'Georgia Tech campus map of 1972 (Georgia Tech Archives, Campus Map Collection VAC355); Fulton County aerial photograph of 2000',
       // (a courtyard is a hole in the outline, wound the other way)
       polys: [L.hole ? [ring, ringArea(L.hole) > 0 ? L.hole.slice().reverse() : L.hole] : [ring]], minH: 0,
-      h: 2 * STOREY.house + 1.2, levels: 2, storey: STOREY.house, look: 'house', roof: L.roof || 'hip', note: L.note,
+      // (`look`: where a photograph of the house shows its walls, as the photograph of Sigma Chi's of 1953)
+      h: 2 * STOREY.house + 1.2, levels: 2, storey: STOREY.house, look: L.look || 'house', roof: L.roof || 'hip', note: L.note,
       arch: '', from: 'map72', lost: true, maplost: true, cx, cz, area: Math.abs(ringArea(ring)), base: 0,
     });
   }
