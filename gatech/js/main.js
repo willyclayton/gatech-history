@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { SpotApp } from '../../shared/app/shell.js';
 import { loadTextures, stamped } from '../../shared/engine/materials.js';
 import { SITE, HEIGHTMAP, YEAR1 } from './data/site.js';
-import { STREET_FROM, OLD_STREETS, STREET_FIX, GROUND_FROM, OLD_GROUND, WALK_FROM } from './data/history.js';
+import { STREET_FROM, OLD_STREETS, STREET_FIX, GROUND_FROM, OLD_GROUND, WALK_FROM, AREA_FROM } from './data/history.js';
 import { GROUPS, makePlaces, placeFor } from './data/places.js';
 import { Blueprint } from './blueprint.js';
 import { buildCatalog, inPolys, inRing, standing } from './catalog.js';
@@ -216,7 +216,7 @@ class GaTech extends SpotApp {
     this.groundFrom = groundFrom;   // (for the tests)
 
     progress(0.38, 'Seeding Tech Green'); await this.nextFrame();
-    terrain.paint(osm, quality, nearYear, { streets: STREET_FROM, ground: GROUND_FROM, late: mapLate.map((f) => ({ p: f.p, yAt: (x, z) => mapYear(f, x, z) })) });
+    terrain.paint(osm, quality, nearYear, { streets: STREET_FROM, ground: GROUND_FROM, areas: AREA_FROM, late: mapLate.map((f) => ({ p: f.p, yAt: (x, z) => mapYear(f, x, z) })) });
     const t = terrain.build(quality);
     const gmat = terrain.material();
     const ground = new THREE.Mesh(t.geometry, gmat); ground.receiveShadow = true; ground.name = 'terrain';

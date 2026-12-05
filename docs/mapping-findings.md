@@ -240,9 +240,9 @@ Seven areas of 150 m² or more, and nine small pieces:
 
 The last two are hidden under their buildings; left as they are.
 
-**Left.** The years of the tracks (A4): Griffin Track is on the photograph of 2000 and the rule
-shows it from about 1962. Find when it was laid (the USGS editions, the Blue Prints, the athletics
-history), and give it a dated box.
+**Done (guidebook 4.23.1).** Griffin Track from 1985.5 (the media guide of 2008-09; a street
+across the site on the USGS map of 1983), by `AREA_FROM`. Left: its surface turned pale between
+2012 and 2015, its stands and poles (`evidence/griffin-track/chronology.md`).
 
 ### C3. Pools, car parks, plazas (open)
 
@@ -257,16 +257,16 @@ history), and give it a dated box.
 
 - **Grant Field** (`stadium.js`): every piece already has `how` and sources.
 - **Mewborn Field:** parametric outfield (A2). Read it as Russ Chandler was read, from 2009.
-- **Bobby Dodd Stadium's lights of today:** the lamp bank at (109.5, 102.5) on the 2018 photograph
-  is not drawn (the racks and gantries end in 2003). Read the lights on the photographs of
-  2003–2022 and add them as dated pieces.
+- **Bobby Dodd Stadium's lights of today:** done (guidebook 4.23.1,
+  `evidence/grant-field/rectified/lights-2003.md`): the west gantries to today, the east racks on
+  the decks' rear top, four corner poles from 2005 (the lamp bank at (109.5, 102.5) is one).
 - **The pitches** (68, drawn as lawn): harmless, but their markings and fences are not drawn.
 
 ### C5. Where to look next, in order
 
 | task | what | who |
 |---|---|---|
-| 1 | Griffin Track's and Bobby Dodd's lights' years and shapes (C2, C4); one place each, Part B | Opus |
+| 1 | ~~Griffin Track's and Bobby Dodd's lights' years and shapes (C2, C4)~~ done 5 December (4.23.1) | Opus |
 | 2 | Mewborn Field by Part B | Opus |
 | 3 | The lone crowns of 16–24 m (C1, left) | Sonnet, with the contact-sheet recipe in guidebook 4.23 |
 | 4 | Pools (C3), first photograph and USGS editions | Sonnet |

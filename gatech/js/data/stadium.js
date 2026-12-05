@@ -111,11 +111,33 @@ export const GRANT_FIELD = {
     // the steel upper deck over the east stand, 1962: it still stands, so its size is the lidar's
     { id: 'east62', kind: 'stand', deck: true, y: 1962, g: 2003, how: 'measured', src: ['lidar', 'bp74'], line: [[224.1, 76.5], [224.1, -53.5]],
       rows: 24, tread: 0.9, riser: 0.7, y0: 6.5, front: 1.1, seat: SEAT.aluminium, back: BACK.steel, bay: 8.1, aisle: 16.2, columns: true },
-    { id: 'racks62', kind: 'lights', style: 'rack', y: 1962, g: 2003, how: 'counted', src: ['bp74'], at: [[224.4, -35, 6, 7.6], [224.4, -5, 6, 7.6], [224.4, 25, 6, 7.6], [224.4, 55, 6, 7.6]] },
+    // its lamp racks along the deck's rear top (bp74: "along the rear top of both upper decks";
+    // three in view): the 2018 survey has three banks 12 m long at x 251, z -20, 23 and 57, from
+    // the rim (y 5.4) to y 13.9; the county's photographs from 2006 their shadows on Techwood Drive
+    // (2000-2005 too coarse there). Set on the rear rim of the deck as drawn (it lies 3 m short of
+    // the survey's before 2003, 1.5 m from 2003: STADIUM E2), the lamps' top as measured. That
+    // these are the racks of 1962 is not shown: placed from 1962 by bp74 (guidebook 4.23.1)
+    { id: 'racks62', kind: 'lights', style: 'rack', y: 1962, g: 2003, how: 'measured', src: ['bp74', 'lidar', 'fulton'], bank: [12, 5],
+      at: [[246.0, -20.0, 4.3, 23.3], [246.0, 23.0, 4.3, 23.3], [246.0, 57.0, 4.3, 23.3]] },
+    { id: 'racks03', kind: 'lights', style: 'rack', y: 2003, how: 'measured', src: ['lidar', 'fulton'], bank: [12, 5],
+      at: [[249.8, -20.0, 4.3, 23.3], [249.8, 23.0, 4.3, 23.3], [249.8, 57.0, 4.3, 23.3]] },
     // the west upper deck of 1967 (twelve bays), over Fowler Street: it still stands (lidar)
     { id: 'west67', kind: 'stand', deck: true, y: 1967, g: 2003, how: 'measured', src: ['lidar'], line: [[115.1, -60.5], [115.1, 79.5]],
       rows: 27, tread: 0.9, riser: 0.7, y0: 14, front: 1.1, seat: SEAT.aluminium, back: BACK.steel, bay: 11.7, aisle: 23.4, columns: false },
     { id: 'press67', kind: 'box', on: 'west47', y: 1967, g: 2003, how: 'placed', src: ['hsr'], o0: 24.6, w: 4, h: 2.6, bay: 2.4 },
-    { id: 'gantries67', kind: 'lights', style: 'rack', y: 1967, g: 2003, how: 'counted', src: ['hsr'], at: [[92, -30, 9, 35], [92, 10, 9, 35], [92, 50, 9, 35]] },
+    // its three lamp gantries behind the deck's top row: on every county photograph from 2000 to
+    // 2022 (white lattice frames and their shadows) where the 2018 survey has them, 12 m long, their
+    // lamps' top at y 28.8, standing on the top rows (guidebook 4.23.1); hsr counts three in 1967
+    { id: 'gantries67', kind: 'lights', style: 'rack', y: 1967, how: 'measured', src: ['hsr', 'lidar', 'fulton'], bank: [12, 7],
+      at: [[93.0, -18.0, 9.3, 31.2], [93.0, 20.0, 9.3, 31.2], [93.0, 57.5, 9.3, 31.2]] },
+
+    // ------------------------------------------------ 2003 on: the corners of today's bowl
+    // four steel poles with a cluster of lamp heads, one at each corner: first seen on the county's
+    // photograph of 2005 (2003's is too coarse to tell; not on that of 2000), on every one to 2021
+    // and on the survey of 2018 (tops at y 26.8, 25.5, 17.1, 15.3); 2022's shows the north-west
+    // pole, the others are unclear (shadows), so all are kept (guidebook 4.23.1). From the model's
+    // ground to the measured top
+    { id: 'poles05', kind: 'lights', style: 'pole', y: 2005, how: 'measured', src: ['lidar', 'fulton'],
+      at: [[107.3, -73.6, 36.9], [110.2, 101.8, 34.8], [233.8, 93.0, 33.0], [224.5, -54.8, 31.2]] },
   ],
 };

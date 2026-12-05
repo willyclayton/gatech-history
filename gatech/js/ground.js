@@ -118,6 +118,18 @@ export class Terrain {
             fillPoly(g3, a.p, col); g3.strokeStyle = col; g3.lineWidth = Math.max(3, 2.5 * k); g3.lineJoin = 'round'; g3.stroke();
           }
         }
+        if ((c === 'track' || c === 'pool') && from.areas?.length) {
+          // a track or a pool with a recorded first year (AREA_FROM): the year in land3 red,
+          // painted with the same edge as its mark (land2), so that the shader can divide one by
+          // the other and read the year whole even at the soft edge (no rim on the ground round it)
+          const ring = a.p[0]; let cx = 0, cz = 0; for (const [x, z] of ring) { cx += x / S / ring.length; cz += z / S / ring.length; }
+          const f = from.areas.find((q) => q.c === c && cx > q.box[0] && cx < q.box[2] && cz > q.box[1] && cz < q.box[3]);
+          if (f) {
+            g3.globalCompositeOperation = 'lighter';
+            fillPoly(g3, a.p, `rgb(${Math.round(Math.min(1, (f.y - 1880) / 150) * 255)},0,0)`);
+            g3.globalCompositeOperation = 'source-over';
+          }
+        }
         if (c === 'parking') {
           // when the lot is paved: with the first dated building near it (not before 1945)
           const ring = a.p[0]; let cx = 0, cz = 0; for (const [x, z] of ring) { cx += x / S / ring.length; cz += z / S / ring.length; }
@@ -299,11 +311,17 @@ const ALBEDO = /* glsl */`
   pasture = mix(pasture, vec3(0.42, 0.42, 0.2), smoothstep(0.6, 0.8, nzp.a) * 0.4);                 // drier
   pasture = mix(pasture, vec3(0.5, 0.36, 0.24), smoothstep(0.72, 0.86, nzp.b) * 0.5);               // bare, trodden clay
   col = mix(col, pasture, past * (1.0 - wRoad) * (1.0 - wPave) * (1.0 - road));
-  // the running track's red surface from the 1960s; swimming pools from 1950; ponds and the
+  // a running track or a pool with a recorded first year (AREA_FROM, data/history.js): the year
+  // over the mark, both painted with the same edge; without one, a rule (not a record: guidebook
+  // 4.23): the track's red surface from the 1960s, swimming pools from 1950. Ponds and the
   // reservoirs always (their shapes and years are not recorded here: today's)
-  col = mix(col, vec3(0.55, 0.22, 0.17), L2.g * smoothstep(1958.0, 1966.0, uYear));
-  float poolL = texture2D(tLand3, luv).b;
-  col = mix(col, vec3(0.07, 0.17, 0.2), L2.r * (1.0 - poolL * (1.0 - step(1950.0, uYear))));
+  vec4 L3 = texture2D(tLand3, luv);
+  float poolL = L3.b;
+  float dated = step(0.004, L3.r) * step(0.02, max(L2.g, poolL));
+  float areaYear = 1880.0 + clamp(L3.r / max(max(L2.g, poolL), 0.02), 0.0, 1.0) * 150.0;
+  float areaOn = step(areaYear, uYear);
+  col = mix(col, vec3(0.55, 0.22, 0.17), L2.g * mix(smoothstep(1958.0, 1966.0, uYear), areaOn, dated));
+  col = mix(col, vec3(0.07, 0.17, 0.2), L2.r * (1.0 - poolL * (1.0 - mix(step(1950.0, uYear), areaOn, dated))));
   // beyond the mapped area: Atlanta's tree canopy over the neighbourhoods, roofs showing through
   vec2 dd = max(vec2(${(MAPPED.x0 + 30).toFixed(1)}, ${(MAPPED.z0 + 30).toFixed(1)}) - wp, wp - vec2(${(MAPPED.x1 - 30).toFixed(1)}, ${(MAPPED.z1 - 30).toFixed(1)}));
   float beyond = smoothstep(-60.0, 40.0, max(dd.x, dd.y));

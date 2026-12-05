@@ -705,6 +705,18 @@ export const GROUND_FROM = [
   // (the gymnasium, the armory and their yards stood there); they date from the rebuilding of
   // 2001-03 at the earliest
   { box: [100, -140, 250, 140], y: 2003, src: 'not on the aerial photographs of 1949, 1952 and 1974' },
+  // Griffin Track's infield: the pads for the jumps and throws, with the track (AREA_FROM)
+  { box: [-60, -832, 60, -745], y: 1985.5, src: 'Griffin Track built in the summer of 1985 (media guide 2008-09)' },
+];
+// AREA_FROM: an area of today's map (c: 'track' or 'pool', as gen_osm.py classes it) whose first
+// year is recorded: shown from `y` (by the box its middle lies in). Without one, a track shows
+// from the 1960s and a pool from 1950 by a rule, not a record (ground.js; guidebook 4.23)
+export const AREA_FROM = [
+  // Griffin Track: "Griffin Track was originally built in the summer of 1985" (Georgia Tech Men's
+  // Track & Field media guide 2008-09, SMARTech); the USGS map of 1983 has a street across its
+  // site; the county's photograph of 2000 the track (guidebook 4.23.1)
+  { c: 'track', name: 'Griffin Track', box: [-60, -832, 60, -745], y: 1985.5,
+    src: 'Georgia Tech Men\'s Track & Field media guide 2008-09 ("built in the summer of 1985"); a street on the USGS map of 1983' },
 ];
 // WALK_FROM: today's walks across an open lawn, dated by the pictures rather than by the buildings
 // near their ends (which drew them a piece at a time, from the 1880s). `walks`: the middle of each

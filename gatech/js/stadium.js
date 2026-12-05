@@ -654,10 +654,11 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
       note(outer, p, 'track', { hole: inner.map(([x, z]) => [x + ox, z + oz]) });
     } else if (p.kind === 'lights') {
       for (const [x, z, h, base] of p.at) {
-        const t = p.style === 'pylon' ? pylon(h, concrete, lamps) : p.style === 'rack' ? rack(h, steel, lamps) : lightTower(h, { mat: steel, lampMat: lamps });
+        const t = p.style === 'pylon' ? pylon(h, concrete, lamps) : p.style === 'rack' ? rack(h, steel, lamps, p.bank) : p.style === 'pole' ? pole(h, steel, lamps) : lightTower(h, { mat: steel, lampMat: lamps });
         t.position.set(x - ox, base ?? groundAt(x - ox, z - oz), z - oz);
         const bank = t.userData.bank;
-        if (bank) { t.updateMatrixWorld(true); bank.lookAt(new THREE.Vector3(data.centre[0], gy + 1, t.position.z + oz)); }
+        // (across the field; a corner's pole at the field's middle)
+        if (bank) { t.updateMatrixWorld(true); bank.lookAt(new THREE.Vector3(data.centre[0], gy + 1, p.style === 'pole' ? data.centre[1] : t.position.z + oz)); }
         hold(t, p);
       }
     } else if (p.kind === 'wall') {
@@ -730,11 +731,22 @@ function pylon(h, mat, lampMat) {
   return g;
 }
 
-// a rack of lamps on a short steel frame: on the front edge of an upper deck, or on its rim
-function rack(h, mat, lampMat) {
+// a steel pole with a cluster of lamp heads at the top (the corners of today's bowl): the top
+// of the lamps at h + 1.9
+function pole(h, mat, lampMat) {
   const g = new THREE.Group();
-  for (const dx of [-2, 2]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.18, h, 0.18), mat); leg.position.set(dx, h / 2, 0); g.add(leg); }
-  const bank = new THREE.Mesh(new THREE.BoxGeometry(5.4, 2.4, 0.5), lampMat); bank.position.y = h + 0.6;
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.5, h, 10), mat); shaft.position.y = h / 2;
+  const bank = new THREE.Mesh(new THREE.BoxGeometry(3.6, 3.0, 0.5), lampMat); bank.position.y = h + 0.4;
+  g.add(shaft, bank); g.userData.bank = bank;
+  return g;
+}
+
+// a rack of lamps on a short steel frame: on the front edge of an upper deck, or on its rim
+// (`bank`: [width, height] of the lamps, when measured; else 5.4 x 2.4 m)
+function rack(h, mat, lampMat, [bw, bh] = [5.4, 2.4]) {
+  const g = new THREE.Group();
+  for (const dx of [-bw / 2 + 0.7, bw / 2 - 0.7]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.18, h, 0.18), mat); leg.position.set(dx, h / 2, 0); g.add(leg); }
+  const bank = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.5), lampMat); bank.position.y = h + 0.6 + (bh - 2.4) / 2;
   g.add(bank); g.userData.bank = bank;
   return g;
 }

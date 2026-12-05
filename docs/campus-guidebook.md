@@ -2773,6 +2773,35 @@ cat boxes.txt | xargs -P 8 -L 1 sh -c 'python3 -I tools/aerial_crop.py $0 $1 $2 
 # (a mast throws a thin shadow; roof plant sits on a white roof; a crown has texture).
 ```
 
+#### 4.23.1 Griffin Track's year and Grant Field's lights after 2003 (5 December 2026)
+
+Opus task 11, first part (`docs/mapping-findings.md` Part B, applied).
+
+- **Griffin Track from 1985.5.**
+  - The source: the track & field media guide of 2008-09 on SMARTech, "originally built in the
+    summer of 1985". The athletics site itself was not reachable.
+  - Agreeing evidence: a street crosses the site on the USGS map of 1983, and the photograph of
+    2000 has the track.
+  - New: `AREA_FROM` in `history.js`, an OSM track or pool with a recorded first year.
+    - `ground.js` paints the year into land3 red with the same edge as the area's mark.
+    - The shader divides one by the other, so the year reads whole at the soft edge. No rim is
+      painted on the grass round it, unlike the plazas' `GROUND_FROM`.
+    - Without an entry, the old rules stay: tracks from the 1960s, pools from 1950.
+  - The infield's pads wait with the track (a `GROUND_FROM` box).
+  - Left, in `evidence/griffin-track/chronology.md`: the surface turned from red to pale between
+    2012 and 2015; the grandstand of 1987 and its replacement; the corner poles from 2015.
+- **Grant Field's lights after 2003.** Before, every light piece ended in 2003. Read on the 2018
+  survey (class 5, clustered and profiled) and on every photograph at 0.1 m
+  (`evidence/grant-field/rectified/lights-2003.md`):
+  - the west gantries of 1967 kept to today, at their measured places;
+  - the east racks moved to the deck's rear top, where the Blue Print of 1974 and the survey put
+    them;
+  - four corner poles from 2005, in a new `pole` style;
+  - the racks' banks are their measured size (`bank: [w, h]` on a `rack`).
+- **Pitfall.** A light piece drawn on a stand must stand on the stand as drawn, not only where
+  the survey puts it. The 1962 deck as drawn ends 3 m short of the survey's rim, so a rack at the
+  survey's x floated; it is set on the drawn rim, and the data says so.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -4731,9 +4760,9 @@ Known gaps at Georgia Tech:
   height, the seats' colours after 2020, the 1985 grandstand's height and roofs, the dugout on the
   third-base side, the bullpens and the backstop's netting (`evidence/russ-chandler/rectified/differences.md`).
 - Things that are not buildings (4.23, `docs/mapping-findings.md` Part C): the lone survey crowns
-  of 16–24 m not yet looked at, and the 14 unclear ones; Griffin Track's year (a rule shows it from
-  about 1962; on the photograph of 2000); Bobby Dodd Stadium's lights after 2003 (not drawn);
-  Mewborn Field's parametric outfield; the pools (from 1950 by rule) and car parks (nearest
+  of 16–24 m not yet looked at, and the 14 unclear ones; Griffin Track's surface colour (red to
+  pale 2013–15), its stands and poles (4.23.1, `evidence/griffin-track/`); Mewborn Field's
+  parametric outfield; the pools (from 1950 by rule) and car parks (nearest
   building) not dated by a picture; no record or card for ground things, so the audit cannot
   count them.
 - About 1,000 buildings are undated (most of the city round about, the Greek houses, many service
@@ -5262,3 +5291,8 @@ Append newest last, one line per change, with the date.
   masts, roof plant and the like on the photograph of 2018, dropped (`NOT_TREES`, `data/canopy.js`;
   `tools/data/canopy_review.md`), and crowns at the ballpark's light towers; Roe Stamps Field no
   longer a red track (`AREA_FIX`, `gen_osm.py`).
+- **2026-12-05 (Opus task 11, first part)**: 4.23.1 Griffin Track from 1985.5 (`AREA_FROM`, new: a
+  track or pool with a recorded year, read whole at its edge); Grant Field's lights after 2003
+  from the survey and the photographs (west gantries to today, east racks on the decks' rear top,
+  four corner poles from 2005; `pole` style, `bank` size); `evidence/griffin-track/`,
+  `evidence/grant-field/rectified/lights-2003.md`.
