@@ -363,6 +363,14 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
   picture is printed sideways, turn it (`TURN`, guidebook 6.23.13) and read its printed caption
   then (6.23.13 found five captions that way).
 
+- **A ballpark or a field (Russ Chandler, guidebook 4.22).** Lay every year's photograph of one
+  rectangle side by side first: the changes (a diamond re-laid, a wall moved, a hall replaced) jump
+  out, and each gets its first and last year from that grid. Measure on the survey by profiles of
+  absolute heights across a stand, not on height above an interpolated ground (it is wrong under
+  seats). Check every wall line fitted to the survey against the photograph's track (one took the
+  seats' front for the wall). Heights after the survey's year: a shadow against a light tower's on
+  the same photograph.
+
 ## 9. Outstanding work, and which model it suits
 
 "Fable high" = the frontier model at high effort: judgement on evidence, new mechanisms in the

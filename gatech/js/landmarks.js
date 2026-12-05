@@ -165,80 +165,286 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
     }
   }
 
-  // ------------------------------------------------ the ballparks' diamonds and stands
+  // ------------------------------------------------ the ballparks (history.js BALLPARKS)
+  // The field's paint for each layout (a canvas in the frame's own axes, drawn the first time
+  // its years are shown and let go once it is on the graphics card), the walls, the seating
+  // rakes, the halls, the light towers, and the schematic stands of the years before the
+  // photographs.
   const seatsBP = seatsMaterial();
-  for (const P of BALLPARKS) {
-    const bis = new THREE.Vector2(...P.cf).normalize();
-    const H = new THREE.Vector2(...P.home).addScaledVector(bis, P.plate);       // home plate
-    const gy = terrain.heightAt(H.x, H.y);
-    // the paint, on a canvas in the diamond's frame: u along the line to centre field, w across
-    const U0 = -16, U1 = P.fences[1] + 6, W = P.fences[0] * 0.76 + 6;            // metres
-    const px = 2048 / (U1 - U0), cw = 2048, ch = Math.round(2 * W * px);
-    const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
-    const c = cv.getContext('2d');
-    const X = (u) => (u - U0) * px, Y = (w) => ch / 2 - w * px;
-    const pt = (r, deg) => [r * Math.cos(deg * Math.PI / 180), r * Math.sin(deg * Math.PI / 180)];
-    const fence = (deg) => {                       // the outfield wall: left line, centre, right line
-      const t = deg / 45, [l, m, r] = P.fences;
-      return t >= 0 ? m + (l - m) * t * t : m + (r - m) * t * t;
-    };
-    const dirt = '#a8744a', grass = 'rgba(70,128,52,0.0)', chalk = 'rgba(250,250,245,0.95)';
-    // the warning track, inside the wall
-    c.beginPath();
-    for (let d = -45; d <= 45; d += 1) { const [u, w] = pt(fence(d), d); d === -45 ? c.moveTo(X(u), Y(w)) : c.lineTo(X(u), Y(w)); }
-    for (let d = 45; d >= -45; d -= 1) { const [u, w] = pt(fence(d) - 4.5, d); c.lineTo(X(u), Y(w)); }
-    c.closePath(); c.fillStyle = dirt; c.fill();
-    // the infield skin: an arc round the pitcher's plate, between the lines, and the home circle
-    const M = P.mound;
-    c.beginPath(); c.moveTo(X(0), Y(0));
-    for (let d = -45; d <= 45; d += 1) {
-      // the point on the arc (radius skin round the mound) in this direction from home
-      const a = d * Math.PI / 180, cs = Math.cos(a);
-      const r = M * cs + Math.sqrt(Math.max(0, P.skin * P.skin - M * M * (1 - cs * cs)));
-      const [u, w] = pt(r, d); c.lineTo(X(u), Y(w));
+  const bpMat = {
+    pad: new THREE.MeshStandardMaterial({ color: 0x1d2a2c, roughness: 0.85 }),
+    brick: new THREE.MeshStandardMaterial({ color: 0x8a4a37, roughness: 0.92, side: THREE.DoubleSide }),
+    light: new THREE.MeshStandardMaterial({ color: 0xc9c5bc, roughness: 0.85, side: THREE.DoubleSide }),
+    steel: new THREE.MeshStandardMaterial({ color: 0x8b9095, roughness: 0.5, metalness: 0.5 }),
+    frame: new THREE.MeshStandardMaterial({ color: 0x3a3e42, roughness: 0.6, metalness: 0.4 }),
+    lamps: new THREE.MeshStandardMaterial({ color: 0xdfe3e6, roughness: 0.35, metalness: 0.3, emissive: 0xfff4d6, emissiveIntensity: 0 }),
+  };
+  const roofMats = new Map();
+  const roofMat = (c) => { if (!roofMats.has(c)) roofMats.set(c, new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, metalness: 0.15, side: THREE.DoubleSide })); return roofMats.get(c); };
+  stadiumLit.push(bpMat.lamps);
+  const meshOf = (pos, idx, mat) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+    const ng = g.toNonIndexed(); g.dispose(); ng.computeVertexNormals();
+    return new THREE.Mesh(ng, mat);
+  };
+  const quad = (pos, idx, a, b, c, d) => { const k = pos.length / 3; pos.push(...a, ...b, ...c, ...d); idx.push(k, k + 1, k + 2, k, k + 2, k + 3); };
+  // a convex ring moved inward by d (its winding either way)
+  const inset = (ring, d) => {
+    const n = ring.length; let A = 0;
+    for (let i = 0; i < n; i++) { const p = ring[i], q = ring[(i + 1) % n]; A += p[0] * q[1] - q[0] * p[1]; }
+    const sg = A > 0 ? 1 : -1, lines = [];
+    for (let i = 0; i < n; i++) {
+      const p = ring[i], q = ring[(i + 1) % n], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+      const nx = -(q[1] - p[1]) / L * sg, nz = (q[0] - p[0]) / L * sg;           // inward
+      lines.push([p[0] + nx * d, p[1] + nz * d, (q[0] - p[0]) / L, (q[1] - p[1]) / L]);
     }
-    c.closePath(); c.fillStyle = dirt; c.fill();
-    c.beginPath(); c.arc(X(0), Y(0), 4.0 * px, 0, Math.PI * 2); c.fill();
-    // the infield grass, a square inside the base paths, and the mound
-    const b = P.bases, h = b / Math.SQRT2, inset = b * 0.1;
-    c.globalCompositeOperation = 'destination-out';
-    c.beginPath(); c.moveTo(X(inset * 1.2), Y(0)); c.lineTo(X(h), Y(h - inset)); c.lineTo(X(2 * h - inset * 1.2), Y(0)); c.lineTo(X(h), Y(-(h - inset))); c.closePath(); c.fill();
-    c.globalCompositeOperation = 'source-over';
-    c.fillStyle = dirt; c.beginPath(); c.arc(X(M), Y(0), 2.7 * px, 0, Math.PI * 2); c.fill();
-    for (const [u, w] of [[h, -h], [2 * h, 0], [h, h]]) { c.beginPath(); c.arc(X(u), Y(w), 2.2 * px, 0, Math.PI * 2); c.fill(); }
-    // chalk: the foul lines to the wall, the batters' boxes, the bases, the plate, the rubber
-    c.strokeStyle = chalk; c.fillStyle = chalk; c.lineWidth = Math.max(2, 0.1 * px);
-    for (const d of [-45, 45]) { const [u, w] = pt(fence(d), d); c.beginPath(); c.moveTo(X(0), Y(0)); c.lineTo(X(u), Y(w)); c.stroke(); }
-    for (const sgn of [-1, 1]) c.strokeRect(X(-0.9), Y(sgn * 0.45 + (sgn > 0 ? 1.2 : 0)), 1.8 * px, 1.2 * px);
-    const bs = 0.38 * px;
-    for (const [u, w] of [[h, -h], [2 * h, 0], [h, h]]) c.fillRect(X(u) - bs / 2, Y(w) - bs / 2, bs, bs);
-    c.fillRect(X(0) - bs / 2, Y(0) - bs / 2, bs, bs);
-    c.fillRect(X(M) - 0.3 * px, Y(0) - 0.08 * px, 0.6 * px, 0.16 * px);
-    void grass;
-    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-    const L = U1 - U0, Wd = 2 * W;
-    const plane = new THREE.Mesh(new THREE.PlaneGeometry(L, Wd).rotateX(-Math.PI / 2),
-      new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
-    // the plane's local x is u (toward centre field), its local -z is w (across, to the left)
-    const mid = H.clone().addScaledVector(bis, (U0 + U1) / 2);
-    plane.position.set(mid.x, gy + 0.32, mid.y);
-    plane.rotation.y = Math.atan2(-bis.y, bis.x);
-    plane.renderOrder = 2; plane.receiveShadow = true;
-    group.add(plane);
-    add(plane, P.from, 99999, 0.3); plane.castShadow = false;
-    // the stands along the walls, facing the field
-    const fc = H.clone().addScaledVector(bis, P.fences[1] * 0.4);
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const [ax, az, adx, adz] = lines[(i + n - 1) % n], [bx, bz, bdx, bdz] = lines[i];
+      const den = adx * bdz - adz * bdx;
+      if (Math.abs(den) < 1e-6) { out.push([bx, bz]); continue; }
+      const t = ((bx - ax) * bdz - (bz - az) * bdx) / den;
+      out.push([ax + adx * t, az + adz * t]);
+    }
+    return out;
+  };
+  for (const P of BALLPARKS) {
+    const last = P.layouts[P.layouts.length - 1];
+    const fy = terrain.heightAt(...last.home);                    // the field's level
+    const layoutAt = (y) => P.layouts.find((L) => L.y <= y && y < (L.g ?? 99999)) || last;
+    // ---- the paint, one canvas per layout
+    for (const Lo of P.layouts) {
+      const H = Lo.home, bis = new THREE.Vector2(...Lo.cf).normalize();
+      const reach = Lo.walls ? 0 : Lo.fences ? Math.max(...Lo.fences) + 6 : P.skin + 8;
+      let x0, z0, x1, z1;
+      if (Lo.walls) {
+        x0 = Math.min(...Lo.walls.map((p) => p[0])) - 1; x1 = Math.max(...Lo.walls.map((p) => p[0])) + 1;
+        z0 = Math.min(...Lo.walls.map((p) => p[1])) - 1; z1 = Math.max(...Lo.walls.map((p) => p[1])) + 1;
+      } else { x0 = H[0] - reach; x1 = H[0] + reach; z0 = H[1] - reach; z1 = H[1] + reach; }
+      const k = Math.min(16, 2048 / Math.max(x1 - x0, z1 - z0));
+      const cw = Math.round((x1 - x0) * k), ch = Math.round((z1 - z0) * k);
+      const draw = (c) => {
+        const X = (x) => (x - x0) * k, Y = (z) => (z - z0) * k;
+        const ring = (r) => { c.beginPath(); r.forEach(([x, z], i) => (i ? c.lineTo(X(x), Y(z)) : c.moveTo(X(x), Y(z)))); c.closePath(); };
+        const dirt = '#a46f48', chalk = 'rgba(250,250,245,0.95)';
+        // the playing ground: the track along the walls, the turf inside it (the mower's stripes,
+        // the two ways of the foul lines, as on the photographs from 2003)
+        if (Lo.walls) {
+          ring(Lo.walls); c.fillStyle = Lo.tc === 'pale' ? '#cbc6b8' : '#9b6747'; c.fill();
+          c.save(); ring(inset(Lo.walls, Lo.track)); c.clip();
+          c.fillStyle = Lo.stripes ? '#4e7f33' : '#557a3c'; c.fillRect(0, 0, cw, ch);
+          if (Lo.stripes) {
+            c.save(); c.translate(X(H[0]), Y(H[1])); c.rotate(Math.atan2(bis.y, bis.x) + Math.PI / 4);
+            const w = 4.6 * k, R = 200 * k;
+            for (let i = -45; i < 45; i++) {
+              c.fillStyle = i % 2 ? 'rgba(255,255,240,0.05)' : 'rgba(0,25,0,0.05)';
+              c.fillRect(i * w, -R, w, 2 * R); c.fillRect(-R, i * w, 2 * R, w);
+            }
+            c.restore();
+          }
+          c.restore();
+        }
+        // the diamond, in its own axes: u toward centre field, w across (to the left)
+        c.save(); c.translate(X(H[0]), Y(H[1])); c.rotate(Math.atan2(bis.y, bis.x)); c.scale(k, k);
+        const pt = (r, deg) => [r * Math.cos(deg * Math.PI / 180), r * Math.sin(deg * Math.PI / 180)];
+        const M = P.mound, b = P.bases, h = b / Math.SQRT2;
+        if (Lo.fences) {
+          // (a parametric outfield, where no picture has been read: the softball field)
+          const fence = (deg) => { const t = deg / 45, [l, m, r] = Lo.fences; return t >= 0 ? m + (l - m) * t * t : m + (r - m) * t * t; };
+          c.beginPath();
+          for (let d = -45; d <= 45; d += 1) { const [u, w] = pt(fence(d), d); d === -45 ? c.moveTo(u, w) : c.lineTo(u, w); }
+          for (let d = 45; d >= -45; d -= 1) { const [u, w] = pt(fence(d) - 4.5, d); c.lineTo(u, w); }
+          c.closePath(); c.fillStyle = dirt; c.fill();
+        }
+        // the skin: an arc round the pitcher's plate between the lines, the base paths along the
+        // lines from home, the home circle
+        c.fillStyle = dirt;
+        c.beginPath(); c.moveTo(0, 0);
+        for (let d = -45; d <= 45; d += 1) {
+          const a = d * Math.PI / 180, cs = Math.cos(a);
+          const r = M * cs + Math.sqrt(Math.max(0, P.skin * P.skin - M * M * (1 - cs * cs)));
+          const [u, w] = pt(r, d); c.lineTo(u, w);
+        }
+        c.closePath(); c.fill();
+        for (const sg of [-1, 1]) { c.save(); c.rotate(sg * Math.PI / 4); c.fillRect(0, -0.95, b, 1.9); c.restore(); }
+        c.beginPath(); c.arc(0, 0, 3.96, 0, Math.PI * 2); c.fill();
+        // the infield grass, 0.9 m inside the base lines, cut round first and third base
+        c.save(); c.globalCompositeOperation = 'destination-out';
+        const g0 = 0.95 * Math.SQRT2;
+        c.beginPath(); c.moveTo(g0, 0); c.lineTo(h, h - g0); c.lineTo(2 * h - g0, 0); c.lineTo(h, -(h - g0)); c.closePath(); c.fill();
+        c.restore();
+        // (the turf under it shows through: on a walled layout the grass was painted, so put it back)
+        if (Lo.walls) {
+          c.save(); c.globalCompositeOperation = 'destination-over';
+          c.fillStyle = Lo.stripes ? '#4e7f33' : '#557a3c';
+          c.beginPath(); c.moveTo(g0, 0); c.lineTo(h, h - g0); c.lineTo(2 * h - g0, 0); c.lineTo(h, -(h - g0)); c.closePath(); c.fill();
+          c.restore();
+        }
+        c.fillStyle = dirt;
+        for (const [u, w] of [[h, -h], [h, h]]) { c.beginPath(); c.arc(u, w, 3.96, 0, Math.PI * 2); c.fill(); }
+        c.beginPath(); c.arc(M, 0, 2.74, 0, Math.PI * 2); c.fill();
+        // chalk: the foul lines (to the walls), the batters' boxes, the bases, the plate, the rubber
+        c.strokeStyle = chalk; c.fillStyle = chalk; c.lineWidth = 0.1;
+        const lineTo = Lo.walls ? 160 : Lo.fences ? null : 34;
+        for (const d of [-45, 45]) {
+          let r = lineTo;
+          if (r === null) { const t = d / 45, [l, m, rr] = Lo.fences; r = t >= 0 ? m + (l - m) : m + (rr - m); }
+          const [u, w] = pt(r, d); c.beginPath(); c.moveTo(0, 0); c.lineTo(u, w); c.stroke();
+        }
+        for (const sg of [-1, 1]) c.strokeRect(-0.9, sg > 0 ? 0.45 : -1.65, 1.8, 1.2);
+        const bs = 0.38;
+        for (const [u, w] of [[h, -h], [2 * h, 0], [h, h], [0, 0]]) c.fillRect(u - bs / 2, w - bs / 2, bs, bs);
+        c.fillRect(M - 0.3, -0.08, 0.6, 0.16);
+        c.restore();
+        // the foul lines stop at the walls
+        if (Lo.walls) {
+          c.save(); c.globalCompositeOperation = 'destination-in'; ring(Lo.walls); c.fill(); c.restore();
+        }
+      };
+      const mat = new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, opacity: 0 });
+      const plane = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), mat);
+      plane.position.set((x0 + x1) / 2, fy + 0.32, (z0 + z1) / 2);
+      plane.renderOrder = 2; plane.receiveShadow = true;
+      // (drawn the first time the renderer asks for it, the canvas let go once uploaded)
+      plane.onBeforeRender = () => {
+        plane.onBeforeRender = () => {};
+        const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+        draw(cv.getContext('2d'));
+        const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+        tex.onUpdate = () => { tex.onUpdate = null; cv.width = cv.height = 1; };
+        mat.map = tex; mat.opacity = 1; mat.needsUpdate = true;
+      };
+      group.add(plane);
+      add(plane, Lo.y, Lo.g ?? 99999, 0.3); plane.castShadow = false;
+    }
+    // ---- the walls
+    for (const Wl of P.walls || []) {
+      const boxes = [];
+      for (let i = 0; i < Wl.p.length - 1; i++) {
+        const [ax, az] = Wl.p[i], [bx, bz] = Wl.p[i + 1], L = Math.hypot(bx - ax, bz - az);
+        const bx3 = new THREE.BoxGeometry(L + 0.3, Wl.h + 1, 0.3);
+        bx3.rotateY(-Math.atan2(bz - az, bx - ax)); bx3.translate((ax + bx) / 2, fy + (Wl.h - 1) / 2, (az + bz) / 2);
+        boxes.push(bx3);
+      }
+      const m = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(boxes), bpMat[Wl.c] || bpMat.brick);
+      boxes.forEach((g) => g.dispose());
+      group.add(m); add(m, Wl.y, Wl.g ?? 99999, 0.3);
+    }
+    // ---- the seating rakes: rows between the front and the back edge, stepped
+    for (const R of P.rakes || []) {
+      const f0 = R.f[0], f1 = R.f[1], b0 = R.b[1], b1 = R.b[0];
+      const lerp = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+      const depth = (Math.hypot(b0[0] - f0[0], b0[1] - f0[1]) + Math.hypot(b1[0] - f1[0], b1[1] - f1[1])) / 2;
+      const n = Math.max(3, Math.round(depth / 0.85));
+      const len = Math.hypot(f1[0] - f0[0], f1[1] - f0[1]);
+      const yAt = (i) => R.hf + (R.hb - R.hf) * i / (n - 1), base = -3;
+      const edge = (i) => [lerp(f0, b0, i / n), lerp(f1, b1, i / n)];      // the line at the front of tread i
+      const pos = [], row = [], along = [];
+      const push = (p, y, r, kind, u) => { pos.push(p[0], fy + y, p[1]); row.push(r, kind); along.push(u * len); };
+      const tri = (a, b, c) => { for (const v of [a, b, c]) push(...v); };
+      const quadV = (a, b, c, d) => { tri(a, b, c); tri(a, c, d); };
+      const [F0, F1] = edge(0);
+      quadV([F0, base, 0, 0, 0], [F1, base, 0, 0, 1], [F1, R.hf, 1, 0.3, 1], [F0, R.hf, 1, 0.3, 0]);   // the front wall
+      for (let i = 0; i < n; i++) {
+        const [a0, a1] = edge(i), [c0, c1] = edge(i + 1), y = yAt(i);
+        if (i > 0) { const yp = yAt(i - 1); quadV([a0, yp, 0, 0.3, 0], [a1, yp, 0, 0.3, 1], [a1, y, 1, 0.3, 1], [a0, y, 1, 0.3, 0]); }
+        quadV([a0, y, i, 1, 0], [a1, y, i, 1, 1], [c1, y, i + 1, 1, 1], [c0, y, i + 1, 1, 0]);
+      }
+      const [B0, B1] = edge(n);
+      quadV([B1, base, 0, 0, 1], [B0, base, 0, 0, 0], [B0, R.hb, R.hb - base, 0, 0], [B1, R.hb, R.hb - base, 0, 1]);   // the back
+      // the two ends: the stepped profile down to the foundations
+      for (const end of [0, 1]) {
+        const prof = [[0, base], [0, R.hf]];
+        for (let i = 0; i < n; i++) { const y = yAt(i); if (i > 0) prof.push([i / n, y]); prof.push([(i + 1) / n, y]); }
+        prof.push([1, base]);
+        const P0 = end ? f1 : f0, P1 = end ? b1 : b0, D = Math.hypot(P1[0] - P0[0], P1[1] - P0[1]);
+        const tris = THREE.ShapeUtils.triangulateShape(prof.map(([t, y]) => new THREE.Vector2(t * D, y)), []);
+        for (const t3 of tris) {
+          const vs = (end ? t3 : [t3[0], t3[2], t3[1]]).map((j) => [lerp(P0, P1, prof[j][0]), prof[j][1], prof[j][1] - base, 0, end]);
+          tri(...vs);
+        }
+      }
+      // (the faces wound to look up and out whichever way the front runs)
+      if ((f1[1] - f0[1]) * (b0[0] - f0[0]) - (f1[0] - f0[0]) * (b0[1] - f0[1]) < 0) {
+        for (let t = 0; t < pos.length / 9; t++) for (const [arr, w] of [[pos, 3], [row, 2], [along, 1]]) {
+          const i1 = (t * 3 + 1) * w, i2 = (t * 3 + 2) * w;
+          for (let j = 0; j < w; j++) { const v = arr[i1 + j]; arr[i1 + j] = arr[i2 + j]; arr[i2 + j] = v; }
+        }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('aRow', new THREE.Float32BufferAttribute(row, 2));
+      g.setAttribute('aAlong', new THREE.Float32BufferAttribute(along, 1));
+      const nv = pos.length / 3;
+      g.setAttribute('aLook', new THREE.Float32BufferAttribute(new Array(nv).fill(0).flatMap(() => [R.seat ?? 0, 0, 6, 4]), 4));
+      g.setAttribute('aPlan', new THREE.Float32BufferAttribute(new Array(nv).fill(0).flatMap(() => [9, 0, 0, 0]), 4));
+      g.computeVertexNormals();
+      const m = new THREE.Mesh(g, seatsBP); group.add(m); add(m, R.y, R.g ?? 99999);
+    }
+    // ---- the halls: brick walls with a gable along ring[0]->ring[1], or a flat roof
+    for (const Hh of P.halls || []) {
+      const r = Hh.ring, base = -4, top = Hh.top ?? Hh.eaves;
+      const wpos = [], widx = [];
+      for (let i = 0; i < r.length; i++) {
+        const p = r[i], q = r[(i + 1) % r.length];
+        quad(wpos, widx, [p[0], fy + base, p[1]], [q[0], fy + base, q[1]], [q[0], fy + top, q[1]], [p[0], fy + top, p[1]]);
+      }
+      const rpos = [], ridx = [];
+      if (Hh.ridge) {
+        const [A, B, C, D] = r, mA = [(A[0] + D[0]) / 2, (A[1] + D[1]) / 2], mB = [(B[0] + C[0]) / 2, (B[1] + C[1]) / 2];
+        const e = fy + Hh.eaves, rd = fy + Hh.ridge;
+        quad(rpos, ridx, [A[0], e, A[1]], [B[0], e, B[1]], [mB[0], rd, mB[1]], [mA[0], rd, mA[1]]);
+        quad(rpos, ridx, [C[0], e, C[1]], [D[0], e, D[1]], [mA[0], rd, mA[1]], [mB[0], rd, mB[1]]);
+        // the gable ends, in the walls' brick
+        let k = wpos.length / 3;
+        wpos.push(B[0], e, B[1], C[0], e, C[1], mB[0], rd, mB[1]); widx.push(k, k + 1, k + 2, k, k + 2, k + 1);
+        k = wpos.length / 3;
+        wpos.push(D[0], e, D[1], A[0], e, A[1], mA[0], rd, mA[1]); widx.push(k, k + 1, k + 2, k, k + 2, k + 1);
+      } else {
+        const tris = THREE.ShapeUtils.triangulateShape(r.map(([x, z]) => new THREE.Vector2(x, z)), []);
+        for (const [a, b2, c2] of tris) { const k = rpos.length / 3; for (const j of [a, b2, c2]) rpos.push(r[j][0], fy + top, r[j][1]); ridx.push(k, k + 1, k + 2); }
+      }
+      const g = new THREE.Group();
+      // (both faces drawn: the rings' winding is not fixed)
+      g.add(meshOf(wpos, widx, bpMat[Hh.wall] || bpMat.brick), meshOf(rpos, ridx, roofMat(Hh.roof ?? 0x6d7175)));
+      group.add(g); add(g, Hh.y, Hh.g ?? 99999);
+    }
+    // ---- the light towers: a steel pole, a frame of lamps at the top facing the field
+    if (P.lights) {
+      const fc = new THREE.Vector2(...last.home).addScaledVector(new THREE.Vector2(...last.cf).normalize(), 55);
+      const poles = [], frames = [], heads = [];
+      for (const [x, z, t] of P.lights.at) {
+        const gy0 = terrain.heightAt(x, z), topY = fy + t, hPole = topY - 3 - gy0;
+        const face = Math.atan2(fc.x - x, fc.y - z);
+        const pole = new THREE.CylinderGeometry(0.24, 0.42, hPole, 10); pole.translate(x, gy0 + hPole / 2, z); poles.push(pole);
+        const fr = new THREE.BoxGeometry(5.0, 3.2, 0.35); fr.rotateX(0.22); fr.rotateY(face); fr.translate(x + Math.sin(face) * 0.4, topY - 1.6, z + Math.cos(face) * 0.4); frames.push(fr);
+        for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) {
+          const lh = new THREE.BoxGeometry(0.85, 0.7, 0.3);
+          lh.translate(-1.8 + i * 1.2, -1.05 + j * 1.0, 0.3); lh.rotateX(0.22); lh.rotateY(face);
+          lh.translate(x + Math.sin(face) * 0.4, topY - 1.6, z + Math.cos(face) * 0.4); heads.push(lh);
+        }
+      }
+      const lg = new THREE.Group();
+      for (const [list, mat] of [[poles, bpMat.steel], [frames, bpMat.frame], [heads, bpMat.lamps]]) {
+        lg.add(new THREE.Mesh(BufferGeometryUtils.mergeGeometries(list.map((g) => g.toNonIndexed())), mat));
+        list.forEach((g) => g.dispose());
+      }
+      group.add(lg); add(lg, P.lights.y, P.lights.g ?? 99999);
+    }
+    // ---- the schematic stands of the years before the photographs, facing that year's field
     for (const S of P.stands) {
+      const Lo = layoutAt(S.y), fc = new THREE.Vector2(...Lo.home).addScaledVector(new THREE.Vector2(...Lo.cf).normalize(), 40);
       const a = new THREE.Vector2(...S.a), e = new THREE.Vector2(...S.b);
-      const along = e.clone().sub(a), len = along.length(); along.normalize();
+      const alongV = e.clone().sub(a), len = alongV.length(); alongV.normalize();
       const m2 = a.clone().add(e).multiplyScalar(0.5);
-      let n = new THREE.Vector2(-along.y, along.x);
-      if (n.dot(m2.clone().sub(fc)) < 0) n.negate();                        // outward, away from the field
+      let nn = new THREE.Vector2(-alongV.y, alongV.x);
+      if (nn.dot(m2.clone().sub(fc)) < 0) nn.negate();                       // outward, away from the field
       const st = stand(len, S.rows, { out0: S.off, riser: S.riser ?? 0.45, tread: S.tread ?? 0.85, mitre: 0.6 });
       const mesh = new THREE.Mesh(st.geo, seatsBP);
       const g = new THREE.Group();
       g.position.set(m2.x, terrain.heightAt(m2.x, m2.y) - 0.3, m2.y);
-      g.rotation.y = Math.atan2(n.x, n.y);
+      g.rotation.y = Math.atan2(nn.x, nn.y);
       g.add(mesh); group.add(g);
       add(g, S.y, S.g ?? 99999);
     }

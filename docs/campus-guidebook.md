@@ -2662,6 +2662,55 @@ card says that it was part of the centre and outlived the dome.
 - The record's look is `concrete` (the white wing). The brick block of the drawing is not shown
   apart.
 
+### 4.22 Russ Chandler Stadium from the photographs and the survey (5 December 2026)
+
+At the owner's request ("the baseball stadium needs updating, for realism and accuracy"). Before,
+the ballpark was a diamond painted from 1930 at today's place, a parametric outfield arc of 122 m
+that ran across Fowler Street's sidewalk, three long stands (one of them 10 m inside the field) and
+nothing else. Now everything is read off the county's photographs of 2000–2022 and the 2018 survey;
+the numbers, with how each was read, are in `evidence/russ-chandler/rectified/measurements.md`,
+what stood when in `evidence/russ-chandler/chronology.md`, what is left in its `differences.md`.
+
+- **The pictures.** `python3 -I tools/aerial_crop.py -80 -680 120 -470 --res 0.15 --years ...`
+  (every year but 2019, which did not answer) and `python3 tools/gen_roofs.py points gatech -80 -680
+  120 -470` (the survey's returns over the box). Laid side by side by year (one rectangle, every
+  year in a grid) they date the changes; heights and wall lines come from profiles of the survey's
+  returns across a stand (height against the distance across, two-metre slices along it).
+- **What they show.** The photograph of 2000 has the 1985 grandstand and another diamond: home
+  3 m from today's and the field turned 8° (its grass square's edges run north–south and east–west),
+  inside rounded walls with a pale track. The rebuilding of 2002 laid the field again. The
+  photograph of 2003 has today's diamond inside rounded walls (right field at x 77); that of 2006
+  today's walls (right field 83.3, a straight 45° wall in centre field; 2005's picture is too dark to
+  tell). The light towers' shadows are on every photograph from 2003 and none on that of 2000. The
+  third-base hall is on the photograph of 2020 and gone on that of 2021, where two flat-roofed blocks
+  (Champions Hall) are roofed.
+- **The data** (`BALLPARKS` in `history.js`, comment at its head): `layouts` (home plate, the line to
+  centre field, the walls' line, the track's width and colour, the mower's stripes), `walls` (tops
+  as surveyed: 2.47 m in the outfield, 1.15 m in front of the stands), `rakes` (four corners, the
+  height at the front and back), `halls` (a gable along the ring's first edge, or a flat top),
+  `lights` (the lamp banks' places and heights), and the schematic `stands` of the years before
+  the photographs (placed so that they face that year's field and stand off it). Mewborn Field keeps
+  its parametric outfield (`fences`, not read from a picture).
+- **The renderer** (`landmarks.js`, "the ballparks"): one canvas per layout in the frame's own axes,
+  drawn the first time its years are shown and let go once it is on the graphics card (a 2048
+  canvas is 16 MB of a phone's memory while it lives); the diamond to the NCAA's sizes (13 ft
+  circles at home and the bases, the mound 9 ft, base paths 6 ft, the grass 3 ft inside the lines,
+  the skin 95 ft round the rubber); walls as boxes on the field's level; rakes as stepped treads
+  between the front and back edges (their faces turned up whichever way the front runs) in the
+  stands' shader, a new seat tone 4 (navy chair-backs, the photographs' dark seats behind home); the
+  halls in brick with grey standing-seam roofs (the history: "rebuilt in brick"); the light towers'
+  lamps on the night switch with Grant Field's (`litMats`).
+- **Measured, not guessed.** The blocks of 2021 have no survey: the north block's height is read
+  from its shadow against a light tower's on the photograph of 2022 (8.7 m above the ground north
+  of it); the south block's shadow cannot be read, and it is drawn at the north block's height,
+  as the data's comment says. Before 2000 nothing shows the field: the diamond is drawn as in
+  2000, without walls (`placed`), and the stands of 1930–1985 stay schematic.
+- **Pitfalls.** Height above an interpolated ground lies over stands (the ground is made under the
+  seats from the street and the field): profile absolute heights instead. A line fitted to the
+  survey's low returns along the third-base side took the seats' front for the wall at its north
+  end (6 m out): check a fitted wall against the photograph's track. The photograph of 2017 lies
+  about 2 m west of the survey; read positions on the survey or on 2022.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -4616,6 +4665,9 @@ Rendering and testing
 
 Known gaps at Georgia Tech:
 
+- Russ Chandler Stadium (4.22): the date the outfield wall moved (2004–05), the south block's
+  height, the seats' colours after 2020, the 1985 grandstand's height and roofs, the dugout on the
+  third-base side, the bullpens and the backstop's netting (`evidence/russ-chandler/rectified/differences.md`).
 - About 1,000 buildings are undated (most of the city round about, the Greek houses, many service
   and research buildings). The 2009 and 2023 preservation plans list many more; the PDFs other
   than the 2023 appendix were not downloadable from the build machine. The Fact Books (4.7.3b)
@@ -5127,3 +5179,7 @@ Append newest last, one line per change, with the date.
   - The Marcus Nanotechnology Building's card names it.
 - **2026-12-04 (yearbook link)**: 6.27.1 a link to a year in the Yearbook (`?yearbook=1950`), the
   address bar following the year, a share button in its head; 9 checks in `yearbook_test.js`.
+- **2026-12-05 (Russ Chandler Stadium)**: 4.22 the baseball stadium from the county's photographs of
+  2000–2022 and the 2018 survey: three layouts of the field (2000, 2003, 2006 on: the diamond re-laid
+  in 2002), the walls, the seating rakes, the halls (the third-base hall to 2020, the blocks of 2021),
+  eight light towers from 2003; seat tone 4 (navy chairs); `evidence/russ-chandler/`.

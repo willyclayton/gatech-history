@@ -841,32 +841,91 @@ export const STADIUM = {
   ],
 };
 
-// The ballparks: the diamond painted on the field, and the stands. Home plate is the field's
-// cut corner (the OpenStreetMap pitch) moved out to the plate; centre field is the farthest point
-// of the pitch from it (Russ Chandler: 122 m, its 400 ft); the stands are set along the field's
-// walls (the pitch's edges), facing in. From 2002 the stands are as the 2018 lidar survey measured
-// them (a grandstand behind home and down the third-base side, 6-9 m high; low bleachers down
-// the first-base side); before, drawn schematically after the history (the sizes not recorded).
+// The ballparks: the diamond painted on the field, the walls, the stands and the lights.
 // Russ Chandler Stadium (Wikipedia): Rose Bowl Field from 1930, built with the football team's
 // 1929 Rose Bowl money, behind a stone wall on Fifth and Fowler; its permanent grandstand torn down
 // in 1971 for the extension of Fifth Street (bleachers only until 1985); A. Russell Chandler III's
 // aluminium grandstand of 1985; rebuilt in brick in 2002; Champions Hall and new seating in 2020.
+// Read off the county's photographs of 2000-2022 (tools/aerial_crop.py, 0.15 m) and the 2018 lidar
+// survey (guidebook 4.22; evidence/russ-chandler/): x east, z south, metres from Tech Tower, heights
+// in metres above the field.
+//   layouts: the field as the photographs show it: home plate, the line to centre field (cf), the
+//     walls' line (walls: the playing ground and its foul ground inside it) and the track along
+//     them (track: its width; tc: its colour, 'dirt' or 'pale'). The photograph of 2000 has a
+//     diamond 3 m from today's and turned 8 degrees, so the field was laid again in 2002; the
+//     diamond before 2000 is not recorded and is drawn as in 2000 (placed). The walls of 2000 and
+//     2003 from those photographs; today's (from 2006: 2005's picture is not clear enough) where the
+//     survey of 2018 has their tops. stripes: the mower's pattern the photographs show.
+//   walls: the walls' tops where the survey measured them (from 2006).
+//   rakes: seating, four corners [front start, front end, back end, back start] and the height at
+//     the front (hf) and at the back (hb); rows of about 0.85 m; seat: 0 aluminium, 4 navy chairs.
+//   halls: buildings: ring, eaves and ridge (a gable along ring[0]->ring[1]) or top (flat).
+//   lights: the light towers: [x, z, top of the lamps above the field]; the survey has the lamp
+//     banks; their shadows are on every photograph from 2003, none on that of 2000.
+//   stands: schematic stands of the years before the photographs (sizes not recorded): along a->b
+//     at off metres from the line, rows of 0.85 m.
 export const BALLPARKS = [
-  { id: 'russchandler', name: 'Russ Chandler Stadium', from: 1930, home: [-25.2, -523.3], plate: 12, cf: [0.807, -0.591],
-    bases: 27.43, mound: 18.44, skin: 29, fences: [100, 122, 102],
+  { id: 'russchandler', name: 'Russ Chandler Stadium', from: 1930,
+    bases: 27.43, mound: 18.44, skin: 29,
+    layouts: [
+      { y: 1930, g: 2000, home: [-20.8, -531.0], cf: [0.7071, -0.7071], placed: true },
+      { y: 2000, g: 2002, home: [-20.8, -531.0], cf: [0.7071, -0.7071], track: 4, tc: 'pale',
+        walls: [[-25, -519], [70, -519], [76, -522], [78, -528], [78, -598], [76, -605], [71, -612], [64, -619], [55, -624], [45, -626],
+          [-27, -626], [-31.5, -623.5], [-33.4, -618], [-33.4, -528], [-30, -521]] },
+      { y: 2002, g: 2006, home: [-18.4, -529.2], cf: [0.799, -0.602], track: 5.5, tc: 'dirt', stripes: true,
+        walls: [[-24.2, -510.9], [77, -511], [77, -592], [75.5, -600.5], [71, -609.5], [64, -617.5], [55, -623], [45, -625.5],
+          [-9.5, -626.6], [-13.0, -610.0], [-36.9, -531.6]] },
+      { y: 2006, home: [-18.4, -529.2], cf: [0.799, -0.602], track: 6, tc: 'dirt', stripes: true,
+        walls: [[-24.2, -510.9], [83.3, -509.6], [83.1, -515], [83.8, -583.5], [82.5, -587.7], [80.2, -591.0], [47.6, -623.6], [44.5, -625.0],
+          [-9.5, -626.6], [-13.0, -610.0], [-36.9, -531.6]] },
+    ],
+    walls: [
+      // the outfield wall, 2.5 m (padded, dark on the photographs)
+      { y: 2006, h: 2.47, c: 'pad', p: [[-9.5, -626.6], [44.5, -625.0], [47.6, -623.6], [80.2, -591.0], [82.5, -587.7], [83.8, -583.5], [83.1, -515], [83.3, -509.6]] },
+      // the low walls in front of the stands: backstop, third-base and first-base sides (1.15 m)
+      { y: 2006, h: 1.15, c: 'brick', p: [[-13.0, -610.0], [-36.9, -531.6], [-24.2, -510.9], [83.3, -509.6]] },
+    ],
+    rakes: [
+      // behind home plate, in front of the grandstand's hall (survey: 0.3 m at the front to 3.1)
+      { y: 2002, f: [[-45.8, -538.8], [-22.5, -505.1]], b: [[-28.4, -501.0], [-51.7, -534.7]], hf: 0.3, hb: 3.1, seat: 4 },
+      // the corner between home and third base
+      { y: 2002, f: [[-33.6, -545.7], [-45.8, -538.8]], b: [[-51.7, -534.7], [-42.8, -549.3]], hf: 0.9, hb: 3.5, seat: 4 },
+      // the third-base side, in front of the hall (to the north a grass bank, part of the ground)
+      { y: 2002, f: [[-24.3, -576.5], [-33.6, -545.7]], b: [[-42.8, -549.3], [-31.4, -579.2]], hf: 1.4, hb: 3.9, seat: 0 },
+      // the first-base bleachers: 1.2 m at the front to 4.5 at the back (survey); the same on every
+      // photograph from 2003
+      { y: 2002, f: [[-21, -506.5], [29, -506.5]], b: [[29, -494.2], [-21, -494.2]], hf: 1.2, hb: 4.5, seat: 0 },
+    ],
+    halls: [
+      // the grandstand's hall behind home plate: a gable 8.3 m at the eaves, 10.6 at the ridge
+      { y: 2002, ring: [[-64.9, -531.7], [-38.7, -493.9], [-28.4, -501.0], [-54.6, -538.8]], eaves: 8.3, ridge: 10.6, wall: 'brick', roof: 0x6d7175 },
+      // its wing round the corner toward third base, the same gable (the survey's ridge turns there)
+      { y: 2002, ring: [[-62.5, -535.0], [-57.5, -551.5], [-45.5, -547.5], [-50.5, -531.5]], eaves: 8.3, ridge: 10.6, wall: 'brick', roof: 0x6d7175 },
+      // the third-base hall: a gable 9.5 m at the eaves, 12.9 at the ridge; on the photograph of
+      // 2020, gone on that of 2021
+      { y: 2002, g: 2020.9, ring: [[-38.2, -615.0], [-54.8, -571.5], [-36.9, -564.7], [-20.3, -608.2]], eaves: 9.5, ridge: 12.9, wall: 'brick', roof: 0x6d7175 },
+      // the two blocks in its place (Champions Hall, 2020; roofed on the photograph of 2021):
+      // flat white roofs traced on that of 2022, the north block's height from its shadow (8.7 m
+      // above the ground north of it, the shadow's length against a light tower's); the south
+      // block's height is not measured and is drawn as the north block's
+      { y: 2021, ring: [[-40.5, -610.0], [-23.0, -603.3], [-26.5, -593.0], [-44.8, -599.0]], top: 9.6, wall: 'light', roof: 0xe9e8e3 },
+      { y: 2021, ring: [[-42.5, -589.5], [-29.5, -585.2], [-35.3, -570.0], [-41.0, -568.0], [-51.0, -567.0]], top: 9.6, wall: 'light', roof: 0xe9e8e3 },
+      // the home dugout on the first-base side, its roof lettered on the photographs from 2005
+      { y: 2002, ring: [[-14, -508.6], [6, -508.6], [6, -505.6], [-14, -505.6]], top: 2.0, wall: 'brick', roof: 0x1b2a44 },
+    ],
+    lights: { y: 2003, at: [[52.7, -502.9, 31.0], [-15.8, -602.3, 31.0], [-4.8, -493.9, 30.8], [-63.0, -547.3, 33.0],
+      [66.7, -613.2, 28.2], [83.2, -534.1, 27.9], [83.7, -570.6, 27.8], [30.5, -626.7, 27.5]] },
     stands: [
       { y: 1930, g: 1971, a: [-46, -545], b: [-4, -501], off: 4, rows: 12, note: 'grandstand' },
-      { y: 1971, g: 1985, a: [-31, -540], b: [-20, -568], off: 3, rows: 6 },
+      { y: 1971, g: 1985, a: [-37, -548], b: [-37, -522], off: 3, rows: 6 },
       { y: 1971, g: 1985, a: [-12, -512], b: [18, -512], off: 3, rows: 6 },
-      { y: 1985, g: 2002, a: [-46, -545], b: [-4, -501], off: 3, rows: 14 },
-      { y: 1985, g: 2002, a: [-31, -540], b: [-15, -580], off: 3, rows: 12 },
-      { y: 1985, g: 2002, a: [-4, -512], b: [30, -512], off: 3, rows: 10 },
-      { y: 2002, a: [-46, -545], b: [-4, -501], off: 3, rows: 16, riser: 0.42 },
-      { y: 2002, a: [-27, -550], b: [-2, -614], off: 3, rows: 18, riser: 0.45 },
-      { y: 2002, a: [-15, -512], b: [35, -512], off: 2, rows: 6, riser: 0.4 },
+      // the grandstand of 1985 where the photograph of 2000 has its roofs: the third-base side
+      // and behind home and first base; its rows not recorded
+      { y: 1985, g: 2002, a: [-35, -550], b: [-35, -514], off: 1, rows: 13 },
+      { y: 1985, g: 2002, a: [-34, -516], b: [-3, -516], off: 1, rows: 16 },
     ] },
   // Mewborn Field, the softball field: shown with the softball team's building (2009); fences of
   // 200-220 ft (softball standard); its seating is not drawn
-  { id: 'mewborn', name: 'Mewborn Field', from: 2009, home: [148, -732], plate: 6, cf: [0.498, 0.867],
-    bases: 18.29, mound: 13.11, skin: 18, fences: [61, 67, 61], stands: [] },
+  { id: 'mewborn', name: 'Mewborn Field', from: 2009, bases: 18.29, mound: 13.11, skin: 18,
+    layouts: [{ y: 2009, home: [151.0, -726.8], cf: [0.498, 0.867], fences: [61, 67, 61] }], stands: [] },
 ];

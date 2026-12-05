@@ -4,6 +4,16 @@
 
 Read this first in a new session; it is written so the chat that produced it can be cleared.
 
+## Latest: Russ Chandler Stadium, session of 5 December 2026
+
+At the owner's request: the baseball stadium remade from the county's photographs of 2000–2022 and
+the 2018 survey (guidebook 4.22, `evidence/russ-chandler/`). The field in three layouts (2000; the
+diamond re-laid in 2002; the outfield wall moved out by 2006), the walls, the seating, the halls
+(the third-base hall to 2020, the blocks of 2021), the eight light towers from 2003. Left (its
+`differences.md`): when the wall moved (2004–05), the south block's height, the seats' colours after
+2020, the 1985 grandstand's height, the third-base dugout, the bullpens, the netting. Mewborn Field
+(softball) still has a parametric outfield: the same method would read it (from 2009).
+
 ## Latest: the Opus tasks (`docs/opus-tasks.md`), session of 4 December 2026
 
 **Where it stopped (4 December 2026, 14:35 UTC, at the owner's request).** Tasks 1–6, 8 and 9

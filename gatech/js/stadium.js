@@ -54,6 +54,12 @@ export const seatsMaterial = () => {
               float board = step(r, 0.36) + step(0.55, r) * step(r, 0.9);
               c = mix(vec3(0.2, 0.17, 0.14), vec3(0.5, 0.42, 0.32), board);
               c = mix(c, vec3(0.4, 0.34, 0.27), smoothstep(0.25, 0.6, fwr));
+            } else if (seat > 3.5) {
+              // chair-back seats in navy on concrete treads (Russ Chandler Stadium from 2002)
+              float chair = smoothstep(0.4 - fwr, 0.4 + fwr, r) * (1.0 - smoothstep(0.86 - fwr, 0.86 + fwr, r));
+              c = mix(vec3(0.6, 0.59, 0.56), vec3(0.09, 0.13, 0.25), chair);
+              c *= 1.0 - (1.0 - smoothstep(0.02, 0.2, fwr)) * step(0.92, r) * 0.25;
+              c = mix(c, vec3(0.3, 0.32, 0.37), smoothstep(0.25, 0.6, fwr));
             } else {
               // concrete tiers, the seat boards painted dark (the east and south stands of 1924-25)
               float plank = smoothstep(0.34 - fwr, 0.34 + fwr, r) * (1.0 - smoothstep(0.9 - fwr, 0.9 + fwr, r));
@@ -74,6 +80,8 @@ export const seatsMaterial = () => {
               c = vec3(0.5, 0.49, 0.455);
             } else if (seat < 2.5) {
               c = mix(vec3(0.1, 0.09, 0.08), vec3(0.42, 0.35, 0.27), step(0.72, vRow.x));
+            } else if (seat > 3.5) {
+              c = vec3(0.55, 0.54, 0.51);
             } else {
               c = vec3(0.4, 0.39, 0.36);
             }
@@ -191,7 +199,7 @@ export const seatsMaterial = () => {
           diffuseColor.rgb *= pow(c, vec3(2.2)) * 1.6;
         }`);
   };
-  m.customProgramCacheKey = () => 'gt-seats10';
+  m.customProgramCacheKey = () => 'gt-seats11';
   return m;
 };
 
