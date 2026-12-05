@@ -1294,6 +1294,39 @@ shown); the Isolation House (c.1900) is not in the catalogue.
 - `gen_histphotos.py`'s cap per building is 20 (was 5). A full `main()` run re-reads Commons for
   `MANUAL`, which the cap had cut before.
 
+#### 4.9g.1 The Commons run of 5 December 2026, and what a look at the pictures left
+
+`gen_commons.py` ran in full for the first time (about 4 hours at Wikimedia's pace; `commons.json`
+had been empty): 633 photographs for 127 buildings. A look at the first 96 showed the geotagged
+part was mostly not of buildings. A camera position inside a footprint gave events, portraits,
+a car, a fish, drinks and views out of windows; a name within 250 m gave other Varsity restaurants
+(the airport, Kennesaw, Rome), plaques, signs and food. Three changes to the tool:
+
+- **Inside a footprint needs the name too**: the title, description or categories must name that
+  building (114 files had come in by position alone). 535 photographs for 98 buildings.
+- **`tools/data/commons_reject.txt`**: what a look left out, one file per line, tab-separated
+  (title, record id or `*`, why); 68 lines. Among them: a building other than the record's
+  (Old Civil Engineering filed under Price Gilbert and Crosland; McCamish Pavilion of 2016–2024
+  under the Coliseum record, which ends in 2011), a year that is the upload's (the Margaret
+  Mitchell House "after the fire", dated 2012), and a caption quoting racist graffiti.
+- **`tools/data/commons_reviewed.txt`**: the files looked at; only these are kept, so no picture
+  reaches the site unseen. 119 files so far: `commons.json` holds 68 photographs for 18 buildings.
+
+The review stopped there: Wikimedia's image host (`upload.wikimedia.org`) answered 429 to most
+thumbnail requests from this machine, with the generic User-Agent and, once the owner allowed
+it for the review, with the site's address as contact too, even for 960 px thumbnails Commons had
+already rendered. To go on: rebuild `queue` from the "not yet looked at" lines of
+`tools/data/commons_report.md` (876 files before the cap of 12 a building), look at each picture, add its title to
+`commons_reviewed.txt` (and a line to `commons_reject.txt` when it is wrong), and re-run
+`gen_commons.py` (from its cache, it makes no request).
+
+Openverse ran the same day (about 600 queries; its anonymous allowance runs about five requests a
+minute) and changed 23 rows: 20 baseball pictures at Russ Chandler Stadium in place of 20 others,
+two Tech Tower photographs in place of two, and one new building (the Delta Chi house). Their
+thumbnails are Wikimedia's too and could not be looked at, so `openverse.json` stays as committed;
+its cache (`tools/.openverse-cache/`) keeps the run, so `OV_OFFLINE=1` rebuilds it without a
+request.
+
 ### 4.9h The Greek houses from the Blue Prints' text (December 2026)
 
 The Blue Print volumes on SMARTech carry a text layer (the `TEXT` bundle: one OCR file per section
@@ -5127,3 +5160,9 @@ Append newest last, one line per change, with the date.
   - The Marcus Nanotechnology Building's card names it.
 - **2026-12-04 (yearbook link)**: 6.27.1 a link to a year in the Yearbook (`?yearbook=1950`), the
   address bar following the year, a share button in its head; 9 checks in `yearbook_test.js`.
+- **2026-12-05 (photographs, Opus task 7, part)**: 4.9g.1 the first full Commons run (633
+  photographs); inside a footprint needs the name too; `commons_reject.txt` and
+  `commons_reviewed.txt` (only files looked at are kept): 68 photographs for 18 buildings, 876
+  candidate files still to look at (Wikimedia's image host refused the thumbnails). Openverse re-run, not
+  adopted (its 23 changes could not be looked at). Tech Tower's attic row settled on a photograph
+  of 2010 (`evidence/facades/group-c.md`); Towers Hall still has one picture.

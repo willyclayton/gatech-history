@@ -6,25 +6,19 @@ Read this first in a new session; it is written so the chat that produced it can
 
 ## Latest: the Opus tasks (`docs/opus-tasks.md`), session of 4 December 2026
 
-**Where it stopped (4 December 2026, 14:35 UTC, at the owner's request).** Tasks 1–6, 8 and 9
-are done and on `main`; task 7 is not; task 10 is new. What is left, in order:
+**Where it stopped (5 December 2026).** Tasks 1–6, 8 and 9 are done and on `main`; task 9's
+tests were run afterwards on its commit and passed (tour, phone, heap 201.1 MB). Task 7 is part
+done (`docs/opus-tasks.md`, guidebook 4.9g.1). What is left, in order:
 
-1. **Run the tests on task 9's commit first.** It was committed when the owner asked to stop:
-   `tour_test.js main tour` had passed 9 of its 10 stops without an error when it was stopped;
-   `phone_ui.js` and `perf_phone.js` (heap about 200.9 MB at task 8; budget 250 MB) were not run
-   on it. Task 9 changes data only (`history.js`, `catalog.js`'s `what`, `topo.json`'s `t26`),
-   no renderer code. Renders of 1990 (eye level and from the air) look right (4.21.2).
-2. **Task 7, photographs.** Openverse refused at 13:34 UTC ("expected available in 10476
-   seconds", so after about 16:30 UTC): run `python3 tools/gen_openverse.py <cat.json>` again
-   (cached queries are kept), then review every new photograph before committing
-   `gatech/data/openverse.json`. Wikimedia: `python3 tools/gen_commons.py <cat.json>` has not been
-   run; Wikipedia's API answered two requests at 14:25 UTC, so it may be quiet enough. The second
-   pictures for Towers Hall's wall and Tech Tower's attic row (`evidence/facades/`) are still to
-   find. The dump: `node tools/dump_catalog.mjs gatech --full > <scratch>/cat.json`.
-3. **Task 10** (new, `docs/opus-tasks.md`): the map shapes first drawn in 1983 that the campus
+1. **Task 7, the rest.** Look at the 876 Commons files not yet seen (the "not yet looked at"
+   lines of `tools/data/commons_report.md`), when Wikimedia's image host answers again; add
+   each to `tools/data/commons_reviewed.txt` (and `commons_reject.txt` when wrong), re-run
+   `gen_commons.py` from its cache. Then Openverse's 23 changed rows (`OV_OFFLINE=1`). Towers
+   Hall's wall still needs a second picture (`evidence/facades/group-c.md`).
+2. **Task 10** (`docs/opus-tasks.md`): the map shapes first drawn in 1983 that the campus
    map of 1972 already has (the Neely block at least), read twice, with a `first` year in
    `MAP_AUDIT`.
-4. **For Fable** (item 9 below and `docs/opus-tasks.md`, "Left for Fable"): no rooftop plant on
+3. **For Fable** (item 9 below and `docs/opus-tasks.md`, "Left for Fable"): no rooftop plant on
    domes (one word in `buildings.js`), a dome rise of its own for a record, the unused `reactor`
    code.
 

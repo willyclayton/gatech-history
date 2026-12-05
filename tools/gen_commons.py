@@ -13,7 +13,8 @@ Two ways in, both through commons.wikimedia.org's API, slowly (it rate-limits):
    names a building and whose position is within 250 m of it.
 
 What a look at the pictures left out is in tools/data/commons_reject.txt (file title, record id
-or *, why; tab-separated).
+or *, why; tab-separated); only the files listed in tools/data/commons_reviewed.txt (looked at)
+are kept.
 
 Kept: bitmaps (not SVG, not PDF or video), with a licence Commons states (CC, public domain,
 GFDL), not logos, maps, plans or diagrams. Each row: thumbnail (960 px), file page, author,
@@ -149,6 +150,13 @@ def main():
             if line.strip() and not line.startswith('#'):
                 t, rid = line.rstrip('\n').split('\t')[:2]
                 reject.add((t, rid))
+    # what has been looked at at all (tools/data/commons_reviewed.txt): only these are kept, so a
+    # picture no one has seen never reaches the site (5 December 2026: Wikimedia throttled the
+    # thumbnails, and the review stopped at 119 of 535 files)
+    vfn = os.path.join(ROOT, 'tools', 'data', 'commons_reviewed.txt')
+    reviewed = None
+    if os.path.exists(vfn):
+        reviewed = {l.rstrip('\n') for l in open(vfn, encoding='utf-8') if l.strip() and not l.startswith('#')}
 
     # 1. the category tree
     cats, seen, frontier = {}, set(ROOTCATS), list(ROOTCATS)
@@ -238,6 +246,8 @@ def main():
         for rid, how in rids.items():
             r = byid.get(rid)
             if not r: continue
+            if reviewed is not None and t not in reviewed:
+                report.append(f'- not yet looked at: {r["name"]} ({rid}): {t}'); continue
             if (t, rid) in reject or (t, '*') in reject:
                 report.append(f'- rejected on review: {r["name"]} ({rid}): {t}'); continue
             out.setdefault(rid, []).append(row)

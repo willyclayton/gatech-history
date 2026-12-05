@@ -327,6 +327,13 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     goes on a card (Wikipedia's API answers one article a request; go slowly). And read the
     lettering on a picture yourself: the architects of 1966 were on the drawing, which no text
     search finds.
+55. A geotag is where the camera stood, not what it saw: Commons files taken inside a footprint
+    are mostly people and events. Keep a geotagged file only when its text names the building,
+    and look at it all the same (guidebook 4.9g.1).
+56. Wikimedia's image host throttles a machine, not a request: after a long run, 429s came for
+    every thumbnail, with any User-Agent. Download what is to be looked at early, in small
+    batches, and keep a list of what has been seen (`commons_reviewed.txt`) so the work can stop
+    anywhere and go on.
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest
@@ -484,8 +491,9 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   view's full-screen button) and `tests/streets_test.js` (it asked for a view that never existed;
   desktop now names the shell's default view, the phone West Campus).
 - (done 3 December) The facade enlargements live in `tools/.evidence-cache/facades/`.
-- Re-running `gen_commons.py` / `gen_openverse.py` from a network that does not throttle, then
-  the caption review.
+- Looking at the Commons files not yet seen (guidebook 4.9g.1: the "not yet looked at" lines of
+  `tools/data/commons_report.md`), a batch at a time, into `commons_reviewed.txt` /
+  `commons_reject.txt`; then the Openverse run (`OV_OFFLINE=1`, its 23 changed rows).
 - Keeping the changelog (guidebook 11.2), `handoff.md` and this file in step after each commit.
 
 Never give a smaller model: anything that writes a year or a shape without a named sheet or
