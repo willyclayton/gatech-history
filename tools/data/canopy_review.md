@@ -186,3 +186,147 @@ In a building's shadow, or a crown beside the mark that may or may not be it. Lo
 ## Not reviewed
 
 Crowns of 16-24 m and 3 m round or more (a few hundred; most are trees) and everything under 16 m. The light towers the model draws itself are handled by distance (trees.js), not by this list.
+
+## Second review: the lone crowns of 16–24 m, 3 m round or more (5 December 2026)
+
+Chosen: every crown the high quality draws (the 26,000 biggest) of 16–24 m and at least 3 m round
+with three or fewer crowns in the 3×3 cells of 25 m round it (`around()` in `trees.js`): 107 of
+8,501 such crowns (the rest stand among other trees). Each looked at on the photograph of 2018,
+40 m round it at 0.2 m, the doubtful ones again at twice the size. Guidebook 4.23.3.
+
+Totals: 82 trees, 4 unclear (kept), 2 at Russ Chandler's light towers (already dropped), 19 not
+trees (added to `NOT_TREES`).
+
+### Not trees
+
+| x | z | height | radius | what the photograph shows |
+|---|---|---|---|---|
+| -1206.5 | -758.5 | 17.5 | 3.5 | a billboard |
+| 592.5 | 1596.5 | 19.0 | 4.5 | a building's side |
+| 596.5 | 1599.5 | 18.5 | 4.5 | a building's side |
+| 1102.5 | -233.5 | 18.5 | 4 | a building's side |
+| 69.5 | 1943.5 | 16.0 | 5 | a covered walk |
+| 1073.5 | 521.5 | 21.0 | 3 | a lamp bank on its pole |
+| 1263.5 | 2665.5 | 17.0 | 3 | a lamp bank on its pole |
+| 1264.5 | 2721.5 | 18.5 | 3 | a lamp bank on its pole |
+| 9.5 | 2041.5 | 19.5 | 4 | a mast or light pole (its shadow) |
+| 417.5 | -1809.5 | 20.5 | 3.5 | a mast or light pole (its shadow) |
+| -1195.5 | -1451.5 | 16.0 | 3 | a sign on a pole (its shadow) |
+| -351.5 | -2233.5 | 17.5 | 3.5 | a street beside a building, no crown |
+| -345.5 | -2242.5 | 19.0 | 4 | a street beside a building, no crown |
+| 458.5 | 171.5 | 21.5 | 4.5 | a street, no crown |
+| 460.5 | 209.5 | 17.5 | 3 | a street, no crown |
+| -321.5 | 253.5 | 16.0 | 3 | plant on a roof |
+| -308.5 | 321.5 | 16.0 | 3 | plant on a roof |
+| -295.5 | 324.5 | 21.5 | 3 | plant on a roof |
+| 1102.5 | -229.5 | 16.0 | 3 | plant on a roof |
+
+### At a light tower the model draws
+
+| x | z | height | radius | |
+|---|---|---|---|---|
+| 30.5 | -626.5 | 23.5 | 3 | Russ Chandler's light tower (already dropped by trees.js) |
+| -15.5 | -602.5 | 19.0 | 3 | Russ Chandler's light tower (already dropped by trees.js) |
+
+### Unclear (kept)
+
+| x | z | height | radius | why |
+|---|---|---|---|---|
+| -1672.5 | -1406.5 | 19.5 | 3.5 | in a tall building's shadow |
+| 470.5 | 2053.5 | 16.5 | 4 | in a building's shadow |
+| 1196.5 | 2433.5 | 17.5 | 5 | a verge by the freeway, bare |
+| 1235.5 | 1565.5 | 17.0 | 9 | in a building's shadow |
+
+### Trees (kept)
+
+| x | z | height | radius |
+|---|---|---|---|
+| -1236.5 | -1528.5 | 16.5 | 7 |
+| -1203.5 | -1965.5 | 22.5 | 11 |
+| -1054.5 | -839.5 | 17.5 | 8 |
+| -960.5 | 1429.5 | 17.0 | 5 |
+| -952.5 | 552.5 | 19.0 | 5 |
+| 1100.5 | 371.5 | 16.0 | 4 |
+| 1102.5 | 562.5 | 17.0 | 7 |
+| -2099.5 | -296.5 | 16.0 | 4.5 |
+| -2096.5 | 2557.5 | 18.0 | 7.5 |
+| -2077.5 | -300.5 | 18.0 | 10.5 |
+| -1898.5 | -33.5 | 16.0 | 5 |
+| -1897.5 | -1754.5 | 19.0 | 10 |
+| -1472.5 | 2799.5 | 18.5 | 8 |
+| -1003.5 | 1385.5 | 18.5 | 7 |
+| 621.5 | 301.5 | 18.0 | 8 |
+| 651.5 | 300.5 | 17.5 | 6 |
+| 857.5 | 2221.5 | 16.5 | 3.5 |
+| 1133.5 | 2460.5 | 16.0 | 4.5 |
+| -1996.5 | 1149.5 | 21.0 | 7 |
+| -1986.5 | -2220.5 | 16.5 | 5.5 |
+| -1975.5 | -2225.5 | 17.5 | 6.5 |
+| -1923.5 | 152.5 | 16.0 | 4 |
+| -1894.5 | -83.5 | 22.5 | 7.5 |
+| -1888.5 | -86.5 | 21.0 | 9 |
+| -1713.5 | -799.5 | 18.5 | 4 |
+| -1673.5 | 2738.5 | 18.0 | 4 |
+| -1625.5 | -332.5 | 20.0 | 8.5 |
+| -1601.5 | -1743.5 | 18.5 | 11 |
+| -1545.5 | 575.5 | 19.0 | 7.5 |
+| -1502.5 | 2667.5 | 16.0 | 7 |
+| -1501.5 | 2687.5 | 18.5 | 8.5 |
+| -1368.5 | -210.5 | 18.5 | 10.5 |
+| -1317.5 | -1296.5 | 22.0 | 5 |
+| -1315.5 | -1308.5 | 20.0 | 3 |
+| -1310.5 | 2113.5 | 20.0 | 9.5 |
+| -1265.5 | -1388.5 | 19.0 | 6 |
+| -1089.5 | -119.5 | 16.0 | 4.5 |
+| -1047.5 | -238.5 | 16.5 | 6 |
+| -994.5 | 1855.5 | 23.0 | 4 |
+| -827.5 | -2150.5 | 21.0 | 6 |
+| -821.5 | -2134.5 | 22.0 | 10.5 |
+| -817.5 | -2128.5 | 22.5 | 4 |
+| -651.5 | 2495.5 | 17.5 | 6 |
+| -645.5 | -1825.5 | 16.5 | 3.5 |
+| -466.5 | -840.5 | 17.0 | 7 |
+| -288.5 | 1335.5 | 16.0 | 4 |
+| 48.5 | 421.5 | 16.5 | 4 |
+| 217.5 | 2070.5 | 21.0 | 11 |
+| 223.5 | 2081.5 | 20.5 | 11 |
+| 226.5 | 2528.5 | 17.0 | 4 |
+| 446.5 | -1123.5 | 20.5 | 8 |
+| 467.5 | 2057.5 | 16.5 | 4 |
+| 512.5 | 718.5 | 19.5 | 11 |
+| 523.5 | 711.5 | 18.5 | 10 |
+| 638.5 | 300.5 | 19.0 | 5.5 |
+| 657.5 | 2611.5 | 20.0 | 7.5 |
+| 701.5 | -1170.5 | 18.0 | 7 |
+| 706.5 | -1169.5 | 16.5 | 7.5 |
+| 743.5 | 1880.5 | 18.5 | 8.5 |
+| 908.5 | 2799.5 | 18.0 | 3.5 |
+| 919.5 | 2793.5 | 19.5 | 5 |
+| 920.5 | 2799.5 | 21.0 | 4.5 |
+| 982.5 | 733.5 | 17.5 | 6 |
+| 1024.5 | 645.5 | 16.5 | 4.5 |
+| 1033.5 | 2576.5 | 17.5 | 3.5 |
+| 1079.5 | -308.5 | 17.5 | 3 |
+| 1080.5 | -312.5 | 16.5 | 3 |
+| 1111.5 | 2511.5 | 16.0 | 8 |
+| 1116.5 | 2509.5 | 20.0 | 4 |
+| 1146.5 | 2116.5 | 21.0 | 5 |
+| 1148.5 | 1361.5 | 16.0 | 4 |
+| 1171.5 | -328.5 | 19.0 | 7.5 |
+| 1283.5 | -1067.5 | 19.0 | 11 |
+| 1288.5 | 850.5 | 17.5 | 11 |
+| 1291.5 | -1067.5 | 16.0 | 4.5 |
+| 1291.5 | 865.5 | 18.0 | 10.5 |
+| 1539.5 | 2499.5 | 19.5 | 11 |
+| 1568.5 | 1770.5 | 21.5 | 10 |
+| 1746.5 | 2337.5 | 18.5 | 5 |
+| 1769.5 | 50.5 | 16.5 | 7 |
+| 1777.5 | 707.5 | 17.0 | 7 |
+| 1781.5 | 1915.5 | 23.5 | 10 |
+
+### Not reviewed
+
+The 8,394 other crowns of 16–24 m and 3 m round or more, with four or more crowns round them. One
+in six of the lone ones was not a tree, and those were mostly at the edges of the map's built-up
+parts; a crown among others is far more likely a tree. The next 113 (four crowns round them) would
+be the next sheet.

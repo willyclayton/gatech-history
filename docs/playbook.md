@@ -385,6 +385,14 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
   of 160 looked at; OSM tagged a turf field as a track), and year rules in `ground.js` that no card
   mentions. Follow the findings' Part B and its checklist for each such thing.
 
+- **A field on the model's ground, and masts the lidar missed (Mewborn Field, guidebook 4.23.2).**
+  The elevation model can be older than the field (Mewborn's still slopes 3 m across it): compare
+  it with the lidar's ground and level the field (`level` in `BALLPARKS`) or the paint is buried.
+  Slender light poles get no lidar returns: take them from the lamp banks seen from above on the
+  photographs, their heights from their shadows, with the sun's height from a mast of known height
+  in the same photograph (Russ Chandler's). A low roof the lidar classed as vegetation has no
+  height and is drawn two storeys tall: check the returns' classes inside small outlines.
+
 ## 9. Outstanding work, and which model it suits
 
 "Fable high" = the frontier model at high effort: judgement on evidence, new mechanisms in the

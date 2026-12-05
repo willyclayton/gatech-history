@@ -56,7 +56,7 @@ export class Terrain {
   // north-south: the cut need not be the same on every side: a stand built against a hillside
   // has the hill behind it, not a level yard)
   addFlat(O, padL, padW, blend, from = -Infinity, trim = {}) {
-    const h = this.hf.at(O.cx, O.cz);
+    const h = O.h ?? this.hf.at(O.cx, O.cz);       // (O.h: a height measured, e.g. by the lidar)
     // the long axis (ex, ez) points south or north; the cross axis (-ez, ex) west or east
     const south = O.ez >= 0 ? 1 : -1;
     const tn = trim.n || 0, ts = trim.s || 0, tw = trim.w || 0, te = trim.e || 0;

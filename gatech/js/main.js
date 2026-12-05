@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { SpotApp } from '../../shared/app/shell.js';
 import { loadTextures, stamped } from '../../shared/engine/materials.js';
 import { SITE, HEIGHTMAP, YEAR1 } from './data/site.js';
-import { STREET_FROM, OLD_STREETS, STREET_FIX, GROUND_FROM, OLD_GROUND, WALK_FROM, AREA_FROM } from './data/history.js';
+import { STREET_FROM, OLD_STREETS, STREET_FIX, GROUND_FROM, OLD_GROUND, WALK_FROM, AREA_FROM, BALLPARKS } from './data/history.js';
 import { GROUPS, makePlaces, placeFor } from './data/places.js';
 import { Blueprint } from './blueprint.js';
 import { buildCatalog, inPolys, inRing, standing } from './catalog.js';
@@ -104,6 +104,12 @@ class GaTech extends SpotApp {
     // (the cut stops at the foot of the first concrete stand on the west, which was set into the
     // hill: Fowler Street behind it stays on the hill; and it reaches the south curve's front row)
     if (pitch) terrain.addFlat(obb(pitch.p[0].map(([x, z]) => [x / osm.scale, z / osm.scale])), 34, 42, 26, 1913, { w: 19, s: -10 });
+    // the ballparks' fields lie level where the lidar measured them (the elevation model under the
+    // softball field is older: the car park's slope, 3 m across it)
+    for (const P of BALLPARKS) if (P.level) {
+      const [x0, z0, x1, z1] = P.level.box;
+      terrain.addFlat({ cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, ex: 0, ez: 1, L: (z1 - z0) / 2, W: (x1 - x0) / 2, h: P.level.y }, 0, 0, P.level.blend ?? 10);
+    }
     const records = buildCatalog(osm, terrain, topo, { survey: survey || {}, aerial, lidar, roofs, wiki: wiki || {}, inventory, factbook, sanborn, pitched });
     this.records = records;
     // photographs from the Wikipedia articles about the buildings (tools/gen_photos.py)

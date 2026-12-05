@@ -100,6 +100,19 @@ Ground paint gets its years from blanket rules (`ground.js` `paint()` and its sh
 - Profile the survey's **absolute** heights across the thing (two-metre slices along it) and read
   the steps.
 
+### A5a. What the softball field added (4.23.2)
+
+- **A small building the lidar classed as vegetation has no lidar height.** The catalogue then
+  gives it two storeys: Mewborn's dugouts stood 9 m tall (2.1 m). For low roofs (dugouts, sheds,
+  shelters) look at the returns' classes inside the outline (class 3–4 at a level height is a
+  roof).
+- **The elevation model can be older than the thing on it.** Under the softball field it still
+  has the car park's 3 m slope; a flat painted plane was buried. Compare the model's ground with
+  the lidar's class 2 before painting a field (`level` in `BALLPARKS`).
+- **Slender masts escape the lidar.** At 2.3 returns a square metre a softball field's lamp banks
+  got none. Their banks show from above on the photographs, and their shadows give the heights,
+  with the sun's height taken from a mast of known height in the same photograph.
+
 ### A6. A line fitted to the survey takes the wrong edge
 
 - A line fitted to the low returns along the third-base side took the seats' front for the wall,
@@ -218,9 +231,12 @@ Each step names the command. Coordinates are the frame's: x east, z south, metre
 - **Lesson.** Three in four of the crowns of 16 m or more and at most 2.5 m round are not trees
   (about 15 of 75 were). A blanket rule would drop real trees, so the list is by review, one by
   one.
+- **Second review (4.23.3).** The 107 lone crowns of 16–24 m and 3 m round or more (three or
+  fewer round them): 82 trees, 4 unclear, 2 at light towers, 19 not trees (added to
+  `NOT_TREES`). One in six.
 - **Left.**
-  - The crowns of 16–24 m and 3 m round or more (a few hundred). Most are trees; sort them by
-    `around()` (a lone crown is more suspect) and look at the lone ones.
+  - The 8,394 crowns of 16–24 m and 3 m round or more with four or more round them: mostly trees;
+    the next sheet would be the 113 with four.
   - The 14 unclear: look on 2017 or 2020.
   - A better `trees()` filter in `gen_lidar.py`, once the survey's tiles are cached again: a
     crown's returns spread through its height are a tree; a mast's are a column with a blob at
@@ -256,7 +272,8 @@ across the site on the USGS map of 1983), by `AREA_FROM`. Left: its surface turn
 ### C4. Fields and stands (open)
 
 - **Grant Field** (`stadium.js`): every piece already has `how` and sources.
-- **Mewborn Field:** parametric outfield (A2). Read it as Russ Chandler was read, from 2009.
+- **Mewborn Field:** done (guidebook 4.23.2, `evidence/mewborn/`): one layout from 2009, six
+  light poles from 2010 measured by their shadows, the field levelled at the lidar's height.
 - **Bobby Dodd Stadium's lights of today:** done (guidebook 4.23.1,
   `evidence/grant-field/rectified/lights-2003.md`): the west gantries to today, the east racks on
   the decks' rear top, four corner poles from 2005 (the lamp bank at (109.5, 102.5) is one).
@@ -267,7 +284,7 @@ across the site on the USGS map of 1983), by `AREA_FROM`. Left: its surface turn
 | task | what | who |
 |---|---|---|
 | 1 | ~~Griffin Track's and Bobby Dodd's lights' years and shapes (C2, C4)~~ done 5 December (4.23.1) | Opus |
-| 2 | Mewborn Field by Part B | Opus |
-| 3 | The lone crowns of 16–24 m (C1, left) | Sonnet, with the contact-sheet recipe in guidebook 4.23 |
+| 2 | ~~Mewborn Field by Part B~~ done 5 December (4.23.2) | Opus |
+| 3 | ~~The lone crowns of 16–24 m (C1, left)~~ done 5 December (4.23.3) | Sonnet, with the contact-sheet recipe in guidebook 4.23 |
 | 4 | Pools (C3), first photograph and USGS editions | Sonnet |
 | 5 | A record and a card for ground things (fields, tracks, pools), so the audit can count them | Fable: a new mechanism |

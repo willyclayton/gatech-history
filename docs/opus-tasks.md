@@ -262,6 +262,8 @@ their `.json`; regenerate with `tools/gen_rectify.py` if the cache is gone).
   profiles, the evidence files); the crowns by the contact sheet in guidebook 4.23, adding to
   `NOT_TREES` and `tools/data/canopy_review.md`.
 - **Done when** each has a source for its shape and years or is written down as a rule.
+- **Status (5 December 2026).** Griffin Track's year and Bobby Dodd's lights: done (guidebook
+  4.23.1). Mewborn Field: done (4.23.2). The crowns and the pools: next.
 
 ---
 

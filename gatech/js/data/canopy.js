@@ -14,6 +14,9 @@
 // trees.js drops the crown at each of these (within half a metre), and any crown within 4 m of
 // a light tower the model draws itself (history.js BALLPARKS lights).
 //
+// A second review (5 December 2026) looked at the 107 lone crowns of 16-24 m and 3 m round or
+// more: 19 more are not trees (at the end of the list; guidebook 4.23.3).
+//
 // [x, z, what it is on the photograph]  (the crown's height in the survey after it)
 export const NOT_TREES = [
   [1333.5, 2495.5, 'bridge'],  // 25.0 m
@@ -104,4 +107,25 @@ export const NOT_TREES = [
   [-1324.5, -150.5, 'yard'],  // 19.0 m
   [-396.5, 2058.5, 'yard'],  // 28.5 m
   [1637.5, 1924.5, 'yard'],  // 21.0 m
+  // the second review (5 December 2026): the lone crowns of 16-24 m and 3 m round or more, three or
+  // fewer crowns within 25-50 m (trees.js around()); 107 looked at, these 19 not trees
+  [1073.5, 521.5, 'lamps'],  // 21.0 m
+  [1263.5, 2665.5, 'lamps'],  // 17.0 m
+  [1264.5, 2721.5, 'lamps'],  // 18.5 m
+  [9.5, 2041.5, 'mast'],  // 19.5 m
+  [417.5, -1809.5, 'mast'],  // 20.5 m
+  [-321.5, 253.5, 'roof'],  // 16.0 m
+  [-308.5, 321.5, 'roof'],  // 16.0 m
+  [-295.5, 324.5, 'roof'],  // 21.5 m
+  [1102.5, -229.5, 'roof'],  // 16.0 m
+  [-1206.5, -758.5, 'sign'],  // 17.5 m
+  [-1195.5, -1451.5, 'sign'],  // 16.0 m
+  [-351.5, -2233.5, 'street'],  // 17.5 m
+  [-345.5, -2242.5, 'street'],  // 19.0 m
+  [458.5, 171.5, 'street'],  // 21.5 m
+  [460.5, 209.5, 'street'],  // 17.5 m
+  [69.5, 1943.5, 'walk'],  // 16.0 m
+  [592.5, 1596.5, 'wall'],  // 19.0 m
+  [596.5, 1599.5, 'wall'],  // 18.5 m
+  [1102.5, -233.5, 'wall'],  // 18.5 m
 ];

@@ -38,6 +38,12 @@ const BY_ID = {
           what: 'The Fact Books list a building “Calculator” of 1947 with the Hinman group (51B): the year Georgia Power gave the school its Westinghouse network calculator. It is taken to be the building that stands apart north of the Hinman laboratory on the aerial photograph of 1 March 1949: the group’s only other building that still stood when the Fact Books listed it. Drawn as that part of today’s outline, which the photograph’s roof matches.',
           later: 'not gone: joined to the Hinman Research Building by the connector addition of 1951' },
       ] } },
+  // the softball field's dugouts: gen_aerial.py read the third-base one on the photograph of 2000,
+  // but the photographs of 2000-2008 show a car park on its ground; it is first on that of 2010.
+  // Their roofs 2.1 m above the field in the lidar (returns the survey classed as vegetation, so
+  // the lidar heights missed them and they stood 9 m tall) (guidebook 4.23.2)
+  w42726485: { h: 2.1, lv: 1, note: 'The first-base dugout of Mewborn Field. First on the county’s aerial photograph of 2010, with the field.' },
+  w43332687: { air: [2010, 2008], h: 2.1, lv: 1, note: 'The third-base dugout of Mewborn Field. The county’s aerial photographs of 2000–2008 show a car park on its ground; it is first on that of 2010, with the field.' },
   r4578449: { y: 1955, lv: 2, look: 'buff', fac: { ww: 1, sill: 0.35, head: 0.72, top: 'flat', on: 'photographs of 1955 and 1956' }, nm: 'Rich Computer Center', note: 'The Rich Electronic Computer Center, dedicated in 1955 as a wing of the Hinman building; the first of its kind in the South.', src: 'Georgia Tech Archives; GTRI history' },
 };
 export const FOREVER = 99999;
@@ -220,7 +226,9 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     // 2009), a record that it stood by a year ('record', H.by), the USGS maps ('usgs')
     let seenHow = seenBy ? (b.num && seenBy === 2009 ? 'gt' : 'osm') : '';
     if (undated && H?.by && (!seenBy || H.by < seenBy)) { seenBy = H.by; seenHow = 'record'; }
-    const AY = undated ? aerial[b.id] : null;       // [first photograph showing it, the one before it]
+    // [first photograph showing it, the one before it]; `air` on the history entry corrects a
+    // reading of gen_aerial.py that the photographs, looked at, do not bear out
+    const AY = undated ? (H?.air || aerial[b.id]) : null;
     if (AY && (!seenBy || AY[0] < seenBy)) { seenBy = AY[0]; seenHow = 'aerial'; }
     const sbBy = undated ? SBSEEN[b.id] : null;     // on a Sanborn map (1899, 1911)
     if (sbBy && (!seenBy || sbBy < seenBy)) { seenBy = sbBy; seenHow = 'sanborn'; }

@@ -232,7 +232,7 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
         // the two ways of the foul lines, as on the photographs from 2003)
         if (Lo.walls) {
           ring(Lo.walls); c.fillStyle = Lo.tc === 'pale' ? '#cbc6b8' : '#9b6747'; c.fill();
-          c.save(); ring(inset(Lo.walls, Lo.track)); c.clip();
+          c.save(); ring(Lo.turf || inset(Lo.walls, Lo.track)); c.clip();
           c.fillStyle = Lo.stripes ? '#4e7f33' : '#557a3c'; c.fillRect(0, 0, cw, ch);
           if (Lo.stripes) {
             c.save(); c.translate(X(H[0]), Y(H[1])); c.rotate(Math.atan2(bis.y, bis.x) + Math.PI / 4);
@@ -269,17 +269,20 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
         c.closePath(); c.fill();
         for (const sg of [-1, 1]) { c.save(); c.rotate(sg * Math.PI / 4); c.fillRect(0, -0.95, b, 1.9); c.restore(); }
         c.beginPath(); c.arc(0, 0, 3.96, 0, Math.PI * 2); c.fill();
-        // the infield grass, 0.9 m inside the base lines, cut round first and third base
-        c.save(); c.globalCompositeOperation = 'destination-out';
+        // the infield grass, 0.9 m inside the base lines, cut round first and third base (none on a
+        // skinned infield: the softball field's is all dirt)
         const g0 = 0.95 * Math.SQRT2;
-        c.beginPath(); c.moveTo(g0, 0); c.lineTo(h, h - g0); c.lineTo(2 * h - g0, 0); c.lineTo(h, -(h - g0)); c.closePath(); c.fill();
-        c.restore();
-        // (the turf under it shows through: on a walled layout the grass was painted, so put it back)
-        if (Lo.walls) {
-          c.save(); c.globalCompositeOperation = 'destination-over';
-          c.fillStyle = Lo.stripes ? '#4e7f33' : '#557a3c';
+        if (!P.skinned) {
+          c.save(); c.globalCompositeOperation = 'destination-out';
           c.beginPath(); c.moveTo(g0, 0); c.lineTo(h, h - g0); c.lineTo(2 * h - g0, 0); c.lineTo(h, -(h - g0)); c.closePath(); c.fill();
           c.restore();
+          // (the turf under it shows through: on a walled layout the grass was painted, so put it back)
+          if (Lo.walls) {
+            c.save(); c.globalCompositeOperation = 'destination-over';
+            c.fillStyle = Lo.stripes ? '#4e7f33' : '#557a3c';
+            c.beginPath(); c.moveTo(g0, 0); c.lineTo(h, h - g0); c.lineTo(2 * h - g0, 0); c.lineTo(h, -(h - g0)); c.closePath(); c.fill();
+            c.restore();
+          }
         }
         c.fillStyle = dirt;
         for (const [u, w] of [[h, -h], [h, h]]) { c.beginPath(); c.arc(u, w, 3.96, 0, Math.PI * 2); c.fill(); }
@@ -412,7 +415,7 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
     }
     // ---- the light towers: a steel pole, a frame of lamps at the top facing the field
     if (P.lights) {
-      const fc = new THREE.Vector2(...last.home).addScaledVector(new THREE.Vector2(...last.cf).normalize(), 55);
+      const fc = new THREE.Vector2(...last.home).addScaledVector(new THREE.Vector2(...last.cf).normalize(), P.lights.aim ?? 55);
       const poles = [], frames = [], heads = [];
       for (const [x, z, t] of P.lights.at) {
         const gy0 = terrain.heightAt(x, z), topY = fy + t, hPole = topY - 3 - gy0;

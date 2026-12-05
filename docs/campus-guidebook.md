@@ -2802,6 +2802,58 @@ Opus task 11, first part (`docs/mapping-findings.md` Part B, applied).
   the survey puts it. The 1962 deck as drawn ends 3 m short of the survey's rim, so a rack at the
   survey's x floated; it is set on the drawn rim, and the data says so.
 
+#### 4.23.2 Mewborn Field, the softball field (5 December 2026)
+
+Opus task 11, second part: the parametric outfield (`fences: [61, 67, 61]`) replaced by the field
+as the photographs and the survey show it (`evidence/mewborn/chronology.md`).
+
+- **Years.** Dedicated on 10 March 2009 (the 2014 softball guide on SMARTech). The photographs of
+  2000–2008 show a car park; every one from 2010 shows today's field (the grass's edge the same
+  within 0.5–1 m, 2010–2021). One layout, from 2009; the lights from 2010.
+- **Shape.** Home plate and the foul lines off the chalk of 2021; the walls' line off the warning
+  track's outer edge, checked against the lidar's fence tops (they agree to about 1 m); the
+  grass's own outline (`turf`, new) because the foul ground is dirt; the whole infield dirt
+  (`skinned`, new). The outfield fence 2.4 m.
+- **Six light poles.** The lidar missed them (slender poles, 2.3 returns a square metre). They
+  stand on every photograph as lamp banks seen from above, and their shadows give the heights:
+  - the sun's height on each photograph from Russ Chandler's first-base pole (known from the
+    survey): tangent = its lamps' height / its shadow's length on the field;
+  - a Mewborn pole's lamps = its shadow's length × that tangent (+ a roof's height where the
+    shadow ends on a roof). Three poles measured on two or three photographs each agree within
+    0.5–1 m (19.3–20.4 m); the other three are drawn at their mean and the data says so.
+  - The shadows of two photographs with different suns cross at the pole's foot: a check on the
+    position read from the banks (1.5 m apart for the one done).
+  - `aim` (new): the lamps face a point this far from home plate (30 m here; 55 by default).
+- **The ground.** The model's elevation model under the field is older (the car park's slope,
+  3 m across it), so the paint was buried on its east half. `level` (new, in `BALLPARKS`) levels
+  the field at the lidar's height in every year (`addFlat` now takes a measured height).
+- **Two catalogue fixes.** The dugouts stood 9 m tall: the lidar classed their roofs as
+  vegetation, so no lidar height and two storeys by default; now 2.1 m (`BY_ID`). The third-base
+  dugout, read by `gen_aerial.py` on the photograph of 2000, is now seen from 2010 (`air`, new in
+  `BY_ID`: a corrected first and last photograph year).
+- **Lessons** (added to `docs/mapping-findings.md`):
+  - a small building with no lidar height may be drawn far too tall: check the returns'
+    classes;
+  - the elevation model may predate a field: compare it with the lidar's ground before
+    painting;
+  - slender masts need the photographs' shadows, not the lidar.
+
+#### 4.23.3 The lone survey crowns of 16–24 m (5 December 2026)
+
+Opus task 11, third part (`docs/mapping-findings.md` C1, left).
+
+- **Chosen.** Of the crowns the high quality draws, those of 16–24 m and at least 3 m round with
+  three or fewer crowns in the 25 m cells round them (`around()` in `trees.js`): 107 of 8,501.
+- **Looked at** on the photograph of 2018 by the contact sheet of 4.23 (40 m round each at
+  0.2 m), the doubtful ones again at twice the size.
+- **Found.** 82 trees; 4 unclear (in a building's shadow, kept); 2 at Russ Chandler's light
+  towers (already dropped); 19 not trees: 4 plant on a roof, 3 building sides, 4 streets, 3 lamp banks on fields, 2 masts, a billboard, a pole sign
+  and a covered walk. Added to `NOT_TREES` (the second block); the list with the trees:
+  `tools/data/canopy_review.md`.
+- **Rate.** One in six of the lone ones was not a tree (against three in four of the thin ones
+  of 4.23). The 8,394 crowns with four or more round them were not looked at: a crown among
+  others is far more likely a tree. The next sheet would be the 113 with four round them.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -4762,7 +4814,7 @@ Known gaps at Georgia Tech:
 - Things that are not buildings (4.23, `docs/mapping-findings.md` Part C): the lone survey crowns
   of 16–24 m not yet looked at, and the 14 unclear ones; Griffin Track's surface colour (red to
   pale 2013–15), its stands and poles (4.23.1, `evidence/griffin-track/`); Mewborn Field's
-  parametric outfield; the pools (from 1950 by rule) and car parks (nearest
+  stands as seats, its bullpen, and three poles' heights (4.23.2, `evidence/mewborn/`); the pools (from 1950 by rule) and car parks (nearest
   building) not dated by a picture; no record or card for ground things, so the audit cannot
   count them.
 - About 1,000 buildings are undated (most of the city round about, the Greek houses, many service
@@ -5296,3 +5348,7 @@ Append newest last, one line per change, with the date.
   from the survey and the photographs (west gantries to today, east racks on the decks' rear top,
   four corner poles from 2005; `pole` style, `bank` size); `evidence/griffin-track/`,
   `evidence/grant-field/rectified/lights-2003.md`.
+- **2026-12-05 (Opus task 11, second part)**: 4.23.2 Mewborn Field from the photographs and the
+  survey (home plate, walls, grass, all-dirt infield, the 2.4 m fence, six light poles measured by
+  their shadows from 2010; `turf`, `skinned`, `aim`, `level` in `BALLPARKS`); the dugouts 2.1 m,
+  not 9; `air` in `BY_ID`; `evidence/mewborn/`.

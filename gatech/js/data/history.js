@@ -867,13 +867,19 @@ export const STADIUM = {
 //     diamond 3 m from today's and turned 8 degrees, so the field was laid again in 2002; the
 //     diamond before 2000 is not recorded and is drawn as in 2000 (placed). The walls of 2000 and
 //     2003 from those photographs; today's (from 2006: 2005's picture is not clear enough) where the
-//     survey of 2018 has their tops. stripes: the mower's pattern the photographs show.
+//     survey of 2018 has their tops. stripes: the mower's pattern the photographs show. turf: the
+//     grass's own outline where it is not the walls' line moved in by the track (the softball
+//     field's foul ground is dirt).
+//   skinned: the whole infield dirt, no grass inside the bases (softball).
+//   level: the ground levelled over box [x0, z0, x1, z1] at height y (main.js; blend: metres to the
+//     slope round it).
 //   walls: the walls' tops where the survey measured them (from 2006).
 //   rakes: seating, four corners [front start, front end, back end, back start] and the height at
 //     the front (hf) and at the back (hb); rows of about 0.85 m; seat: 0 aluminium, 4 navy chairs.
 //   halls: buildings: ring, eaves and ridge (a gable along ring[0]->ring[1]) or top (flat).
 //   lights: the light towers: [x, z, top of the lamps above the field]; the survey has the lamp
-//     banks; their shadows are on every photograph from 2003, none on that of 2000.
+//     banks; their shadows are on every photograph from 2003, none on that of 2000. aim: the lamps
+//     face the point this far from home plate toward centre field (55 m if not given).
 //   stands: schematic stands of the years before the photographs (sizes not recorded): along a->b
 //     at off metres from the line, rows of 0.85 m.
 export const BALLPARKS = [
@@ -936,8 +942,36 @@ export const BALLPARKS = [
       { y: 1985, g: 2002, a: [-35, -550], b: [-35, -514], off: 1, rows: 13 },
       { y: 1985, g: 2002, a: [-34, -516], b: [-3, -516], off: 1, rows: 16 },
     ] },
-  // Mewborn Field, the softball field: shown with the softball team's building (2009); fences of
-  // 200-220 ft (softball standard); its seating is not drawn
-  { id: 'mewborn', name: 'Mewborn Field', from: 2009, bases: 18.29, mound: 13.11, skin: 18,
-    layouts: [{ y: 2009, home: [151.0, -726.8], cf: [0.498, 0.867], fences: [61, 67, 61] }], stands: [] },
+  // Mewborn Field, the softball field (evidence/mewborn/, guidebook 4.23.2): dedicated on 10 March
+  // 2009 (the 2014 softball guide: 190 ft down the lines, 220 to centre, Musco lights). The
+  // photographs of 2000-2008 show a car park on its ground; the field on every one from 2010, the
+  // same each time. Home plate and the foul lines off the photograph of 2021 (its chalk); the walls'
+  // line off the outer edge of the warning track on that photograph and the lidar's fence tops
+  // (2.1-2.4 m; returns the survey classed as vegetation); the grass's edge off the photographs of
+  // 2010-2021. The stands and the dugouts are buildings of the catalogue.
+  { id: 'mewborn', name: 'Mewborn Field', from: 2009, bases: 18.29, mound: 13.11, skin: 18, skinned: true,
+    // the field level at 15.37 m below Tech Tower's ground (the lidar's returns on it), drawn so in
+    // every year: the ground of the car park before it is not measured
+    level: { box: [132, -732, 207, -662], y: -15.37, blend: 10 },
+    layouts: [{ y: 2009, home: [150.0, -723.1], cf: [0.552, 0.834], tc: 'dirt',
+      walls: [[141.8, -730.0], [156.0, -730.8], [177.5, -725.9], [190.0, -721.0], [202.0, -715.8], [205.2, -711.5], [205.2, -695.0],
+        [203.0, -684.5], [199.0, -678.0], [193.5, -674.3], [187.3, -670.3], [180.5, -666.8], [172.7, -664.4], [150.0, -663.4], [134.0, -664.0], [135.3, -698.0]],
+      turf: [[138.8, -698.5], [174.5, -722.5], [201.0, -712.5], [200.0, -703.6], [198.4, -696.0], [197.0, -690.1], [195.1, -685.0], [192.0, -680.8],
+        [189.2, -677.3], [186.2, -674.5], [183.0, -672.4], [177.2, -669.1], [171.2, -666.9], [164.6, -665.9], [157.4, -666.6], [148.2, -668.4],
+        [141.5, -669.7], [137.6, -673.5], [138.4, -685.0]] }],
+    walls: [
+      // the outfield fence, dark on the photographs; the lidar has its top at 2.1-2.4 m
+      { y: 2009, h: 2.4, c: 'pad', p: [[202.0, -715.8], [205.2, -711.5], [205.2, -695.0], [203.0, -684.5], [199.0, -678.0], [193.5, -674.3],
+        [187.3, -670.3], [180.5, -666.8], [172.7, -664.4], [150.0, -663.4], [134.0, -664.0], [135.3, -698.0]] },
+    ],
+    // six poles: their lamp banks seen from above on every photograph from 2010 (none of the car
+    // park before); the bases where the shadows of 2015, 2018 and 2022 cross. Heights from the
+    // shadows' lengths, the sun's height on each photograph from Russ Chandler's first-base pole
+    // (its lamps 30.8 m above that field): the left-centre pole 19.3, 19.3 and 19.8 m to the middle
+    // of its lamps on the three, the right-centre one 18.8-20.2 (2016, 2022), the first-base one
+    // 20.4 (its shadow on a roof, 2018 and 2020); the two on the third-base side and the one behind
+    // home plate are not measured and are drawn at the mean (19.8)
+    lights: { y: 2010, aim: 30, at: [[130.0, -716.9, 21.4], [131.5, -689.2, 21.4], [165.0, -659.6, 21.1], [199.7, -682.2, 21.1],
+      [184.2, -726.9, 22.0], [163.7, -744.0, 21.4]] },
+    stands: [] },
 ];
