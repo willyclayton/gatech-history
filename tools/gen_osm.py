@@ -55,6 +55,27 @@ FURN = {("amenity", "bench"): "bench", ("amenity", "waste_basket"): "bin", ("ame
         ("amenity", "drinking_water"): "water", ("man_made", "flagpole"): "flag", ("tourism", "artwork"): "art"}
 
 
+# areas OpenStreetMap gets wrong, checked on the county's photographs: (class, the centroid in the
+# frame, metres; what is done, why). "drop": the area is left out (another area draws the place).
+AREA_FIX = [
+    # Roe Stamps Field: a closed way tagged leisure=track round the whole of the artificial-turf
+    # fields (no infield): the photographs of 2000-2018 show turf to the fence and no running
+    # track; the turf is its own area (leisure=pitch, artificial_turf). Drawn as a red slab before.
+    ("track", (-822, -452), "drop", "Roe Stamps Field is turf, not a track (photographs 2000-2018)"),
+]
+
+
+def area_fixed(c, p, S):
+    """The AREA_FIX entry for an area of class c and outer ring p (in 1/S m), if any."""
+    ring = p[0]
+    cx = sum(q[0] for q in ring) / len(ring) / S
+    cz = sum(q[1] for q in ring) / len(ring) / S
+    for fc, (x, z), what, _why in AREA_FIX:
+        if fc == c and abs(cx - x) < 15 and abs(cz - z) < 15:
+            return what
+    return None
+
+
 def fetch(S, cache, site):
     os.makedirs(cache, exist_ok=True)
     W, Sx, E, N = S["bbox"]
@@ -280,6 +301,7 @@ def main():
             if kind == "w" and v[0][0] != v[0][-1]: continue
             if kind == "r" and t.get("type") != "multipolygon": continue
             for p in polys_of(kind, i):
+                if area_fixed(c, p, 10) == "drop": continue
                 a = {"c": c, "p": p}
                 if t.get("name"): a["name"] = t["name"]
                 if t.get("surface") and SURF.get(t["surface"]): a["s"] = SURF[t["surface"]]

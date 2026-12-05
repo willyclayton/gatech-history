@@ -378,6 +378,13 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
   seats' front for the wall). Heights after the survey's year: a shadow against a light tower's on
   the same photograph.
 
+- **Anything that is not a building has had no check (guidebook 4.23, `docs/mapping-findings.md`).**
+  The audit counts buildings only: fields, tracks, pools, car parks, plazas, stands, masts and
+  trees were never held against a picture. Expect today's shape shown before its time, shapes from
+  a formula, a source's class taken on trust (the survey's "trees" include masts and roof plant: 88
+  of 160 looked at; OSM tagged a turf field as a track), and year rules in `ground.js` that no card
+  mentions. Follow the findings' Part B and its checklist for each such thing.
+
 ## 9. Outstanding work, and which model it suits
 
 "Fable high" = the frontier model at high effort: judgement on evidence, new mechanisms in the

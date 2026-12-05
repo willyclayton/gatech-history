@@ -2744,6 +2744,35 @@ what stood when in `evidence/russ-chandler/chronology.md`, what is left in its `
   end (6 m out): check a fitted wall against the photograph's track. The photograph of 2017 lies
   about 2 m west of the survey; read positions on the survey or on 2022.
 
+### 4.23 Things that are not buildings: the survey's "trees", OSM's classes, ground rules (5 December 2026)
+
+At the owner's request, after 4.22: is the ballpark's trouble a larger one? Yes, in one way: the
+audit (4.21) counts buildings only, so nothing else drawn (fields, tracks, pools, car parks,
+plazas, stands, walls, masts, trees) had ever been held against a picture. The general lesson, the
+method for any place, a checklist and the sweep's results are in **`docs/mapping-findings.md`**:
+read it before modelling anything that is not a building. In short:
+
+- **The survey's "trees".** Lidar class 5 is "tall and not a roof": masts, lamp banks, roof
+  plant, building sides, footbridges, a billboard. Of the 160 tallest, thinnest crowns, 88 are not
+  trees on the photograph of 2018; they are `NOT_TREES` (`gatech/js/data/canopy.js`) and
+  `trees.js` drops them, and any crown within 4 m of a `BALLPARKS` light tower (after the crown's
+  random draw: the other trees keep their years). Review: `tools/data/canopy_review.md`.
+- **OSM's classes.** `leisure=track` round the whole of Roe Stamps Field (turf) drew a 16,000 m²
+  red slab; `AREA_FIX` in `tools/gen_osm.py` drops it (and `osm.json` was patched alike). Two
+  other "tracks" are on roofs, hidden.
+- **Ground rules.** Tracks fade in 1958–1966, pools come in 1950, car parks with the nearest
+  building: rules, not records (`ground.js`); written down in the findings, left as they are.
+
+The contact sheet that did the review (any list of points; one 40 m crop each, at the survey's year):
+
+```
+# boxes.txt: one "x0 z0 x1 z1" per line, 40 m round each point
+cat boxes.txt | xargs -P 8 -L 1 sh -c 'python3 -I tools/aerial_crop.py $0 $1 $2 $3 --res 0.2 --years 2018'
+# then paste tools/.aerial-cache/crops/2018_<box>_0.2.png 8 to a row at 200 px, a red circle of
+# the crown's radius at its centre and "index h r" in a corner, 48 to a sheet; judge each by eye
+# (a mast throws a thin shadow; roof plant sits on a white roof; a crown has texture).
+```
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -4701,6 +4730,12 @@ Known gaps at Georgia Tech:
 - Russ Chandler Stadium (4.22): the date the outfield wall moved (2004–05), the south block's
   height, the seats' colours after 2020, the 1985 grandstand's height and roofs, the dugout on the
   third-base side, the bullpens and the backstop's netting (`evidence/russ-chandler/rectified/differences.md`).
+- Things that are not buildings (4.23, `docs/mapping-findings.md` Part C): the lone survey crowns
+  of 16–24 m not yet looked at, and the 14 unclear ones; Griffin Track's year (a rule shows it from
+  about 1962; on the photograph of 2000); Bobby Dodd Stadium's lights after 2003 (not drawn);
+  Mewborn Field's parametric outfield; the pools (from 1950 by rule) and car parks (nearest
+  building) not dated by a picture; no record or card for ground things, so the audit cannot
+  count them.
 - About 1,000 buildings are undated (most of the city round about, the Greek houses, many service
   and research buildings). The 2009 and 2023 preservation plans list many more; the PDFs other
   than the 2023 appendix were not downloadable from the build machine. The Fact Books (4.7.3b)
@@ -5222,3 +5257,8 @@ Append newest last, one line per change, with the date.
   2000–2022 and the 2018 survey: three layouts of the field (2000, 2003, 2006 on: the diamond re-laid
   in 2002), the walls, the seating rakes, the halls (the third-base hall to 2020, the blocks of 2021),
   eight light towers from 2003; seat tone 4 (navy chairs); `evidence/russ-chandler/`.
+- **2026-12-05 (things that are not buildings)**: 4.23 and `docs/mapping-findings.md` (the faults, the
+  method for any place, a checklist, the sweep): 88 of the survey's 160 tallest, thinnest "trees" are
+  masts, roof plant and the like on the photograph of 2018, dropped (`NOT_TREES`, `data/canopy.js`;
+  `tools/data/canopy_review.md`), and crowns at the ballpark's light towers; Roe Stamps Field no
+  longer a red track (`AREA_FIX`, `gen_osm.py`).

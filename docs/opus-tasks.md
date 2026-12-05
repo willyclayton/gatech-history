@@ -253,6 +253,16 @@ their `.json`; regenerate with `tools/gen_rectify.py` if the cache is gone).
 - **Done when** each shape on the 1972 map appears from 1972, its card says so, and those not on
   it are written down.
 
+### 11. Things that are not buildings (`docs/mapping-findings.md`, Part C5)
+
+- **What.** The sweep of 5 December 2026 left: Griffin Track's year (a rule shows it from about
+  1962) and Bobby Dodd Stadium's lights after 2003 (not drawn); Mewborn Field's parametric
+  outfield; the lone survey crowns of 16–24 m; the pools' years.
+- **Do.** One place at a time by the findings' Part B (the year grid of photographs, the survey's
+  profiles, the evidence files); the crowns by the contact sheet in guidebook 4.23, adding to
+  `NOT_TREES` and `tools/data/canopy_review.md`.
+- **Done when** each has a source for its shape and years or is written down as a rule.
+
 ---
 
 ## Left for Fable (not for this list)

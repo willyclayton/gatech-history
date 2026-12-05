@@ -9,7 +9,9 @@ vendored (`vendor/`). The root `index.html` only redirects to `gatech/`. (The si
 Read first for gatech: **`docs/playbook.md`** (the step-by-step method, the commands, the
 pitfalls, and which outstanding work suits which model; add to it whenever you learn something),
 then **`docs/campus-guidebook.md`** (the how-to, pitfalls in 10.2, open items in
-11.1, changelog in 11.2) and **`docs/handoff.md`** (what is left; **`docs/opus-tasks.md`**: the next tasks for Opus and below, in order). Keep both current: new
+11.1, changelog in 11.2) and **`docs/handoff.md`** (what is left; **`docs/opus-tasks.md`**: the next tasks for Opus and below, in order). Before
+modelling anything that is not a building (a field, a track, stands, masts, paving, trees), read
+**`docs/mapping-findings.md`**: none of these is in the audit, and the survey's and OSM's classes lie. Keep both current: new
 material goes in as new subsections, never renumbering.
 
 ## Rules that are not negotiable

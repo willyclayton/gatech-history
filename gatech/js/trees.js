@@ -9,7 +9,8 @@
 // moved to the verge. When each came in is an illustration, not a record: the
 // trees of today's woods (many crowns together) stand from the start, as the
 // woods along the creeks did; lone trees in yards came in 1898-1965, street
-// trees 1905-1960, each growing for fifteen years.
+// trees 1905-1960, each growing for fifteen years. The survey's "trees" that are masts, roof
+// plant and the like (looked at on the photograph of 2018: data/canopy.js) are left out.
 import * as THREE from 'three';
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
 import { mulberry32 } from '../../shared/engine/util.js';
@@ -17,6 +18,8 @@ import { TEX } from '../../shared/engine/materials.js';
 import { BUILD } from './buildings.js';
 import { inRing } from './catalog.js';
 import { inCore } from './ground.js';
+import { NOT_TREES } from './data/canopy.js';
+import { BALLPARKS } from './data/history.js';
 
 // A tree as one geometry with two groups (bark, leaves). The crown is a few lobes (an oak's
 // irregular dome; a pine's tiers), each fed by a branch from the trunk. Leaf cards face mostly
@@ -171,6 +174,11 @@ export function buildTrees({ osm, terrain, blocked, quality, leaves, canopy = nu
     const keep = list.slice(0, budget), C = 25, cells = new Map();
     for (const [x, z] of keep) { const k = Math.floor(x / C) * 100003 + Math.floor(z / C); cells.set(k, (cells.get(k) || 0) + 1); }
     const around = (x, z) => { let n = 0; const cx = Math.floor(x / C), cz = Math.floor(z / C); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) n += cells.get((cx + i) * 100003 + cz + j) || 0; return n; };
+    // the survey's "trees" that the photograph of 2018 shows are not (data/canopy.js), and the
+    // returns off the lamps of a light tower the model draws itself
+    const masts = BALLPARKS.flatMap((P) => P.lights?.at || []);
+    const notTree = (x, z) => NOT_TREES.some(([a, b]) => Math.abs(a - x) < 0.5 && Math.abs(b - z) < 0.5) ||
+      masts.some(([a, b]) => (a - x) ** 2 + (b - z) ** 2 < 16);
     for (const [x0, z0, h, r] of keep) {
       const o = offRoad(x0, z0);
       if (!o) continue;
@@ -179,6 +187,8 @@ export function buildTrees({ osm, terrain, blocked, quality, leaves, canopy = nu
       const sp = h >= 16 && r / h < 0.2 ? 'pine' : h < 8 ? 'small' : 'oak';
       const sv = h / TOP[sp], sh = Math.min(Math.max(r / SPECIES[sp].crown.r, sv * 0.55), sv * 1.8);
       const n = around(x0, z0), q = rnd();
+      // (after the draw, so that the other trees keep their years)
+      if (notTree(x0, z0)) continue;
       let yr = street ? 1905 + q * 55 : n >= 14 ? (q < 0.8 ? 1860 : 1885 + q * 30) : n >= 6 ? 1880 + Math.pow(q, 0.9) * 55 : 1898 + q * 67;
       // not in a street of the old maps while it was there
       yr = Math.max(yr, streets?.oldGone(x, z, 1.5) || 0);

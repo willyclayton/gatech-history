@@ -4,6 +4,18 @@
 
 Read this first in a new session; it is written so the chat that produced it can be cleared.
 
+## Latest: things that are not buildings, session of 5 December 2026
+
+At the owner's request ("this might be a larger issue with how things are mapped; write all your
+findings"): **`docs/mapping-findings.md`** (the faults the ballpark showed, the method for any
+place, a checklist, and a first sweep of the map; guidebook 4.23). Done: 88 of the survey's
+tallest, thinnest "trees" are masts, roof plant and the like on the photograph of 2018, and are
+dropped (`gatech/js/data/canopy.js`, `tools/data/canopy_review.md`), as are crowns at the
+ballpark's light towers; Roe Stamps Field is no longer a red track (`AREA_FIX` in
+`tools/gen_osm.py`). Left, in order (the findings' C5): Griffin Track's year and Bobby Dodd's
+lights after 2003; Mewborn Field; the lone crowns of 16–24 m; the pools; a record and card for
+ground things (Fable).
+
 ## Latest: Russ Chandler Stadium, session of 5 December 2026
 
 At the owner's request: the baseball stadium remade from the county's photographs of 2000–2022 and
