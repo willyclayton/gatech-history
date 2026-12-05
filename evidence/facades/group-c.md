@@ -49,3 +49,19 @@ about twice the stair gable, the ring has it 4.3 times).
 attic band of the main block is not in it. Wikimedia answered 429 (too many requests) to the
 full-size file; the 1280 px thumbnail came. The others listed there are the tower, the whistle
 or the plaque.
+
+**Tech Tower, the attic row: settled (5 December 2026), the model stays.** The second picture is
+`gatech/img/yb/2010/cm_c9ecf8fccb90.jpg` (Jsimms3, Wikimedia Commons `Tech_Tower.JPG`, CC BY-SA
+3.0, 2010): the south front from the south-east, the entrance porch at the tower's foot on the
+left. On the part east of the tower (the 5.3 m edge, two axes) there are four rows of windows
+above the stone basement: storeys 1 and 2 flat-headed, storey 3 round-arched, and over them a row
+of small paired windows directly under the eaves (in the 680 px file: the small row at x 325–360, y 162–178,
+between two cornices; the arched heads at x 330–390 from y 183 down). On the east part (the 9.0 m edge) the arched row is the top one on the wall and
+the small windows sit in the gabled dormer above it, as group A read on the view of 1888. The view
+of about 1895 (`ahc-athpc-298.jpg`, enlarged three times) shows the same band west of the tower.
+A third picture, `gatech/img/yb/2023/cm_ec7627ed6e9d.jpg` (2023, CC0), shows another side (not
+the south front: no porch under the tower): there too the top row on the wall is round-arched,
+with small paired windows only in the gable above it. So group A stands: the round-arched storey
+is the third of four rows, the attic band is the fourth; `levels: 4` with `topUp` left null is
+right for the part beside the tower and slightly wrong for the east part, where the fourth row
+is in the dormer. Nothing changed in the model.
