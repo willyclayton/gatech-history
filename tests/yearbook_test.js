@@ -11,6 +11,9 @@
 // big enough; a pinch changes how many pictures a row and opens nothing; a finger drags the bar at
 // the edge; a picture opens full screen and a pull down closes it; the phone's Back closes the
 // years, then the yearbook, and leaves nothing in the history.
+// A link to a year (?yearbook=1950): the yearbook opens at that year over the map of that year, the
+// address follows the year at the top, the share button copies the link, and once it is closed
+// (×, or Back) the address says nothing of the yearbook.
 // Screenshots: yearbook_desk.png, yearbook_years.png, yearbook_big.png, yearbook_phone.png, yearbook_phone_small.png.
 const { chromium, devices } = require('playwright');
 const fs = require('fs'), pathm = require('path');
@@ -24,11 +27,11 @@ const serve = (page) => page.route('http://localhost:8123/**', (route) => {
 const out = [];
 const ok = (n, p, i) => { const l = `${p ? 'PASS' : 'FAIL'} ${n}${i !== undefined && i !== '' ? ' (' + i + ')' : ''}`; out.push(l); console.log(l); };
 
-async function load(browser, opts, year) {
+async function load(browser, opts, year, q) {
   const page = await browser.newPage(opts);
   await serve(page);
   const logs = []; page.on('pageerror', (e) => logs.push('pageerror: ' + e.message));
-  await page.goto(`http://localhost:8123/gatech/?still=2&year=${year}`, { waitUntil: 'load' });
+  await page.goto(`http://localhost:8123/gatech/?still=2&${q || `year=${year}`}`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__stillDone || window.__error, null, { timeout: 300000 });
   return { page, logs };
 }
@@ -268,6 +271,32 @@ const rowOf = (page, y) => page.evaluate((y) => {
     await page.tap('.yk-back'); await settle(page, 400);
     ok('Map, at the foot, closes it', !(await st(page)).open);
     ok('no page errors (phone)', !logs.length, logs.join(' | '));
+    await page.close();
+  }
+  // ------------------------------------------------------- a link to a year
+  {
+    const { page, logs } = await load(browser, { viewport: { width: 1280, height: 800 }, permissions: ['clipboard-read', 'clipboard-write'] }, null, 'yearbook=1950');
+    await page.waitForFunction(() => window.__app.yearbook.isOpen() && window.__app.yearbook.year != null, null, { timeout: 60000 }); await settle(page, 500);
+    const addr = () => page.evaluate(() => new URL(location.href).searchParams.get('yearbook'));
+    let s = await st(page);
+    ok('?yearbook=1950 opens the yearbook at 1950, over the map of 1950', s.open && s.year === 1950 && s.head === '1950' && s.clock === 1950, JSON.stringify(s));
+    ok('...without the welcome', await page.evaluate(() => document.getElementById('welcome')?.classList.contains('hidden') ?? true));
+    ok('...and the address keeps the year', (await addr()) === '1950', await page.evaluate(() => location.href));
+    await page.evaluate(() => window.__app.yearbook.jump(1960)); await settle(page, 500);
+    ok('another year at the top: the address follows', (await addr()) === '1960', await page.evaluate(() => location.href));
+    await page.click('.yk-share'); await settle(page, 300);
+    const clip = await page.evaluate(() => navigator.clipboard.readText());
+    ok('the share button copies the link to the year, and says so', clip === 'http://localhost:8123/gatech/?yearbook=1960'
+      && await page.evaluate(() => { const h = document.querySelector('.yk-hint'); return h.classList.contains('on') && h.textContent === 'Link copied'; }), clip);
+    await page.click('.yk-close'); await settle(page, 600);
+    s = await st(page);
+    ok('× closes it: the map at 1960, the address without the yearbook', !s.open && s.clock === 1960 && (await addr()) === null, await page.evaluate(() => location.href));
+    await page.click('#ybBook'); await settle(page, 600);
+    ok('opened again: the address says the year', (await addr()) === '1960', await page.evaluate(() => location.href));
+    await page.evaluate(() => history.back()); await settle(page, 700);
+    s = await st(page);
+    ok('Back closes it, and the address says nothing of it', !s.open && (await addr()) === null && !(await page.evaluate(() => history.state))?.back, await page.evaluate(() => location.href));
+    ok('no page errors (link)', !logs.length, logs.join(' | '));
     await page.close();
   }
   await browser.close();

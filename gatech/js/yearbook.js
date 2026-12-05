@@ -8,6 +8,8 @@
 //     in the head for every year at once, by decade, and tap one.
 //   - A tap on a picture opens it full screen (the photograph viewer: swipe for the next, pull
 //     down or Back to come back to the grid, at the same picture).
+//   - A link to a year: ?yearbook=1950 opens the yearbook at 1950; the address keeps the year at
+//     the top while it is open, and the share button (in the head) sends or copies it.
 //   - The way out: Map at the foot, the ×, Esc, or the phone's Back; the map is then at the year
 //     last looked at.
 // Years without pictures are one line each run: why there are none, and for 1978-1994 the
@@ -45,6 +47,8 @@ export class Yearbook {
     try { lv = parseInt(localStorage.getItem('gt-yb-level') ?? '', 10); } catch (e) { /* ignore */ }
     this.level = Number.isFinite(lv) ? Math.max(0, Math.min(ACROSS_PHONE.length - 1, lv)) : 2;
     document.getElementById('ybBook')?.addEventListener('click', () => (this.isOpen() ? this.close() : this.open()));
+    // (Back's own steps in the history land on an entry whose address is from before: set it again)
+    addEventListener('popstate', () => this.syncURL());
     this.wire();
   }
 
@@ -68,7 +72,8 @@ export class Yearbook {
     return d;
   }
 
-  async open() {
+  // `at`: the year to open at (a shared link); else the year the map shows
+  async open(at) {
     this.app.ui.hideInfo?.();
     this.app.ui.closeMore?.();          // (the menu, whichever way the yearbook was opened)
     this.app.closePlacesSheet?.();
@@ -81,12 +86,13 @@ export class Yearbook {
     if (!this.isOpen()) return;
     if (!this.built) this.build();
     this.applyLevel();
-    const y = Math.round(this.app.clock.year);
+    const y = Math.round(at ?? this.app.clock.year);
     // the same year as when it was closed: the same place in the grid (a tap that closed it by
     // mistake costs nothing); another year: that year at the top
     if (!(this.sec && y >= this.sec.y && y <= this.sec.y1)) this.jump(y);
     else this.onScroll(true);
     this.scroller.focus({ preventScroll: true });
+    this.syncURL();
     this.hint();
   }
 
@@ -103,6 +109,36 @@ export class Yearbook {
     // unless the map is in it already)
     const s = this.sec, now = Math.round(this.app.clock.year);
     if (s && !(now >= s.y && now <= s.y1)) { this.app.clock.pause?.(); this.app.clock.set(s.y, { quiet: true }); }
+    this.syncURL();
+  }
+
+  // ------------------------------------------------------------ the link --
+  // ?yearbook=<the year at the top>
+  link() {
+    const u = new URL(location.href);
+    u.search = ''; u.hash = '';
+    u.searchParams.set('yearbook', this.year ?? Math.round(this.app.clock.year));
+    return u.toString();
+  }
+  // the address bar says the year at the top while the yearbook is open, nothing once it is shut
+  // (a moment later: back.js's own entry in the history is pushed a moment after it opens)
+  syncURL() {
+    clearTimeout(this.urlT);
+    this.urlT = setTimeout(() => {
+      try {
+        const u = new URL(location.href);
+        if (this.isOpen() && this.year != null) u.searchParams.set('yearbook', this.year); else u.searchParams.delete('yearbook');
+        if (u.href !== location.href) history.replaceState(history.state, '', u);
+      } catch (e) { /* a page opened from a file */ }
+    }, 250);
+  }
+  async share() {
+    const url = this.link(), title = `Georgia Tech, ${this.$('.yk-year').textContent}: the Yearbook`;
+    try {
+      if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title, url }); return; }
+    } catch (e) { if (e?.name === 'AbortError') return; }
+    // (the map's toast is hidden under the yearbook: the word goes in its own bubble)
+    try { await navigator.clipboard.writeText(url); this.say('Link copied'); } catch (e) { prompt('Copy this link', url); }
   }
 
   // the clock moved (the year bar, [ ], the tour): the grid goes to that year while open
@@ -207,6 +243,7 @@ export class Yearbook {
       this.$('.yk-year').textContent = s.y === s.y1 ? s.y : `${s.y}–${s.y1}`;
       const n = this.cnt(s.y);
       this.$('.yk-count').textContent = n ? `${n} picture${n === 1 ? '' : 's'}` : '';
+      this.syncURL();
     }
     const max = sc.scrollHeight - sc.clientHeight, f = max > 0 ? sc.scrollTop / max : 0;
     const track = this.$('.yk-scrub'), th = this.$('.yk-thumb');
@@ -351,15 +388,21 @@ export class Yearbook {
     let n = 0;
     try { n = parseInt(localStorage.getItem('gt-yb-hint') || '0', 10); localStorage.setItem('gt-yb-hint', String(n + 1)); } catch (e) { return; }
     if (n >= 2) return;
+    this.say('Pinch for bigger or smaller pictures', 3200);
+  }
+  // a word in the bubble over the grid
+  say(text, ms = 2200) {
     const h = this.$('.yk-hint');
+    h.textContent = text;
     h.classList.add('on');
-    clearTimeout(this.hintT); this.hintT = setTimeout(() => h.classList.remove('on'), 3200);
+    clearTimeout(this.hintT); this.hintT = setTimeout(() => h.classList.remove('on'), ms);
   }
 
   // -------------------------------------------------------------- wiring --
   wire() {
     const $ = this.$, sc = this.scroller;
     $('.yk-close').addEventListener('click', () => this.close());
+    $('.yk-share').addEventListener('click', () => this.share());
     $('.yk-back').addEventListener('click', () => this.close());
     $('.yk-yearbtn').addEventListener('click', () => (this.picker.hidden ? this.openPicker() : this.closePicker()));
     sc.addEventListener('scroll', () => { this.onScroll(); this.el.classList.add('scrolling'); clearTimeout(this.scT); this.scT = setTimeout(() => this.el.classList.remove('scrolling'), 900); }, { passive: true });

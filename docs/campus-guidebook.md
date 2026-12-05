@@ -4083,6 +4083,24 @@ Code: `gatech/js/yearbook.js`, `#yearbook` in `index.html`, the 6.27 block of `s
 Tests: `tests/yearbook_test.js` (47 checks, desktop and a phone with real touches),
 `tests/yearbook_lb_test.js` (the viewer on a bad line).
 
+#### 6.27.1 A link to a year (4 December 2026)
+
+The owner asked for a link that opens the Yearbook at a year, to send to someone.
+`?yearbook=1950` opens it at 1950 once the page is ready (`GaTech.init`, after the shell's; not
+in the frame loop, which `?still` pages do not run), over the map of 1950 (`?year=` still sets the
+map's year when both are given); no welcome card, the clock does not play. A bare `?yearbook`
+opens it at the year the map opens on. While it is open the address bar follows the year at the
+top (`?yearbook=<year>`, `history.replaceState`, keeping the history entry's own state), and
+once it is closed the parameter goes. The share button in the head (beside ×) shares the link on a
+touch screen and copies it elsewhere; "Link copied" is said in the yearbook's own bubble
+(`say()`, the one the pinch hint uses), because the map's toast is hidden under the yearbook.
+
+Pitfall: back.js pushes the page's history entry 60 ms after a layer opens and steps back over it
+when the last one closes, so an address set at once lands on the wrong entry (closed with ×, the
+entry under it kept `?yearbook=` and a reload opened the yearbook again). `syncURL()` waits 250 ms
+and runs again on every `popstate`: whichever entry is current then gets the right address.
+Tests: the link block of `tests/yearbook_test.js` (9 checks).
+
 ## 7. Testing
 
 The scripts are in `tests/` (see its README): run them from a scratch folder.
@@ -5107,3 +5125,5 @@ Append newest last, one line per change, with the date.
     Nuclear Research Center" by the Alumnus of November/December 1964. It stands until 2006, gone
     by 2007, outlined from its roof on the photograph of 2000.
   - The Marcus Nanotechnology Building's card names it.
+- **2026-12-04 (yearbook link)**: 6.27.1 a link to a year in the Yearbook (`?yearbook=1950`), the
+  address bar following the year, a share button in its head; 9 checks in `yearbook_test.js`.
