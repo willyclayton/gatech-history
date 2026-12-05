@@ -7,9 +7,13 @@ Two ways in, both through commons.wikimedia.org's API, slowly (it rate-limits):
    category matched to a building by name (the building's map name, its preservation-plan
    name, its article title, or aliases given here). Every file in a building's own category
    is a photograph of that building (Commons' own tagging).
-2. Geotagged files: files whose camera position lies inside a campus footprint (photographs
-   taken inside the building), and files whose title or description names a building and
-   whose position is within 250 m of it.
+2. Geotagged files: files whose camera position lies inside a footprint and whose title,
+   description or categories name that building (a position inside alone gave events,
+   portraits and views out of windows: 5 December 2026), and files whose title or description
+   names a building and whose position is within 250 m of it.
+
+What a look at the pictures left out is in tools/data/commons_reject.txt (file title, record id
+or *, why; tab-separated).
 
 Kept: bitmaps (not SVG, not PDF or video), with a licence Commons states (CC, public domain,
 GFDL), not logos, maps, plans or diagrams. Each row: thumbnail (960 px), file page, author,
@@ -134,6 +138,17 @@ def main():
     for k, v in ALIASES.items():
         names.setdefault(norm(k), set()).add(v)
     byid = {r['id']: r for r in blds}
+    rnames = {}
+    for k, ids in names.items():
+        for i in ids: rnames.setdefault(i, set()).add(k)
+    # what a look at the pictures left out (tools/data/commons_reject.txt: file title, record id or *, why)
+    reject = set()
+    rfn = os.path.join(ROOT, 'tools', 'data', 'commons_reject.txt')
+    if os.path.exists(rfn):
+        for line in open(rfn, encoding='utf-8'):
+            if line.strip() and not line.startswith('#'):
+                t, rid = line.rstrip('\n').split('\t')[:2]
+                reject.add((t, rid))
 
     # 1. the category tree
     cats, seen, frontier = {}, set(ROOTCATS), list(ROOTCATS)
@@ -197,7 +212,10 @@ def main():
         for (x, z) in pts:
             for r in blds:
                 if abs(r['cx'] - x) > 300 or abs(r['cz'] - z) > 300: continue
-                if inside(x, z, r['ring']): files.setdefault(t, {}).setdefault(r['id'], 'inside')
+                # taken inside a footprint: kept only if the title, description or categories name
+                # that building too (camera positions inside give events, people, views out of windows)
+                if inside(x, z, r['ring']) and any(re.search(r'\b' + re.escape(k) + r'\b', text) for k in rnames.get(r['id'], ())):
+                    files.setdefault(t, {}).setdefault(r['id'], 'inside')
             for k, ids in names.items():
                 if len(ids) != 1 or not re.search(r'\b' + re.escape(k) + r'\b', text): continue
                 rid = next(iter(ids)); r = byid.get(rid)
@@ -220,6 +238,8 @@ def main():
         for rid, how in rids.items():
             r = byid.get(rid)
             if not r: continue
+            if (t, rid) in reject or (t, '*') in reject:
+                report.append(f'- rejected on review: {r["name"]} ({rid}): {t}'); continue
             out.setdefault(rid, []).append(row)
             report.append(f'- {r["name"]} ({rid}) [{how}]: {t} ({lic}, {row[4]})')
     for rid in out:

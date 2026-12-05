@@ -1,0 +1,30 @@
+# Wikimedia Commons files left out after a look at the picture (gen_commons.py skips them).
+# One per line, tab-separated: the file title, the record id (or * for every record), why.
+File:Margaret Mitchell's after the fire - panoramio.jpg	w234733558	Margaret Mitchell House "after the fire": the house burned in 1994 and 1996, the file says 2012 (upload date), so the year is wrong
+File:Old Civil Engineering Building, Georgia Tech, Atlanta, South view 20160717 1.jpg	r3178630	Price Gilbert Library: the picture is the Old Civil Engineering Building (south view), Crosland Tower behind
+File:Skiles walkway.jpg	r3178630	Price Gilbert Library: Skiles walkway, the library not in it
+File:Bobby Dodd Stadium, Georgia Tech Yellow Jackets, Atlanta, Georgia (6120625696).jpg	w38977297	The Varsity: the picture is Grant Field across the Downtown Connector, the Varsity not in it
+File:2017-03-05 - Atlanta United - First Tailgate.jpg	w38977297	The Varsity: a tailgate crowd in a car park, the building not in it
+File:The Varsity, Hartsfield-Jackson Atlanta International Airport.jpg	w38977297	The Varsity: the Varsity restaurant in the Atlanta airport, another place
+File:Varsity, Kennesaw, GA, US.jpg	w38977297	The Varsity: the Varsity restaurant in Kennesaw, another place
+File:Varsity restaurant in Rome, GA, US.jpg	w38977297	The Varsity: the Varsity restaurant in Rome, Georgia, another place
+File:Trump at the Varsity Rome, Georgia.jpg	w38977297	The Varsity: a visit to the Varsity in Rome, Georgia, another place and not the building
+File:Fred B. Wenn plaque.jpg	r3178621	Student Center: a bronze plaque, not the building
+File:Penny and Roe Stamps Student Center Commons plaque.jpg	r3178621	Student Center: a plaque, not the building
+File:Site of the Atlanta Olympic Village.jpg	r3178621	Student Center: the Olympic Village plaque, not the building
+File:2008-03-14 Bank of America Plaza.jpg	w886044295	Peachtree Building: the picture is Bank of America Plaza
+File:Emory University Hospital Midtown Atlanta, Georgia, sign.jpg	w886044295	Peachtree Building: a hospital sign at 550 Peachtree; the title does not name the record's building
+File:Emory University Hospital Midtown Atlanta, Georgia.jpg	w886044295	Peachtree Building: Emory University Hospital Midtown's tower; the title does not name the record's building and the match is not shown
+File:Atlanta (8216326882).jpg	w39449840	Bank of America Plaza: titled only "Atlanta", a plaza and steps; the tower is not identifiable
+File:2008-03-14 Debris on Park Ave 1.jpg	w40711971	Embassy Suites: tornado debris on the street at night, the building not shown
+File:2008-03-14 Debris on Park Ave 2.jpg	w40711971	Embassy Suites: tornado debris on the street at night, the building not shown
+File:2008-03-14 Debris on Park Ave 3.jpg	w40711971	Embassy Suites: traffic on the street at night, the building not shown
+File:2008-03-14 Debris on Park Ave 4.jpg	w40711971	Embassy Suites: tornado debris on the street, the building not identifiable
+File:Atlanta - CNN Center - panoramio.jpg	w40711971	Embassy Suites: a view of CNN Center taken from it, not the building
+File:Atlanta - View from the Hyatt - panoramio.jpg	w40711971	Embassy Suites: a view of the city taken from the Hyatt, not the building
+File:GMC Terrain Natural Gas.jpg	w1163746274	Georgia World Congress Center: a car at a show, not the building
+File:Lion Fish (8627292432).jpg	w1163746274	Georgia World Congress Center: a fish, not the building
+File:Pool at Sunset (9342697382).jpg	w1163746274	Georgia World Congress Center: water at sunset, not the building
+File:Alphonso A'Qen-Aten Jackson as Lucas Bishop.jpg	w1163746274	Georgia World Congress Center: portraits of people at an event, not the building
+File:Michael Traynor (actor).jpg	w1163746274	Georgia World Congress Center: a portrait of a person, not the building
+File:Tom Payne 2016.jpg	w1163746274	Georgia World Congress Center: a portrait of a person, not the building
