@@ -172,10 +172,14 @@ their `.json`; regenerate with `tools/gen_rectify.py` if the cache is gone).
 - **Wikimedia.** `python3 tools/gen_commons.py /tmp/cat.json` (1,431 geotagged files waiting) and
   the second pictures of Towers Hall's wall and Tech Tower's attic row (`evidence/facades/`),
   at a quiet hour: Wikimedia answers 429 when busy. Its User-Agent rule is in `CLAUDE.md`.
-- **Not done yet (4 December 2026, the session stopped at 14:35 UTC).** Openverse refused at
-  13:34 UTC, available again after about 16:30 UTC; `gen_commons.py` not run (Wikipedia's API
-  answered at 14:25 UTC). Nothing of this task is committed. See `docs/handoff.md`, "Where it
-  stopped".
+- **Part done (5 December 2026, guidebook 4.9g.1).** Both tools ran. Commons: 633 photographs;
+  the tool now needs a building's name for a file taken inside it, and keeps only files looked
+  at (`tools/data/commons_reviewed.txt`, 119) less those left out (`commons_reject.txt`, 68
+  lines): `commons.json` holds 68 photographs for 18 buildings. Wikimedia's image host then
+  refused the thumbnails (429, any User-Agent), so 876 candidate files are still to look at.
+  Openverse: 23 changed rows, not adopted (not looked at). Tech Tower's attic row: settled on a
+  photograph of 2010, the model stays (`evidence/facades/group-c.md`). Towers Hall's wall: no
+  second picture on Commons or Openverse; still open.
 
 ---
 
