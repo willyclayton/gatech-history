@@ -42,6 +42,9 @@ const BY_ID = {
   // but the photographs of 2000-2008 show a car park on its ground; it is first on that of 2010.
   // Their roofs 2.1 m above the field in the lidar (returns the survey classed as vegetation, so
   // the lidar heights missed them and they stood 9 m tall) (guidebook 4.23.2)
+  // 1280 West: first mapped in OpenStreetMap in 2017, but the tower and the pool on its podium's
+  // roof are on the county's photograph of 2000 (gen_aerial.py did not read it) (guidebook 4.23.4)
+  w536719882: { air: [2000, 0] },
   w42726485: { h: 2.1, lv: 1, note: 'The first-base dugout of Mewborn Field. First on the county’s aerial photograph of 2010, with the field.' },
   w43332687: { air: [2010, 2008], h: 2.1, lv: 1, note: 'The third-base dugout of Mewborn Field. The county’s aerial photographs of 2000–2008 show a car park on its ground; it is first on that of 2010, with the field.' },
   r4578449: { y: 1955, lv: 2, look: 'buff', fac: { ww: 1, sill: 0.35, head: 0.72, top: 'flat', on: 'photographs of 1955 and 1956' }, nm: 'Rich Computer Center', note: 'The Rich Electronic Computer Center, dedicated in 1955 as a wing of the Hinman building; the first of its kind in the South.', src: 'Georgia Tech Archives; GTRI history' },

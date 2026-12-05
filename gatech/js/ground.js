@@ -126,7 +126,8 @@ export class Terrain {
           const f = from.areas.find((q) => q.c === c && cx > q.box[0] && cx < q.box[2] && cz > q.box[1] && cz < q.box[3]);
           if (f) {
             g3.globalCompositeOperation = 'lighter';
-            fillPoly(g3, a.p, `rgb(${Math.round(Math.min(1, (f.y - 1880) / 150) * 255)},0,0)`);
+            // (rounded up: an 8-bit year is 0.6 of a year coarse, and it must not come before its record)
+            fillPoly(g3, a.p, `rgb(${Math.ceil(Math.min(1, (f.y - 1880) / 150) * 255)},0,0)`);
             g3.globalCompositeOperation = 'source-over';
           }
         }
@@ -321,7 +322,8 @@ const ALBEDO = /* glsl */`
   float areaYear = 1880.0 + clamp(L3.r / max(max(L2.g, poolL), 0.02), 0.0, 1.0) * 150.0;
   float areaOn = step(areaYear, uYear);
   col = mix(col, vec3(0.55, 0.22, 0.17), L2.g * mix(smoothstep(1958.0, 1966.0, uYear), areaOn, dated));
-  col = mix(col, vec3(0.07, 0.17, 0.2), L2.r * (1.0 - poolL * (1.0 - mix(step(1950.0, uYear), areaOn, dated))));
+  // (the pool's own mark taken off, not multiplied: at a soft edge a product leaves a rim)
+  col = mix(col, vec3(0.07, 0.17, 0.2), max(L2.r - poolL * (1.0 - mix(step(1950.0, uYear), areaOn, dated)), 0.0));
   // beyond the mapped area: Atlanta's tree canopy over the neighbourhoods, roofs showing through
   vec2 dd = max(vec2(${(MAPPED.x0 + 30).toFixed(1)}, ${(MAPPED.z0 + 30).toFixed(1)}) - wp, wp - vec2(${(MAPPED.x1 - 30).toFixed(1)}, ${(MAPPED.z1 - 30).toFixed(1)}));
   float beyond = smoothstep(-60.0, 40.0, max(dd.x, dd.y));

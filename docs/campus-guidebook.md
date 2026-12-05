@@ -2854,6 +2854,29 @@ Opus task 11, third part (`docs/mapping-findings.md` C1, left).
   of 4.23). The 8,394 crowns with four or more round them were not looked at: a crown among
   others is far more likely a tree. The next sheet would be the 113 with four round them.
 
+#### 4.23.4 The pools' years (5 December 2026)
+
+Opus task 11, last part (`docs/mapping-findings.md` C3).
+
+- **Looked at.** The 38 pools of 150 m² or more, on every county photograph (2000–2022, at
+  0.3 m) and the four USGS editions. To keep the downloads down, one picture a year for each
+  cluster of pools within 440 m (16 clusters, 240 pictures), cut into a strip a pool.
+- **Found.** The USGS maps draw no pools. Only 5 are on the photograph of 2000. 30 were built
+  since: each now has an `AREA_FROM` entry from the first photograph that shows it finished
+  (2003–2020). 3 are a pool on today's map only (a play area on a roof, a shaded courtyard, yards
+  under trees): from today. The five of 2000 and the 94 smaller pools keep the 1950 rule.
+  Table: `tools/data/pools_review.md`.
+- **Shader fixes.**
+  - A pool waiting for its year left a faint blue rim at its soft edge (water × (1 − pool mark)
+    is a quarter at a half-covered pixel). The pool's mark is now subtracted from the water
+    instead.
+  - `AREA_FROM` years are rounded up in the 8-bit map (0.6 of a year coarse), so an area never
+    shows before its record. Griffin Track's 1985.5 now reads as about 1985.9.
+- **A building's year.** 1280 West (a 96 m tower) was shown from 2017, OSM's first mapping. Its
+  podium's roof pool is on the photograph of 2000, so it now has `air: [2000, 0]` (`BY_ID`).
+- **Lesson.** A rule that looks harmless ("pools from 1950") was wrong for 33 of 38. Most of the
+  map's pools belong to apartment blocks of the 2000s and 2010s.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -4811,11 +4834,11 @@ Known gaps at Georgia Tech:
 - Russ Chandler Stadium (4.22): the date the outfield wall moved (2004–05), the south block's
   height, the seats' colours after 2020, the 1985 grandstand's height and roofs, the dugout on the
   third-base side, the bullpens and the backstop's netting (`evidence/russ-chandler/rectified/differences.md`).
-- Things that are not buildings (4.23, `docs/mapping-findings.md` Part C): the lone survey crowns
-  of 16–24 m not yet looked at, and the 14 unclear ones; Griffin Track's surface colour (red to
+- Things that are not buildings (4.23, `docs/mapping-findings.md` Part C): the survey crowns of
+  16–24 m with four or more round them (the lone ones done, 4.23.3), the 18 unclear ones; Griffin Track's surface colour (red to
   pale 2013–15), its stands and poles (4.23.1, `evidence/griffin-track/`); Mewborn Field's
-  stands as seats, its bullpen, and three poles' heights (4.23.2, `evidence/mewborn/`); the pools (from 1950 by rule) and car parks (nearest
-  building) not dated by a picture; no record or card for ground things, so the audit cannot
+  stands as seats, its bullpen, and three poles' heights (4.23.2, `evidence/mewborn/`); the 94
+  smaller pools and the five of 2000 (from 1950 by rule, 4.23.4) and car parks (nearest building) not dated by a picture; no record or card for ground things, so the audit cannot
   count them.
 - About 1,000 buildings are undated (most of the city round about, the Greek houses, many service
   and research buildings). The 2009 and 2023 preservation plans list many more; the PDFs other
@@ -5352,3 +5375,7 @@ Append newest last, one line per change, with the date.
   survey (home plate, walls, grass, all-dirt infield, the 2.4 m fence, six light poles measured by
   their shadows from 2010; `turf`, `skinned`, `aim`, `level` in `BALLPARKS`); the dugouts 2.1 m,
   not 9; `air` in `BY_ID`; `evidence/mewborn/`.
+- **2026-12-05 (Opus task 11, last parts)**: 4.23.3 the 107 lone survey crowns of 16–24 m (19 not
+  trees, `NOT_TREES`); 4.23.4 the 38 pools of 150 m² or more on every photograph (30 dated by
+  `AREA_FROM` from their first photograph, 3 from today, 5 keep the rule; no rim before a pool's
+  year; `AREA_FROM` years rounded up); 1280 West from 2000 (`air`); `tools/data/pools_review.md`.

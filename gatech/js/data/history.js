@@ -717,6 +717,43 @@ export const AREA_FROM = [
   // site; the county's photograph of 2000 the track (guidebook 4.23.1)
   { c: 'track', name: 'Griffin Track', box: [-60, -832, 60, -745], y: 1985.5,
     src: 'Georgia Tech Men\'s Track & Field media guide 2008-09 ("built in the summer of 1985"); a street on the USGS map of 1983' },
+  // swimming pools of 150 m² or more not on the county's photograph of 2000: each from the first
+  // photograph that shows it finished (water, or a cover over a finished pool; construction on the
+  // one before); three on none of the photographs, as a pool only on today's map, from today
+  // (guidebook 4.23.4; the five on the photograph of 2000 keep the rule)
+  { c: 'pool', name: "a swimming pool", box: [-2058,  1852,  -2032,  1864], y: 2008, src: "first on the county's aerial photograph of 2008; not finished on that of 2007" },
+  { c: 'pool', name: "a swimming pool", box: [-1725,  -692,  -1694,  -662], y: 2006, src: "first on the county's aerial photograph of 2006; not finished on that of 2005" },
+  { c: 'pool', name: "a swimming pool", box: [-1249,  -568,  -1223,  -546], y: 2010, src: "first on the county's aerial photograph of 2010; not finished on that of 2008" },
+  { c: 'pool', name: "a swimming pool", box: [-961,  805,  -940,  820], y: 2005, src: "first on the county's aerial photograph of 2005; not finished on that of 2003" },
+  { c: 'pool', name: "a swimming pool", box: [-945,  -2243,  -920,  -2213], y: 2017, src: "first on the county's aerial photograph of 2017; not finished on that of 2016" },
+  { c: 'pool', name: "a swimming pool", box: [-801,  -2193,  -778,  -2170], y: 2018, src: "first on the county's aerial photograph of 2018; not finished on that of 2017" },
+  { c: 'pool', name: "a swimming pool", box: [-742,  -1577,  -723,  -1550], y: 2017, src: "first on the county's aerial photograph of 2017; not finished on that of 2016" },
+  { c: 'pool', name: "a swimming pool", box: [-562,  -1875,  -542,  -1849], y: 2005, src: "first on the county's aerial photograph of 2005; not finished on that of 2003" },
+  { c: 'pool', name: "a swimming pool", box: [-527,  -1743,  -506,  -1722], y: 2015, src: "first on the county's aerial photograph of 2015; not finished on that of 2012" },
+  { c: 'pool', name: "a swimming pool", box: [-519,  2765,  -496,  2790], y: 2020, src: "first on the county's aerial photograph of 2020; not finished on that of 2018" },
+  { c: 'pool', name: "a swimming pool", box: [-493,  -1934,  -474,  -1909], y: 2007, src: "first on the county's aerial photograph of 2007; not finished on that of 2006" },
+  { c: 'pool', name: "a swimming pool", box: [-337,  -2155,  -304,  -2140], y: 2006, src: "first on the county's aerial photograph of 2006; not finished on that of 2005" },
+  { c: 'pool', name: "a swimming pool", box: [-263,  -2004,  -236,  -1986], y: 2010, src: "first on the county's aerial photograph of 2010; not finished on that of 2008" },
+  { c: 'pool', name: "a swimming pool", box: [474,  -826,  496,  -798], y: 2016, src: "first on the county's aerial photograph of 2016; not finished on that of 2015" },
+  { c: 'pool', name: "a swimming pool", box: [490,  -198,  507,  -174], y: 2018, src: "first on the county's aerial photograph of 2018; not finished on that of 2017" },
+  { c: 'pool', name: "a swimming pool", box: [524,  -1827,  540,  -1804], y: 2018, src: "first on the county's aerial photograph of 2018; not finished on that of 2017" },
+  { c: 'pool', name: "a swimming pool", box: [548,  -1054,  565,  -1032], y: 2018, src: "first on the county's aerial photograph of 2018; not finished on that of 2017" },
+  { c: 'pool', name: "a swimming pool", box: [574,  795,  590,  826], y: 2008, src: "first on the county's aerial photograph of 2008; not finished on that of 2007" },
+  { c: 'pool', name: "a swimming pool", box: [584,  -1731,  601,  -1706], y: 2026, src: "on none of the county's photographs (2000-2022): a play area on a roof on the photographs of 2007-2017, in shadow after; today's map only" },
+  { c: 'pool', name: "a swimming pool", box: [618,  -845,  638,  -822], y: 2006, src: "first on the county's aerial photograph of 2006; not finished on that of 2005" },
+  { c: 'pool', name: "a swimming pool", box: [846,  -652,  866,  -632], y: 2006, src: "first on the county's aerial photograph of 2006; not finished on that of 2005" },
+  { c: 'pool', name: "a swimming pool", box: [856,  -1247,  882,  -1231], y: 2017, src: "first on the county's aerial photograph of 2017; not finished on that of 2016" },
+  { c: 'pool', name: "1010 Midtown Resident's Pool", box: [959,  -1218,  985,  -1196], y: 2008, src: "first on the county's aerial photograph of 2008; not finished on that of 2007" },
+  { c: 'pool', name: "a swimming pool", box: [993,  -568,  1023,  -554], y: 2008, src: "first on the county's aerial photograph of 2008; not finished on that of 2007" },
+  { c: 'pool', name: "a swimming pool", box: [1036,  -842,  1052,  -816], y: 2003, src: "first on the county's aerial photograph of 2003; not finished on that of 2000" },
+  { c: 'pool', name: "a swimming pool", box: [1108,  -460,  1129,  -423], y: 2026, src: "on none of the county's photographs (2000-2022): a courtyard in shadow on every photograph since its building (2018); today's map only" },
+  { c: 'pool', name: "a swimming pool", box: [1182,  -1230,  1195,  -1207], y: 2026, src: "on none of the county's photographs (2000-2022): yards under trees, no pool on any photograph; today's map only" },
+  { c: 'pool', name: "a swimming pool", box: [1252,  -1393,  1278,  -1380], y: 2020, src: "first on the county's aerial photograph of 2020; not finished on that of 2018" },
+  { c: 'pool', name: "a swimming pool", box: [1285,  -1447,  1314,  -1432], y: 2003, src: "first on the county's aerial photograph of 2003; not finished on that of 2000" },
+  { c: 'pool', name: "a swimming pool", box: [1310,  -1254,  1322,  -1225], y: 2018, src: "first on the county's aerial photograph of 2018; not finished on that of 2017" },
+  { c: 'pool', name: "a swimming pool", box: [1486,  2730,  1502,  2758], y: 2020, src: "first on the county's aerial photograph of 2020; not finished on that of 2018" },
+  { c: 'pool', name: "a swimming pool", box: [1540,  2401,  1559,  2423], y: 2010, src: "first on the county's aerial photograph of 2010; not finished on that of 2008" },
+  { c: 'pool', name: "a swimming pool", box: [1617,  -1666,  1654,  -1636], y: 2010, src: "first on the county's aerial photograph of 2010; not finished on that of 2008" },
 ];
 // WALK_FROM: today's walks across an open lawn, dated by the pictures rather than by the buildings
 // near their ends (which drew them a piece at a time, from the 1880s). `walks`: the middle of each

@@ -260,11 +260,13 @@ The last two are hidden under their buildings; left as they are.
 across the site on the USGS map of 1983), by `AREA_FROM`. Left: its surface turned pale between
 2012 and 2015, its stands and poles (`evidence/griffin-track/chronology.md`).
 
-### C3. Pools, car parks, plazas (open)
+### C3. Pools, car parks, plazas (pools done)
 
-- **Pools.** 38 of 150 m² or more, all from 1950 by the rule. Most are apartment pools off campus.
-  Check their first photograph (2000) and the USGS editions where they show; give a year from a
-  picture or leave the rule written down.
+- **Pools.** Done for the 38 of 150 m² or more (guidebook 4.23.4, `tools/data/pools_review.md`):
+  the USGS maps draw none; only 5 are on the photograph of 2000; 30 were built since and are
+  dated by their first photograph (`AREA_FROM`); 3 are a pool on today's map only. The 94 smaller
+  ones and the five of 2000 keep the 1950 rule. A rule "with the building round it" would suit
+  them better once those buildings' years are right.
 - **Car parks.** 501 areas, dated by the nearest building. The Hill's of 1949 are done (4.18.1).
   Elsewhere the year is a rule.
 - **Plazas and courts.** Gradual paving 1900–1965 unless `GROUND_FROM` has them.
@@ -286,5 +288,5 @@ across the site on the USGS map of 1983), by `AREA_FROM`. Left: its surface turn
 | 1 | ~~Griffin Track's and Bobby Dodd's lights' years and shapes (C2, C4)~~ done 5 December (4.23.1) | Opus |
 | 2 | ~~Mewborn Field by Part B~~ done 5 December (4.23.2) | Opus |
 | 3 | ~~The lone crowns of 16–24 m (C1, left)~~ done 5 December (4.23.3) | Sonnet, with the contact-sheet recipe in guidebook 4.23 |
-| 4 | Pools (C3), first photograph and USGS editions | Sonnet |
+| 4 | ~~Pools (C3), first photograph and USGS editions~~ done 5 December (4.23.4) | Sonnet |
 | 5 | A record and a card for ground things (fields, tracks, pools), so the audit can count them | Fable: a new mechanism |

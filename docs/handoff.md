@@ -16,6 +16,20 @@ ballpark's light towers; Roe Stamps Field is no longer a red track (`AREA_FIX` i
 lights after 2003; Mewborn Field; the lone crowns of 16–24 m; the pools; a record and card for
 ground things (Fable).
 
+## Latest: Opus task 11, things that are not buildings, session of 5 December 2026
+
+Done (guidebook 4.23.1–4.23.4; `docs/mapping-findings.md` C5):
+- Griffin Track from 1985.5 (`AREA_FROM`, new); Bobby Dodd's lights after 2003.
+- Mewborn Field (softball) from the photographs and the survey: one layout from 2009, the walls,
+  the grass, an all-dirt infield, six light poles from 2010 measured by their shadows, the field
+  levelled at the lidar's height (`evidence/mewborn/`). The dugouts 2.1 m, not 9.
+- 107 lone survey crowns of 16–24 m looked at: 19 not trees, added to `NOT_TREES`.
+- The 38 pools of 150 m² or more: 30 dated by their first photograph (2003–2020), 3 from today,
+  5 keep the 1950 rule (`tools/data/pools_review.md`); 1280 West from 2000.
+
+Left: a record and card for ground things (Fable); the 94 smaller pools (a rule "with the building
+round it"); the crowns with neighbours; Griffin's surface, stands and poles; Mewborn's seats.
+
 ## Latest: Russ Chandler Stadium, session of 5 December 2026
 
 At the owner's request: the baseball stadium remade from the county's photographs of 2000–2022 and
