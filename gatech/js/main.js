@@ -294,6 +294,10 @@ class GaTech extends SpotApp {
     const lm = buildLandmarks({ terrain, osm, records, ground: terrain, lidar });
     scene.add(lm.group);
     this.landmarks = lm;
+    // Grant Field under its floodlights: one light over the pitch, on only on a game day after
+    // dark, in the years the stadium has lights (the pylons of 1947 are the first, stadium.js)
+    this.floods = new THREE.PointLight(0xfff3dc, 0, 420, 1.6);
+    this.scene.add(this.floods);
 
     progress(0.78, 'Planting the oaks'); await this.nextFrame();
     // the streets as drawn, old ones too: no trunk or lamp post stands in one
@@ -746,6 +750,13 @@ class GaTech extends SpotApp {
     tag.classList.remove('hidden');
   }
 
+  // a building's name in the year shown: `was: [[until, name], ...]` (oldest first) gives the names
+  // it had before recorded renamings; with none recorded it keeps today's name in every year
+  nameIn(rec, name = rec.name) {
+    const y = this.clock.year;
+    for (const [until, nm] of rec.was || []) if (y < until) return nm;
+    return name;
+  }
   showRecord(rec) {
     const idx = this.records.indexOf(rec);
     BUILD.uSel.value = idx;
@@ -753,6 +764,8 @@ class GaTech extends SpotApp {
     const known = this.places.find((p) => p.rec === rec.id || p.id === rec.id);
     const p = known || placeFor(rec, this.terrain);
     if (!known) { p.id = rec.id; }
+    // (the name of the year shown, where a renaming and its year are recorded: `was` in history.js)
+    p.name0 = p.name0 || p.name; p.name = this.nameIn(rec, p.name0);
     this.withDirections(p);
     this.state.selected = p.id;
     this.labels.select(p.id);
@@ -795,6 +808,8 @@ class GaTech extends SpotApp {
   markView(v) {
     for (const b of document.querySelectorAll('#viewChips button')) if (b.dataset.view !== 'blueprint' && b.dataset.view !== 'gt') b.classList.toggle('on', b.dataset.view === v);
     this._view = v ? { v, pos: null, tgt: null } : null;
+    // (the view's own place keeps its name: it lost it to nearer names, e.g. Tech Tower's in 2004)
+    if (this.labels) this.labels.focus = { hill: 'w42706709', green: 'techgreen', stadium: 'stadium', techsq: 'w42706834' }[v] || null;
   }
   // a view's chip is lit only while the map is on that view: any move away from it (a drag, the
   // keys, a place, a tour, the compass) puts it out. The Overview turning with the years stays lit.
@@ -860,7 +875,7 @@ class GaTech extends SpotApp {
       if (!rec) { clear(); return; }
       if (rec !== cur) {
         cur = rec;
-        tag.querySelector('b').textContent = rec.name || 'Building';
+        tag.querySelector('b').textContent = this.nameIn(rec) || 'Building';
         tag.querySelector('.yr').textContent = rec.undated ? '' : yearText(rec);
         dom.style.cursor = 'pointer';
         tag.classList.remove('hidden');
@@ -1007,6 +1022,11 @@ class GaTech extends SpotApp {
     if (this.landmarks.crownMat) this.landmarks.crownMat.emissiveIntensity = 0.08 + 1.5 * BUILD.uNight.value;
     // the crowns lit at night
     for (const m of this.landmarks.litMats || []) m.emissiveIntensity = 0.9 * BUILD.uNight.value;
+    if (this.floods) {
+      const on = BUILD.uNight.value * CROWD.uCrowd.value * (this.clock.year >= 1947 ? 1 : 0);
+      if (on && !this.floods.userData.set) { const sp = this.places.find((q) => q.id === 'stadium'); if (sp) { this.placeWorldPos(sp, this.floods.position); this.floods.position.y += 70; this.floods.userData.set = true; } }
+      this.floods.intensity = 2600 * on;
+    }
     if (this.landmarks.signs) {
       const alt = this.sky.sunDir?.y ?? 0.5;
       const lit = this.clock.year >= 1932 ? THREE.MathUtils.clamp(1 - alt * 4, 0.15, 1.6) : 0.1;

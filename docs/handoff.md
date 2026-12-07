@@ -7,10 +7,10 @@ Read this first in a new session; it is written so the chat that produced it can
 ## Latest: the navigation and look review, session of 7 December 2026
 
 A visitor's review (518 px window, mouse and keyboard) worked through: guidebook 6.28 lists what
-changed and what was left. Left for a next session: the selected building's label when a nearer
-building hides it; Grant Field's lights at night; the Yearbook viewer's counter and its two ×;
-era names of buildings on cards; one type scale and corner radius; a bundle or `modulepreload`
-for the 49 modules. Not to do: massing for undated city buildings before their evidence year.
+changed. Its second list (6.29) is done too. Left: former names of buildings with the years they
+changed (`was` in `history.js`; one entry so far, the rest need the Fact Books and the preservation
+plans, building by building); people in front of the camera where a walk starts; the scooter
+leaving its path in places. Not to do: massing for undated city buildings before their evidence year.
 
 ## Latest: things that are not buildings, session of 5 December 2026
 

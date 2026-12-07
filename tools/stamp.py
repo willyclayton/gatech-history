@@ -65,6 +65,37 @@ def main(spot):
     body = '{ "imports": {\n' + ',\n'.join(f'  {json.dumps(k)}: {json.dumps(v)}' for k, v in imports.items()) + '\n} }'
     html = html[:m.start(2)] + body + html[m.end(2):]
 
+    # the modules the entry module imports, fetched together (modulepreload): without it the
+    # browser learns of each module only when the one importing it has arrived, a chain of round
+    # trips nine deep for some fifty files. Only what main.js reaches by static imports; three too.
+    hashes = dict(mods)
+    seen, todo, pre = set(), [os.path.join(base, 'js', 'main.js')], []
+    while todo:
+        f = os.path.normpath(todo.pop())
+        if f in seen or not os.path.exists(f):
+            continue
+        seen.add(f)
+        src = open(f, encoding='utf-8').read()
+        for spec in re.findall(r"""^\s*(?:import|export)\b[^;'"]*?from\s*['"]([^'"]+)['"]""", src, re.M) + re.findall(r"""^\s*import\s*['"]([^'"]+)['"]""", src, re.M):
+            if spec == 'three':
+                pre.append('../vendor/three/three.module.js')
+            elif spec.startswith('three/addons/'):
+                pre.append('../vendor/three/addons/' + spec[len('three/addons/'):])
+                todo.append(os.path.join(ROOT, 'vendor', 'three', 'addons', spec[len('three/addons/'):]))
+            elif spec.startswith('.'):
+                todo.append(os.path.join(os.path.dirname(f), spec))
+    for f in sorted(seen):
+        rel = os.path.relpath(f, base).replace(os.sep, '/')
+        key = './' + rel if not rel.startswith('..') else rel
+        if key in hashes and not f.endswith(os.path.join('js', 'main.js')):
+            pre.append(f'{rel}?v={hashes[key]}')
+    links = '\n'.join(f'<link rel="modulepreload" href="{u}">' for u in sorted(set(pre)))
+    block = '<!-- preload -->\n' + links + '\n<!-- /preload -->'
+    if '<!-- preload -->' in html:
+        html = re.sub(r'<!-- preload -->.*?<!-- /preload -->', lambda _: block, html, flags=re.S)
+    else:
+        html = re.sub(r'(<script type="importmap">.*?</script>)', lambda mm: mm.group(1) + '\n' + block, html, count=1, flags=re.S)
+
     # the page itself can be an old copy (a phone restoring a tab, or keeping the page): a tiny
     # script asks for version.txt (never cached) and reloads once if the copy is older
 

@@ -239,6 +239,8 @@ export class Yearbook {
     if (!now) { if (this.raf) return; this.raf = requestAnimationFrame(() => { this.raf = 0; this.onScroll(true); }); return; }
     const sc = this.scroller;
     const s = this.secAt(sc.scrollTop + 12);
+    // (the head's count only once the year's own heading, which has it too, has scrolled away)
+    if (s) this.$('.yk-count').classList.toggle('dup', sc.scrollTop - s.top < 34);
     if (s && s !== this.sec) {
       this.sec = s; this.year = s.y;
       this.$('.yk-year').textContent = s.y === s.y1 ? s.y : `${s.y}–${s.y1}`;
@@ -297,6 +299,7 @@ export class Yearbook {
   openPicker() {
     if (!this.built) return;
     this.picker.hidden = false;
+    this.el.classList.add('picking');
     this.$('.yk-yearbtn').setAttribute('aria-expanded', 'true');
     this.picker.querySelectorAll('button[data-y]').forEach((b) => b.classList.toggle('cur', !!this.sec && +b.dataset.y >= this.sec.y && +b.dataset.y <= this.sec.y1));
     const cur = this.picker.querySelector('button.cur');
@@ -308,6 +311,7 @@ export class Yearbook {
     if (this.picker.hidden) return;
     const had = this.picker.contains(document.activeElement);
     this.picker.hidden = true;
+    this.el.classList.remove('picking');
     this.$('.yk-yearbtn').setAttribute('aria-expanded', 'false');
     if (had) this.$('.yk-yearbtn').focus({ preventScroll: true });
   }
@@ -371,7 +375,7 @@ export class Yearbook {
     while (a > 0 && a < i && all[a - 1].y === all[a].y) a--;
     while (b < all.length - 1 && b > i && all[b + 1].y === all[b].y) b++;
     const list = all.slice(a, b + 1).map(({ y, r }) => ({ src: r.src, cap: r.cap, year: y, credit: r.credit, licence: r.licence, page: r.page }));
-    this.app.ui.openGallery?.(list, i - a, '', { onClose: (k) => this.reveal(a + k) });
+    this.app.ui.openGallery?.(list, i - a, '', { byYear: true, onClose: (k) => this.reveal(a + k) });
   }
   // back from the viewer: the picture last looked at is in view in the grid
   reveal(i) {

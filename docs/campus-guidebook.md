@@ -4365,6 +4365,46 @@ skips a stop" was not reproduced: the tour moves on by itself, and a click as it
 skip. Left for later: the selected label behind a nearer building, the stadium's lights at night,
 the Yearbook viewer's counter, era names of buildings, typography, a bundle of the modules.
 
+### 6.29 The review's second list (7 December 2026)
+
+What 6.28 left for later, done:
+
+- **A view's own place keeps its name**: `labels.focus` (the place a chip was pressed for:
+  `markView`) ranks after the selection and before everything else, and is not hidden by a nearer
+  name or the distance limit.
+- **Grant Field at night on a game day**: one `PointLight` 70 m over the pitch (`app.floods`,
+  no shadows), on only with the game-day switch after dark from 1947, the year of the first
+  pylons in `stadium.js`. The lamps themselves already glowed (`litMats`).
+- **Yearbook**: the viewer counts within the picture's year ("1934 · 3 / 15", `openGallery`'s
+  `byYear`); the head's count hides while the year's own heading is on screen (`.dup`); the
+  yearbook's × hides while the year picker, which has its own, is open (`.picking`).
+- **Counts**: the year bar says "224 campus buildings" with a tooltip of what is counted; "Your
+  Tech years" says how its smaller count differs.
+- **The route walked** has a bar as the ride has (`walkBar` in `directions.js`): pause, the step
+  being walked (from the steps' own lengths), metres left, End. It sits above the dock; the mini
+  map and Buzz move up clear of it on a narrow screen.
+- **A press of Buzz** (not a drop) stands on the nearest walk within 45 m and faces, of 16
+  directions, the one with the longest clear line (25 m at least) to a named campus building
+  (`dropAtCentre`, `standingAt`).
+- **Names of their years**: `was: [[until, name], ...]` in `history.js`, only for a renaming with
+  a recorded year; `nameIn(rec)` gives the card and the pointer's tag the name of the year shown.
+  One entry so far (Crosland Tower, the Graduate Addition until 1985). The other buildings keep
+  today's name in every year: their earlier names, or the years they changed, are not in the
+  sources read. A list to fill from the Fact Books and the preservation plans, never by guess.
+- **`gatech/sources.html`**: "About the dates and sources" as a page with links, from the menu.
+  Keep it true when a source is added or dropped.
+- **Type and corners**: no text under 12 px; 12.5 → 13, 13.5 and 14.5 → 14, 15.5 and 16.5 → 16;
+  radii merged to 6, 10, 14, 16. Canvas text (the blueprint) is untouched.
+- **Loading**: `stamp.py` writes a `modulepreload` link for every module `main.js` reaches by
+  static imports (51, three included), between `<!-- preload -->` marks, so they are fetched
+  together and not one round trip per level of imports. Each is still fetched once, under its
+  hashed address. Still no build step. The Yearbook's grid was already built on first opening.
+
+Checked and already so: "tap for more" on touch; the walk and fly hints fade after 6 s; Fly has a
+joystick on touch. Not done: people standing in front of the camera where a walk starts (they
+are moved on the GPU; nothing knows where they are), the scooter leaving the path, a filled
+1987–2003 in the Yearbook (those years' pictures are in copyright).
+
 ## 7. Testing
 
 The scripts are in `tests/` (see its README): run them from a scratch folder.
@@ -5432,3 +5472,7 @@ Append newest last, one line per change, with the date.
   Esc, `typing(e)`, Esc one layer at a time, a click framing its building, chips that go out,
   Places collapsed with search ready, Home and zoom buttons, the hover name, panels above the year
   bar, the night light, the year in the address and in Share, the milestone dots. Heap 202.0 MB.
+- **2026-12-07 (the review's second list)**: 6.29: a view's place keeps its label, Grant Field's
+  floodlight on game nights, the Yearbook's counter by year, counts labelled, the walk's bar, where
+  a press of Buzz lands, `was` (names of their years), `sources.html`, 12 px floor, `modulepreload`
+  from `stamp.py`. `gallery_test.js` brought up to the short card and the credit links. Heap 202.1 MB.

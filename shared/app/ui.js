@@ -552,7 +552,10 @@ export function createUI(app, act) {
         // only the photograph in view and its neighbours load: a year can hold 40, and starting
         // them all at once let one fail on a slow connection (a broken picture, no second try)
         for (let k = Math.max(0, i - 1); k <= Math.min(n - 1, i + 1); k++) lbLoad(track.children[k]);
-        lb.querySelector('.lb-count').textContent = n > 1 ? `${i + 1} / ${n}` : '';
+        // (the Yearbook's viewer counts within the picture's own year, as its grid does: "1934 · 3 / 15")
+        const ys = lb._years; let txt = n > 1 ? `${i + 1} / ${n}` : '';
+        if (ys && ys[i] !== undefined) { let a = i, b = i; while (a > 0 && ys[a - 1] === ys[i]) a--; while (b < n - 1 && ys[b + 1] === ys[i]) b++; txt = `${ys[i]} · ${i - a + 1} / ${b - a + 1}`; }
+        lb.querySelector('.lb-count').textContent = txt;
         lb.querySelector('.lb-prev').disabled = i <= 0; lb.querySelector('.lb-next').disabled = i >= n - 1; };
       track.addEventListener('scroll', () => requestAnimationFrame(count), { passive: true });
       lb._count = count;
@@ -571,6 +574,7 @@ export function createUI(app, act) {
     }
     lb.classList.toggle('single', list.length < 2);
     lb._onClose = opts.onClose || null;
+    lb._years = opts.byYear ? list.map((ph) => ph.year) : null;
     lb.classList.add('on'); document.body.classList.add('lb-open');
     track.scrollLeft = at * track.clientWidth;
     requestAnimationFrame(() => { track.scrollLeft = at * track.clientWidth; lb._count(); });

@@ -356,8 +356,51 @@ export class Directions {
     // face the way the route goes
     const [nx, nz] = r.pts[Math.min(2, r.pts.length - 1)];
     app.walk.yaw = Math.atan2(-(nx - x), -(nz - z)); app.walk.apply();
-    app.walk.autoWalk(pts, { speed: 8 }).then((done) => { if (done) { app.ui.toast?.('You have arrived'); this.clear(); } });
+    this.walkBar();
+    // (the steps' lengths, to say which one the walker is on)
+    const ends = []; let acc = 0;
+    for (const t of r.steps) { const m = /· ([\d,.]+) (k?m)$/.exec(t); acc += m ? parseFloat(m[1].replace(',', '')) * (m[2] === 'km' ? 1000 : 1) : 0; ends.push(acc); }
+    const tail = new Array(pts.length).fill(0);
+    for (let i = pts.length - 2; i >= 0; i--) tail[i] = tail[i + 1] + Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].z - pts[i].z);
+    const P = app.walk.autoWalk(pts, { speed: 8 });
+    this.going = { auto: app.walk.auto, steps: r.steps, ends, tail, len: r.len };
+    document.body.classList.add('route-walking');
+    P.then((done) => {
+      this.going = null; app.walk.paused = false; document.body.classList.remove('route-walking');
+      if (done) { app.ui.toast?.('You have arrived'); this.clear(); }
+    });
     app.ui.toast?.('Walking the route · drag to look round · any key or the joystick takes over');
   }
-  update(dt) { if (this.U) this.U.uTime.value += dt; }
+  // the walk's own bar, as the ride has: pause, the step being walked, what is left, the way out
+  walkBar() {
+    if (this.wbar) { this.wbar.querySelector('.rb-pause').textContent = '❚❚'; return; }
+    const app = this.app, bar = this.wbar = document.createElement('div');
+    bar.className = 'ride-bar walk-bar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Walking the route');
+    bar.innerHTML = `<button class="rb-pause" type="button" aria-label="Pause the walk">❚❚</button>
+      <span class="wb-step" aria-live="polite"></span><span class="rb-left" aria-live="off"></span>
+      <button class="rb-end" type="button">End</button>`;
+    document.body.appendChild(bar);
+    bar.querySelector('.rb-pause').addEventListener('click', (e) => {
+      const W = app.walk; W.paused = !W.paused;
+      e.currentTarget.textContent = W.paused ? '▶' : '❚❚';
+      e.currentTarget.setAttribute('aria-label', W.paused ? 'Go on' : 'Pause the walk');
+    });
+    bar.querySelector('.rb-end').addEventListener('click', () => { app.walk.cancelAuto(false); this.clear(); app.streetView?.exit(); });
+  }
+  update(dt) {
+    if (this.U) this.U.uTime.value += dt;
+    const G = this.going;
+    if (!G) return;
+    const W = this.app.walk, a = W.auto;
+    if (a !== G.auto) return;
+    const t = a.pts[Math.min(a.i, a.pts.length - 1)];
+    const left = Math.hypot(t.x - W.feet.x, t.z - W.feet.z) + G.tail[Math.min(a.i, G.tail.length - 1)];
+    const done = Math.max(0, G.len - left);
+    let k = G.ends.findIndex((e) => done < e); if (k < 0) k = G.steps.length - 1;
+    const key = k + '|' + Math.round(left / 10);
+    if (key === G.key) return;
+    G.key = key;
+    this.wbar.querySelector('.wb-step').textContent = (G.steps[k] || '').replace(/ · [\d,.]+ k?m$/, '');
+    this.wbar.querySelector('.rb-left').textContent = left >= 1000 ? `${(left / 1000).toFixed(1)} km left` : `${Math.round(left / 10) * 10} m left`;
+  }
 }

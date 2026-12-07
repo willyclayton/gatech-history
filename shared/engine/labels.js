@@ -75,7 +75,7 @@ export class LabelLayer {
 
     for (const it of this.items) {
       let vis = it.visible ? it.visible() : true;
-      const sel = it.id === this.selected;
+      const sel = it.id === this.selected || it.id === this.focus;
       if (vis && moving && !sel && it.prio > 1) vis = false;
       if (vis) {
         it.getPos(it.pos);
@@ -96,7 +96,8 @@ export class LabelLayer {
       else if (it.shown) { it.el.classList.remove('on'); it.shown = false; }
     }
     // selected first, then by priority, then distance
-    cand.sort((a, b) => (b.id === this.selected) - (a.id === this.selected) || a.prio - b.prio || a.dist - b.dist);
+    const top = (x) => (x.id === this.selected ? 2 : x.id === this.focus ? 1 : 0);   // (focus: the place a view was asked for)
+    cand.sort((a, b) => top(b) - top(a) || a.prio - b.prio || a.dist - b.dist);
     const placed = [];
     if (this.reserved) for (const q of this.reserved()) placed.push({ x0: q.left - 4, x1: q.right + 4, y0: q.top - 4, y1: q.bottom + 4 });
     let n = 0;
@@ -104,7 +105,7 @@ export class LabelLayer {
     for (const it of cand) {
       if (!it.w) { it.w = it.txt.offsetWidth || 90; it.h = it.txt.offsetHeight || 20; }
       const r = { x0: it.sx - it.w / 2 - 3, x1: it.sx + it.w / 2 + 3, y0: it.sy - it.h - 9, y1: it.sy + 6 };
-      const sel = it.id === this.selected;
+      const sel = it.id === this.selected || it.id === this.focus;
       let ok = (sel || n < max) && r.x0 >= 2 && r.x1 <= width - 2 && r.y0 >= 2 && r.y1 <= height - 2;
       for (const q of placed) {
         if (!ok) break;

@@ -85,7 +85,7 @@ export class TechYears {
       ? `<details${open ? ' open' : ''}><summary>${title} <b>${list.length}</b></summary><ul>${list.map((r) => item(r, k)).join('')}</ul></details>` : '';
     const future = y > YEAR1;
     const small = matchMedia('(max-width: 760px)').matches;     // (a phone: the lists folded, the campus in view)
-    this.$('yrsLead').textContent = future ? `The campus as it is now, ${YEAR1}: your class graduates in ${y}.` : `The campus of ${a}–${y}: ${stood} Georgia Tech buildings with recorded years stood in ${y - 2}.`;
+    this.$('yrsLead').textContent = future ? `The campus as it is now, ${YEAR1}: your class graduates in ${y}.` : `The campus of ${a}–${y}: ${stood} Georgia Tech buildings with a recorded year of building stood in ${y - 2} (the year bar counts every campus building on the map, the unnamed ones and those dated only by a map or a photograph too).`;
     this.$('yrsOut').innerHTML = ''
       + group(`Went up while you were here (${a}–${y})`, up, 'built', !small)
       + group('Came down while you were here', down, 'gone', !small)

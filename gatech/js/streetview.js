@@ -161,8 +161,27 @@ export class StreetView {
     this.app.camera.updateMatrixWorld();      // (the view may have moved since the last frame)
     const r = this.app.renderer.domElement.getBoundingClientRect();
     const t = this.pick(r.left + r.width / 2, r.top + r.height / 2);
-    if (t) this.enter(t.x, t.z);
-    else this.app.ui.toast?.('Drag Buzz onto the campus to stand there');
+    if (!t) { this.app.ui.toast?.('Drag Buzz onto the campus to stand there'); return; }
+    // a press, not a drop, names no spot: stand on the nearest walk (within 45 m) and face the
+    // nearest named building of the year, not the grass bank the middle of the screen was on
+    const app = this.app, D = app.directions;
+    let x = t.x, z = t.z;
+    const n = D ? D.nearest(x, z) : -1;
+    if (n >= 0 && Math.hypot(D.X[n] - x, D.Z[n] - z) < 45) { x = D.X[n]; z = D.Z[n]; }
+    this.enter(x, z);
+    // face a named building of the year across open ground: of 16 directions, the one whose line
+    // runs longest (25 m at least) before it meets a campus building within 160 m; with none,
+    // the longest open line. Not the wall one happens to stand beside.
+    let best = null;
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2, dx = Math.sin(a), dz = Math.cos(a);
+      let hit = null, t = 3;
+      for (; t < 160; t += 3) { hit = app.standingAt(x + dx * t, z + dz * t); if (hit) break; }
+      const named = hit && hit.campus && hit.name && !hit.hidden;
+      const score = (named && t >= 25 ? 1000 - Math.abs(t - 60) : 0) + Math.min(t, 160);
+      if (!best || score > best.score) best = { score, dx, dz };
+    }
+    if (best) { app.walk.yaw = Math.atan2(-best.dx, -best.dz); app.walk.apply(); }
   }
 
   enter(x, z) {

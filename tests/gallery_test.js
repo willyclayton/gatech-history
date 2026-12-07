@@ -22,6 +22,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   await page.evaluate(async () => { await window.__app.selectPlace('techwood', { instant: true }); });
   await page.waitForTimeout(800);
   const n = await page.$$eval('#infoPhotos figure', (f) => f.length);
+  // (a phone's card opens short, its photographs folded away: the count opens it whole, guidebook 6.26)
+  const cnt = await page.$('#infoActions .act-photos');
+  if (cnt) { await cnt.tap(); await page.waitForTimeout(500); }
   await page.tap('#infoPhotos figure:nth-child(2) .ph-open');
   await page.waitForTimeout(500);
   const count1 = await page.textContent('.lb-count');
@@ -42,7 +45,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   const urlBefore = page.url();     // (opening a place puts it in the address; the tap must not change it)
   await page.tap('.lb-slide:nth-child(3) img'); await page.waitForTimeout(400);
   ok('a tap on a photograph stays here', page.url() === urlBefore && popups === 0 && await page.evaluate(() => document.getElementById('lightbox').classList.contains('on')));
-  ok('no links out in the viewer', await page.$$eval('#lightbox a', (a) => a.length) === 0);
+  // (the credit line links to the picture's own page where it has one, as some licences ask: guidebook 6.27)
+  ok('no links out in the viewer but the credits, in a new tab', await page.$$eval('#lightbox a', (a) => a.every((x) => x.classList.contains('lb-meta') && x.target === '_blank' && /noopener/.test(x.rel))));
   await page.tap('.lb-close'); await page.waitForTimeout(300);
   ok('the close button closes it', await page.evaluate(() => !document.getElementById('lightbox').classList.contains('on')));
   console.log(out.join('\n'));

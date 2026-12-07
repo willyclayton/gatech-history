@@ -405,6 +405,13 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 - **In street view the year bar is at the top of a phone's screen**: anything placed "above the
   year bar" must check where the bar is (the tour menu went off the screen).
 
+- **A new module needs no list**: `stamp.py` finds what `main.js` imports and preloads it. A
+  module loaded with `import()` is left out on purpose; a `modulepreload` whose address differs
+  from the import map's by one character is fetched twice (check with a request count).
+- **A stale test is not a regression**: before blaming a change, run the test on the commit before
+  it (`git worktree add <dir> <commit>`, the tests serve their own tree). `gallery_test.js` had
+  failed since the short card of 4 December.
+
 ## 9. Outstanding work, and which model it suits
 
 "Fable high" = the frontier model at high effort: judgement on evidence, new mechanisms in the

@@ -4,6 +4,8 @@
 // date when it is less exact than a year ("the 1970s", "begun 1935"); g:
 // year demolished (gone from then on); lv: storeys; h: height (m); look:
 // facade style (see buildings.js); roof: hip | gable | flat | green | solar;
+// was: [[until, name], ...] the names before recorded renamings, oldest first (only with a recorded
+// year: the card and the pointer's tag then give the name of the year shown; never a guess)
 // nm: name to show; note: one line of history; arch: architects; src: where
 // the date comes from, when it is not one of the general sources below.
 //
@@ -80,7 +82,7 @@ export const BY_NUM = {
   '8': { lv: 5, look: 'deck', nm: 'Peters Parking Deck' },
   // the core: library, classrooms, student center
   '77': { y: 1953, lv: 4, look: 'buff', nm: 'Price Gilbert Library', note: 'The library from 1953; designed by Bush-Brown, Gailey & Heffernan. Renewed with Crosland Tower in 2018–2020.' },
-  '100': { y: 1968, lv: 8, look: 'concrete', nm: 'Crosland Tower', note: 'The library’s Graduate Addition, completed in 1968 and named for Dorothy Crosland in 1985.' },
+  '100': { y: 1968, lv: 8, look: 'concrete', nm: 'Crosland Tower', was: [[1985, 'Graduate Addition (the library’s)']], note: 'The library’s Graduate Addition, completed in 1968 and named for Dorothy Crosland in 1985.' },
   '75': { lv: 3, look: 'modern', nm: 'Architecture West' },
   '76': { y: 1952, lv: 3, look: 'modern', nm: 'Architecture East', note: 'The Architecture Building of 1952, the first home of the College of Architecture.' },
   '2': { y: 1959, lv: 4, look: 'buff', nm: 'Skiles Building', note: 'Built in 1959 for the humanities and mathematics.' },
