@@ -2,6 +2,7 @@
 // from sources only (no map-derived dates), with the outlines of lost buildings.
 //
 // Usage:  node tools/dump_catalog.mjs gatech [--full | --page | --audit] > catalog.json
+//         node tools/dump_catalog.mjs gatech --grounds > grounds.json   (tracks, pools, fields: grounds.js)
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
@@ -10,6 +11,15 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const site = process.argv[2] || 'gatech';
 const { buildCatalog, evidenceOf } = await import(pathToFileURL(path.join(root, site, 'js', 'catalog.js')));
 const osm = JSON.parse(fs.readFileSync(path.join(root, site, 'data', 'osm.json')));
+// --grounds: the things on the ground that are not buildings, with how each one's year is known
+// (tools/gen_audit.py's third argument)
+if (process.argv.includes('--grounds')) {
+  const { buildGrounds } = await import(pathToFileURL(path.join(root, site, 'js', 'grounds.js')));
+  const r1 = (v) => Math.round(v * 10) / 10;
+  process.stdout.write(JSON.stringify(buildGrounds(osm).map((g) => ({ id: g.id, kind: g.kind, name: g.name, from: g.from, gone: g.gone, ev: g.ev, src: g.src, drawn: g.drawn,
+    cx: Math.round(g.cx), cz: Math.round(g.cz), area: Math.round(g.area), ring: g.ring ? g.ring.map(([x, z]) => [r1(x), r1(z)]) : null }))), () => process.exit(0));
+  await new Promise(() => {});
+}
 // --full: the catalogue as the site builds it (with the maps, photographs, lidar and the rest),
 // every outline included, but without the inventory's changes (it is what gen_inventory.py
 // reads; add --inventory to apply them, as the site does)

@@ -2904,6 +2904,39 @@ Opus task 11, last part (`docs/mapping-findings.md` C3).
 - **Lesson.** A rule that looks harmless ("pools from 1950") was wrong for 33 of 38. Most of the
   map's pools belong to apartment blocks of the 2000s and 2010s.
 
+### 4.24 A record and a card for things on the ground (7 December 2026)
+
+The findings' C5, task 5 (`docs/mapping-findings.md`): tracks, pools and ball fields were painted
+by year but had no record, so nothing could be clicked and the audit could not count them.
+
+- **`gatech/js/grounds.js`** (draws nothing): `buildGrounds(osm)` makes one record for each
+  track, pool, pitch, turf and court of today's map and for each layout of a ball field
+  (`BALLPARKS`) that has walls. A record has its outline, the first year it is drawn and `ev`,
+  how that year is known: `record` (a written source: Griffin Track), `photo` (the first aerial
+  photograph that shows it: the pools of `AREA_FROM`, the fields), `map` (today's map only),
+  `placed` (a field put where a text says), `rule` (no source: the renderer's rule, a track from
+  the early 1960s and a pool from 1950), `none` (pitches and courts, drawn as plain lawn or
+  paving in every year, so nothing is shown to date). It reads `AREA_FROM` by the same test as
+  `ground.js`'s paint (the box the area's middle lies in), so the card and the paint agree.
+- **A click** on the ground where no building is hit (`main.js`, `tapAt`) asks `groundAt` for the
+  smallest drawn record under the point in the year shown; `showGround` opens its card. A ball
+  field opens its stadium's own card where the places list has one (Russ Chandler Stadium);
+  Mewborn Field's says which layout and what it was drawn from (`src`, new in `BALLPARKS`).
+  Before its year a thing is not drawn and not clickable. The cards never give a rule as a date:
+  "shown from: a rule, not a record", and the text says the model's rule is not a date.
+- **The audit.** `node tools/dump_catalog.mjs gatech --grounds > grounds.json`, then
+  `python3 tools/gen_audit.py gatech audit.json grounds.json` adds "Things on the ground that are
+  not buildings" to `tools/data/audit_report.md`: 15 tracks (6 pieces of Griffin Track by record,
+  9 by rule), 132 pools (31 by photograph, 3 today's map only, 98 by rule), 5 field layouts
+  (4 from photographs, 1 placed), 79 pitches, 1 turf and 21 courts not drawn as such.
+- **Test.** `tests/ground_test.js`: the track today and in 1980, a pool in its year and the year
+  before, a pool by rule, both ball fields.
+- **Left.** The four big tracks shown by rule (the report lists them: (−1548, 2165), 13,161 m²;
+  (−1672, −606); (1072, 1187), a court on a roof; (−1543, 2095)) want their first photograph or
+  map, as the pools had. Pitches and courts have records but no card (nothing is drawn of them).
+  Car parks, plazas and the walks are not records yet. A pool on a roof is under its building
+  for the click (the building's card opens).
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -4432,6 +4465,18 @@ joystick on touch. Not done: people standing in front of the camera where a walk
 are moved on the GPU; nothing knows where they are), the scooter leaving the path, a filled
 1987–2003 in the Yearbook (those years' pictures are in copyright).
 
+### 6.30 The lift above a phone's card (7 December 2026)
+
+Left for Fable in 6.26. The picture was raised by half of everything a card covers counted from
+the foot of the screen, the dock included; but the dock covers the foot with or without a card,
+so over a short card the subject sat about 60 px above the middle of the free band.
+
+- `ui.bottomLift()` (new): half the card's own height on a phone (the tour's card as before:
+  half of what it covers). `applyViewOffset` and `revealPoint` use it; `bottomCover()` is still
+  where the free band ends.
+- `revealPoint`'s band starts at the foot of the view chips where they run along the top
+  (12 px under them), not at a fixed 150 px or 30% of the height.
+
 ## 7. Testing
 
 The scripts are in `tests/` (see its README): run them from a scratch folder.
@@ -5506,3 +5551,8 @@ Append newest last, one line per change, with the date.
 - **2026-12-07 (Fable: domes and a gable)**: 4.21.3: no rooftop plant on domes; `domeRise`,
   `wall`, `domeC` for `LOST` and `TRACED` records (Neely low-domed and white, the air dome of 2000
   all dome); the `reactor` branch removed; `ridge: 'across'` (`h49-br-n4`'s gable faces north).
+- **2026-12-07 (Fable: ground things)**: 4.24: `grounds.js` (a record for each track, pool, pitch,
+  court and ball-field layout, with how its year is known), a card on a click, the audit's new
+  section (`dump_catalog.mjs --grounds`, `gen_audit.py`'s third argument), `tests/ground_test.js`.
+- **2026-12-07 (Fable: the phone card's lift)**: 6.30: `ui.bottomLift()`, half the card's own
+  height; `revealPoint`'s band from the view chips' foot.

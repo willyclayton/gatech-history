@@ -480,6 +480,13 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   their roofs badly.) (Neely done 4 December, Opus task 9, guidebook 4.21.2: the dome is Neely,
   the block ends in 2012–15, the shape at −345, −661 is the Electronics Research Building. Left,
   Opus task 10: the shapes first drawn in 1983 that the campus map of 1972 already has.)
+- (done 7 December, guidebook 4.21.3, 4.24, 6.30) Fable's smaller renderer items: no rooftop
+  plant on domes and a dome rise of its own (`domeRise`; Neely, the air dome of 2000); a gable
+  across an outline's shorter side (`ridge: 'across'`); a record and a card for things on the
+  ground (`grounds.js`, the audit's new section); the lift above a phone's short card
+  (`ui.bottomLift()`). Left: Neely's height (a known height in the 2006 photograph's own frame);
+  the four big tracks shown by rule; Kappa Sigma's floor of 1993–94 (no picture of the house
+  before it).
 - New precincts from scratch: Peters Park and the open ground, north of Third Street, West
   Campus.
 - Photofit of the 1934–36 oblique to carry the 1949 houses back to 1936.

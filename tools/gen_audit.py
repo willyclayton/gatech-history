@@ -16,6 +16,8 @@ CHECKED below and acted on in gatech/js/data/history.js (MAP_AUDIT).
 
 Usage:  node tools/dump_catalog.mjs gatech --audit > /tmp/audit.json
         python3 tools/gen_audit.py gatech /tmp/audit.json      (writes tools/data/audit_report.md)
+        node tools/dump_catalog.mjs gatech --grounds > /tmp/grounds.json
+        python3 tools/gen_audit.py gatech /tmp/audit.json /tmp/grounds.json   (with the tracks, pools and fields)
 """
 import collections
 import json
@@ -123,6 +125,24 @@ def main():
         out += [f'## {title} ({len(rs)})', '', note, '', '| precinct | id | name | no. | shown from | by |', '|---|---|---|---|---|---|']
         for r in sorted(rs, key=lambda r: (prec(r), r['built'], r['id'])):
             out.append(f"| {prec(r).split(' ')[0]} | {r['id']} | {r['name'] or '(no name)'} | {r['num']} | {r['built']} | {r['seenHow'] or '-'} |")
+        out.append('')
+    # things on the ground that are not buildings (gatech/js/grounds.js; guidebook 4.24)
+    if len(sys.argv) > 3:
+        gs = json.load(open(sys.argv[3]))
+        kinds = ['track', 'pool', 'field', 'pitch', 'turf', 'court']
+        evs = ['record', 'photo', 'map', 'placed', 'rule', 'none']
+        c = collections.Counter((g['kind'], g['ev']) for g in gs)
+        out += ['## Things on the ground that are not buildings', '',
+                'From `node tools/dump_catalog.mjs gatech --grounds`. record: a written source gives the year; photo: shown from',
+                'the first aerial photograph that has it; map: on today\'s map only, shown from today; placed: put where a text',
+                'says, its shape not from a picture; rule: no source, the renderer\'s rule (a track from the early 1960s, a pool',
+                'from 1950); none: on today\'s map and drawn as plain lawn or paving in every year (nothing shown to date).', '',
+                '| kind | ' + ' | '.join(evs) + ' | all |', '|---|' + '---|' * (len(evs) + 1)]
+        for k in kinds:
+            out.append(f'| {k} | ' + ' | '.join(str(c[(k, e)]) for e in evs) + f' | {sum(c[(k, e)] for e in evs)} |')
+        out += ['', '### Shown by a rule, the largest first', '', '| id | kind | where | m² | shown from |', '|---|---|---|---|---|']
+        for g in sorted((g for g in gs if g['ev'] == 'rule'), key=lambda g: -g['area'])[:40]:
+            out.append(f"| {g['id']} | {g['kind']} | {g['cx']}, {g['cz']} | {g['area']} | {g['from']} (rule) |")
         out.append('')
     fn = os.path.join(ROOT, 'tools', 'data', 'audit_report.md')
     open(fn, 'w').write('\n'.join(out) + '\n')

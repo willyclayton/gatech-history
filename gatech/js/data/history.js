@@ -991,6 +991,7 @@ export const BALLPARKS = [
   // (2.1-2.4 m; returns the survey classed as vegetation); the grass's edge off the photographs of
   // 2010-2021. The stands and the dugouts are buildings of the catalogue.
   { id: 'mewborn', name: 'Mewborn Field', from: 2009, bases: 18.29, mound: 13.11, skin: 18, skinned: true,
+    src: 'Fulton County’s aerial photographs of 2010–2021 and the USGS lidar survey of 2018; dedicated on 10 March 2009 (Georgia Tech’s softball guide of 2014)',
     // the field level at 15.37 m below Tech Tower's ground (the lidar's returns on it), drawn so in
     // every year: the ground of the car park before it is not measured
     level: { box: [132, -732, 207, -662], y: -15.37, blend: 10 },

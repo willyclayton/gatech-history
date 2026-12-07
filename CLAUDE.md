@@ -52,12 +52,14 @@ material goes in as new subsections, never renumbering.
   the frame), `tools/photofit.py` and `tests/photo_match.js` (an oblique's camera, the model
   rendered through it, the comparison sheet). Grant Field's stands are dated pieces in
   `gatech/js/data/stadium.js`; streets and paving get years in `history.js` (`STREET_FROM`...).
+- Tracks, pools and ball fields have records too (`gatech/js/grounds.js`, guidebook 4.24): how each
+  one's year is known, a card on a click, the audit's last section (`dump_catalog.mjs --grounds`).
 - The Yearbook (year bar's book button): `tools/gen_yearbook.py`, runbook and rights in guidebook
   6.23; bad cut-outs go in `tools/data/yearbook_reject.txt`; coverage in `tools/data/yearbook_report.md`.
 - Tests are headless Playwright scripts in `tests/` (see `tests/README.md`); run them from a
   scratch folder. Before a commit run at least `tour_test.js main tour`, `phone_ui.js` (and `touch_nav.js`, one
   test at a time, for anything that touches taps, the card or Back), and for
-  anything heavy `perf_phone.js` (phone JS heap: about 200 MB on its exact line, 202.1 since the review of 7 December (201.9 after Grant Field's lights of 5 December, 201.6 after Russ Chandler Stadium, 201.0 after the cars, lamps and trees of 4 December, 200.2 after Tech Tower's roof, 200.4 after the work of 3 December evening, 200.0 after the aerial re-run, 199.7 before), with
+  anything heavy `perf_phone.js` (phone JS heap: about 200 MB on its exact line, 202.3 since the ground records of 7 December (202.1 after that day's review, 201.9 after Grant Field's lights of 5 December, 201.6 after Russ Chandler Stadium, 201.0 after the cars, lamps and trees of 4 December, 200.2 after Tech Tower's roof, 200.4 after the work of 3 December evening, 200.0 after the aerial re-run, 199.7 before), with
   Sanborn sheet 57's buildings; the rounded line reads 199 or 212 MB, guidebook 10.2; budget 250 MB, 8.3). WebGL screenshots are
   slow: give them 150 s.
 - Phones: every control must stay tappable at 390 px; panels become compact sheets

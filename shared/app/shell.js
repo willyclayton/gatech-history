@@ -672,8 +672,10 @@ export class SpotApp {
       const cam = this.camera.clone();
       cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
       const W = innerWidth, H = innerHeight;
-      const cover = this.ui.bottomCover(), lift = cover * 0.5;      // (applyViewOffset raises the picture by half the card)
-      const top = Math.min(H * 0.3, 150), bottom = H - cover - 16;
+      const cover = this.ui.bottomCover(), lift = this.ui.bottomLift();      // (applyViewOffset raises the picture by this)
+      // the free band: from the foot of the view chips (where they run along the top) to the card
+      const chips = document.getElementById('viewChips')?.getBoundingClientRect();
+      const top = chips && chips.height && chips.bottom < H * 0.4 ? chips.bottom + 12 : Math.min(H * 0.3, 150), bottom = H - cover - 16;
       const s = p.clone().project(cam);
       const sx = (s.x + 1) / 2 * W, sy = (1 - s.y) / 2 * H - lift;
       if (s.z < 1 && sx > 16 && sx < W - 16 && sy > top && sy < bottom) return;
@@ -967,8 +969,7 @@ export class SpotApp {
   // bottom sheet (place details or the tour card).
   applyViewOffset(dt = 1) {
     const { camera, container, state } = this;
-    const cover = state.mode === 'orbit' || this.tour?.active ? this.ui.bottomCover() : 0;
-    const k = cover * 0.5;
+    const k = state.mode === 'orbit' || this.tour?.active ? this.ui.bottomLift() : 0;
     this.offCur = this.offCur ?? 0;
     this.offCur += (k - this.offCur) * Math.min(1, dt * 7);
     if (Math.abs(this.offCur - k) < 0.5) this.offCur = k;

@@ -500,6 +500,20 @@ export function createUI(app, act) {
       }
       return Math.max(0, c);
     },
+    // how far to raise the picture so that its middle is the middle of what a sheet leaves free.
+    // The dock under a phone's card covers the foot of the screen with or without the card, so
+    // the card adds only half its own height (half of everything covered put the subject about
+    // 60 px above the middle of the free band over a short card); the tour's card as before
+    bottomLift() {
+      let l = 0;
+      const t = $('tour');
+      if (!t.classList.contains('hidden')) l = Math.max(l, (innerHeight - t.getBoundingClientRect().top) / 2);
+      if (mobile()) {
+        const i = $('info');
+        if (!i.classList.contains('hidden')) l = Math.max(l, i.getBoundingClientRect().height / 2);
+      }
+      return Math.max(0, l);
+    },
     maybeShowWelcome() {
       let seen = false;
       try { seen = localStorage.getItem(key('welcome')) === '1'; } catch (e) { /* ignore */ }

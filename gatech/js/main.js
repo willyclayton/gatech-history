@@ -9,6 +9,7 @@ import { SITE, HEIGHTMAP, YEAR1 } from './data/site.js';
 import { STREET_FROM, OLD_STREETS, STREET_FIX, GROUND_FROM, OLD_GROUND, WALK_FROM, AREA_FROM, BALLPARKS } from './data/history.js';
 import { GROUPS, makePlaces, placeFor, yearText } from './data/places.js';
 import { Blueprint } from './blueprint.js';
+import { buildGrounds, groundAt, groundPlace } from './grounds.js';
 import { buildCatalog, inPolys, inRing, standing } from './catalog.js';
 import { Terrain, LAND } from './ground.js';
 import { Grass } from './grass.js';
@@ -224,6 +225,8 @@ class GaTech extends SpotApp {
 
     progress(0.38, 'Seeding Tech Green'); await this.nextFrame();
     terrain.paint(osm, quality, nearYear, { streets: STREET_FROM, ground: GROUND_FROM, areas: AREA_FROM, late: mapLate.map((f) => ({ p: f.p, yAt: (x, z) => mapYear(f, x, z) })) });
+    // the tracks, pools and ball fields as records: a click shows how each one's year is known
+    this.grounds = buildGrounds(osm);
     const t = terrain.build(quality);
     const gmat = terrain.material();
     const ground = new THREE.Mesh(t.geometry, gmat); ground.receiveShadow = true; ground.name = 'terrain';
@@ -619,6 +622,14 @@ class GaTech extends SpotApp {
       }
       return null;
     };
+    // the track, pool or ball field drawn under a point of the screen in this year (grounds.js)
+    const groundThing = (x, y) => {
+      const r = dom.getBoundingClientRect();
+      ray.setFromCamera(r0.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), this.camera);
+      const g = ray.intersectObject(this.ground, false)[0];
+      return g && !this.cityHidden ? groundAt(this.grounds || [], g.point.x, g.point.z, this.clock.year) : null;
+    };
+    this.groundThingAt = groundThing;   // (for the tests)
     // a tap or a click on the map: the building there opens its card; on open ground, what is open
     // is put away (back to the map). A finger wobbles more than a mouse, and is wider: a building
     // just beside the point counts (the nearest of a ring of points round it), and the map does not
@@ -635,7 +646,12 @@ class GaTech extends SpotApp {
     };
     const tapAt = (x, y, touch) => {
       const rec = this.pickRecordAt(x, y, touch ? 20 : 0);
-      if (!rec) { this.dismiss(); return; }
+      if (!rec) {
+        // no building: a track, a pool or a ball field under the point, else back to the map
+        const g = groundThing(x, y);
+        if (g) this.showGround(g, touch); else this.dismiss();
+        return;
+      }
       const host = rec.partOf ? this.records.find((q) => q.id === rec.partOf) : rec;
       this.showRecord(host);
       if (touch) {
@@ -771,6 +787,17 @@ class GaTech extends SpotApp {
     this.labels.select(p.id);
     this.ui.showInfo(p);
     if (this.blueprint?.active) this.blueprint.draw();
+  }
+
+  // the card of a track, a pool or a ball field (a ball field's is its stadium's, where the
+  // places list has one): what it is and how its year is known
+  showGround(g, touch) {
+    const p = (g.place && this.places.find((q) => q.id === g.place)) || groundPlace(g, (x, z) => this.terrain.heightAt(x, z));
+    BUILD.uSel.value = -1;
+    this.state.selected = p.id;
+    this.labels.select(p.id);
+    this.ui.showInfo(p);
+    if (touch && this.state.mode === 'orbit' && !this.tour?.active && !this.blueprint?.active) this.revealPoint(new THREE.Vector3(g.cx, this.terrain.heightAt(g.cx, g.cz), g.cz));
   }
 
   // on a phone the places list is a sheet over most of the screen: it goes away when the visitor

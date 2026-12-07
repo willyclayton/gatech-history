@@ -198,3 +198,64 @@ Nothing before today's map shows them.
 |---|---|---|---|---|---|
 | 5 | w60980695 | ΦΣK | 319 | 2026 | - |
 
+## Things on the ground that are not buildings
+
+From `node tools/dump_catalog.mjs gatech --grounds`. record: a written source gives the year; photo: shown from
+the first aerial photograph that has it; map: on today's map only, shown from today; placed: put where a text
+says, its shape not from a picture; rule: no source, the renderer's rule (a track from the early 1960s, a pool
+from 1950); none: on today's map and drawn as plain lawn or paving in every year (nothing shown to date).
+
+| kind | record | photo | map | placed | rule | none | all |
+|---|---|---|---|---|---|---|---|
+| track | 6 | 0 | 0 | 0 | 9 | 0 | 15 |
+| pool | 0 | 31 | 3 | 0 | 98 | 0 | 132 |
+| field | 0 | 4 | 0 | 1 | 0 | 0 | 5 |
+| pitch | 0 | 0 | 0 | 0 | 0 | 79 | 79 |
+| turf | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| court | 0 | 0 | 0 | 0 | 0 | 21 | 21 |
+
+### Shown by a rule, the largest first
+
+| id | kind | where | m² | shown from |
+|---|---|---|---|---|
+| g-track-1795 | track | -1548, 2165 | 13161 | 1962 (rule) |
+| g-track-39 | track | -1672, -606 | 4223 | 1962 (rule) |
+| g-track-1581 | track | 1072, 1187 | 1722 | 1962 (rule) |
+| g-track-71 | track | -1543, 2095 | 970 | 1962 (rule) |
+| g-pool-1741 | pool | 1736, 1071 | 316 | 1950 (rule) |
+| g-pool-1022 | pool | 560, -1859 | 192 | 1950 (rule) |
+| g-pool-1201 | pool | 990, -29 | 185 | 1950 (rule) |
+| g-pool-1305 | pool | 863, -473 | 178 | 1950 (rule) |
+| g-pool-1585 | pool | 1115, 677 | 156 | 1950 (rule) |
+| g-pool-1036 | pool | 556, -2016 | 145 | 1950 (rule) |
+| g-pool-464 | pool | -494, -2114 | 144 | 1950 (rule) |
+| g-pool-1582 | pool | 1140, 1274 | 138 | 1950 (rule) |
+| g-pool-987 | pool | 432, -1037 | 137 | 1950 (rule) |
+| g-pool-1742 | pool | 1663, 874 | 137 | 1950 (rule) |
+| g-pool-1643 | pool | 1172, -889 | 135 | 1950 (rule) |
+| g-pool-1370 | pool | 882, -1266 | 133 | 1950 (rule) |
+| g-pool-315 | pool | -662, -2017 | 130 | 1950 (rule) |
+| g-pool-810 | pool | 303, 1062 | 129 | 1950 (rule) |
+| g-pool-1340 | pool | 904, -710 | 129 | 1950 (rule) |
+| g-pool-1129 | pool | 788, 1221 | 128 | 1950 (rule) |
+| g-pool-1573 | pool | 1227, 1407 | 127 | 1950 (rule) |
+| g-pool-1625 | pool | 1041, -332 | 127 | 1950 (rule) |
+| g-pool-988 | pool | 455, -1020 | 121 | 1950 (rule) |
+| g-pool-1662 | pool | 1261, -1339 | 119 | 1950 (rule) |
+| g-pool-1050 | pool | 562, -2230 | 118 | 1950 (rule) |
+| g-pool-1365 | pool | 736, -816 | 117 | 1950 (rule) |
+| g-pool-1380 | pool | 718, -1402 | 117 | 1950 (rule) |
+| g-pool-706 | pool | 37, -2288 | 116 | 1950 (rule) |
+| g-pool-1621 | pool | 1029, -410 | 116 | 1950 (rule) |
+| g-pool-296 | pool | -910, -1656 | 115 | 1950 (rule) |
+| g-pool-1657 | pool | 1401, -1328 | 115 | 1950 (rule) |
+| g-pool-866 | pool | 570, -99 | 112 | 1950 (rule) |
+| g-pool-1005 | pool | 614, -1101 | 108 | 1950 (rule) |
+| g-pool-609 | pool | 121, 337 | 106 | 1950 (rule) |
+| g-pool-1322 | pool | 844, -344 | 106 | 1950 (rule) |
+| g-pool-790 | pool | 275, 1112 | 104 | 1950 (rule) |
+| g-pool-1369 | pool | 744, -1223 | 103 | 1950 (rule) |
+| g-pool-1712 | pool | 1322, -1632 | 103 | 1950 (rule) |
+| g-pool-298 | pool | -801, -1734 | 101 | 1950 (rule) |
+| g-pool-991 | pool | 426, -804 | 101 | 1950 (rule) |
+

@@ -15,6 +15,18 @@ Done so far (guidebook sections in brackets):
    an outline's shorter side (`h49-br-n4`). Left: Neely's height and its dome's rise are still
    not measured (the 2006 shadow needs a known height in the same frame: 4.21.3).
 
+2. A record and a card for ground things (4.24, the findings' C5 task 5): `gatech/js/grounds.js`,
+   a click on a track, a pool or a ball field, the audit's new section, `tests/ground_test.js`.
+   Left: the four big tracks shown by rule (listed in `tools/data/audit_report.md`); car parks,
+   plazas and walks as records.
+3. The lift above a phone's short card (6.30): `ui.bottomLift()`. Left: the third, middle height
+   for the card, if the owner wants one.
+
+Looked at and not done, with the reason:
+- Kappa Sigma's floor of 1993–94 as a height stage: the Blue Print says only "renovated and a new
+  floor was added"; which part of the house got it, and how tall the house was before, are on no
+  picture here. A photograph of the house from before 1993 is needed first.
+
 ## Latest: the navigation and look review, session of 7 December 2026
 
 A visitor's review (518 px window, mouse and keyboard) worked through: guidebook 6.28 lists what
@@ -33,7 +45,7 @@ dropped (`gatech/js/data/canopy.js`, `tools/data/canopy_review.md`), as are crow
 ballpark's light towers; Roe Stamps Field is no longer a red track (`AREA_FIX` in
 `tools/gen_osm.py`). Left, in order (the findings' C5): Griffin Track's year and Bobby Dodd's
 lights after 2003; Mewborn Field; the lone crowns of 16–24 m; the pools; a record and card for
-ground things (Fable).
+ground things (done 7 December, 4.24).
 
 ## Latest: Opus task 11, things that are not buildings, session of 5 December 2026
 
@@ -46,7 +58,7 @@ Done (guidebook 4.23.1–4.23.4; `docs/mapping-findings.md` C5):
 - The 38 pools of 150 m² or more: 30 dated by their first photograph (2003–2020), 3 from today,
   5 keep the 1950 rule (`tools/data/pools_review.md`); 1280 West from 2000.
 
-Left: a record and card for ground things (Fable); the 94 smaller pools (a rule "with the building
+Left: a record and card for ground things (done 7 December, 4.24); the 94 smaller pools (a rule "with the building
 round it"); the crowns with neighbours; Griffin's surface, stands and poles; Mewborn's seats.
 
 ## Latest: Russ Chandler Stadium, session of 5 December 2026
@@ -192,7 +204,7 @@ the years in one drag, every year at once behind the year at the top, Map at the
 years from 1978 say why and link the Library's scans (6.23.10). Tests: `tests/touch_nav.js`
 (new), `tests/yearbook_test.js` (rewritten), `tests/yearbook_lb_test.js`.
 
-**For Fable:**
+**For Fable** (the first done 7 December, 6.30):
 - the picture is lifted above a card by half of what the card covers counted from the foot of
   the screen (`applyViewOffset`, `bottomCover`), the dock included: with a short card the lift
   is more than the free band's middle needs (the building sits about 60 px above it). A lift by

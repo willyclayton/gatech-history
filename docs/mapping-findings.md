@@ -289,4 +289,4 @@ across the site on the USGS map of 1983), by `AREA_FROM`. Left: its surface turn
 | 2 | ~~Mewborn Field by Part B~~ done 5 December (4.23.2) | Opus |
 | 3 | ~~The lone crowns of 16–24 m (C1, left)~~ done 5 December (4.23.3) | Sonnet, with the contact-sheet recipe in guidebook 4.23 |
 | 4 | ~~Pools (C3), first photograph and USGS editions~~ done 5 December (4.23.4) | Sonnet |
-| 5 | A record and a card for ground things (fields, tracks, pools), so the audit can count them | Fable: a new mechanism |
+| 5 | ~~A record and a card for ground things (fields, tracks, pools), so the audit can count them~~ done 7 December (guidebook 4.24): `grounds.js`. Left: the four big tracks shown by rule, in the audit report | Fable: a new mechanism |
