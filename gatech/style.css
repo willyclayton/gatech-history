@@ -768,3 +768,124 @@ body.yearbook-open #labels { opacity: 0; }
   .yk-count { font-size: 12.5px; }
   .yk-yh { padding: 18px 12px 8px; font-size: 21px; }
 }
+
+/* ======================================================================
+   The review of December 2026 (guidebook 6.28): what is lit is what is on,
+   the row of views shows that it scrolls, a column of map controls at the
+   right edge, targets a finger can hit, panels that stop at the year bar.
+   ====================================================================== */
+/* one style for "this is on": filled gold. The Tour button is a plain button until a tour runs,
+   and while one runs it alone is lit (Explore is not) */
+.tool.tour-btn, .tour-btn { border-color: transparent !important; color: rgba(245,245,247,.9); }
+.tool.tour-btn:hover { background: rgba(255,255,255,.08); }
+body.touring .tool.tour-btn { background: var(--accent); color: var(--accent-ink); }
+body.touring #modeSeg button.on { background: transparent; color: inherit; box-shadow: none; }
+.dr-item.dr-feature { background: transparent; border: 0; }
+.dr-item.dr-feature:hover { background: rgba(255,255,255,.07); }
+.view-chips button.gt-chip { border-color: var(--line-strong); }
+
+/* the row of views: an edge fades where there is more to scroll to (any width) */
+.view-chips { -webkit-mask-image: none; mask-image: none; }
+@media (max-width: 600px) { .view-chips { -webkit-mask-image: none; mask-image: none; padding-right: 3px; } }
+.view-chips.more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent); }
+.view-chips.more-l { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 44px), transparent); }
+.view-chips.more-l.more-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent); }
+/* in street view the views are not offered (as on a ride and in a tour) */
+body.walking .view-chips { display: none; }
+@media (min-width: 861px) and (max-width: 1060px) { .walk-hint { top: 106px; } }
+
+/* the map's controls, a column at the right edge: compass, the whole campus, zoom */
+#homeBtn { display: grid !important; right: 23px; top: 78px; width: 40px; height: 40px; }
+.zoom-ctl { position: fixed; z-index: 20; right: 23px; top: 126px; width: 40px; display: flex; flex-direction: column; border-radius: 10px; overflow: hidden;
+  background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6); box-shadow: var(--shadow); }
+.zoom-ctl button { height: 38px; border: 0; background: transparent; color: var(--text); font: 500 21px/1 var(--sans); cursor: pointer; padding: 0; }
+.zoom-ctl button + button { border-top: 1px solid var(--line); }
+.zoom-ctl button:hover { background: rgba(255,255,255,.08); }
+@media (max-width: 1060px) { #homeBtn { top: 106px; } .zoom-ctl { top: 154px; } }
+@media (max-width: 860px) { #homeBtn { right: 20px; width: 38px; height: 38px; } .zoom-ctl { right: 20px; width: 38px; } .zoom-ctl button { height: 36px; } }
+body.walking #homeBtn, body.walking .zoom-ctl, body.flying .zoom-ctl, body.riding .zoom-ctl, body.riding #homeBtn, body.touring .zoom-ctl, body.touring #homeBtn { display: none !important; }
+body.clean .zoom-ctl, body.clean #homeBtn { display: none !important; }
+/* (the cards at the right keep clear of the column) */
+@media (min-width: 861px) { #info { right: 76px; } .years { right: 76px; } }
+/* the compass's letters: a size that reads */
+#compass span { font-size: 11.5px; }
+
+/* the mouse over a building: its name and year beside the pointer */
+.hover-tag { position: fixed; left: 0; top: 0; z-index: 12; transform: translate(14px, 16px); display: flex; align-items: baseline; gap: 7px; max-width: 320px; padding: 4px 9px; border-radius: 7px;
+  background: rgba(16, 20, 28, .88); border: 1px solid var(--line-strong); color: var(--text); font: 590 12.5px var(--sans); white-space: nowrap; pointer-events: none; box-shadow: var(--shadow-sm); }
+.hover-tag b { font-weight: 620; overflow: hidden; text-overflow: ellipsis; }
+.hover-tag .yr { color: var(--accent-hi); font-size: 12px; }
+.hover-tag.hidden { display: none; }
+
+/* the places list: a key to the dots, groups that fold under headings that stay in view */
+.pl-key { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 7px 14px 6px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.pl-key span { display: inline-flex; align-items: center; gap: 5px; }
+.pl-key i { width: 8px; height: 8px; border-radius: 50%; background: var(--kc, var(--accent)); }
+.place-list { padding-top: 0; }
+.pl-group { margin-top: 0; }
+.pl-group h3 { position: sticky; top: 0; z-index: 1; margin: 0 -6px; padding: 0; background: rgba(24, 26, 31, .97); border-bottom: 1px solid var(--line); }
+.pl-group h3 button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 11px 14px; border: 0; background: none; color: var(--text); font: 650 12px/1.2 var(--sans); letter-spacing: .06em; text-transform: uppercase; text-align: left; cursor: pointer; }
+.pl-group h3 button:hover { background: rgba(255,255,255,.05); }
+.pl-group h3 .pl-gn { flex: 1; min-width: 0; }
+.pl-group h3 .pl-n { color: var(--muted); font-weight: 560; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.pl-group h3 svg { width: 14px; height: 14px; flex: none; color: var(--muted); transition: transform .15s; transform: rotate(180deg); }
+.pl-group.collapsed h3 svg { transform: none; }
+.place-list:not(.searching) .pl-group.collapsed .pl-item { display: none; }
+.place-list.searching .pl-group h3 svg { visibility: hidden; }
+.pl-none { margin: 18px 14px; color: var(--muted); font-size: 13.5px; }
+
+/* the card: its × stays in view while the card scrolls, and is a size a finger hits */
+#info .info-close { position: sticky; top: 0; float: right; z-index: 3; width: 36px; height: 36px; margin: -6px -10px 0 6px; padding: 0; display: grid; place-items: center;
+  border-radius: 10px; background: rgba(34, 36, 42, .92); border: 1px solid var(--line-strong); font-size: 21px; }
+#info h2 { margin-right: 0; }
+@media (max-width: 860px) { #info .info-close { top: 0; margin: -2px -6px 0 6px; } #info::before { margin-bottom: 4px; } }
+/* a photograph's line of credit wraps to two lines */
+.photos figcaption { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12px; opacity: .8; }
+/* the selected place's name on the map is always the gold tag */
+.lbl .txt { text-shadow: 0 0 2px #000, 0 0 3px rgba(0,0,0,.95), 0 0 7px rgba(0,0,0,.7), 0 1px 2px rgba(0,0,0,.9); }
+/* street names read apart from buildings' names: lighter, slanted, spaced */
+#streetNames .sn { font-style: italic; font-weight: 500; letter-spacing: .05em; color: #e3e9f1; }
+#streetNames .sn.major { font-weight: 600; }
+
+/* a note with a button (the way back to the year you were on) */
+#toast.has-act { pointer-events: auto; display: flex; align-items: center; gap: 10px; }
+#toast.has-act:not(.on) { pointer-events: none; }
+#toast button { border: 1px solid rgba(179,163,105,.6); background: rgba(179,163,105,.16); color: var(--accent-hi); border-radius: 7px; padding: 4px 9px; font: 620 12.5px var(--sans); cursor: pointer; white-space: nowrap; }
+
+/* the year bar: steps and the book a finger can hit; milestones with room round them, on two
+   rows where they crowd, each with its name as the pointer or the keyboard reaches it */
+.yb-step { width: 30px; height: 30px; font-size: 18px; }
+.yb-book { height: 30px; min-width: 34px; justify-content: center; }
+.yb-stats { font-size: 12px; }
+.yb-news { font-size: 12px; }
+.yb-tick[data-y]::after { font-size: 10.5px; }
+.yb-mark { width: 9px; height: 9px; margin-left: -4.5px; top: 0; }
+.yb-mark.up { top: -9px; }
+.yb-mark::after { content: ''; position: absolute; left: -5px; right: -5px; top: -7px; bottom: -7px; }
+.yb-mark.up::after { top: -9px; bottom: -1px; }
+.yb-mark:not(.up)::after { top: -1px; bottom: -11px; }
+.yb-mark:hover, .yb-mark:focus-visible { transform: scale(1.5); z-index: 3; }
+.yb-mark.now { box-shadow: 0 0 0 3px rgba(205,189,132,.4); }
+.yb-tip { position: absolute; bottom: 16px; transform: translateX(-50%); padding: 4px 9px; border-radius: 7px; background: rgba(14, 16, 20, .96); border: 1px solid var(--line-strong);
+  color: var(--text); font: 600 12px/1.2 var(--sans); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .12s; z-index: 5; box-shadow: var(--shadow-sm); }
+.yb-tip.on { opacity: 1; }
+.yb-track { height: 34px; }
+@media (max-width: 860px) { .yb-stats { font-size: 12px; } .yb-news { font-size: 12px; line-height: 15px; height: 15px; } }
+
+/* panels stop above the dock (the year bar and the toolbar), whatever its height */
+.dir-panel { max-height: calc(100vh - 122px - var(--dock-top, 150px) - 12px); }
+.years { max-height: calc(100vh - 120px - var(--dock-top, 150px) - 12px); }
+@media (max-width: 860px) { .dir-panel { max-height: calc(100vh - 96px - var(--dock-top, 150px) - 10px); } }
+@media (max-width: 760px) { .years { max-height: calc(100vh - 112px - var(--dock-top, 150px) - 10px); } }
+.dir-more { margin-top: 8px; }
+.dir-more summary { cursor: pointer; color: var(--accent-hi); font: 600 12.5px var(--sans); }
+.dir-more .dir-steps { margin-top: 6px; }
+/* notes: under the row of views, never three lines over the scene's names for long */
+#toast.wide { font-size: 12.5px; }
+
+/* the loading bar keeps moving while the first view is prepared */
+.gt-load .bar { position: relative; overflow: hidden; }
+.gt-load .bar::after { content: ''; position: absolute; top: 0; bottom: 0; width: 34%; left: -34%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation: loadSweep 1.5s linear infinite; }
+@keyframes loadSweep { to { left: 100%; } }
+/* "Best viewed on desktop" is for phones: a narrow window on a desktop is a desktop */
+@media (pointer: fine) { .gt-load .load-desk { display: none; } }

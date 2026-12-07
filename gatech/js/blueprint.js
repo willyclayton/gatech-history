@@ -6,6 +6,7 @@
 // bar and the year in a title block. Drag to pan, wheel or pinch to zoom; click
 // a building for its card. North is up (the world's z axis points south).
 import { standing } from './catalog.js';
+import { typing } from '../../shared/engine/util.js';
 
 const WALK = new Set(['footway', 'path', 'cycleway', 'steps', 'pedestrian', 'track']);
 const WIDTH = { motorway: 22, motorway_link: 8, trunk: 16, trunk_link: 7, primary: 14, primary_link: 7, secondary: 12, secondary_link: 6,
@@ -107,8 +108,11 @@ export class Blueprint {
     document.body.classList.toggle('blueprint-on', on);
     if (on) {
       // start over the part of the map the camera was looking at
+      // (if that is on the campus: from a view toward the skyline the camera looks at the city,
+      // and the plan then opened on blocks without one of Georgia Tech's buildings)
       const t = this.app.controls?.target;
-      if (t && Number.isFinite(t.x)) { this.view.cx = t.x; this.view.cz = t.z; }
+      const near = t && Number.isFinite(t.x) && this.app.records.some((r) => r.campus && !r.partOf && Math.hypot(r.cx - t.x, r.cz - t.z) < 250);
+      if (near) { this.view.cx = t.x; this.view.cz = t.z; } else { this.view.cx = -150; this.view.cz = -330; }
       this.draw();
     }
   }
@@ -276,7 +280,7 @@ export class Blueprint {
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', (e) => { pts.delete(e.pointerId); pinch = null; });
     cv.addEventListener('wheel', (e) => { e.preventDefault(); this.zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0015)); redraw(); }, { passive: false });
     addEventListener('keydown', (e) => {
-      if (!this.active || /INPUT|SELECT|TEXTAREA/.test(e.target?.tagName || '')) return;
+      if (!this.active || typing(e)) return;
       const k = 60 / this.view.s;
       if (e.code === 'ArrowLeft') this.view.cx -= k; else if (e.code === 'ArrowRight') this.view.cx += k;
       else if (e.code === 'ArrowUp') this.view.cz -= k; else if (e.code === 'ArrowDown') this.view.cz += k;

@@ -393,6 +393,18 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
   in the same photograph (Russ Chandler's). A low roof the lidar classed as vegetation has no
   height and is drawn two storeys tall: check the returns' classes inside small outlines.
 
+- **`node --check file.js` passes a broken module.** A bad replace left `if typing(e) return;` in
+  four files and the page died on load. Check modules with
+  `node --input-type=module --check < file.js`, and load the page once after any scripted edit.
+- **Live mode in the headless browser runs at about 0.3 fps** (SwiftShader): Playwright's real
+  clicks time out waiting for a stable element. Use `?still=2` with `app.step()`, or
+  `page.evaluate(() => el.click())`.
+- **back.js steps the history back when a layer closes**, and that restores the address of the
+  entry below: a `replaceState` made at the moment of closing is lost. Do it after (350 ms), or
+  from the frame loop (`keepAddress`).
+- **In street view the year bar is at the top of a phone's screen**: anything placed "above the
+  year bar" must check where the bar is (the tour menu went off the screen).
+
 ## 9. Outstanding work, and which model it suits
 
 "Fable high" = the frontier model at high effort: judgement on evidence, new mechanisms in the

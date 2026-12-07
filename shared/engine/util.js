@@ -76,3 +76,17 @@ export function clipPoly(poly, f, lerpPt) {
 export function formatNum(n, d = 1) {
   return Number(n).toLocaleString(undefined, { maximumFractionDigits: d });
 }
+
+// Is this key press meant for a field the visitor is typing in? Shortcuts stand back for text
+// fields and menus, but not for a slider (which only wants its arrows), a checkbox or a button:
+// a slider keeps the focus after a drag, and the shortcuts used to stop working until a click
+// elsewhere.
+export function typing(e) {
+  const t = e && e.target;
+  if (!t || !t.tagName) return false;
+  if (t.isContentEditable || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT') return true;
+  if (t.tagName !== 'INPUT') return false;
+  const ty = (t.type || 'text').toLowerCase();
+  if (ty === 'range') return /^(Arrow|Home|End|Page)/.test(e.key || '');
+  return !/^(checkbox|radio|button|submit|reset|file|color)$/.test(ty);
+}

@@ -48,6 +48,7 @@ import { installAtmosphere } from '../engine/atmosphere.js';
 import { createUI } from './ui.js';
 import { createTour } from './tour.js';
 import { Back, watchLayers, swipeToClose } from './back.js';
+import { typing } from '../engine/util.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -301,7 +302,10 @@ export class SpotApp {
     this.home = { pos: new THREE.Vector3(...views.default[0]), target: new THREE.Vector3(...views.default[1]) };
     // (a spot may open on a view of its own making, e.g. what stood in the year shown)
     if (!params.get('view')) this.startView?.(params);
-    this.setTime(params.has('t') ? parseFloat(params.get('t')) : (cfg.hour ?? 15.5));
+    // (the time of day set earlier in this visit comes back after a reload)
+    let keptT = NaN;
+    try { keptT = parseFloat(sessionStorage.getItem(`${cfg.id}-time`)); } catch (e) { /* ignore */ }
+    this.setTime(params.has('t') ? parseFloat(params.get('t')) : Number.isFinite(keptT) ? keptT : (cfg.hour ?? 15.5));
     if (params.get('era') === 'built') this.setEra('built');
     if (params.get('xray')) this.setXray(true);
     if (params.get('section')) {
@@ -822,7 +826,7 @@ export class SpotApp {
     const { renderer, state, panKeys, camera, controls } = this;
     const dom = renderer.domElement;
     addEventListener('keydown', (e) => {
-      if (state.mode !== 'orbit' || (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (state.mode !== 'orbit' || typing(e) || e.metaKey || e.ctrlKey || e.altKey) return;
       if (/^(Key[WASD]|Arrow(Up|Down|Left|Right))$/.test(e.code)) { panKeys.add(e.code); if (e.code.startsWith('Arrow')) e.preventDefault(); }
     });
     addEventListener('keyup', (e) => panKeys.delete(e.code));

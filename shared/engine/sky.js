@@ -79,6 +79,10 @@ export class SkySystem {
 
     this.hemi = new THREE.HemisphereLight(0xbfd4ff, 0xb39b78, 0.6);
     scene.add(this.hemi);
+    // the night's own light (moon and the city's glow): cool, from above, no shadows. Without it
+    // the ground and the walls were black after sunset and nothing could be found
+    this.night = new THREE.HemisphereLight(0x9fb4e6, 0x3a4050, 0);
+    scene.add(this.night);
 
     this.fog = new THREE.FogExp2(0xc9cdd0, 0.00017);
     scene.fog = this.fog;
@@ -158,6 +162,8 @@ export class SkySystem {
     // only adds warm light bounced off the sand (upward-facing surfaces get none)
     this.hemiIntensity = lerp(0.05, 0.55, day) * lerp(1, 0.75, low);
     this.hemi.intensity = this.hemiIntensity * (1 - this.interior * 0.97);
+    this.nightIntensity = lerp(1.15, 0, smoothstep(-8, 8, altDeg)) + 0.35 * low * day;   // (and a lift at dusk)
+    this.night.intensity = this.nightIntensity * (1 - this.interior * 0.97);
     this.hemi.color.setRGB(0.10, 0.11, 0.13);
     this.hemi.groundColor.setRGB(0.80, 0.62, 0.42);
     this.needsEnv = true;
@@ -207,6 +213,7 @@ export class SkySystem {
     this.interior = v;
     this.sun.intensity = this.sunIntensity * (1 - v);
     this.hemi.intensity = this.hemiIntensity * (1 - v * 0.97);
+    this.night.intensity = (this.nightIntensity || 0) * (1 - v * 0.97);
     this.applyFog();
   }
 

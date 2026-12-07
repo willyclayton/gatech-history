@@ -3,6 +3,7 @@
 // look (right).  Collision and floor height come from a site-specific world:
 //   world.resolve(feet: Vector3, dx, dz) -> { x, z, floor, ceiling } | null
 import * as THREE from 'three';
+import { typing } from './util.js';
 
 const REDUCED_MOTION = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -25,7 +26,7 @@ export class WalkController {
   _bind() {
     addEventListener('keydown', (e) => {
       if (!this.enabled) return;
-      if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+      if (typing(e)) return;
       this.keys.add(e.code);
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
     });

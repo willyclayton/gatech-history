@@ -16,6 +16,7 @@
 // sets the speed; starts and stops are quick, and `solid(x, y, z)` stops you
 // at walls (you slide along them).
 import * as THREE from 'three';
+import { typing } from './util.js';
 
 export class FlyController {
   constructor(camera, dom, { groundAt, limit, joystickEl, upEl, downEl, bounds, style = 'drone', solid = null, onLockChange = null } = {}) {
@@ -38,7 +39,7 @@ export class FlyController {
   _bind(joyEl, upEl, downEl) {
     addEventListener('keydown', (e) => {
       if (!this.enabled) return;
-      if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+      if (typing(e)) return;
       if (this.style === 'block' && e.code === 'KeyW' && !e.repeat) {
         const now = performance.now();
         if (now - this.lastW < 300) this.sprint = true;

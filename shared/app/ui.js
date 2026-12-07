@@ -2,6 +2,7 @@
 // cutaway bar, settings, help, compass and walk HUD. The page supplies the
 // markup (see gatech/index.html); the app supplies places, names and actions.
 import { swipeToClose } from './back.js';
+import { typing } from '../engine/util.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -11,37 +12,68 @@ export function createUI(app, act) {
   const key = (k) => `${cfg.id}-${k}`;
   const eras = cfg.eras;
   const coarse = matchMedia('(pointer: coarse)').matches;
-  let toastT = 0;
+  let toastT = 0, placeT = 0;
 
   // ---------------------------------------------------------- places ---
   const list = $('placeList');
   const items = new Map();
+  // a name in Greek capitals alone (a chapter house: ΑΔΧ) is also given spelled out, to read and to search
+  const GREEK = { Α: 'Alpha', Β: 'Beta', Γ: 'Gamma', Δ: 'Delta', Ε: 'Epsilon', Ζ: 'Zeta', Η: 'Eta', Θ: 'Theta', Ι: 'Iota', Κ: 'Kappa', Λ: 'Lambda', Μ: 'Mu',
+    Ν: 'Nu', Ξ: 'Xi', Ο: 'Omicron', Π: 'Pi', Ρ: 'Rho', Σ: 'Sigma', Τ: 'Tau', Υ: 'Upsilon', Φ: 'Phi', Χ: 'Chi', Ψ: 'Psi', Ω: 'Omega' };
+  const spelled = (name) => (/^[\u0391-\u03A9\s]+$/.test(name) ? [...name].map((c) => GREEK[c] || '').filter(Boolean).join(' ') : '');
+  // (a long list: each group folds under its heading, which stays in view and says how many it holds)
   for (const g of GROUPS) {
+    const mine = PLACES.filter((q) => q.group === g.id);
+    if (!mine.length) continue;
     const sec = document.createElement('div');
-    sec.className = 'pl-group';
-    sec.innerHTML = `<h3>${g.name}</h3>`;
-    for (const p of PLACES.filter((q) => q.group === g.id)) {
+    sec.className = 'pl-group collapsed';
+    const h = document.createElement('h3');
+    const hb = document.createElement('button'); hb.type = 'button'; hb.setAttribute('aria-expanded', 'false');
+    hb.innerHTML = '<span class="pl-gn"></span><span class="pl-n"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    hb.querySelector('.pl-gn').textContent = g.name; hb.querySelector('.pl-n').textContent = mine.length;
+    hb.addEventListener('click', () => { const c = sec.classList.toggle('collapsed'); hb.setAttribute('aria-expanded', String(!c)); });
+    h.appendChild(hb); sec.appendChild(h);
+    for (const p of mine) {
       const b = document.createElement('button');
       b.className = `pl-item k-${p.kind}`;
       b.setAttribute('role', 'listitem');
       b.innerHTML = `<span class="dot"></span><span class="nm"></span>${p.era === 'today' ? '<span class="tag">today</span>' : ''}`;
       b.querySelector('.nm').textContent = p.name;
+      const sp = spelled(p.name);
+      if (sp) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = sp; b.appendChild(t); p.nameQ = (p.name + ' ' + sp).toLowerCase(); }
       b.addEventListener('click', () => { act.selectPlace(p.id); if (mobile()) togglePlaces(false); });
       sec.appendChild(b);
       items.set(p.id, { b, p, sec });
     }
     list.appendChild(sec);
   }
+  const none = document.createElement('p'); none.className = 'pl-none hidden'; none.setAttribute('role', 'status');
+  list.appendChild(none);
   $('search').addEventListener('input', (e) => {
     const q = e.target.value.trim().toLowerCase();
+    let n = 0;
     for (const { b, p } of items.values()) {
       // (the description without its citations in brackets: "library" should not find every
       // building whose source is the Library of Congress)
-      const hit = !q || p.name.toLowerCase().includes(q) || (p.descQ ??= (p.desc || '').replace(/\([^)]*\)/g, '').toLowerCase()).includes(q);
+      const hit = !q || (p.nameQ ??= p.name.toLowerCase()).includes(q) || (p.descQ ??= (p.desc || '').replace(/\([^)]*\)/g, '').toLowerCase()).includes(q);
       b.classList.toggle('hidden', !hit);
+      if (hit) n++;
     }
-    for (const sec of list.children) sec.classList.toggle('hidden', ![...sec.querySelectorAll('.pl-item')].some((x) => !x.classList.contains('hidden')));
+    list.classList.toggle('searching', !!q);       // (while searching every group is open)
+    for (const sec of list.querySelectorAll('.pl-group')) sec.classList.toggle('hidden', ![...sec.querySelectorAll('.pl-item')].some((x) => !x.classList.contains('hidden')));
+    none.textContent = n ? '' : `No places match “${e.target.value.trim()}”.`;
+    none.classList.toggle('hidden', !!n);
   });
+  // (Esc in the search box: empty it first, then put the list away)
+  $('search').addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    e.stopPropagation();
+    if (e.target.value) { e.target.value = ''; e.target.dispatchEvent(new Event('input')); } else { e.target.blur(); togglePlaces(false); }
+  });
+  // the list opens ready to type in (not on a touch screen, where that would bring the keyboard up)
+  const focusSearch = () => { if (!coarse) setTimeout(() => $('search').focus({ preventScroll: true }), 30); };
+  // the group of the place on show is open
+  const openGroupOf = (id) => { const it = items.get(id); if (it) { it.sec.classList.remove('collapsed'); it.sec.querySelector('h3 button')?.setAttribute('aria-expanded', 'true'); } };
   const mobile = () => innerWidth <= 860;
   const togglePlaces = (open) => {
     const el = $('places');
@@ -50,11 +82,14 @@ export function createUI(app, act) {
       document.body.classList.toggle('places-collapsed', !o);
       $('placesBtn').setAttribute('aria-expanded', String(o));
       try { localStorage.setItem(key('places'), o ? '1' : '0'); } catch (e) { /* ignore */ }
+      if (o && open === undefined) focusSearch();
       return;
     }
     const o = open ?? !el.classList.contains('open');
+    const was = el.classList.contains('open');
     el.classList.toggle('open', o);
     $('placesBtn').setAttribute('aria-expanded', String(o));
+    if (o && !was) focusSearch();
     if (o && !$('info').classList.contains('hidden')) hideInfo();
   };
   let placesPref = null;
@@ -78,6 +113,7 @@ export function createUI(app, act) {
     $('toast')?.classList.remove('on');      // (a passing note would sit over the card)
     for (const { b } of items.values()) b.classList.remove('sel');
     items.get(p.id)?.b.classList.add('sel');
+    openGroupOf(p.id);
     $('infoKicker').textContent = groupName[p.group] || '';
     $('infoTitle').textContent = p.name;
     const short = summary(p.desc);
@@ -183,6 +219,7 @@ export function createUI(app, act) {
     }
     const sh = btn('', () => {
       const u = new URL(location.href); u.search = ''; u.searchParams.set('place', p.id);
+      app.shareParams?.(u, p);          // (the spot's own: the year on show)
       if (navigator.share && coarse) navigator.share({ title: p.name, url: u.toString() }).catch(() => {});
       else navigator.clipboard?.writeText(u.toString()).then(() => toast('Link copied'), () => toast(u.toString()));
     }, 'share', 'act-icon');
@@ -223,6 +260,14 @@ export function createUI(app, act) {
     app.labels.select(null);
     state.selected = null;
     for (const { b } of items.values()) b.classList.remove('sel');
+    // (the address no longer names a place)
+    // (a moment later: closing the card may first step back over the page's own history entry,
+    // back.js, and that entry's address is the one to clear)
+    clearTimeout(placeT);
+    placeT = setTimeout(() => {
+      if (!$('info').classList.contains('hidden')) return;
+      try { const u = new URL(location.href); if (u.searchParams.has('place')) { u.searchParams.delete('place'); history.replaceState(history.state, '', u); } } catch (e) { /* file:// */ }
+    }, 350);
   }
   $('infoClose').addEventListener('click', hideInfo);
 
@@ -284,8 +329,11 @@ export function createUI(app, act) {
     for (const t of [timeSlider, timeSlider2]) { t.min = (rise - 0.5).toFixed(2); t.max = (set + 0.5).toFixed(2); }
   }
   setDayRange();
-  timeSlider.addEventListener('input', () => act.setTime(parseFloat(timeSlider.value)));
-  timeSlider2.addEventListener('input', () => act.setTime(parseFloat(timeSlider2.value)));
+  const keepTime = (h) => { try { sessionStorage.setItem(key('time'), String(h)); } catch (e) { /* ignore */ } };
+  timeSlider.addEventListener('input', () => { act.setTime(parseFloat(timeSlider.value)); keepTime(timeSlider.value); });
+  timeSlider2.addEventListener('input', () => { act.setTime(parseFloat(timeSlider2.value)); keepTime(timeSlider2.value); });
+  // (a slider dragged with the mouse gives the keyboard back to the map)
+  addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse' && e.target?.type === 'range') e.target.blur(); });
   const syncTime = (h) => { timeSlider.value = h; timeSlider2.value = h; $('timeOut').textContent = fmt(h); $('timeOut2').textContent = fmt(h); };
 
   // ------------------------------------------------------- cutaway bar ---
@@ -320,7 +368,9 @@ export function createUI(app, act) {
   qs.value = app.quality;
   qs.addEventListener('change', () => {
     try { localStorage.setItem(key('quality'), qs.value); } catch (e) { /* ignore */ }
-    const u = new URL(location.href); u.searchParams.set('q', qs.value); location.href = u.toString();
+    const u = new URL(location.href); u.searchParams.set('q', qs.value);
+    app.shareParams?.(u, null);        // (the scene comes back at the year it was showing)
+    location.href = u.toString();
   });
   const di = $('dateInput');
   const d0 = app.sky.date;
@@ -335,7 +385,17 @@ export function createUI(app, act) {
   document.querySelectorAll('input[data-toggle]').forEach((el) => {
     const name = el.dataset.toggle;
     if (name in state.toggles) el.checked = state.toggles[name];
-    el.addEventListener('change', () => act.setToggle(name, el.checked));
+    // (data-keep: remembered for this visit, so a reload, or a change of quality, keeps it)
+    const keep = el.hasAttribute('data-keep');
+    if (keep) {
+      let v = null;
+      try { v = sessionStorage.getItem(key('toggle-' + name)); } catch (e) { /* ignore */ }
+      if (v !== null && (v === '1') !== el.checked) { el.checked = v === '1'; act.setToggle(name, el.checked); }
+    }
+    el.addEventListener('change', () => {
+      act.setToggle(name, el.checked);
+      if (keep) try { sessionStorage.setItem(key('toggle-' + name), el.checked ? '1' : '0'); } catch (e) { /* ignore */ }
+    });
   });
   $('nowBtn').addEventListener('click', () => {
     const { date, hours: h } = app.sky.siteNow();
@@ -534,15 +594,22 @@ export function createUI(app, act) {
     start();
   }
   // cls: an extra class for this note only (e.g. 'wide' for a two-line note)
-  function toast(msg, ms = 2600, cls = '') {
-    const t = $('toast'); t.textContent = msg; t.className = 'on' + (cls ? ' ' + cls : '');
+  // action: { label, run } adds a button to the note (the way back to the year you were on)
+  function toast(msg, ms = 2600, cls = '', action = null) {
+    const t = $('toast'); t.textContent = msg; t.className = 'on' + (cls ? ' ' + cls : '') + (action ? ' has-act' : '');
+    if (action) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = action.label;
+      b.addEventListener('click', () => { t.classList.remove('on'); action.run(); });
+      t.appendChild(b);
+    }
     $('walkHint')?.classList.add('faded');   // the two sit in the same place
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms);
   }
 
   // -------------------------------------------------------- keyboard ---
   addEventListener('keydown', (e) => {
-    if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+    // (Esc closes a panel from inside its text box too; a box with its own Esc stops the event)
+    if (typing(e) && e.key !== 'Escape') return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     switch (e.code) {
       case 'KeyV': act.setMode(state.mode === 'walk' ? 'orbit' : 'walk'); break;
@@ -557,12 +624,20 @@ export function createUI(app, act) {
       case 'Home': act.flyHome(); break;
       case 'KeyT': app.tour.active ? app.tour.stop() : app.tour.start(); break;
       case 'KeyF': if (state.mode === 'walk') act.setTorch(!state.torch); break;
-      case 'Escape':
-        showHelp(false); closeMore(); $('welcome').classList.add('hidden');
-        if (innerWidth <= 860) togglePlaces(false);
+      case 'Escape': {
+        // one thing at a time, what lies on top first: help, the menu, the places sheet, the
+        // spot's own panels, the card, the tour, then flying
+        const isOpen = (id) => !$(id).classList.contains('hidden');
+        const done = () => e.stopImmediatePropagation();
+        if (isOpen('help') || isOpen('settings') || isOpen('welcome')) { showHelp(false); closeMore(); $('welcome').classList.add('hidden'); done(); break; }
+        if (mobile() && $('places').classList.contains('open')) { togglePlaces(false); done(); break; }
+        if (app.onEscape?.()) { done(); break; }
+        if (isOpen('info')) { hideInfo(); done(); break; }
+        if (app.tour?.active) { app.tour.stop(); done(); break; }
         // (with the mouse captured, the browser takes the first Esc to free it)
         if (state.mode === 'fly' && !document.pointerLockElement) act.setMode('orbit');
         break;
+      }
       default: break;
     }
   });

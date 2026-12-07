@@ -19,7 +19,37 @@ export function createTour(app, stops) {
     $('tourNext').textContent = i === stops.length - 1 ? 'Finish' : 'Next ›';
     $('tourPlay').textContent = playing ? 'Pause' : 'Play';
     $('tourPlay').classList.toggle('hidden', stops[i].dur === 0);
+    segments();
   }
+
+  // the progress bar is one piece a stop: those behind are full, the one on screen fills as its
+  // time runs, and a click on any piece goes to that stop
+  let segFor = null, cur = null;
+  function segments() {
+    const bar = card.querySelector('.tour-bar');
+    if (!bar) return;
+    if (segFor !== stops) {
+      segFor = stops;
+      bar.innerHTML = '';
+      bar.removeAttribute('aria-hidden');
+      bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Tour stops');
+      stops.forEach((s, n) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'tour-seg';
+        b.title = `${n + 1}. ${s.title}`; b.setAttribute('aria-label', `Stop ${n + 1}: ${s.title}`);
+        b.appendChild(document.createElement('i'));
+        b.addEventListener('click', () => { if (n !== i) go(n); });
+        bar.appendChild(b);
+      });
+    }
+    [...bar.children].forEach((b, n) => {
+      b.classList.toggle('done', n < i); b.classList.toggle('cur', n === i);
+      if (n === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      b.firstChild.style.width = n < i ? '100%' : '0%';
+      if (n === i) cur = b.firstChild;
+    });
+  }
+  const progress = (f) => { if (cur) cur.style.width = Math.min(100, f * 100) + '%'; };
+  let lastTick = 0;
 
   async function go(n) {
     if (n < 0 || n >= stops.length) return;
@@ -29,7 +59,7 @@ export function createTour(app, stops) {
     i = n; timer = 0; waiting = true;
     playing = true;
     render();
-    $('tourProg').style.width = '0%';
+    progress(0);
     try { await stops[n].run(); } catch (e) { console.warn('tour', e); }
     if (my !== token) return;
     waiting = false;
@@ -52,6 +82,7 @@ export function createTour(app, stops) {
     },
     stop() {
       token++; active = false; playing = false;
+      app.cancelFly?.();           // (a flight on its way to the next stop ends with the tour)
       app.tourOrbit = null;
       app.tourCleanup?.();
       app.walk.cancelAuto(false);
@@ -66,11 +97,15 @@ export function createTour(app, stops) {
     toggle() { playing ? tour.pause() : tour.resume(); },
     // called every frame
     tick(dt) {
+      // (by the clock on the wall where frames are slow: the shell caps a frame's dt at 0.1 s, and
+      // on a slow machine a stop of 7 s took half a minute)
+      const now = performance.now(), real = lastTick ? Math.min(1, (now - lastTick) / 1000) : 0;
+      lastTick = now;
       if (!active || !playing || waiting) return;
       const d = stops[i].dur;
       if (!d) return;
-      timer += dt;
-      $('tourProg').style.width = Math.min(100, (timer / d) * 100) + '%';
+      timer += Math.max(dt, real);
+      progress(timer / d);
       if (timer >= d) tour.next();
     },
     // the visitor grabbed the view or the joystick: hold the tour here

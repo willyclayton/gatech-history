@@ -4,6 +4,7 @@
 // school's name and what was built or torn down that year.
 import { YEAR0, YEAR1, MILESTONES, schoolName } from './data/site.js';
 import { BUILD } from './buildings.js';
+import { typing } from '../../shared/engine/util.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -27,6 +28,7 @@ export class YearClock {
     this.ev(1941).built.push('Clark Howell Homes');
     this.waves = waves(records);
     this.onNote = null;   // (text) => show a passing note
+    this.onStory = null;  // (milestone) => a click on a milestone's dot: tell its story
     this.undatedCount = records.filter((r) => r.undated && !r.partOf && !r.hidden).length;
     this.undatedLate = (Y) => records.filter((r) => r.undated && !r.partOf && !r.hidden && r.built > Y).length;
     this.bindUI();
@@ -52,7 +54,9 @@ export class YearClock {
   }
   play() { if (this.year >= YEAR1) this.set(YEAR0); this.playing = true; this.anim = null; this.render(); this.onPlay?.(); }
   pause() { this.playing = false; this.anim = null; this.render(); }
-  toggle() { this.playing ? this.pause() : this.play(); }
+  // (a tour's run through its years counts as playing: the button then stops it. It used to start
+  // the years playing from there, with the camera swinging out to the whole campus)
+  toggle() { this.playing || this.anim ? this.pause() : this.play(); }
   // run the clock to `year` over `secs` seconds (the guided tour)
   animateTo(year, secs) { this.playing = false; this.anim = { from: this.year, to: year, t: 0, secs: Math.max(0.01, secs) }; this.render(); }
   step(d) { this.playing = false; this.set(Math.round(this.year) + d); }
@@ -60,7 +64,11 @@ export class YearClock {
   update(dt) {
     if (this.anim) {
       const a = this.anim;
-      a.t = Math.min(1, a.t + dt / a.secs);
+      // (by the clock on the wall where frames are slow: a frame's dt is capped at 0.1 s, and the
+      // year then ran far behind the tour's caption)
+      const now = performance.now(), real = a.last ? Math.min(1, (now - a.last) / 1000) : 0;
+      a.last = now;
+      a.t = Math.min(1, a.t + Math.max(dt, real) / a.secs);
       const e = a.t * a.t * (3 - 2 * a.t);
       this.set(a.from + (a.to - a.from) * e, { stop: false });
       if (a.t >= 1) this.anim = null;
@@ -91,21 +99,49 @@ export class YearClock {
     const yr = $('ybYear'), inp = $('ybInput');
     const open = () => { yr.classList.add('hidden'); inp.classList.remove('hidden'); inp.value = Math.floor(this.year); inp.focus(); inp.select(); };
     const close = (apply) => {
-      if (apply) { const v = parseInt(inp.value, 10); if (v >= YEAR0 && v <= YEAR1) { this.playing = false; this.set(v); } }
+      // (a year outside the range goes to the nearest end, and says what the range is)
+      if (apply) {
+        const v = parseInt(inp.value, 10);
+        if (Number.isFinite(v)) {
+          const c = Math.max(YEAR0, Math.min(YEAR1, v));
+          this.playing = false; this.set(c);
+          if (c !== v) this.onNote?.(`The map runs from ${YEAR0} to ${YEAR1}: showing ${c}`);
+        }
+      }
       inp.classList.add('hidden'); yr.classList.remove('hidden');
     };
     yr.addEventListener('click', open);
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') close(true); if (e.key === 'Escape') close(false); e.stopPropagation(); });
     inp.addEventListener('blur', () => close(true));
+    // the milestones on the line: each a dot with room round it for a finger, its name shown as
+    // the pointer or the keyboard reaches it; a click goes to its year and tells its story.
+    // Dots within five years of each other sit on two rows, so that each can be hit. For the
+    // keyboard they are one stop (Tab), with ← → between them.
     const marks = $('ybMarks');
-    for (const m of MILESTONES) {
+    const tip = document.createElement('div'); tip.className = 'yb-tip'; tip.setAttribute('aria-hidden', 'true');
+    let up = false, prevY = -99;
+    const dots = MILESTONES.map((m, k) => {
       const b = document.createElement('button');
-      b.className = 'yb-mark'; b.style.left = `${((m.y - YEAR0) / (YEAR1 - YEAR0)) * 100}%`;
-      b.title = `${m.y}: ${m.label}`;
-      b.setAttribute('aria-label', b.title);
-      b.addEventListener('click', () => { this.playing = false; this.set(m.y); });
+      up = m.y - prevY <= 5 ? !up : false; prevY = m.y;
+      b.className = 'yb-mark' + (up ? ' up' : ''); b.style.left = `${((m.y - YEAR0) / (YEAR1 - YEAR0)) * 100}%`;
+      b.setAttribute('aria-label', `${m.y}: ${m.label}`);
+      b.tabIndex = k ? -1 : 0;
+      const show = () => { tip.textContent = `${m.y} · ${m.label}`; tip.style.left = b.style.left; tip.classList.add('on'); };
+      const hide = () => tip.classList.remove('on');
+      b.addEventListener('pointerenter', show); b.addEventListener('focus', show);
+      b.addEventListener('pointerleave', hide); b.addEventListener('blur', hide);
+      b.addEventListener('click', () => { this.playing = false; this.set(m.y); this.onStory?.(m); });
+      b.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault(); e.stopPropagation();
+        const n = dots[Math.max(0, Math.min(dots.length - 1, k + d))];
+        b.tabIndex = -1; n.tabIndex = 0; n.focus();
+      });
       marks.appendChild(b);
-    }
+      return b;
+    });
+    marks.appendChild(tip);
     // decade ticks
     const ticks = $('ybTicks');
     for (let y = 1890; y <= 2020; y += 10) {
@@ -116,7 +152,7 @@ export class YearClock {
       ticks.appendChild(t);
     }
     addEventListener('keydown', (e) => {
-      if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+      if (typing(e)) return;
       if (e.code === 'KeyP' || (e.code === 'Space' && !document.body.classList.contains('walking') && !document.body.classList.contains('flying'))) { e.preventDefault(); this.toggle(); }
       if (e.code === 'BracketRight' || e.code === 'Period') this.step(1);
       if (e.code === 'BracketLeft' || e.code === 'Comma') this.step(-1);
@@ -140,7 +176,7 @@ export class YearClock {
     const y = this.year;
     if (document.activeElement !== $('ybSlider')) $('ybSlider').value = y;
     $('ybPlay').textContent = this.playing || this.anim ? '❚❚' : '▶';
-    $('ybPlay').setAttribute('aria-label', this.playing ? 'Pause' : 'Play');
+    $('ybPlay').setAttribute('aria-label', this.playing || this.anim ? 'Pause' : 'Play');
     const Y = Math.floor(y + 1e-6);
     if (Y === this._last) return;
     if (this._last !== undefined && !this._quiet) this.noteWave(this._last, Y);
@@ -160,7 +196,7 @@ export class YearClock {
     $('ybNews').textContent = cur ? cur.label + (parts.length ? ' · ' + parts.join(' · ') : '') : parts.length ? parts.join(' · ') : note;
     $('ybNews').title = cur ? cur.text : '';
     $('ybNews').classList.toggle('yb-note', !cur && !parts.length && !!note);   // (the long note: phones leave it out)
-    document.querySelectorAll('.yb-mark').forEach((b, i) => b.classList.toggle('past', MILESTONES[i].y <= Y));
+    document.querySelectorAll('.yb-mark').forEach((b, i) => { b.classList.toggle('past', MILESTONES[i].y <= Y); b.classList.toggle('now', MILESTONES[i].y === Y); });
   }
 }
 

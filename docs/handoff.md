@@ -4,6 +4,14 @@
 
 Read this first in a new session; it is written so the chat that produced it can be cleared.
 
+## Latest: the navigation and look review, session of 7 December 2026
+
+A visitor's review (518 px window, mouse and keyboard) worked through: guidebook 6.28 lists what
+changed and what was left. Left for a next session: the selected building's label when a nearer
+building hides it; Grant Field's lights at night; the Yearbook viewer's counter and its two ×;
+era names of buildings on cards; one type scale and corner radius; a bundle or `modulepreload`
+for the 49 modules. Not to do: massing for undated city buildings before their evidence year.
+
 ## Latest: things that are not buildings, session of 5 December 2026
 
 At the owner's request ("this might be a larger issue with how things are mapped; write all your

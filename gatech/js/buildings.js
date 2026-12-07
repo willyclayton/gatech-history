@@ -892,7 +892,7 @@ function buildingMaterial() {
             gEmis += vec3(0.9, 0.55, 0.2) * 0.25 * step(H * 0.97 - 0.6, y);
           }
           // selected, and newly finished
-          if (abs(vLook.w - uSel) < 0.5) { col = mix(col, vec3(1.0, 0.85, 0.5), 0.1); gEmis += vec3(0.2, 0.13, 0.04); }
+          if (abs(vLook.w - uSel) < 0.5) { col = mix(col, vec3(1.0, 0.82, 0.42), 0.26); gEmis += vec3(0.30, 0.2, 0.06); }
           gEmis += vec3(1.0, 0.7, 0.35) * vNew * 0.14;
           col = mix(col, vec3(dot(col, vec3(0.33))), uDim);
           // the GT switch: Georgia Tech's roofs in old gold, its walls warmed; everyone else's pale grey

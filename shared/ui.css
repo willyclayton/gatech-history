@@ -258,8 +258,13 @@ body.touring #info, body.touring #sectionBar, body.touring #places, body.touring
 .tour-step { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--accent); white-space: nowrap; }
 .tour h2 { flex: 1; min-width: 0; margin: 0; font: 600 20px/1.2 var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tour p { margin: 4px 0 10px; color: #e8dfcf; font-size: 14px; line-height: 1.4; }
-.tour-bar { height: 3px; background: rgba(255,255,255,.1); border-radius: 3px; overflow: hidden; margin-bottom: 10px; }
-.tour-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s linear; }
+.tour-bar { display: flex; gap: 3px; margin: -4px 0 4px; }
+/* (one piece a stop; each takes a click: 3 px to look at, 18 px to hit) */
+.tour-seg { flex: 1 1 0; min-width: 0; height: 18px; padding: 0; border: 0; background: none; position: relative; cursor: pointer; }
+.tour-seg::before { content: ''; position: absolute; left: 0; right: 0; top: 7px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.14); }
+.tour-seg:hover::before { background: rgba(255,255,255,.3); }
+.tour-seg i { position: absolute; left: 0; top: 7px; height: 4px; width: 0; border-radius: 2px; background: var(--accent); transition: width .2s linear; }
+.tour-seg:active { transform: none !important; }
 .tour-ctl { display: flex; gap: 8px; }
 /* (min-width 0: with big text the buttons must shrink, not push the card off the screen) */
 .tour-ctl button { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 1px solid rgba(227,169,79,.45); background: rgba(227,169,79,.12); border-radius: 10px; padding: 9px 10px; font-weight: 600; }
@@ -269,7 +274,7 @@ body.touring #info, body.touring #sectionBar, body.touring #places, body.touring
   .tour { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 64px); padding: 8px 10px 9px 14px; }
   .tour h2 { font-size: 17px; }
   .tour p { margin: 2px 0 8px; font-size: 13px; line-height: 1.35; }
-  .tour-bar { margin-bottom: 8px; height: 2px; }
+  .tour-bar { margin: -4px 0 2px; }
   .tour-ctl button { padding: 6px 8px; font-size: 14px; }
 }
 

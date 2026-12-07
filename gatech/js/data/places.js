@@ -108,11 +108,11 @@ export function placeFor(r, terrain) {
   if (r.inParts) facts.push(['Built in parts', r.inParts]);
   if (r.arch) facts.push(['Architects', r.arch]);
   // whose it is (the GT switch marks them on the map too)
-  facts.push(['Georgia Tech’s', r.campus && !r.sanborn ? (r.num ? `Yes, building no. ${r.num}` : 'Yes') : r.techwood || r.clarkhowell ? 'No (Atlanta Housing Authority)' : 'No']);
+  facts.push(['Georgia Tech building', r.campus && !r.sanborn ? (r.num ? `Yes, no. ${r.num}` : 'Yes') : r.techwood || r.clarkhowell ? 'No (Atlanta Housing Authority)' : 'No']);
   if (r.fullName && r.fullName !== r.name) facts.push(['Full name', r.fullName]);
   if (r.src) facts.push(['Date from', r.src]);
   if (r.about && r.about !== r.src) facts.push(['Described in', r.about]);
-  if (r.fac?.on) facts.push(['Windows', `as counted on ${r.fac.on}`]);
+  if (r.fac?.on) facts.push(['Windows drawn from', r.fac.on]);
   if (r.roofOn != null) facts.push(['Roof', r.roofOn ? `pitched, as on ${r.roofOn}; drawn where the lidar survey of 2018 measures the pitch, at its eaves and ridge` : 'pitched, as the lidar survey of 2018 measured it']);
   if (r.lidar) facts.push(['Height', `${Math.round(r.zoneTop ?? r.h + (r.rise || 0))} m to the top of the roof, measured by USGS lidar (2018)`]);
   if (r.towerTop) facts.push(['Tower', `${Math.round(r.towerWalls)} m to the top of its walls, ${Math.round(r.towerTop)} m to the tip of the spire, measured by USGS lidar (2018)`]);

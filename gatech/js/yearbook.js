@@ -15,6 +15,7 @@
 // Years without pictures are one line each run: why there are none, and for 1978-1994 the
 // Library's scans of the Blue Print (copyrighted: linked, never shown). Guidebook 6.23 (the data).
 import { YEAR0, YEAR1 } from './data/site.js';
+import { typing } from '../../shared/engine/util.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -468,7 +469,7 @@ export class Yearbook {
     addEventListener('resize', () => { if (this.isOpen() && this.built) { const y = this.year; this.applyLevel(); if (y != null) this.jump(y); } });
     // keys: taken before the map's while the yearbook is open
     addEventListener('keydown', (e) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test(e.target?.tagName || '')) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || typing(e)) return;
       if (document.body.classList.contains('lb-open')) return;
       if (e.code === 'KeyY') { e.preventDefault(); this.isOpen() ? this.close() : this.open(); return; }
       if (!this.isOpen() || !this.built) return;

@@ -117,6 +117,9 @@ const SB_NOT_BUILDINGS = {
   sb137: { ring: [[106.5, 70.5], [110.5, 70.5], [110.5, 72], [119, 72], [119, 92], [111, 92], [111, 80.5], [106.5, 80.5]] },
 };
 
+// a name as the map data has it, tidied for reading: an apostrophe typed as a double quote (President"s Cottage)
+const tidy = (n) => (n ? n.replace(/(\w)"s\b/g, '$1’s') : n);
+
 export function buildCatalog(osm, terrain, topo = null, more = {}) {
   const S = osm.scale;
   const survey = more.survey || {};
@@ -261,7 +264,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     let nbhd = '';
     if (!campus && undated && look === 'house' && inRect(HOME_PARK, b.cx, b.cz)) { nbhd = 'homepark'; }
     out.push({
-      id: b.id, name: H?.nm || b.short || b.name || SV?.[1] || OFFICIAL[b.id] || '', fullName: b.name || SV?.[1] || OFFICIAL[b.id] || '', address: SV?.[2] || '', num: b.num || '', campus,
+      id: b.id, name: H?.nm || b.short || tidy(b.name) || SV?.[1] || OFFICIAL[b.id] || '', fullName: tidy(b.name) || SV?.[1] || OFFICIAL[b.id] || '', address: SV?.[2] || '', num: b.num || '', campus,
       built: nbhd ? 1925 : built, gone: H?.g ?? FOREVER, approx, undated, seenBy: nbhd ? 1925 : seenBy, nbhd, yt: H?.yt || '',
       seenOwn: nbhd ? seenBy || TODAY : 0,       // (the house's own first evidence: the switch "only what a source shows" goes by it)
       mapBy: nbhd ? null : mapBy, mapAfter: mapBy && !nbhd ? ms[1] : 0, seenHow: nbhd ? '' : seenHow,

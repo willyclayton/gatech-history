@@ -4316,6 +4316,55 @@ entry under it kept `?yearbook=` and a reload opened the yearbook again). `syncU
 and runs again on every `popstate`: whichever entry is current then gets the right address.
 Tests: the link block of `tests/yearbook_test.js` (9 checks).
 
+### 6.28 The navigation and look review (7 December 2026)
+
+A visitor's review of the page in a 518 × 645 px desktop window, mouse and keyboard (the phone
+layout, which a narrow desktop window gets too). What was changed for it, by its own list:
+
+- **Frame rate**: `govern()` in `main.js` measures 3 s windows and, below 18 fps, lightens in four
+  steps (`lighten`): pixel ratio × 0.7; ratio at most 1 and no sun shadows; people, traffic and
+  grass off; ratio 0.7. The level is kept for the tab (`sessionStorage` `gatech-gov`); `?auto=0`
+  turns it off; never in `?still`. Animations that must take a fixed time (the tour's stop clock,
+  the year's run) count wall-clock time (capped at 1 s a frame), not rendered frames.
+- **The tour**: × and Esc end it and stop the year (`tourCleanup` pauses the clock; `stop()` cancels
+  the flight); the progress bar is one button per stop (`.tour-seg`, `go(n)`). The Tour button is
+  lit only while touring, and Explore is not lit then.
+- **Keys**: `typing(e)` (`shared/engine/util.js`) replaces every `INPUT|SELECT|TEXTAREA` test: a
+  slider keeps only its arrows, Home, End and Page keys; a checkbox or button keeps nothing; a
+  slider let go with the mouse loses focus. Esc closes one thing at a time, the topmost first
+  (help and menus, the places sheet, `app.onEscape()` = directions and "Your Tech years", the
+  card, the tour, flying), also from inside a text box. + and − zoom.
+- **A click on a building** frames it: `flyToRecord` aims at mid-height from a distance of its
+  size (130–560 m) at 28°, and the view offset alone keeps it above the card.
+- **View chips**: the lit chip goes out when the camera leaves its view (`watchView`); the
+  blueprint lights none; the row fades at an edge with more beyond it (`more-l`, `more-r`) and
+  scrolls with the wheel; hidden while walking.
+- **Places**: the box takes the cursor on opening (not on touch screens); groups are collapsed
+  with their counts, all open while searching; "No places match"; Greek-letter houses are found
+  by their spelled names; a key for the dots; a lost building says "Showing 1950, when it stood"
+  with "Back to 2026"; cards opened from the list have Directions too.
+- **The card**: a sticky 36 px ×; captions of two lines; `President"s` repaired (`tidy`, catalog).
+- **Map controls**: Home (the brand too: no reload), + and − in a column at the right edge
+  (`#zoomCtl`, in `reserved`); a name tag and a pointer over a building (`recordUnder`, mouse only).
+- **Panels** end above the year bar (`max-height` from `--dock-top`); the directions panel's × and
+  Esc take the route off the map; its steps fold; the tour menu in street view sits on the toolbar
+  (the year bar is at the top there).
+- **Night**: a cool hemisphere light with no shadows (`sky.night`, 1.15 at night, a lift at dusk).
+  Night was black but for the windows.
+- **Links**: the address follows the year at rest (`keepAddress`, `replaceState`; held while a
+  place, class or yearbook link is open); Share adds `year`; `?place=` is cleared 350 ms after the
+  card closes (back.js steps back first, and that brings the old address back).
+- **Year bar**: a typed year outside 1885–today is clamped and says so; milestone dots less than
+  five years apart alternate rows, have a tooltip, take ← →, and a click shows the story.
+- The time of day and the `data-keep` switches (city, game day) last for the tab.
+
+Not done, and why: **grey massing for city buildings before their evidence year** would show
+buildings in years no source puts them in (the first rule); the notes of 2000 and 2014 say what the
+jump is. "OKT", "Weber SST III" and the like are Georgia Tech's own short names. "The first Next
+skips a stop" was not reproduced: the tour moves on by itself, and a click as it does reads as a
+skip. Left for later: the selected label behind a nearer building, the stadium's lights at night,
+the Yearbook viewer's counter, era names of buildings, typography, a bundle of the modules.
+
 ## 7. Testing
 
 The scripts are in `tests/` (see its README): run them from a scratch folder.
@@ -5379,3 +5428,7 @@ Append newest last, one line per change, with the date.
   trees, `NOT_TREES`); 4.23.4 the 38 pools of 150 m² or more on every photograph (30 dated by
   `AREA_FROM` from their first photograph, 3 from today, 5 keep the rule; no rim before a pool's
   year; `AREA_FROM` years rounded up); 1280 West from 2000 (`air`); `tools/data/pools_review.md`.
+- **2026-12-07 (the navigation and look review)**: 6.28: the frame-rate governor, the tour's × and
+  Esc, `typing(e)`, Esc one layer at a time, a click framing its building, chips that go out,
+  Places collapsed with search ready, Home and zoom buttons, the hover name, panels above the year
+  bar, the night light, the year in the address and in Share, the milestone dots. Heap 202.0 MB.

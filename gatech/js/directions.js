@@ -185,7 +185,9 @@ export class Directions {
       if (!a.name || !/field|bowl|lawn|green|quad|park|plaza/i.test(a.name)) continue;
       const ring = a.p[0]; let cx = 0, cz = 0;
       for (const [x, z] of ring) { cx += x / S / ring.length; cz += z / S / ring.length; }
-      if (!out.has(a.name)) out.set(a.name, { name: a.name, x: cx, z: cz, area: 1 });
+      // (the field's name of its year: Hyundai Field only since 2023, Grant Field before, as its card says)
+      const nm = /^Hyundai Field/.test(a.name) && y < 2023 ? 'Grant Field' : a.name;
+      if (!out.has(nm)) out.set(nm, { name: nm, x: cx, z: cz, area: 1 });
     }
     return [...out.values()].sort((a, b) => a.name.localeCompare(b.name));
   }
@@ -224,7 +226,8 @@ export class Directions {
       $('dirList').innerHTML = this.dest.map((d) => `<option value="${d.name.replace(/"/g, '&quot;')}">`).join('');
     };
     b.addEventListener('click', () => { const on = p.classList.toggle('hidden'); if (!on) { fill(); setTimeout(() => $('dirFrom').focus(), 50); } });
-    $('dirClose').addEventListener('click', () => { p.classList.add('hidden'); });
+    // (closed by its ×, the route goes from the map with it: it used to stay, in every year)
+    $('dirClose').addEventListener('click', () => { p.classList.add('hidden'); this.clear(); });
     $('dirSwap').addEventListener('click', () => { const a = $('dirFrom').value; $('dirFrom').value = $('dirTo').value; $('dirTo').value = a; });
     const plan = () => {
       const a = this.find($('dirFrom').value), c = this.find($('dirTo').value);
@@ -242,7 +245,8 @@ export class Directions {
       const min = Math.max(1, Math.round(r.len / WALK_SPEED / 60));
       const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
       $('dirOut').innerHTML = `<b>${min} min</b> on foot · ${r.len >= 1000 ? (r.len / 1000).toFixed(1) + ' km' : Math.round(r.len) + ' m'}`
-        + `<ol class="dir-steps">${r.steps.map((t) => `<li>${esc(t)}</li>`).join('')}<li class="end">Arrive at ${esc(c.name)}</li></ol>`;
+        // (the steps behind a line to open: with them the panel ran under the year bar and hid its buttons)
+        + `<details class="dir-more"><summary>${r.steps.length + 1} steps</summary><ol class="dir-steps">${r.steps.map((t) => `<li>${esc(t)}</li>`).join('')}<li class="end">Arrive at ${esc(c.name)}</li></ol></details>`;
       this.show(r);
       return r;
     };
