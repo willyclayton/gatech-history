@@ -182,8 +182,8 @@ export function obb(ring) {
 }
 
 // a pitched roof over a ring: every eave edge rises to the ridge
-function pitchedRoof(B, ring, y, kind, base, life, look, rise, style) {
-  const O = obb(ring);
+// (`O`: the ridge's axis where it is not the outline's longer side)
+function pitchedRoof(B, ring, y, kind, base, life, look, rise, style, O = obb(ring)) {
   const { cx, cz, ex, ez, L, W } = O;
   let r0, r1;
   if (kind === 'pyramid') r0 = r1 = 0;
@@ -282,7 +282,8 @@ function addRecord(B, r, idx, look) {
   const y1 = r.base + r.h;
   const holes = r.polys.some((p) => p.length > 1);
   for (const poly of r.polys) {
-    const domeRise = r.roof === 'dome' && !holes ? (() => { const O = obb(poly[0]); return Math.min(Math.max(O.L, O.W) * 0.55, r.h * 0.5); })() : 0;
+    // (a record's own rise where a source gives the dome's proportions: `domeRise`)
+    const domeRise = r.roof === 'dome' && !holes ? (() => { const O = obb(poly[0]); return Math.min(r.domeRise || Infinity, Math.max(O.L, O.W) * 0.55, r.domeRise ? r.h * 0.9 : r.h * 0.5); })() : 0;
     poly.forEach((ring, k) => walls(B, ring, k > 0, y0, y1 - domeRise, r.base, life, look, k === 0 && !r.minH && r.look !== 'deck' && r.look !== 'mech' && r.area > 40));
     if (r.minH > 0 && !r.zone) flatCap(B, poly, y0, KIND.under, life, look, true);
     if (domeRise) {
@@ -295,7 +296,9 @@ function addRecord(B, r, idx, look) {
     const pitched = ['hip', 'gable', 'pyramid'].includes(r.roof) && !holes && poly[0].length <= 60;
     const corniced = ['oldbrick', 'brick', 'buff', 'brickglass', 'concrete', 'brick30s'].includes(r.look) && r.area > 80 && !holes && poly[0].length <= 80 && !r.pitchHost;
     if (pitched) {
-      const O = obb(poly[0]);
+      let O = obb(poly[0]);
+      // a ridge across the outline's shorter side, where a picture shows the gable on the long side
+      if (r.ridge === 'across') O = { ...O, ex: -O.ez, ez: O.ex, L: O.W, W: O.L };
       // the rise measured by lidar, else a usual pitch for the span
       // (Tech Tower's spire is measured: steeper than any roof, 11.4 m on a 6.6 m shaft)
       let rise = r.rise ? Math.min(r.rise, O.W * (r.tower ? 4 : 2.2)) : r.roof === 'pyramid' ? (r.tower ? 9 : Math.min(O.W * 1.1, 9)) : Math.min(O.W * (r.look === 'house' ? 0.62 : 0.5), r.look === 'house' ? 4.2 : 6);
@@ -305,7 +308,7 @@ function addRecord(B, r, idx, look) {
       const eave = r.tower ? 0 : r.look === 'house' ? 0.45 : 0.6;
       const ringE = eave ? offsetRing(poly[0], eave) : poly[0];
       if (eave) bandFlat(B, poly[0], ringE, y1 - 0.02, KIND.under, life, look);
-      pitchedRoof(B, ringE, y1 + 0.02, r.roof, r.base, [life[0], life[1], life[2], y1 + rise], look, rise, r.look);
+      pitchedRoof(B, ringE, y1 + 0.02, r.roof, r.base, [life[0], life[1], life[2], y1 + rise], look, rise, r.look, r.ridge === 'across' ? { ...obb(ringE), ex: O.ex, ez: O.ez, L: O.L + eave, W: O.W + eave } : undefined);
     } else {
       flatCap(B, poly, y1, r.roof === 'green' ? KIND.green : r.roof === 'solar' ? KIND.solar : KIND.flat, life, look);
       // a projecting cornice at the roof line: a lit face, a shadowed underside
@@ -348,7 +351,7 @@ function addRecord(B, r, idx, look) {
     }
   }
   // rooftop plant on the bigger flat roofs: air handlers, a stair or lift overrun
-  const flatRoof = !['hip', 'gable', 'pyramid'].includes(r.roof) && r.look !== 'house' && r.look !== 'deck' && r.roof !== 'green' && r.roof !== 'solar';
+  const flatRoof = !['hip', 'gable', 'pyramid', 'dome'].includes(r.roof) && r.look !== 'house' && r.look !== 'deck' && r.roof !== 'green' && r.roof !== 'solar';
   if (flatRoof && r.area > 300 && !r.partOf && !r.lidar && !r.period) {
     const ring = r.polys[0][0], O = obb(ring);
     let rs = Math.abs(Math.sin(idx * 78.233) * 43758.5453) % 1;
@@ -376,14 +379,6 @@ function addRecord(B, r, idx, look) {
     const top = r.base + 25;
     walls(B, ring, false, r.base - 1, top, r.base, life, look);
     pitchedRoof(B, ring, top, 'pyramid', r.base, [life[0], life[1], life[2], top + 8], look, 8, r.look);
-  }
-  // Neely's reactor hall
-  if (r.reactor) {
-    const n = 28, R = 9.5, ring = [];
-    for (let i = 0; i < n; i++) ring.push([r.cx + 14 + R * Math.cos((i / n) * 6.283), r.cz - 4 + R * Math.sin((i / n) * 6.283)]);
-    const top = r.base + 19;
-    walls(B, ring, false, r.base - 1, top, r.base, life, look);
-    flatCap(B, [ring], top, KIND.flat, life, look);
   }
 }
 

@@ -4,6 +4,17 @@
 
 Read this first in a new session; it is written so the chat that produced it can be cleared.
 
+## Latest: Fable's list, session of 7 December 2026 (evening)
+
+Working down the "For Fable" items below and in `docs/playbook.md` section 9, one commit each.
+Done so far (guidebook sections in brackets):
+
+1. Domes and a gable (4.21.3): no rooftop plant on domes; a dome rise of its own (`domeRise`),
+   wall and dome colours for `LOST` and `TRACED` records; Neely's hall low-domed and white, the
+   air dome of 2000 all dome; the unused `reactor` code gone; `ridge: 'across'` for a gable over
+   an outline's shorter side (`h49-br-n4`). Left: Neely's height and its dome's rise are still
+   not measured (the 2006 shadow needs a known height in the same frame: 4.21.3).
+
 ## Latest: the navigation and look review, session of 7 December 2026
 
 A visitor's review (518 px window, mouse and keyboard) worked through: guidebook 6.28 lists what
@@ -62,7 +73,7 @@ done (`docs/opus-tasks.md`, guidebook 4.9g.1). What is left, in order:
 2. **Task 10** (`docs/opus-tasks.md`): the map shapes first drawn in 1983 that the campus
    map of 1972 already has (the Neely block at least), read twice, with a `first` year in
    `MAP_AUDIT`.
-3. **For Fable** (item 9 below and `docs/opus-tasks.md`, "Left for Fable"): no rooftop plant on
+3. (Done 7 December, guidebook 4.21.3.) **For Fable** (item 9 below and `docs/opus-tasks.md`, "Left for Fable"): no rooftop plant on
    domes (one word in `buildings.js`), a dome rise of its own for a record, the unused `reactor`
    code.
 
@@ -123,7 +134,7 @@ Then, also at the owner's request: **Tech Tower's roof** ("looks off"; guidebook
    - Sanborn sheet 49 (south of North Avenue) needs a third control point: its houses lie 12–16 m
      off. Then the five roofs of 1949 read there (E1–E5 in the verdicts) can end or replace
      `sb554`, `sb555`, `sb559`, `sb556`.
-   - A gable's ridge across an outline's shorter side (the renderer lays it along the longer):
+   - (Done 7 December, 4.21.3: `ridge: 'across'`.) A gable's ridge across an outline's shorter side (the renderer lays it along the longer):
      `h49-br-n4`'s shadow says its gable faces north; it is drawn rising to a point meanwhile.
 
 3. The Hill's smaller paving of 1949 (4.18.1; both readings in
@@ -281,7 +292,7 @@ the Olympics and Paralympics on campus were added (1996 has 16).
      photograph of 2000. `gen_topo.py` names the shape; the Marcus building's card names it.
 
    **Left:**
-   - For Fable (renderer): a dome rise of its own for a record. The reactor hall's walls stand
+   - (Done 7 December, 4.21.3, with the next item.) For Fable (renderer): a dome rise of its own for a record. The reactor hall's walls stand
      taller than its low dome on the photograph of 1974, while `roof: 'dome'` rises half the
      height. The hall is white with vertical ribs; `mech` walls are grey and plain.
      `buildings.js`'s `reactor` branch is now unused and can go.

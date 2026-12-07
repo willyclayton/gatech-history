@@ -2695,6 +2695,33 @@ card says that it was part of the centre and outlived the dome.
 - The record's look is `concrete` (the white wing). The brick block of the drawing is not shown
   apart.
 
+#### 4.21.3 Domes: their own rise, no rooftop plant; a gable across the shorter side (7 December 2026)
+
+Fable's renderer items from 4.21.2 and 4.14.3 (`buildings.js`, `catalog.js`).
+
+- **No rooftop plant on domes.** `flatRoof` leaves out `dome` with the other pitched roofs: the
+  random air handlers stood on the apex of Neely's dome and of `seen-crcdome00`.
+- **`domeRise`** (a `LOST` or `TRACED` record, metres): the dome's own rise, where a source gives
+  its proportions; without it the rule stays (half the height, at most 0.55 of the half-span).
+  With it the walls keep at least a tenth of the height.
+- **`wall`, `domeC`** on `LOST` and `TRACED` records: the wall's and the dome's colour, as
+  buildings of today's map have them.
+- **Neely** (`lost-neely`): `domeRise: 3.3` (walls of 9.9 m under it), white walls and dome. The
+  13.2 m is still not measured, and neither is the rise: the photograph of 1974 only shows the
+  walls taller than the dome, and the card says so. Tried and left: the hall's shadow on the
+  county's photograph of 2006 (leaf-off, sharp). The one building near it that the survey of 2018
+  measured is the North Campus Parking Deck (10.3 m), and its shadow runs about 12° west of north
+  while the lines beside the dome run about 30° west: either they are not shadows or the mosaic
+  changes frame between the two, so the deck's sun cannot be carried to the dome. A height from
+  that photograph needs a known height inside the dome's own frame.
+- **The air dome of 2000** (`seen-crcdome00`): all dome (`domeRise: 9` of its unmeasured 10 m),
+  white, no windows (`mech`): it was drawn with a storey of windows under a half-height dome.
+- **`reactor`** (the round hall the renderer drew through the old Neely shape) is removed.
+- **`ridge: 'across'`** (a `TRACED` record; in `HOUSES49` the option of the same name): a gable's
+  ridge over the outline's shorter side. `h49-br-n4` is now a gable facing north, as its shadow
+  on the photograph of 1949 has it (a roof rising to a point would throw the same shadow; the
+  card says so). The rise comes from the span the ridge crosses.
+
 ### 4.22 Russ Chandler Stadium from the photographs and the survey (5 December 2026)
 
 At the owner's request ("the baseball stadium needs updating, for realism and accuracy"). Before,
@@ -5476,3 +5503,6 @@ Append newest last, one line per change, with the date.
   floodlight on game nights, the Yearbook's counter by year, counts labelled, the walk's bar, where
   a press of Buzz lands, `was` (names of their years), `sources.html`, 12 px floor, `modulepreload`
   from `stamp.py`. `gallery_test.js` brought up to the short card and the credit links. Heap 202.1 MB.
+- **2026-12-07 (Fable: domes and a gable)**: 4.21.3: no rooftop plant on domes; `domeRise`,
+  `wall`, `domeC` for `LOST` and `TRACED` records (Neely low-domed and white, the air dome of 2000
+  all dome); the `reactor` branch removed; `ridge: 'across'` (`h49-br-n4`'s gable faces north).

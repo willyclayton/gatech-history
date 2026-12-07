@@ -383,7 +383,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     const rec = {
       id: 'lost-' + L.id, name: L.nm, fullName: L.nm, num: '', campus: true, built: L.y, gone: L.g, goneText: L.gt || '', approx: false, yt: L.yt || '', polys: [[ring]], minH: 0,
       h: L.h ?? lv * storey + 1.2, levels: lv, storey, look, roof: M && !L.ring && M.ring.length > 4 ? 'flat' : L.roof || 'flat', note: L.note + (M && !L.ring ? ' (Its outline is from the USGS topographic maps.)' : ''), arch: '', from: 'lost', lost: true,
-      cx: L.at[0], cz: L.at[1], area: Math.abs(ringArea(ring)), base: 0, spire: !!L.spire, reactor: !!L.reactor, dome: !!L.dome, fac: L.fac || null,
+      cx: L.at[0], cz: L.at[1], area: Math.abs(ringArea(ring)), base: 0, spire: !!L.spire, dome: !!L.dome, domeRise: L.domeRise || 0, wallC: L.wall ? hex(L.wall) : null, domeC: L.domeC ? hex(L.domeC) : null, fac: L.fac || null,
     };
     out.push(rec);
     // wings a later map adds to it: parts of the same building, each from the year of the map
@@ -393,7 +393,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       if (ringArea(pr) < 0) pr.reverse();
       const [cx, cz] = centroid(pr), plv = p.lv ?? lv;
       out.push({ ...rec, id: rec.id + '~' + (k + 1), partOf: rec.id, wing: true, built: p.y, polys: [[pr]], h: p.h ?? plv * storey + 1.2, levels: plv,
-        roof: p.roof || rec.roof, cx, cz, area: Math.abs(ringArea(pr)), spire: false, reactor: false, dome: false });
+        roof: p.roof || rec.roof, cx, cz, area: Math.abs(ringArea(pr)), spire: false, dome: false, domeRise: 0 });
     });
   }
 
@@ -419,7 +419,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       id: 'seen-' + T.id, name: T.nm || (T.house ? 'House' : 'Building'), fullName: T.full || T.nm || '', num: T.num || '', campus: !T.house && !/^h49-/.test(T.id), built: T.built ?? T.y, gone: gone ?? FOREVER, approx: false, undated: !T.built,
       seenBy: T.built ? null : T.y, seenHow: T.built ? '' : 'record', goneText, yt: '', src: T.src, polys: [[ring]], minH: 0,
       h: T.h ?? lv * storey + 1.2, levels: lv, storey, look, roof: T.roof || 'flat', note: T.note, arch: '', from: 'traced', lost: gone != null, maplost: !T.nm,
-      cx, cz, area: Math.abs(ringArea(ring)), base: 0, fac: T.fac || null,
+      cx, cz, area: Math.abs(ringArea(ring)), base: 0, fac: T.fac || null, ridge: T.ridge || '', domeRise: T.domeRise || 0, wallC: T.wall ? hex(T.wall) : null, domeC: T.domeC ? hex(T.domeC) : null,
     };
     out.push(rec);
     (T.parts || []).forEach((p, k) => {

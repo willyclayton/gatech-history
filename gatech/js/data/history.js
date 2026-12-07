@@ -379,7 +379,7 @@ export const TRACED = [
     ring: [[-805.3, -283.8], [-768.1, -281.9], [-769.4, -244.4], [-808.1, -246]],
     src: 'Fulton County aerial photograph of 2000 (outline); that of 2003 for its end',
     note: 'A square hall of about 38 m with a pyramid roof, south-east of the natatorium, on the county’s aerial photograph of 2000; cleared on that of 2003. What it was, how tall and when it was built are not recorded here: it is shown from 2000, its earliest record, and may be much older.' },
-  { id: 'crcdome00', y: 2000, g: 2004, gt: 'between 2003 and 2005 (on the county’s photograph of 2003, not on that of 2005)', lv: 1, h: 10, roof: 'dome', look: 'concrete',
+  { id: 'crcdome00', y: 2000, g: 2004, gt: 'between 2003 and 2005 (on the county’s photograph of 2003, not on that of 2005)', lv: 1, h: 10, roof: 'dome', domeRise: 9, look: 'mech', wall: 'e8e8e4', domeC: 'ecebe6',
     ring: [[-875, -295.6], [-820, -295.6], [-820, -261.3], [-875, -261.3]],
     src: 'Fulton County aerial photograph of 2000 (outline); those of 2003 and 2005 for its end',
     note: 'A white air-supported dome of about 55 by 34 m against the south side of the natatorium, on the county’s aerial photographs of 2000 and 2003; by 2005 the Campus Recreation Center’s south wing stood on its ground. When it went up and how tall it was are not recorded here: it is shown from 2000, its earliest record.' },
@@ -467,14 +467,15 @@ const HOUSES49 = [
   ['br-n2', 'flat', [[172.8, -243.3], [182.2, -243.3], [182, -234.3], [173.3, -234.3]], { what: 'low building', lv: 1,
     more: 'Its roof is pale and flat or nearly so, and its shadow is about 3 m long: a single storey. A pale strip along its south side, a porch roof or a terrace, is not drawn.' }],
   ['br-n3', 'gable', [[170.8, -257.2], [185.5, -256.6], [184.2, -246.6], [170.8, -246.6]]],
-  ['br-n4', 'pyramid', [[169.5, -266.7], [183, -266.7], [183, -260.6], [169.5, -260.6]], {
-    more: 'Its outline is good only to about 2 m (trees over its west side, a neighbour’s shadow over its south side). Its shadow comes to a point, so its roof rises to a gable or a point on the north: it is drawn rising to a point.' }],
+  // (`ridge: 'across'`: the ridge over the outline's shorter side, so the gable faces north)
+  ['br-n4', 'gable', [[169.5, -266.7], [183, -266.7], [183, -260.6], [169.5, -260.6]], { ridge: 'across',
+    more: 'Its outline is good only to about 2 m (trees over its west side, a neighbour’s shadow over its south side). Its shadow comes to a point in the middle of its north side, so it is drawn with a gable facing north; a roof rising to a point would throw the same shadow.' }],
   ['br-garage1', 'flat', [[198.6, -238.2], [204.2, -238.6], [205.1, -232.4], [199.8, -232.2]], { what: 'small garage or shed' }],
   ['br-garage2', 'flat', [[202.3, -219.5], [205, -220.8], [206.4, -214.6], [203.2, -214.2]], { what: 'small garage or shed' }],
 ];
 for (const [id, roof, ring, o = {}] of HOUSES49) {
   const what = o.what || (roof === 'flat' ? 'low shed or row of garages' : 'house');
-  TRACED.push({ id: 'h49-' + id, y: 1949, g: 1955.4, gt: 'not recorded (on the aerial photograph of 1949; the USGS map of 1954 still shows its block built up)', house: what === 'house', lv: o.lv ?? (roof === 'flat' ? 1 : 2), look: 'house', roof, ring,
+  TRACED.push({ id: 'h49-' + id, y: 1949, g: 1955.4, gt: 'not recorded (on the aerial photograph of 1949; the USGS map of 1954 still shows its block built up)', house: what === 'house', lv: o.lv ?? (roof === 'flat' ? 1 : 2), look: 'house', roof, ring, ridge: o.ridge,
     src: 'aerial photograph of 1 March 1949 (Aerial Survey of Atlanta, Georgia State University Library)',
     note: `A ${what} on the aerial photograph of 1 March 1949, on a block that the Sanborn map of 1911 shows vacant. Whose it was and the years it was built and pulled down are not recorded here: it is shown from the photograph, drawn in the outline of its roof, while the USGS map of 1954 still shows its block built up; it certainly stood before 1949 and may have stood longer.${o.lv ? '' : ' Its height is not measured.'}${o.more ? ' ' + o.more : ''}` });
 }
@@ -620,11 +621,12 @@ export const LOST = [
   // Fact Books' building 87, "Neely", 1963. Height not measured: 13.2 m to the top of the
   // renderer's dome, as the record had it. One floor (Wikipedia's infobox) and plain walls
   // (`mech`): the photograph of 1974 shows a ribbed round hall without windows, its walls taller
-  // than its low dome. guidebook 4.21.2)
+  // than its low dome: `domeRise` 3.3 m, a quarter of the unmeasured height, where the renderer's
+  // own rule gave half; `wall`: the hall is white on that photograph and the county's. guidebook 4.21.2)
   { id: 'neely', nm: 'Neely Nuclear Research Center', y: 1963, g: 2007,
     gt: 'by 2007 (a building site on the county’s aerial photograph of 2007; the dome stands on that of 2006)',
-    at: [-312.75, -745.7], round: 12.7, h: 13.2, lv: 1, look: 'mech', roof: 'dome',
-    note: 'The reactor building of the Frank H. Neely Nuclear Research Center, Georgia Tech’s research reactor: a round hall with ribbed walls under a dome, a tall stack beside it (the Blue Print’s photograph of 1974). Built in 1963 (the Fact Books, building 87). The reactor was defueled because of the nearby 1996 Olympics and decommissioned in November 1999 (Wikipedia); the dome itself stands on Fulton County’s aerial photographs until 2006 and is gone, a building site, on that of 2007. Its outline is the dome on the photograph of 2000; its height is not measured (shown 13 m to the top of the dome). The centre’s block north of it stood on until 2012–15.' },
+    at: [-312.75, -745.7], round: 12.7, h: 13.2, lv: 1, look: 'mech', roof: 'dome', domeRise: 3.3, wall: 'e4e2da', domeC: 'ecebe6',
+    note: 'The reactor building of the Frank H. Neely Nuclear Research Center, Georgia Tech’s research reactor: a round hall with ribbed walls under a dome, a tall stack beside it (the Blue Print’s photograph of 1974). Built in 1963 (the Fact Books, building 87). The reactor was defueled because of the nearby 1996 Olympics and decommissioned in November 1999 (Wikipedia); the dome itself stands on Fulton County’s aerial photographs until 2006 and is gone, a building site, on that of 2007. Its outline is the dome on the photograph of 2000; neither its height nor its dome’s rise is measured (shown 13 m to the top, with a low dome over taller walls, as that photograph has them). The centre’s block north of it stood on until 2012–15.' },
   // (the Electronics Research Building: the Alumnus of November/December 1964 (SMARTech
   // 1853/51109, p. 33) puts it "between State Street and Atlantic Drive, facing Sixth, just south
   // of the Frank H. Neely Nuclear Research Center"; the Marcus Nanotechnology Building went up on

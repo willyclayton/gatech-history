@@ -274,5 +274,5 @@ their `.json`; regenerate with `tools/gen_rectify.py` if the cache is gone).
 Registration work (the 1949 mosaic for West Hemphill; Sanborn sheets 65, 66, 73, 74 and 58's
 west third); the switch "only what a source of this year shows"; renderer changes (a band-of-glass
 `fac`; a height stage for Kappa Sigma's floor of 1993–94; a dome rise of its own and no rooftop
-plant on domes, for Neely's reactor); Delta Upsilon's `du72` after its
+plant on domes, for Neely's reactor: both done 7 December, guidebook 4.21.3); Delta Upsilon's `du72` after its
 addition of 1976 and Kappa Alpha's `ka72` before 1972. See `docs/handoff.md`.
