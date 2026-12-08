@@ -152,8 +152,10 @@ Then, also at the owner's request: **Tech Tower's roof** ("looks off"; guidebook
   fitted 16.2). On `main` from then.
 
 **For Fable:**
-- cross gables in the roof model (Tech Tower's pavilions and middle cross roof, Lyman's
-  pediment);
+- (done 8 December, guidebook 4.16.2) cross gables in the roof model: roofs are measured
+  plane by plane now where that fits better (`tools/roof_planes.py`; Tech Tower, Lyman's
+  pediment, Harris's main range and parts of five more). Left: 11.1, "Roofs measured plane by
+  plane, what could be better";
 - the tower's top stage (a gabled dormer between two round turrets on each face; 4.16.1);
 - the Shop's tower of 1888, which is not a twin of Tech Tower's (guidebook 11.1).
 

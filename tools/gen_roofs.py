@@ -16,6 +16,10 @@ may also cut a building into units with their own roofs (a flat wing beside a ga
 by `cuts`: polylines read off the survey's height picture (the first panel of the sheet),
 each starting and ending outside the outline. `skip`: polygons whose returns are left out of the
 fit (a tower that stands through the roof and is drawn as a part of its own).
+`roofs: [{at, fit: 'planes'}]`: that unit is not fitted as one roof but measured plane by plane
+(roof_planes.py: cross gables, hips at several heights, decks). TRY_PLANES=1 in the environment
+prints, for every unit, what measuring it plane by plane would give (a comparison; the files
+are written as usual, so `git checkout` them).
 
   python3 tools/gen_roofs.py points gatech x0 z0 x1 z1   # fetch the survey's points over a box
   python3 tools/gen_roofs.py fit gatech /tmp/cat.json [id ...]   # -> gatech/data/pitched.json
@@ -486,6 +490,12 @@ def build_unit(u, B0):
     overhang the walls, the planes carried out and down to them)."""
     from shapely.geometry import Polygon
     wall = u['wall']
+    if u.get('planes'):
+        # (measured plane by plane, roof_planes.py: the faces stand on the walls, no overhang)
+        dn = lambda f: [(x, z, h - B0) for x, z, h in f]
+        from shapely.geometry import Polygon as _P
+        u['check'] = (round(sum(_P([(q[0], q[1]) for q in f]).area for f in u['f']) / _P(wall).area, 3),)
+        return {'kind': 'hip', 'e': u['e'] - B0, 'top': u['top'] - B0, 'ring': wall, 'eave': wall, 'f': [dn(f) for f in u['f']], 'g': [dn(g) for g in u['g']], 'planes': True}
     if u['kind'] == 'flat':
         return {'kind': 'flat', 'e': u['e'] - B0, 'top': u['e'] - B0, 'ring': wall, 'eave': wall, 'f': [], 'g': []}
     R = Roof(wall, u['gables'])
@@ -544,6 +554,9 @@ def sheet(fn, name, ring, units, X, Z, Y, B0, skip=None):
     for u in units:
         ins = inside(u['wall'], px, pz) & ~off
         if u['kind'] == 'flat': mod[ins] = u['e'] - B0; continue
+        if u.get('planes'):
+            import roof_planes
+            mod[ins] = roof_planes.model_height(u, px[ins], pz[ins]) - B0; continue
         D, _ = Roof(u['wall'], u['gables']).dist(np.c_[px[ins], pz[ins]])
         if u['cap'] is not None: D = np.minimum(D, u['cap'])
         mod[ins] = u['e'] - B0 + u['s'] * D
@@ -621,10 +634,20 @@ def fit(site, catfn, only):
             for U in Us:
                 c = Polygon(U['ring']).centroid
                 for O in S.get('roofs', []):
-                    if math.hypot(O['at'][0] - c.x, O['at'][1] - c.y) < 4: U['roof'] = O['roof']; U['fit'] = O.get('fit')
+                    if math.hypot(O['at'][0] - c.x, O['at'][1] - c.y) < 4: U['roof'] = O.get('roof'); U['fit'] = O.get('fit')
         for U in Us:
             ur = U.get('ring') or ring
-            u = fit_unit(ur, X6s, Z6s, Y6s, U.get('roof') or S.get('roof'), verbose=True, ends=ends, how=U.get('fit'))
+            if U.get('fit') == 'planes':
+                import roof_planes
+                u = roof_planes.fit_planes(tidy(clean_ring(ur, 0.3)), X6s, Z6s, Y6s, verbose=True, outline=ring)
+                if u: u.update(kind='hip', planes=True, gables=[], cap=None, s=0.0)
+            else:
+                u = fit_unit(ur, X6s, Z6s, Y6s, U.get('roof') or S.get('roof'), verbose=True, ends=ends, how=U.get('fit'))
+            if u and os.environ.get('TRY_PLANES') and not u.get('planes'):
+                # (a comparison only: what the unit would be, measured plane by plane)
+                import roof_planes
+                t = roof_planes.fit_planes(tidy(clean_ring(ur, 0.3)), X6s, Z6s, Y6s, outline=ring)
+                if t: print(f"   TRY {bid} {r['name']} {U.get('what', '')}: {u['kind']} misfit {u['rms']:.2f}, within {u['within'] * 100:.0f}%  |  planes: {t['nplanes']}, misfit {t['rms']:.2f}, within {t['within'] * 100:.0f}%, eaves {t['e'] - B0:.1f}, top {t['top'] - B0:.1f}")
             if u: u['what'] = U.get('what', ''); u['piece'] = ur; units.append(u)
         if not units: print(bid, 'no returns'); continue
         built = [build_unit(u, B0) for u in units]
@@ -634,10 +657,10 @@ def fit(site, catfn, only):
         res[bid] = {'on': S.get('on', ''), 'rms': dm(rms), 'n': n, 'u': [
             {'kind': b['kind'], 'e': dm(b['e']), 'top': dm(b['top']),
              'ring': [dm(c) for p in u['piece'] for c in p], 'eave': [dm(c) for p in b['eave'] for c in p],
-             'f': [[dm(c) for p in f for c in p] for f in b['f']], 'g': [[dm(c) for p in f for c in p] for f in b['g']]} for u, b in zip(units, built)]}
+             'f': [[dm(c) for p in f for c in p] for f in b['f']], 'g': [[dm(c) for p in f for c in p] for f in b['g']], **({'p': 1} if b.get('planes') else {})} for u, b in zip(units, built)]}
         for u, b in zip(units, built):
             line = f"{bid} {r['name']}: {u['what'] or 'whole outline'}: {u['kind']}, eaves {b['e']:.1f} m, top {b['top']:.1f} m" + (
-                f", pitch {math.degrees(math.atan(u['s'])):.0f} deg" + (f", deck from {u['cap']:.1f} m in" if u['cap'] is not None else '') + f", gable ends {len(u['gables'])}, misfit {u['rms']:.2f} m (as a flat roof {u['flat_rms']:.2f}), {u['within'] * 100:.0f}% of {u['n']} returns within 0.5 m" if u['kind'] != 'flat' else f", spread {u['flat_rms']:.2f} m, {u['n']} returns") + (f" [faces: {u['check']}]" if u.get('check') else '')
+                (f", {u['nplanes']} planes measured one by one" if u.get('planes') else f", pitch {math.degrees(math.atan(u['s'])):.0f} deg" + (f", deck from {u['cap']:.1f} m in" if u['cap'] is not None else '') + f", gable ends {len(u['gables'])}") + f", misfit {u['rms']:.2f} m (as a flat roof {u['flat_rms']:.2f}), {u['within'] * 100:.0f}% of {u['n']} returns within 0.5 m" if u['kind'] != 'flat' else f", spread {u['flat_rms']:.2f} m, {u['n']} returns") + (f" [faces: {u['check']}]" if u.get('check') else '')
             print(line); rep.append(line)
         sheet(os.path.join(ROOT, 'evidence', 'roofs', f'{bid}.jpg'), f"{r['name']} ({bid})", ring, units, X6, Z6, Y6, B0, skip=S.get('skip'))
     json.dump({'source': 'USGS 3D Elevation Program lidar (2018), fitted by tools/gen_roofs.py', 'b': res}, open(out_fn, 'w'), separators=(',', ':'))

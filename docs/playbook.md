@@ -67,6 +67,7 @@ one era at a time.
     # a pitched roof for a building a photograph shows pitched (guidebook 4.16)
     python3 tools/gen_roofs.py points gatech x0 z0 x1 z1         # the lidar returns over a box (once)
     python3 tools/gen_roofs.py fit gatech /tmp/cat.json [ID ...]  # all of roof_units.json, or the ids
+    TRY_PLANES=1 python3 tools/gen_roofs.py fit gatech /tmp/cat.json   # each unit both ways (then git checkout the outputs)
 
     # today's streets by the USGS maps (guidebook 4.20): streets.json, and with --debug the four
     # editions with every reading drawn on them (look at each candidate, enter it in REVIEW)
@@ -101,6 +102,9 @@ All in `gatech/js/data/history.js` unless said otherwise. Records are made by `b
   ending outside the outline), run `gen_roofs.py fit`, read `evidence/roofs/<id>.jpg` and the
   line in `tools/data/roofs_report.md`. The roof goes to `gatech/data/pitched.json`; a unit the
   survey does not show as pitched stays flat. A table `h` or `roof` still wins over it.
+  A roof of cross gables, hips at several heights or decks: `roofs: [{"at": [x, z], "fit":
+  "planes"}]` on that unit measures it plane by plane (guidebook 4.16.2); compare first with
+  `TRY_PLANES=1`.
 - **A building that went up in parts** (an early map or photograph shows part of today's
   outline, or two buildings where today's outline has one): `stages` on its entry (guidebook
   4.17): `units` with `boxes` (rectangles in the frame, edges a few centimetres off the
@@ -355,6 +359,21 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     project laid its own streets out anew. Fit it on its buildings in a vertical photograph:
     first by roof darkness, then on the west and south edges only (the shadows lie north and
     east), guidebook 4.12.1.
+62. A roof of many gables is not a simple roof with gables added. Print the survey's heights on
+    a 1 m grid first (median per cell, above the base): Tech Tower's main block turned out to
+    be 23 planes with three decks. Such a roof is measured plane by plane (`fit: 'planes'`,
+    guidebook 4.16.2), and every unit can be compared both ways before choosing
+    (`TRY_PLANES=1 python3 tools/gen_roofs.py fit gatech cat.json`): take the planes only where
+    clearly more returns come within 0.5 m; a simple roof that fits as well has cleaner lines.
+63. A plane found on the survey must not be carried far beyond its own returns: a south slope
+    beside the tower, continued north as "the higher of two planes" at a valley, climbed over
+    the middle roof's ridge. `roof_planes.py` keeps each plane within its returns' heights
+    (0.4 m above the highest). And the eaves are read from the returns along the building's
+    own walls, not along a cut (those are the neighbouring unit's roof, or a shed's).
+64. The lidar cache (`tools/.osm-cache/lidar/`) is not in the repository: in a new container
+    fetch the returns again (`gen_roofs.py points gatech -115 -205 105 135` and
+    `... 260 -135 370 135` cover all sixteen fitted buildings; `pip install "laspy[lazrs]"
+    shapely matplotlib` first). The refit is then identical for the untouched buildings.
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest
@@ -468,10 +487,12 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   are untouched. Left (`evidence/roofs/README.md`): the Alumni House (outline 3 m off the
   survey; its loggia), Harris's main range, Old CE's main block, Guggenheim's west strip,
   Cloudman's pavilion, Lyman's south pediment (a cross gable: needs the roof model extended).
+  (8 December, guidebook 4.16.2: done for Harris's main range, parts of Old CE and Lyman's
+  pediment by measuring the roof plane by plane, `fit: 'planes'`.)
   (Tech Tower, 4 December, guidebook 4.16.1, at the owner's request) Roofs fitted (`skip`,
   `fit: 'profile'`), the tower measured on the survey, the ring bug fixed. Left, Fable: cross
-  gables in the roof model (Tech Tower's pavilions and middle roof, Lyman's pediment); the
-  tower's dormers and turrets.
+  gables in the roof model (Tech Tower's pavilions and middle roof, Lyman's pediment; done
+  8 December, 4.16.2); the tower's dormers and turrets.
 - (sheet 57 done 3 December, guidebook 4.19) Registering Sanborn sheet 57 and the West
   Hemphill sheets: sheet 57 fitted on the lines of three surviving streets, 96 buildings and
   five streets in the model, the streets' ends and Tech Parkway's start from the USGS maps.

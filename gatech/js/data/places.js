@@ -113,7 +113,8 @@ export function placeFor(r, terrain) {
   if (r.src) facts.push(['Date from', r.src]);
   if (r.about && r.about !== r.src) facts.push(['Described in', r.about]);
   if (r.fac?.on) facts.push(['Windows drawn from', r.fac.on]);
-  if (r.roofOn != null) facts.push(['Roof', r.roofOn ? `pitched, as on ${r.roofOn}; drawn where the lidar survey of 2018 measures the pitch, at its eaves and ridge` : 'pitched, as the lidar survey of 2018 measured it']);
+  if (r.roofOn != null) facts.push(['Roof', r.roofPlanes ? `pitched, as on ${r.roofOn || 'the lidar survey of 2018'}; each slope, gable and deck that the lidar survey of 2018 measures is drawn where it measures it (what is smaller than a few square metres is not drawn)`
+    : r.roofOn ? `pitched, as on ${r.roofOn}; drawn where the lidar survey of 2018 measures the pitch, at its eaves and ridge` : 'pitched, as the lidar survey of 2018 measured it']);
   if (r.lidar) facts.push(['Height', `${Math.round(r.zoneTop ?? r.h + (r.rise || 0))} m to the top of the roof, measured by USGS lidar (2018)`]);
   if (r.towerTop) facts.push(['Tower', `${Math.round(r.towerWalls)} m to the top of its walls, ${Math.round(r.towerTop)} m to the tip of the spire, measured by USGS lidar (2018)`]);
   const undated = r.nbhd === 'homepark'

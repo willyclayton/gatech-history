@@ -733,6 +733,8 @@ function applyPitched(out, r, P) {
   const U = P.u.map((u) => ({ kind: u.kind, e: Math.max(2.4, u.e / 10), top: u.top / 10, ring: pairs(u.ring),
     skel: u.kind === 'flat' ? null : { eave: pairs(u.eave), e: u.e / 10, f: u.f.map(triples), g: u.g.map(triples) } }));
   r.lidar = true; r.plant = null; r.roofOn = P.on || '';
+  // (units measured plane by plane, tools/roof_planes.py: the card says so)
+  r.roofPlanes = P.u.some((u) => u.p);
   // the walls' own height (the tallest eaves), for a facade whose rows fill the wall
   r.wallH = Math.max(...U.map((u) => u.e));
   if (U.length === 1) {

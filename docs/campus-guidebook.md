@@ -2166,6 +2166,91 @@ It also read, for what is not drawn:
   6e7e90–6f7985 (2020), the model's 7f8b85 between them. All agree only that the spire is greener
   or bluer than the grey main roof; the model keeps the aerial colour, like the main roof's.
 
+### 4.16.2 A roof measured plane by plane (`roof_planes.py`, `fit: 'planes'`, 8 December 2026)
+
+**The finding.** The open item was "cross gables in the roof model" (Tech Tower's pavilions and
+middle cross roof, Lyman Hall's pediment). The survey's heights over Tech Tower's main block,
+printed on a 1 m grid, show that a cross gable or two would not do. There are 23 planes: a hipped
+roof over the middle to 25.2 m with a hip towards the chapel wing, three decks at 18.8, 19.6
+and 19.9 m, a ridge east and west at 21.1 m over the east end, hips over the north-west and
+north-east arms, gables to the south over both pavilions, and valleys between them all. The
+slopes are 42 to 48 degrees and lie within 2 degrees of the building's own directions. A roof
+with one eaves height and one pitch (4.16) cannot be that, whatever is added to it.
+
+**The method** (`tools/roof_planes.py`; nothing about the roof's form is assumed).
+1. *Planes.* The unit's building returns are sorted into planes: a seed where the returns
+   within 1.5 m lie flat to 0.12 m, grown over neighbouring returns within 0.18 m of the plane,
+   the plane refitted as it grows. A plane has at least 14 returns. Two neighbouring planes
+   that one plane fits (0.09 m) are joined. A plane whose returns all lie within a metre of
+   the unit's edge is the roof next door seen across a cut, and is dropped.
+2. *The plan divided.* On a 0.25 m grid each cell takes the plane of the nearest return,
+   but never a plane carried more than 0.4 m above its own highest return (beyond its ridge)
+   or 1 m below its lowest. Islands under 2.5 m2 go to the plane round them.
+3. *Ridges, hips and valleys.* Two neighbouring planes cross along their border when the
+   border lies within 1.5 m of their line of crossing. Over each one's returns the other
+   plane lies above (a ridge or hip: the roof is the lower of the two) or below (a valley: the
+   higher). Such a border is moved, a cell at a time and at most 3 m, onto the line itself.
+4. *Steps.* The other borders (the side of a raised roof) fall midway between the survey's
+   lines of returns, a zigzag. They are smoothed (each cell beside one takes the plane most
+   cells within 1.25 m have) and, where one runs straight within 0.5 m, made straight, along
+   the building's direction when within 12 degrees of it.
+5. *A ridge the survey does not reach.* Where two slopes would cross more than 0.35 m above
+   the highest returns beside a level ridge, the roof is cut off level at those returns
+   (Tech Tower's middle roof: 25.2 m, the slopes would cross at 25.5).
+6. *Faces and walls.* The pieces are simplified together (`shapely.coverage_simplify`, 0.6 m,
+   the outline untouched) so that neighbours keep their common borders; corners of one face on
+   another's edge become corners of both; where faces meet within 0.3 m they share the height.
+   A plane flatter than 0.06 is drawn level, as a deck. Where neighbours differ by more than
+   0.3 m along a border a wall joins them, and round the outline the wall is carried from the
+   eaves up to the roof's edge (a gable, the high bays beside Tech Tower's tower).
+7. *The eaves* (the walls' top): the returns within 0.7 m of the building's own walls stand at
+   the gutter; the lowest height an eighth of them share. Tech Tower's main block: **14.8 m**.
+
+The faces stand on the walls: no overhang (a roof of 4.16 overhangs 0.5 m).
+
+**In the data and the renderer.** Nothing new in the renderer: a unit measured this way is
+written as any other (`f` faces, `g` walls, `e`), with `p: 1`. `skelRoof` draws it; the card's
+Roof line says that each slope, gable and deck the survey measures is drawn where it measures
+it and that what is smaller than a few square metres is not drawn (`roofPlanes`).
+
+**Which units** (`tools/data/roof_units.json`, `roofs: [{at, fit: 'planes'}]`). Every unit was
+fitted both ways (`TRY_PLANES=1 python3 tools/gen_roofs.py fit ...` prints the comparison and
+changes nothing). A unit is measured plane by plane where that puts clearly more of the returns
+within 0.5 m:
+
+| Unit | Before | Plane by plane |
+|---|---|---|
+| Tech Tower, main block | hip by `profile`, 27%, 1.31 m | 23 planes, 79%, 0.80 m |
+| Tech Tower, north wing | gable with a deck, 55% | 11 planes, 91% |
+| Lyman Hall, south block | hip, 76% | 9 planes, 96%: the pediment is there, as a cross gable with its wall |
+| Harris Hall, main range | flat (17%) | 7 planes, 67% |
+| Old Civil Engineering, east and north parts | flat (19%, 25%) | 5 and 9 planes, 82% and 75% |
+| Brown Hall, its three units | gables with decks, 59%, 64%, 55% | 78%, 88%, 70% |
+| Smith Hall, south wing | 63% | 91% |
+| Harrison Hall, south wing | 71% | 92% |
+| Cloudman Hall, the range | 58% | 75% |
+
+Tried and left as they were: Cloudman's north wing (54% against 50%, a worse misfit) and
+pavilion (52%), Guggenheim's centre (60%, hardly better than flat), D. M. Smith's U (79% against
+70%, the same roof), Old CE's main block (72% against 71% flat), and the whole-outline
+dormitories and Savant, Swann, Chapin (the simple roof fits them as well, with cleaner lines).
+
+**Tech Tower's eaves, settled.** 4.16.1 left open whether the main block's eaves are 16.2 m
+(the `profile` fit) or 14.7 m (least squares). They are 14.8 m: the returns along the outer
+walls stand at 14.6 to 14.8 m all round. The bays beside the tower are higher (17 to 18 m: the
+flanks of the middle roof come down to the wall there), which is where the photograph of 2010
+shows the attic row under the eaves; the wall is carried up there. `fit: 'profile'` is no
+longer used by any unit.
+
+**Checks.** The faces' area against the unit's: 0.999 to 1.005 on all twelve units. The sheets
+in `evidence/roofs/` (third panel: grey where the roof is the survey's). Renders from the air.
+Tour, phone and memory tests as before (202.4 MB).
+
+**Not drawn, and why.** A dormer or chimney of a square metre or two has too few returns for a
+plane and is taken into the roof round it. The survey's lines of returns are a metre apart, so
+a step border is known to about half a metre. Under Tech Tower's tower (the returns left out)
+the planes beside it are carried through. The attic windows are not drawn on the raised walls.
+
 ### 4.17 A building that went up in parts (`stages`, December 2026)
 
 Today's outline of a building is the sum of everything ever added to it. Two findings of the
@@ -5330,10 +5415,14 @@ Found while writing this guide (not fixed; this guide changes no code):
   dated only from Hemphill's old line to x −640.
 
 - **Pitched roofs still flat or not fitted** (4.16; `evidence/roofs/README.md`): the Alumni
-  House (outline 3 m west of the survey's roof; its loggia), Harris Hall's main range, Old Civil
-  Engineering's main block, Guggenheim's west strip, Cloudman's pavilion and dormers, Lyman
-  Hall's south pediment. Roofs with two eaves heights need units cut finer, or a roof model
-  with a cross gable; dormers and pediments are Level 2 features.
+  House (outline 3 m west of the survey's roof; its loggia), Old Civil Engineering's main
+  block, Guggenheim's centre and west strip, Cloudman's pavilion and north wing. Done
+  8 December (4.16.2, measured plane by plane): Harris Hall's main range, Old CE's east and
+  north parts, Lyman Hall's south pediment. Dormers are Level 2 features.
+- **Roofs measured plane by plane, what could be better** (4.16.2): step borders are known to
+  half a metre and some stay a little crooked (Brown Hall); no overhang at the eaves; the
+  attic windows are not drawn on Tech Tower's raised walls beside the tower; the method could
+  be tried on buildings outside `roof_units.json` once a photograph shows their roofs pitched.
 
 - **Re-date by the county's photographs**: done 3 December 2026 (10.2, 11.2). Left: the 50
   sourced buildings the photographs still date wrongly (20 too early, mostly an earlier building
@@ -5355,11 +5444,11 @@ Found while writing this guide (not fixed; this guide changes no code):
 - **Tech Tower's roof, what is not drawn** (4.16.1).
   - The top stage's gabled dormers and the round turrets beside them (to 30 m on the survey;
     the second reading of 4.16.1: there are no corner pinnacles).
-  - The cross gables over the end pavilions, and the middle cross roof rising to 25 m behind the
-    tower. These need cross gables in the roof model (Fable: a renderer and `gen_roofs.py`
-    change, the same as Lyman's pediment).
+  - (done 8 December, 4.16.2: the roof is measured plane by plane) The cross gables over the
+    end pavilions, and the middle cross roof rising to 25 m behind the tower.
   - The porch's roof (6.2 m).
-  - The north wing's deck is wider than the flat strip on the photographs.
+  - (done 8 December, 4.16.2) The north wing's deck was wider than the flat strip on the
+    photographs: the wing is measured plane by plane now.
   - The spire's slate was patterned in 1888 (dark diamonds and bands on the photograph of that
     year). One colour, today's, is drawn in every year.
 - **The Shop's tower (1888–1892)**: a fixed 25 m shaft and 8 m spire in `buildings.js`
@@ -5798,3 +5887,7 @@ Append newest last, one line per change, with the date.
 - **2026-12-08** (night): 4.12.1 Clark Howell Homes re-placed from the 1949 photograph the same
   way (`FIT` in `gen_clarkhowell.py`; the plan had been 6% too wide on its street crossings);
   Sanborn ends recomputed.
+- **2026-12-08**: 4.16.2 roofs measured plane by plane (`tools/roof_planes.py`, `fit: 'planes'`):
+  Tech Tower's main block (23 planes: the middle roof, the pavilions' gables, three decks) and
+  north wing, Lyman Hall's pediment, Harris Hall's main range, parts of Old Civil Engineering,
+  Brown, Smith, Harrison and Cloudman. Tech Tower's eaves settled at 14.8 m.
