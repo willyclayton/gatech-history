@@ -36,10 +36,10 @@ Building's sheet from the north-east was hidden by the model's trees: check it f
 
 ## Still open
 
-- **Alumni and Faculty House** (w42706716): not fitted. Its OpenStreetMap outline sits about 3 m
-  west of the roof the survey shows (a north block with a ridge running east and west, a lower
-  flat south wing at about 10.4 m, a low loggia of about 4 m on the north). The outline needs
-  correcting on the county's 2022 photograph before a roof is fitted.
+- **Alumni and Faculty House** (w42706716): done 8 December 2026 (guidebook 4.16.5). Its
+  OpenStreetMap outline sat 2.6 m west of the roof the survey shows and is moved
+  (`OUTLINE_MOVE`); main block a hip, south wing a hipped deck, porch flat. Open: the porch's
+  width (the survey has low returns over 22 m, the map's porch is 9.7 m).
 - **Old Civil Engineering**, the main block: flat in the fit although the far views show a
   roof; measured plane by plane it is no better (72% of returns within 0.5 m against 71%).
   (Harris Hall's main range and Old CE's east and north parts: done 8 December, plane by

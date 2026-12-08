@@ -675,6 +675,14 @@ export const LOST = [
 // site plan (data/techwood.js, made by tools/gen_techwood.py).
 export const TECHWOOD = { y: 1936, g: 1996, gNorth: 1995, x0: 140, x1: 420, z0: 150, z1: 830 };
 
+// An OpenStreetMap outline that sits beside its building, moved as a whole ([east, south] in
+// metres) onto the roof the lidar survey of 2018 measured (guidebook 4.16.5): the shape stays the
+// map's, only its place changes, and the card says so. The lidar zones of gen_lidar.py were cut
+// on the unmoved outline: such a building needs its roof from gen_roofs.py.
+export const OUTLINE_MOVE = {
+  w42706716: { by: [2.6, 0.2], on: 'OpenStreetMap, moved 2.6 m east: the lidar survey of 2018 has the main block’s roof (23.6 m by 16.6 m, its eaves overhanging) centred there, and the south wing’s east side' },
+};
+
 // Streets, dated like buildings: a street is shown from the first source that shows it.
 // STREET_FROM: stretches of today's streets that a map of an earlier year proves were not there
 // yet, with the first year a source has them (box: x0, z0, x1, z1 in the frame).

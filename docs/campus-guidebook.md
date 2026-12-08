@@ -2012,7 +2012,7 @@ depth by bisection (0.0 m). Then `facade_sheet.py` against the photographs (Lyma
 (misfit 0.47–0.57 m); Lyman (gabled north wing, hipped south block), Holland, Brown, Smith,
 Harrison, D. M. Smith (hipped U with a deck round a flat infill) by units; Harris, Cloudman,
 Guggenheim and Old Civil Engineering in part. Still open, in `evidence/roofs/README.md`:
-the Alumni House (its outline sits 3 m off the survey's roof), Harris's main range and Old
+the Alumni House (done 8 December, 4.16.5), Harris's main range and Old
 CE's main block (flat in the fit: more than one eaves height each), Guggenheim's west strip,
 Cloudman's pavilion and dormers, Lyman's south pediment.
 
@@ -2331,6 +2331,36 @@ says how it is known and what is not drawn.
 
 **Uncertain.** Every height by about a tenth (the scale's 4 per cent, the foot's 0.4 m); the
 place along the line of sight.
+
+### 4.16.5 The Alumni and Faculty House: its outline moved onto the survey (8 December 2026)
+
+OpenStreetMap draws the YMCA of 1911 (`w42706716`) 2.6 m west of where it stands. Measured on
+the lidar survey of 2018 (returns classed as building): the main block's roof is a hip of
+23.6 m by 16.6 m (x 104.3…127.9, z 160.9…177.5), ridge along z 169.2 at 10.4 m in the frame,
+eaves at 7.0 m; the map's block is 22.5 m by 14.9 m centred 2.55 m west and 0.25 m north of
+the roof's centre. The difference in size is the eaves' overhang (0.55 m east and west, 0.85 m
+north and south; the photograph of 1918 shows the deep eaves). The south wing's east side
+agrees: the survey's roof ends at x 124.4, the map's wall moved by 2.6 m is at 124.3. Other
+outlines round it fit the survey, so the error is the map's, not the survey's.
+
+`OUTLINE_MOVE` in `history.js` (`{ id: { by: [east, south], on } }`) moves an OpenStreetMap
+outline as a whole in `buildCatalog`; the shape stays the map's, and the card has an **Outline**
+line with `on`. Only for an outline a survey shows displaced, with the numbers written down as
+here. `gen_lidar.py` reads `osm.json` itself, so its zones for such a building are cut on the
+unmoved outline: give the building a roof from `gen_roofs.py` (it reads the catalogue's dump,
+which is moved), as here.
+
+The roof (`roof_units.json`, on the photograph of 1918, which shows the hipped roof and its
+eaves from the north-west): cut into the porch (flat, 5.4 m above the base), the main block (a
+hip, eaves 13.8 m, top 17.1 m, 24°, 87% of 2,846 returns within 0.5 m) and the south wing (a
+hip cut off as a deck 4.5 m in, eaves 8.3 m, top 10.5 m, 82%: on the survey the deck is level
+at 3.75 m in the frame and the east, west and south sides fall to 1.4 m). Plane by plane
+neither is better (84% and 82%).
+
+Not done: the porch on the survey reads wider (x 104…126.6) than the map's (moved: 111.2…120.9);
+those returns are 2–4.5 m above the ground and may be the terrace's walls or trees, so the
+map's porch stays. The county's photograph of 2022 was not looked at for this (the survey is
+the better witness of a roof's place: a photograph leans a 15 m wall by a metre or two).
 
 ### 4.17 A building that went up in parts (`stages`, December 2026)
 
@@ -5977,3 +6007,6 @@ Append newest last, one line per change, with the date.
 - **2026-12-08**: 4.16.4 the Shop's tower of 1888 measured on the photograph of 1888 against
   Tech Tower's (5.8 m square, walls 29 m, tip 36.4 m, at the Shop's east end); it is brick
   with windows now, not a pale shaft.
+- **2026-12-08**: 4.16.5 the Alumni and Faculty House's outline moved 2.6 m east onto the roof
+  the lidar survey measures (`OUTLINE_MOVE`, an Outline line on the card), and its roof fitted:
+  a hip over the main block, a hipped deck over the south wing.

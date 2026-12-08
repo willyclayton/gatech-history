@@ -386,6 +386,10 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 67. A part drawn above its record's own wall height must carry its own top in the vertex's
     life (`[life[0], life[1], life[2], top]`): otherwise the shader draws everything above
     the record's eaves as trim (the Shop's tower was a pale shaft without windows).
+68. An OpenStreetMap outline can sit metres beside its building (the Alumni House: 2.6 m). Before
+    fitting a roof, compare the survey's roof (its centre and size, less the eaves' overhang)
+    with the outline; move the outline with `OUTLINE_MOVE` and write the numbers down (guidebook
+    4.16.5). `gen_lidar.py` does not know of the move.
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest
@@ -496,7 +500,7 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
 - (done 3 December, guidebook 4.16) Pitched roofs the photographs show where lidar/OSM give
   flat: fifteen buildings fitted to the lidar survey (`gen_roofs.py`, `pitched.json`); a table
   `roof` does not override the lidar, a measured roof replaces it, and the fraternity houses
-  are untouched. Left (`evidence/roofs/README.md`): the Alumni House (outline 3 m off the
+  are untouched. Left (`evidence/roofs/README.md`): the Alumni House (done 8 December, 4.16.5; outline 3 m off the
   survey; its loggia), Harris's main range, Old CE's main block, Guggenheim's west strip,
   Cloudman's pavilion, Lyman's south pediment (a cross gable: needs the roof model extended).
   (8 December, guidebook 4.16.2: done for Harris's main range, parts of Old CE and Lyman's

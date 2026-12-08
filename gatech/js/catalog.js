@@ -8,7 +8,7 @@
 // topo (data/topo.json, from tools/gen_topo.py) is what the USGS topographic
 // maps of 1954–1983 show: which of today's buildings each edition draws
 // (`seen`) and the outlines of buildings since demolished (`lost`).
-import { BY_NUM, BY_NAME, LOST, LOST72, TRACED, TECHWOOD, SB_GONE, SB_SEEN, SB_NAMED, MAP_AUDIT } from './data/history.js';
+import { BY_NUM, BY_NAME, LOST, LOST72, TRACED, TECHWOOD, SB_GONE, SB_SEEN, SB_NAMED, MAP_AUDIT, OUTLINE_MOVE } from './data/history.js';
 import { PLAN, PLAN_SRC } from './data/gtplan.js';
 import { TOWERS } from './data/towers.js';
 import { TECHWOOD_PLAN, TECHWOOD_GRID } from './data/techwood.js';
@@ -151,7 +151,11 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   // official names, and buildings the 2018 lidar shows standing
   const INV = more.inventory || {};
   const DROP = new Set(INV.drop || []), LIDAR18 = new Set(INV.lidar2018 || []), OFFICIAL = INV.names || {};
-  const blds = osm.buildings.filter((b) => !DROP.has(b.id)).map((b) => ({ ...b, polys: conv(b.polys) }));
+  // (an outline the survey shows displaced is moved as a whole, and the card says so: OUTLINE_MOVE)
+  const blds = osm.buildings.filter((b) => !DROP.has(b.id)).map((b) => {
+    const M = OUTLINE_MOVE[b.id], polys = conv(b.polys);
+    return M ? { ...b, outlineOn: M.on, polys: polys.map((q) => q.map((r) => r.map(([x, z]) => [x + M.by[0], z + M.by[1]]))) } : { ...b, polys };
+  });
   for (const b of blds) {
     const o = b.polys[0][0];
     b.area = b.polys.reduce((s, p) => s + Math.abs(ringArea(p[0])), 0);
@@ -264,7 +268,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     let nbhd = '';
     if (!campus && undated && look === 'house' && inRect(HOME_PARK, b.cx, b.cz)) { nbhd = 'homepark'; }
     out.push({
-      id: b.id, name: H?.nm || b.short || tidy(b.name) || SV?.[1] || OFFICIAL[b.id] || '', fullName: tidy(b.name) || SV?.[1] || OFFICIAL[b.id] || '', was: H?.was || null, address: SV?.[2] || '', num: b.num || '', campus,
+      id: b.id, outlineOn: b.outlineOn, name: H?.nm || b.short || tidy(b.name) || SV?.[1] || OFFICIAL[b.id] || '', fullName: tidy(b.name) || SV?.[1] || OFFICIAL[b.id] || '', was: H?.was || null, address: SV?.[2] || '', num: b.num || '', campus,
       built: nbhd ? 1925 : built, gone: H?.g ?? FOREVER, approx, undated, seenBy: nbhd ? 1925 : seenBy, nbhd, yt: H?.yt || '',
       seenOwn: nbhd ? seenBy || TODAY : 0,       // (the house's own first evidence: the switch "only what a source shows" goes by it)
       mapBy: nbhd ? null : mapBy, mapAfter: mapBy && !nbhd ? ms[1] : 0, seenHow: nbhd ? '' : seenHow,

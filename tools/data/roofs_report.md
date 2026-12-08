@@ -17,6 +17,9 @@ otherwise it stays flat at its measured height. The sheets (survey, roof, differ
 - w42706703 Lyman Hall: unit 2, centre (58, -29): hip, eaves 9.4 m, top 12.6 m, 9 planes measured one by one, misfit 0.35 m (as a flat roof 0.93), 96% of 1526 returns within 0.5 m
 - w42706709 Tech Tower: unit 1, centre (7, 5): hip, eaves 8.5 m, top 13.2 m, 11 planes measured one by one, misfit 0.50 m (as a flat roof 1.39), 91% of 1282 returns within 0.5 m
 - w42706709 Tech Tower: unit 2, centre (8, 22): hip, eaves 14.8 m, top 25.5 m, 23 planes measured one by one, misfit 0.80 m (as a flat roof 1.49), 79% of 3893 returns within 0.5 m
+- w42706716 Alumni and Faculty House: unit 1, centre (116, 160): flat, eaves 5.4 m, top 5.4 m, spread 1.20 m, 345 returns
+- w42706716 Alumni and Faculty House: unit 2, centre (116, 169): hip, eaves 13.8 m, top 17.1 m, pitch 24 deg, gable ends 0, misfit 0.73 m (as a flat roof 1.16), 87% of 2846 returns within 0.5 m
+- w42706716 Alumni and Faculty House: unit 3, centre (116, 188): gable, eaves 8.3 m, top 10.5 m, pitch 26 deg, deck from 4.5 m in, gable ends 1, misfit 0.63 m (as a flat roof 0.95), 82% of 1727 returns within 0.5 m
 - w42706740 Brown Hall: unit 1, centre (273, 90): hip, eaves 7.1 m, top 10.9 m, 5 planes measured one by one, misfit 0.83 m (as a flat roof 1.24), 78% of 687 returns within 0.5 m
 - w42706740 Brown Hall: unit 2, centre (273, 108): hip, eaves 8.5 m, top 13.2 m, 6 planes measured one by one, misfit 0.51 m (as a flat roof 1.06), 88% of 1202 returns within 0.5 m
 - w42706740 Brown Hall: unit 3, centre (273, 123): hip, eaves 10.7 m, top 13.0 m, 4 planes measured one by one, misfit 0.88 m (as a flat roof 1.05), 70% of 389 returns within 0.5 m
