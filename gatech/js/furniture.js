@@ -51,7 +51,27 @@ function fountain() {
 function drink() { return partsRGB([[new THREE.CylinderGeometry(0.16, 0.2, 0.9, 10).translate(0, 0.45, 0), STEEL], [box(0.35, 0.08, 0.3, 0, 0.92, 0), STEEL]]); }
 function flag() { return partsRGB([[new THREE.CylinderGeometry(0.05, 0.08, 10, 8).translate(0, 5, 0), [0.85, 0.85, 0.85]], [new THREE.SphereGeometry(0.1, 8, 6).translate(0, 10.05, 0), [0.8, 0.65, 0.25]]]); }
 
-export function buildFurniture({ osm, terrain, nearYear = () => 1960 }) {
+// a traffic signal on its post, its three lenses facing +z: a 4.9 m post with the head on top
+// (the form is nominal: OpenStreetMap maps that a junction is signalled, not its posts)
+function signal() {
+  const p = [[new THREE.CylinderGeometry(0.07, 0.1, 3.8, 8).translate(0, 1.9, 0), [0.2, 0.22, 0.2]], [box(0.34, 1.05, 0.28, 0, 4.35, 0), [0.12, 0.12, 0.11]],
+    [box(0.5, 1.21, 0.03, 0, 4.35, -0.13), [0.1, 0.1, 0.1]]];                                    // the backplate
+  [[0.95, 0.12, 0.1], [0.95, 0.7, 0.1], [0.15, 0.8, 0.35]].forEach((c, i) => {
+    p.push([new THREE.CircleGeometry(0.11, 12).translate(0, 4.68 - i * 0.33, 0.145), c]);
+    p.push([box(0.26, 0.03, 0.16, 0, 4.81 - i * 0.33, 0.2), [0.1, 0.1, 0.1]]);                    // its visor
+  });
+  return partsRGB(p);
+}
+// a stop sign facing +z: a red octagon 0.75 m across on a 2.1 m post, a white band round it
+function stopSign() {
+  const oct = (r, z) => new THREE.CircleGeometry(r, 8, Math.PI / 8).translate(0, 2.3, z);
+  return partsRGB([[box(0.05, 2.1, 0.04, 0, 1.05, 0), [0.45, 0.46, 0.45]], [oct(0.41, 0.03), [0.95, 0.95, 0.93]], [oct(0.37, 0.035), [0.75, 0.08, 0.1]],
+    [box(0.5, 0.11, 0.004, 0, 2.3, 0.037), [0.95, 0.95, 0.93]], [oct(0.41, 0.025).rotateY(Math.PI).translate(0, 0, 0.05), [0.6, 0.61, 0.6]]]);
+}
+
+// signals: tools/gen_signals.py's file (the signalled junctions and stop signs of OpenStreetMap);
+// streetYear(x, z): the year the street at a point is there
+export function buildFurniture({ osm, terrain, nearYear = () => 1960, signals = null, streetYear = () => 0 }) {
   const S = osm.scale;
   const items = osm.furn || [];
   // the walks' segments on a grid, to turn a bench to the nearest walk
@@ -107,5 +127,40 @@ export function buildFurniture({ osm, terrain, nearYear = () => 1960 }) {
     im.name = 'furniture-' + kind;
     group.add(im);
   }
+  // Traffic signals and stop signs (data/signals.json). A signal node at a junction has a post for
+  // each arm traffic comes along, on the junction's far side, to the driver's right, facing him (the
+  // American rule; the posts' own places are not mapped); a node on an approach has its post
+  // beside it. They are there with their streets, and not before 1955: when each junction was
+  // signalled is not recorded, and this is the year the model's streets get their paint.
+  const rad = Math.PI / 180, place = [[], []];
+  const put = (k, x, z, bearing) => place[k].push([x, z, Math.PI - bearing * rad, Math.max(1955, streetYear(x, z))]);
+  for (const [x, z, arms] of signals?.signals || []) {
+    for (const [b, hw, away] of arms) {
+      if (away) continue;
+      const ax = Math.sin(b * rad), az = -Math.cos(b * rad);           // out along the arm; traffic comes the other way
+      // the far side: beyond the widest street crossing this one
+      let far = 0;
+      if (arms.length > 2) { far = hw; for (const [b2, hw2] of arms) { const d = Math.abs(((b2 - b + 540) % 360) - 180); if (d > 45 && d < 135) far = Math.max(far, hw2); } far += 1.5; }
+      const side = hw + 1.5;
+      put(0, x - ax * far + az * side, z - az * far - ax * side, b);
+    }
+  }
+  for (const [x, z, b, hw] of signals?.stops || []) {
+    const ax = Math.sin(b * rad), az = -Math.cos(b * rad);
+    put(1, x + az * (hw + 1.2), z - ax * (hw + 1.2), b);
+  }
+  [signal, stopSign].forEach((make, k) => {
+    if (!place[k].length) return;
+    const im = new THREE.InstancedMesh(make(), mat, place[k].length), years = new Float32Array(place[k].length);
+    place[k].forEach(([x, z, yaw, y], i) => {
+      q.setFromAxisAngle(up, yaw);
+      m4.compose(new THREE.Vector3(x, terrain.heightAt(x, z) + 0.02, z), q, one);
+      im.setMatrixAt(i, m4); years[i] = y;
+    });
+    im.geometry.setAttribute('aYear', new THREE.InstancedBufferAttribute(years, 1));
+    im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false;
+    im.name = k ? 'stop-signs' : 'traffic-signals';
+    group.add(im);
+  });
   return group;
 }

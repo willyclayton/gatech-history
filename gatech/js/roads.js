@@ -48,6 +48,9 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
     for (const p of r.p) count.set(key(p), (count.get(key(p)) || 0) + 1);
   }
   const pos = [], uvs = [], rd = [], yr = [], gn = [], idx = [];
+  // (dy: how much higher the ground lay before the freeway was cut, at each point of a street
+  // older than it: the ribbon is laid on today's ground and lifted by this before the cut's year)
+  const dy = [], kDy = [], eDy = [], cutYear = terrain.cut?.year ?? -1e9;
   // the named streets, for their name tags (streetnames.js): points, and the year each point's
   // street is there, as drawn here
   const names = [];
@@ -60,10 +63,16 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
     if (r.fw === 'crossing') { code = 3; w = 3.2; lift = 0.11; }
     if (r.lanes && code === 0) w = Math.max(w * 0.7, Math.min(w * 1.7, r.lanes * 3.4 + 1.2));
     const isWalk = (code === 2 || code === 4) && r.fw !== 'sidewalk';
+    // the ground under it: a street since gone lay on the ground of its years; the freeway runs
+    // under the bridges; everything else crosses on them (terrain.heightAt)
+    const H = r.gone ? (x, z) => terrain.heightAt(x, z, false, r.gone - 1) : code === 1 ? (x, z) => terrain.groundAt(x, z) : (x, z) => terrain.heightAt(x, z);
+    const D = r.gone || code === 1 || !terrain.cut ? () => 0 : (x, z) => terrain.heightAt(x, z, false, cutYear - 1) - terrain.heightAt(x, z);
     // a walk's mapped width where given (the wide walks of Tech Green)
     if ((code === 2 || code === 4) && r.w > 0.8 && r.w < 15) w = r.w;
     // walks carry their surface where the streets carry their lanes
-    const lanes = code === 2 || code === 4 ? (SURF[r.s] ?? 0) : r.lanes || (code === 1 ? 4 : major ? 2 : 2);
+    // (and a street or drive its own surface where OpenStreetMap gives one that is not asphalt:
+    // hundreds of the same number: 1 concrete, 2 pavers, 3 brick, 5 gravel, 6 bare ground)
+    const lanes = code === 2 || code === 4 ? (SURF[r.s] ?? 0) : (r.lanes || (code === 1 ? 4 : major ? 2 : 2)) + ((code === 0 || code === 5) && !r.gone && SURF[r.s] != null && r.s !== 'asphalt' ? 100 * (SURF[r.s] + 1) : 0);
     const pts = r.p.map(([x, z]) => [x / S, z / S]);
     // subdivide so the ribbon follows the ground
     const P = [], J = [];
@@ -114,10 +123,10 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
       if (code === 0 && !r.bridge && !r.gone) {
         const kb = kPos.length / 3;
         for (const side of [-1, 1]) {
-          for (const [o, dy] of [[0, 0], [0, 0.15], [0.18, 0.15]]) {
+          for (const [o, up] of [[0, 0], [0, 0.15], [0.18, 0.15]]) {
             const x = P[i][0] + nx * side * (w / 2 + o) * k, z = P[i][1] + nz * side * (w / 2 + o) * k;
-            kPos.push(x, terrain.heightAt(x, z) + lift + dy, z);
-            kYr.push(y0);
+            kPos.push(x, H(x, z) + lift + up, z);
+            kYr.push(y0); kDy.push(D(x, z));
           }
         }
         if (i > 0) for (const base6 of [0, 3]) for (const q of [0, 1]) {
@@ -131,19 +140,19 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
         const eb = ePos.length / 3;
         for (const side of [-1, 1]) {
           const x = P[i][0] + nx * side * (w / 2) * k, z = P[i][1] + nz * side * (w / 2) * k;
-          const g = terrain.heightAt(x, z);
+          const g = H(x, z);
           ePos.push(x, g + lift, z, x, g - 0.08, z);
-          eYr.push(y0, y0);
+          eYr.push(y0, y0); { const d = D(x, z); eDy.push(d, d); }
         }
         if (prevE >= 0) for (const o of [0, 2]) { const a = eb + o, a0 = prevE + o; eIdx.push(a0, a, a0 + 1, a0 + 1, a, a + 1); }
         prevE = eb;
       } else prevE = -1;
       for (const side of [-1, 1]) {
         const x = P[i][0] + nx * side * (w / 2) * k, z = P[i][1] + nz * side * (w / 2) * k;
-        pos.push(x, terrain.heightAt(x, z) + lift, z);
+        pos.push(x, H(x, z) + lift, z);
         uvs.push(s[i], side * w / 2);
         rd.push(w, code + major * 10, dj, lanes);
-        yr.push(y0); gn.push(r.gone || 99999);
+        yr.push(y0); gn.push(r.gone || 99999); dy.push(D(x, z));
       }
       if (i > 0) { const v = base + i * 2; idx.push(v - 2, v, v - 1, v - 1, v, v + 1); }
     }
@@ -176,7 +185,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
       if ((b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) < 0) { t[1] = c; t[2] = b; }
       const v = pos.length / 3;
       for (const [x, z] of t) {
-        pos.push(x, terrain.heightAt(x, z) + 0.05, z); uvs.push(x, 0); rd.push(1000, 5, 100, 0); yr.push(G.y || 0); gn.push(G.g || 99999);
+        pos.push(x, terrain.heightAt(x, z) + 0.05, z); uvs.push(x, 0); rd.push(1000, 5, 100, 0); yr.push(G.y || 0); gn.push(G.g || 99999); dy.push(0);
       }
       idx.push(v, v + 1, v + 2);
     }
@@ -187,13 +196,14 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   g.setAttribute('aRd', new THREE.Float32BufferAttribute(rd, 4));
   g.setAttribute('aYr', new THREE.Float32BufferAttribute(yr, 1));
   g.setAttribute('aGone', new THREE.Float32BufferAttribute(gn, 1));
+  g.setAttribute('aDy', new THREE.Float32BufferAttribute(dy, 1));
   g.setIndex(idx);
   g.computeVertexNormals();
   const nrm = g.attributes.normal;
   for (let i = 0; i < nrm.count; i++) if (nrm.getY(i) < 0) nrm.setXYZ(i, -nrm.getX(i), -nrm.getY(i), -nrm.getZ(i));
   for (const k in g.attributes) freeAfterUpload(g.attributes[k], g);
   freeAfterUpload(g.index);
-  const mesh = new THREE.Mesh(g, roadMaterial());
+  const mesh = new THREE.Mesh(g, roadMaterial(cutYear));
   mesh.receiveShadow = true;
   mesh.frustumCulled = false;
   mesh.name = 'roads';
@@ -201,6 +211,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   const kg = new THREE.BufferGeometry();
   kg.setAttribute('position', new THREE.Float32BufferAttribute(kPos, 3));
   kg.setAttribute('aYr', new THREE.Float32BufferAttribute(kYr, 1));
+  kg.setAttribute('aDy', new THREE.Float32BufferAttribute(kDy, 1));
   kg.setIndex(kIdx);
   kg.computeVertexNormals();
   for (const k in kg.attributes) freeAfterUpload(kg.attributes[k], kg);
@@ -208,10 +219,10 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   const km = new THREE.MeshStandardMaterial({ color: 0xb4afa6, roughness: 0.9, side: THREE.DoubleSide });
   km.onBeforeCompile = (sh) => {
     sh.uniforms.uYear = BUILD.uYear;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uYear; attribute float aYr;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\n  if (uYear < 1922.0 || uYear < aYr - 0.5) transformed.y -= 0.3;');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uYear; attribute float aYr, aDy;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n  transformed.y += aDy * step(uYear, ${(cutYear - 0.5).toFixed(1)});\n  if (uYear < 1922.0 || uYear < aYr - 0.5) transformed.y -= 0.3;`);
   };
-  km.customProgramCacheKey = () => 'gt-kerb';
+  km.customProgramCacheKey = () => 'gt-kerb-2';
   const kerbs = new THREE.Mesh(kg, km);
   kerbs.receiveShadow = true; kerbs.castShadow = false; kerbs.frustumCulled = false; kerbs.name = 'kerbs';
   mesh.add(kerbs);
@@ -219,6 +230,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   const eg = new THREE.BufferGeometry();
   eg.setAttribute('position', new THREE.Float32BufferAttribute(ePos, 3));
   eg.setAttribute('aYr', new THREE.Float32BufferAttribute(eYr, 1));
+  eg.setAttribute('aDy', new THREE.Float32BufferAttribute(eDy, 1));
   eg.setIndex(eIdx);
   eg.computeVertexNormals();
   for (const k in eg.attributes) freeAfterUpload(eg.attributes[k], eg);
@@ -226,14 +238,68 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   const em = new THREE.MeshStandardMaterial({ color: 0x9c978e, roughness: 0.95, side: THREE.DoubleSide });
   em.onBeforeCompile = (sh) => {
     sh.uniforms.uYear = BUILD.uYear;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uYear; attribute float aYr;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\n  if (uYear < aYr - 0.5 || uYear < 1925.0) transformed.y -= 0.5;');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uYear; attribute float aYr, aDy;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n  transformed.y += aDy * step(uYear, ${(cutYear - 0.5).toFixed(1)});\n  if (uYear < aYr - 0.5 || uYear < 1925.0) transformed.y -= 0.5;`);
   };
-  em.customProgramCacheKey = () => 'gt-walkedge';
+  em.customProgramCacheKey = () => 'gt-walkedge-2';
   const edges = new THREE.Mesh(eg, em);
   edges.receiveShadow = true; edges.frustumCulled = false; edges.name = 'walk-edges';
   mesh.add(edges);
+  const br = buildBridges(terrain);
+  if (br) mesh.add(br);
   mesh.userData.names = names;
+  return mesh;
+}
+
+// The bridges over the freeway (terrain.cut.decks, tools/gen_cut.py): each a slab on the rectangle
+// and at the height of the lidar's deck returns, from the freeway's year. The survey sees a deck
+// from above only: the slab's depth (1.4 m) and the parapets (0.3 m wide, 0.9 m high) are
+// nominal, and piers are not drawn (no source here shows them).
+const DECK_DEPTH = 1.4, PARAPET = [0.3, 0.9];
+function buildBridges(terrain) {
+  const decks = (terrain.cut?.decks || []).filter((D) => !D.land);
+  if (!decks.length) return null;
+  const pos = [], yr = [], idx = [];
+  for (const D of decks) {
+    const n = Math.max(2, Math.ceil(D.L / 2)), top = (u) => D.y + D.su * u + D.q * u * u - 0.03;
+    // the cross-section, anticlockwise from the north parapet's inner foot: [v, dy] (dy above the deck)
+    const [pw, ph] = PARAPET, W = D.W;
+    const sec = [[-W + pw, 0], [-W + pw, ph], [-W, ph], [-W, -DECK_DEPTH], [W, -DECK_DEPTH], [W, ph], [W - pw, ph], [W - pw, 0]];
+    const ring = (u) => sec.map(([v, dy]) => [D.cx + u * D.ex - v * D.ez, top(u) + D.sv * v + dy, D.cz + u * D.ez + v * D.ex]);
+    for (let i = 0; i <= n; i++) {
+      const u = -D.L + (2 * D.L * i) / n, R = ring(u), b = pos.length / 3;
+      // (each face has its own vertices, so its normal is its own: 8 faces, the last the deck's top)
+      for (let k = 0; k < 8; k++) { pos.push(...R[k], ...R[(k + 1) % 8]); yr.push(D.from, D.from); }
+      if (i > 0) for (let k = 0; k < 8; k++) { const a = b + k * 2, a0 = a - 16; idx.push(a0, a, a0 + 1, a0 + 1, a, a + 1); }
+    }
+    // the two ends: a wall across the slab's depth (the abutment's face)
+    for (const u of [-D.L, D.L]) {
+      const R = ring(u), b = pos.length / 3;
+      pos.push(...R[2].map((v, k) => (k === 1 ? v - PARAPET[1] : v)), ...R[3], ...R[4], ...R[5].map((v, k) => (k === 1 ? v - PARAPET[1] : v)));
+      yr.push(D.from, D.from, D.from, D.from); idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('aYr', new THREE.Float32BufferAttribute(yr, 1));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  for (const k in g.attributes) freeAfterUpload(g.attributes[k], g);
+  freeAfterUpload(g.index);
+  const m = new THREE.MeshStandardMaterial({ color: 0xb9b4aa, roughness: 0.9, side: THREE.DoubleSide });
+  // (not there before its year: in the picture and in the shadow map)
+  const hide = (sh) => {
+    sh.uniforms.uYear = BUILD.uYear;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uYear; attribute float aYr;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\n  if (uYear < aYr - 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);');
+  };
+  m.onBeforeCompile = hide;
+  m.customProgramCacheKey = () => 'gt-bridge';
+  const mesh = new THREE.Mesh(g, m);
+  mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
+  mesh.customDepthMaterial.onBeforeCompile = hide;
+  mesh.customDepthMaterial.customProgramCacheKey = () => 'gt-bridge-depth';
+  mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.name = 'bridges';
   return mesh;
 }
 
@@ -284,13 +350,14 @@ export function streetIndex(osm, old = {}) {
 // while Buzz is carried over the map, the walks and streets light up (uHi)
 export const ROADU = { uHi: { value: 0 } };
 
-function roadMaterial() {
+function roadMaterial(cutYear) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uYear: BUILD.uYear, uHi: ROADU.uHi, tRoad: { value: TEX.road }, tConc: { value: TEX.concrete }, uNoise: { value: TEX.noise } });
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 aRd; attribute float aYr, aGone; varying vec4 vRd; varying vec2 vRUv; varying vec3 vRW; varying float vYr, vGone;')
+      .replace('#include <common>', '#include <common>\nuniform float uYear; attribute vec4 aRd; attribute float aYr, aGone, aDy; varying vec4 vRd; varying vec2 vRUv; varying vec3 vRW; varying float vYr, vGone;')
       .replace('#include <uv_vertex>', '#include <uv_vertex>\nvRd = aRd; vRUv = uv; vYr = aYr; vGone = aGone;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n  transformed.y += aDy * step(uYear, ${(cutYear - 0.5).toFixed(1)});`)
       .replace('#include <fog_vertex>', '#include <fog_vertex>\nvRW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
@@ -317,9 +384,18 @@ function roadMaterial() {
           vec3 col;
           if (code < 0.5 || (code > 0.5 && code < 1.5) || (code > 4.5)) {
             // ------------------------------------------ streets
-            col = mix(dirt, asph, paved);
+            // (its own surface where the map gives one: concrete in slabs, pavers or brick, gravel,
+            // bare ground; a gravel or dirt drive of today is taken never to have been paved)
+            float sf = floor(lanes / 100.0 + 0.01); lanes = lanes - sf * 100.0;
+            vec3 top = asph;
+            if (sf > 0.5 && sf < 1.5) top = conc * 0.92 * (1.0 - 0.25 * max(band(fract(u / 4.5) - 0.5, 0.0, 0.012), band(v, 0.0, 0.05)));
+            else if (sf > 1.5 && sf < 3.5) top = S2Lr(sf < 2.5 ? vec3(0.6, 0.56, 0.52) : vec3(0.58, 0.3, 0.24)) * mix(0.8, 1.1, texture2D(uNoise, wp * 2.3).r) * (1.0 - 0.3 * max(band(fract(u / 0.22) - 0.5, 0.0, 0.06), band(fract(v / 0.11) - 0.5, 0.0, 0.1)));
+            else if (sf > 4.5 && sf < 5.5) top = mix(dirt, S2Lr(vec3(0.6, 0.58, 0.54)), 0.6) * mix(0.8, 1.12, texture2D(uNoise, wp * 1.7).g);
+            else if (sf > 5.5) top = dirt;
+            float loose = step(4.5, sf);
+            col = mix(dirt, top, max(paved, 0.0));
             // gutter and curb at the edges
-            float gut = smoothstep(hw - 0.55, hw - 0.45, abs(v)) * step(code, 4.5) * paved;
+            float gut = smoothstep(hw - 0.55, hw - 0.45, abs(v)) * step(code, 4.5) * paved * (1.0 - loose);
             col = mix(col, conc * 0.85, gut);
             float m = 0.0;
             vec3 pc = vec3(0.92);
@@ -393,6 +469,6 @@ function roadMaterial() {
           totalEmissiveRadiance += vec3(0.02, 0.18, 0.5) * uHi * (code > 1.5 && code < 4.5 ? 1.0 : 0.3);
         }`);
   };
-  m.customProgramCacheKey = () => 'gt-roads-3';
+  m.customProgramCacheKey = () => 'gt-roads-5';
   return m;
 }

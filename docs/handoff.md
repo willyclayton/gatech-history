@@ -4,6 +4,20 @@
 
 Read this first in a new session; it is written so the chat that produced it can be cleared.
 
+## Latest: roads on and round the campus, session of 8 December 2026
+
+Asked for: road and highway accuracy (bridges, stoplights, dirt roads), on the campus and about
+100 yards round it. Done (guidebook 4.27): the Downtown Connector's banks and the North Avenue,
+Fifth Street and 10th Street bridges from the lidar survey (`tools/gen_cut.py`), the ground
+before the freeway, signals and stop signs from OpenStreetMap (`tools/gen_signals.py`), streets'
+own surfaces. Left, in order of use:
+
+1. **When each campus street was paved**: still one clock for all (no source read yet).
+2. Piers, fences and abutment walls of the bridges (a photograph from the freeway).
+3. North Avenue's underpass at the railway on the west side (not drawn: a `tunnel` way), and the
+   campus's footbridges.
+4. The freeway as first built (1951: narrower; today's cut is shown from 1951).
+
 ## Latest: Fable's list, session of 7 December 2026 (evening)
 
 Working down the "For Fable" items below and in `docs/playbook.md` section 9, one commit each.

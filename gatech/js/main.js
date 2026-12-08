@@ -85,10 +85,10 @@ class GaTech extends SpotApp {
     // (each data file with its content hash, from tools/stamp.py: a changed one is fetched afresh)
     const ver = stamped;
     const opt = (u) => fetch(ver(u)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    const [osm, topo, survey, aerial, lidar, roofs, wiki, photos, canopy, hist, inventory, factbook, sanborn, commons, openverse, pitched, streetMaps] = await Promise.all([
+    const [osm, topo, survey, aerial, lidar, roofs, wiki, photos, canopy, hist, inventory, factbook, sanborn, commons, openverse, pitched, streetMaps, cut, signals] = await Promise.all([
       fetch(ver('data/osm.json')).then((r) => r.json()),
       opt('data/topo.json'), opt('data/atlsurvey.json'), opt('data/aerial.json'), opt('data/lidar.json'), opt('data/roofs.json'), opt('data/wiki.json'), opt('data/photos.json'), opt('data/canopy.json'), opt('data/histphotos.json'), opt('data/inventory.json'), opt('data/factbook.json'), opt('data/sanborn.json'),
-      opt('data/commons.json'), opt('data/openverse.json'), opt('data/pitched.json'), opt('data/streets.json'),
+      opt('data/commons.json'), opt('data/openverse.json'), opt('data/pitched.json'), opt('data/streets.json'), opt('data/cut.json'), opt('data/signals.json'),
       loadTextures({ grass: ['grass_albedo.jpg', 'grass_normal.jpg'], soil: ['soil_albedo.jpg', 'soil_normal.jpg'], cobble: ['cobble_albedo.jpg', 'cobble_normal.jpg'], asphalt: ['asphalt_albedo.jpg', null], brick: ['oldbrick_albedo.jpg', 'oldbrick_normal.jpg'] }, mgr, renderer, 'textures/'),
     ]);
     // Georgia Tech's own: American brick, Southern lawn, road asphalt, sidewalk concrete
@@ -101,6 +101,8 @@ class GaTech extends SpotApp {
     progress(0.3, 'Dating 6,000 buildings'); await this.nextFrame();
     // Grant Field lies level in a bowl cut into the slope (the ground here falls ~8 m west to east):
     // level the pitch and the stands' footprint before anything is placed on the ground
+    // the Downtown Connector's banks and bridges as the lidar measured them (tools/gen_cut.py)
+    terrain.setCut(cut);
     const pitch = osm.areas.find((ar) => ar.name && /Grant Field/.test(ar.name));
     // (from 1913, the students' first stand: before it the hillside, and the houses there stood on it)
     // (the cut stops at the foot of the first concrete stand on the west, which was set into the
@@ -234,6 +236,10 @@ class GaTech extends SpotApp {
     scene.add(ground, skirt);
     const pit = terrain.pitPatch();
     if (pit) { const m = new THREE.Mesh(pit, terrain.material(true)); m.receiveShadow = true; m.name = 'terrain-hillside'; scene.add(m); }
+    for (const which of ['now', 'before']) {
+      const g = terrain.cutPatch(which === 'before');
+      if (g) { const m = new THREE.Mesh(g, terrain.material(which)); m.receiveShadow = true; m.frustumCulled = false; m.name = 'terrain-cut-' + which; scene.add(m); }
+    }
 
     progress(0.45, 'Raising the buildings'); await this.nextFrame();
     const { mesh, triRec } = buildBuildings(records, terrain);
@@ -318,7 +324,7 @@ class GaTech extends SpotApp {
     this.traffic = buildTraffic({ osm, terrain, quality, until: sbUntil });
     scene.add(this.people, this.traffic);
     // benches, bins, bicycle racks, fountains where they are mapped
-    scene.add(buildFurniture({ osm, terrain, nearYear: (x, z, r) => Math.max(nearYear(x, z, r), walkBox(x, z)) }));
+    scene.add(buildFurniture({ osm, terrain, nearYear: (x, z, r) => Math.max(nearYear(x, z, r), walkBox(x, z)), signals, streetYear: (x, z) => sbUntil(x, z) }));
     // grass blades round the viewer at street level
     this.grass = new Grass({ terrain, land: terrain.land1, walks: terrain.land3, landFrame: new THREE.Vector3(LAND.x0, LAND.z0, LAND.size), quality });
     scene.add(this.grass.mesh);

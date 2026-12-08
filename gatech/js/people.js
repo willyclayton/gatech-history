@@ -326,7 +326,7 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0 }) {
   const edges = [];
   for (const r of osm.roads) {
     const lane = LANE[r.c];
-    if (!lane || r.tunnel || r.bridge && r.c !== 'motorway') continue;
+    if (!lane || r.tunnel) continue;
     const p = r.p.map(([x, z]) => [x / S, z / S]);
     for (let i = 0; i < p.length - 1; i++) {
       const a = p[i], b = p[i + 1];
@@ -351,7 +351,8 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0 }) {
   const chosen = Array.from({ length: n }, (_, i) => {
     const o = pickStep(), s = o.e;
     const pts = route(o, DRIVE.step * (DRIVE.W - 1), rnd, (q) => q.motor === s.motor && q.y0 <= s.y0, 6);
-    const L = resample(pts, DRIVE.step, DRIVE.W, terrain.heightAt.bind(terrain), 0.08, RT.data, RT.offset(i));
+    // (the freeway's cars keep to its floor under the bridges; the streets' cars cross on them)
+    const L = resample(pts, DRIVE.step, DRIVE.W, s.motor && terrain.groundAt ? terrain.groundAt.bind(terrain) : terrain.heightAt.bind(terrain), 0.08, RT.data, RT.offset(i));
     return { s, L, ph: rnd(), r: rnd() };
   });
   RT.tex.needsUpdate = true;

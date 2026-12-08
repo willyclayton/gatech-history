@@ -3482,6 +3482,95 @@ that are in parts or already raised.
   transom, glass-block walls beside the doors, the wall in cream panels with a zigzag top
   under a corrugated red-brown metal band. Which wall it is on is not known: not drawn.)
 
+### 4.27 The Downtown Connector along the campus: banks, bridges, signals (8 December 2026)
+
+**What was wrong.** The elevation model (`gen_terrain.py`: radar at 30 m, opened and smoothed)
+has the freeway's floor but smears its banks down to it. North Avenue, Fifth Street and 10th
+Street dipped 5 to 8 m and crossed the freeway at grade; `roads.js` laid a `bridge` way on the
+ground like any street (it only left off the kerbs).
+
+**The source: the 2018 lidar survey**, already cached for the roofs (4.16; the box x 200..580,
+z -1120..300 was added with `gen_roofs.py points`). `tools/gen_cut.py gatech` reads it and writes
+`gatech/data/cut.json` (92 KB), `tools/data/cut_report.md` and `cut_check.png`:
+
+- **The ground**: the median of the returns classed as ground on a 4 m grid. It replaces the
+  elevation model within 40 m of the freeway's carriageways and ramps (OpenStreetMap's lines,
+  half a width from their lanes) and fades out by 80 m. Stored as the difference to the
+  elevation model in decimetres (median +0.5 m, 5th to 95th percentile -1.1 to +5.1 m: the
+  floor was right, the banks were low). Under a bridge the floor runs on north-south from the
+  floor on either side; under buildings the ground is filled in from round them.
+- **The decks**: the returns classed as bridge deck (class 17) fall in three clusters. Each gets
+  the smallest rectangle round it (1st to 99th percentile) and a plane through its returns,
+  curved along its length (a bridge's crest):
+
+  | Deck | size | height | floor below | fit |
+  |---|---|---|---|---|
+  | 10th Street | 68 x 36 m | -13.4 m | 7.5 m | 0.25 m rms |
+  | Fifth Street (with Williams Street) | 92 x 73 m | -5.1 m | (ground) | 0.4 m |
+  | North Avenue | 81 x 30 m | 0.3 m | 8.3 m | 0.9 m |
+
+  Fifth Street's deck, which OpenStreetMap maps as a tunnel's roof (the freeway under it is
+  `tunnel`), is made **ground** at the deck's height: its lawns, trees, walks and the street lie
+  on it as on any ground, and the freeway's ribbons stop at its faces. The other two are
+  **slabs** over the freeway.
+- **The ground before the freeway** (a second grid): the cut drawn straight from bank to bank,
+  east to west, and the decks' planes where the bridges are. The reasoning: the three streets are
+  older than the freeway and ran on the ground, so the ground was where they are. Its true
+  shape is not recorded; no card shows it.
+
+**In the model.**
+
+- `Terrain.setCut` (`ground.js`): `groundAt(x, z, year)` is the elevation model plus the grid
+  of that year (the freeway's year is 1951, as in `roads.js`); `heightAt` is what one stands on:
+  a slab's top where there is one, else the ground. Everything that asked `heightAt` (walks,
+  walkers, lamps, the streets' cars, picking) crosses on the bridges without knowing; the
+  freeway's own ribbons and cars ask `groundAt` and pass under.
+- The ground inside the box is two meshes of its own on the grid's nodes (`cutPatch`: today's,
+  and the one before 1951), so a street laid by `heightAt` lies on the ground exactly; the main
+  ground is left out there (`uCut`; the patches overlap it by a cell, drawn behind it). The
+  main mesh keeps its triangles for picking.
+- `buildBridges` (`roads.js`): each slab on its rectangle, hidden before its year (also in the
+  shadow map). **Nominal**: the slab's depth (1.4 m) and the parapets (0.3 x 0.9 m); the lidar
+  sees a deck from above only. **Not drawn**: piers, fences, the abutments' walls (no source
+  here shows them; a photograph from the freeway would).
+- A building since gone stands on the ground of its own years (`groundOf(polys, year)` in
+  `catalog.js` now gets the year before it went, or its first year): the houses where the
+  freeway runs were buried to the eaves in the bank-to-bank ground until this.
+- A street older than the freeway that lies in the cut's box is laid on today's ground and
+  lifted, before 1951, by the difference between the two grounds at each point (`aDy` on the
+  ribbons, kerbs and walk edges).
+- The streets' cars (`people.js`) use the bridges now; they were kept off them.
+
+**Traffic signals and stop signs** (`tools/gen_signals.py`, `gatech/data/signals.json`).
+`gen_osm.py` keeps no signal nodes and its raw tiles are not cached, so the tool fetches the
+campus's box again (x -950..700, z -1150..350; nine requests to `api.openstreetmap.org`, cached
+in `tools/.osm-cache/signals/`): 39 nodes `highway=traffic_signals` and 11 `highway=stop`, each
+with the streets that meet there (bearing, half the width as drawn, one-way leading away).
+`furniture.js` sets a post with a three-lens head for each arm traffic comes along, on the far
+side of the junction to the driver's right, and a stop sign to the right of its approach.
+**What the map does not have**: where the posts stand (they are placed by rule; mast arms and
+span wires are not drawn) and since when. They are furniture, not records: shown with their
+streets and not before 1955, the year the model's streets get their paint.
+
+**Surfaces.** A street or drive whose OpenStreetMap `surface` is not asphalt is drawn so
+(`roads.js`: concrete in slabs, pavers, brick, gravel, bare ground): 56 concrete stretches and
+a few paver and gravel drives in the campus box. A gravel or dirt drive of today is taken never
+to have been paved.
+
+**Open.**
+
+- **Unpaved streets by year.** Every street still follows one clock (dirt until the 1910s,
+  paved by about 1930: 5.6). No source read so far says when a campus street was paved; the
+  city's paving records, or dated photographs street by street, would.
+- The freeway of 1951 was narrower than today's (widened in the 1980s); the model shows
+  today's cut and bridges from 1951. The first bridges' own years and shapes are not looked up.
+- North Avenue's underpass at the railway (x -548..-472: `tunnel` in OpenStreetMap, so the
+  street is not drawn there) and the campus's footbridges (the Binary Bridge and nine others,
+  on the ground as before; the lidar has no deck returns for most).
+- The faces of Fifth Street's deck are steep ground, not walls.
+- The ground away from the freeway is still the elevation model (it differs from the lidar by
+  a metre or two in places).
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -3575,6 +3664,8 @@ have their own surfaces.
   Green). Walks are gravel before about 1925 (blended 1915–1935).
 - Streets are dirt until the 1910s and paved by about 1930; the Downtown Connector arrives in
   1951. West Campus's streets come with West Campus.
+- Along the campus the freeway's banks and the bridges over it are the lidar's (4.27); a
+  street's own surface where OpenStreetMap gives one; traffic signals and stop signs (4.27).
 
 ### 5.7 Lawn and grass blades near the camera
 
@@ -6172,3 +6263,7 @@ Append newest last, one line per change, with the date.
   campus buildings roofed as measured (the Coon and Emerson Buildings, the North Avenue and
   Center Street Apartments, O'Keefe Gymnasium and others); Howell Hall and Brittain Dining Hall
   still want cuts.
+- **2026-12-08**: 4.27 the Downtown Connector's banks and the North Avenue, Fifth Street and
+  10th Street bridges from the lidar survey (`gen_cut.py`: the streets crossed the freeway at
+  grade), the ground before the freeway, traffic signals and stop signs from OpenStreetMap
+  (`gen_signals.py`), streets' own surfaces.

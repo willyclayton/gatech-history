@@ -281,6 +281,14 @@ across the site on the USGS map of 1983), by `AREA_FROM`. Left: its surface turn
   the decks' rear top, four corner poles from 2005 (the lamp bank at (109.5, 102.5) is one).
 - **The pitches** (68, drawn as lawn): harmless, but their markings and fences are not drawn.
 
+### C6. Bridges and the ground under them (8 December 2026)
+
+Not in the audit either. OpenStreetMap's `bridge` flag says a way is on a bridge, not how high
+or how wide; the elevation model has no bridges and, near a cut, no banks. The lidar has both:
+ground returns for the banks and the floor, class 17 for the decks (guidebook 4.27,
+`tools/gen_cut.py`). A deck mapped as a tunnel's roof (Fifth Street's) is ground. Signals and
+stop signs are nodes in OpenStreetMap that `gen_osm.py` drops (`tools/gen_signals.py`).
+
 ### C5. Where to look next, in order
 
 | task | what | who |

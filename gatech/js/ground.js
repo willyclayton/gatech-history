@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { HeightField, gridLines, gridGeometry, skirtGeometry } from '../../shared/engine/heightfield.js';
 import { TEX } from '../../shared/engine/materials.js';
 import { HEIGHTMAP, SITE } from './data/site.js';
-import { BUILD } from './buildings.js';
+import { BUILD, freeAfterUpload } from './buildings.js';
 import { obb } from './buildings.js';
 
 // the painted area
@@ -36,9 +36,54 @@ export class Terrain {
     this.flats = [];
   }
   async load(url) { await this.hf.load(url); return this; }
+  // The Downtown Connector's cut along the campus, measured on the lidar survey
+  // (data/cut.json, tools/gen_cut.py; guidebook 4.27): two grids of differences to the
+  // elevation model, in decimetres (today's ground, and the ground before the freeway), and
+  // the bridge decks. The elevation model alone smears the banks down to the freeway's
+  // floor, and the streets that cross on bridges dipped to it.
+  setCut(c) {
+    if (!c?.now) return;
+    const grid = (b64) => { const s = atob(b64), a = new Int8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = (s.charCodeAt(i) << 24) >> 24; return a; };
+    this.cut = { x0: c.x0, z0: c.z0, step: c.step, nx: c.nx, nz: c.nz, year: c.year, now: grid(c.now), before: grid(c.before), decks: c.decks || [],
+      x1: c.x0 + (c.nx - 1) * c.step, z1: c.z0 + (c.nz - 1) * c.step };
+  }
+  cutAt(x, z, year = Infinity) {
+    const c = this.cut;
+    if (!c || x <= c.x0 || x >= c.x1 || z <= c.z0 || z >= c.z1) return 0;
+    const fx = (x - c.x0) / c.step, fz = (z - c.z0) / c.step, i = Math.floor(fx), j = Math.floor(fz), a = fx - i, b = fz - j;
+    const d = year < c.year ? c.before : c.now, k = j * c.nx + i;
+    return ((d[k] * (1 - a) + d[k + 1] * a) * (1 - b) + (d[k + c.nx] * (1 - a) + d[k + c.nx + 1] * a) * b) / 10;
+  }
+  // a bridge deck's top at a point (a slab over the freeway, from its year), or null
+  deckAt(x, z, pad = 0, year = Infinity) {
+    for (const D of this.cut?.decks || []) {
+      if (D.land || year < D.from) continue;
+      const u = (x - D.cx) * D.ex + (z - D.cz) * D.ez, v = -(x - D.cx) * D.ez + (z - D.cz) * D.ex;
+      if (Math.abs(u) <= D.L + pad && Math.abs(v) <= D.W + pad) return D.y + D.su * u + D.sv * v + D.q * u * u;
+    }
+    return null;
+  }
+  // the ground inside the cut's box on its own finer meshes, today's and the one before the
+  // freeway: each on the grid's own nodes, so streets laid by heightAt lie on it exactly
+  // (the main ground leaves the box out: the material's uCut)
+  cutPatch(before) {
+    const c = this.cut;
+    if (!c) return null;
+    const line = (a, n) => Array.from({ length: n }, (_, i) => a + i * c.step);
+    const g = gridGeometry(line(c.x0, c.nx), line(c.z0, c.nz), (x, z) => this.groundAt(x, z, before ? c.year - 1 : Infinity));
+    for (const k in g.attributes) freeAfterUpload(g.attributes[k], g);
+    freeAfterUpload(g.index);
+    return g;
+  }
   // (year: the ground of that year; a platform cut later is not there yet)
+  // what one stands on: a bridge's deck where there is one (from its year), else the ground
   heightAt(x, z, _unused, year = Infinity) {
-    let h = this.hf.at(x, z);
+    const d = this.cut ? this.deckAt(x, z, 0, year) : null;
+    return d ?? this.groundAt(x, z, year);
+  }
+  // the ground itself (under a bridge: the freeway's floor)
+  groundAt(x, z, year = Infinity) {
+    let h = this.hf.at(x, z) + this.cutAt(x, z, year);
     for (const f of this.flats) {
       if (year < f.from) continue;
       const dx = x - f.cx, dz = z - f.cz;
@@ -72,7 +117,7 @@ export class Terrain {
     const hl = f.L + f.blend + 8, hw = f.W + f.blend + 8, step = 4;
     const ext = [Math.abs(f.ex) * hl + Math.abs(f.ez) * hw, Math.abs(f.ez) * hl + Math.abs(f.ex) * hw];   // (L runs along (ex, ez))
     const line = (c, e) => { const a = []; for (let v = c - e; v < c + e + step; v += step) a.push(v); return a; };
-    return gridGeometry(line(f.cx, ext[0]), line(f.cz, ext[1]), (x, z) => this.hf.at(x, z));
+    return gridGeometry(line(f.cx, ext[0]), line(f.cz, ext[1]), (x, z) => this.hf.at(x, z) + this.cutAt(x, z, f.from - 1));
   }
 
   build(quality = 'high') {
@@ -226,6 +271,7 @@ export class Terrain {
   }
 
   // patch: the material of the hillside patch (pitPatch) rather than of the main ground
+  // (patch 'now' / 'before': the cut's own meshes, cutPatch)
   material(patch = false) {
     const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.96 });
     const f = this.flats.find((q) => q.from > -Infinity);
@@ -235,8 +281,13 @@ export class Terrain {
       tGrass: { value: TEX.lawn || TEX.grass }, tGrassN: { value: TEX.lawnN || TEX.grassN }, tSoil: { value: TEX.soil }, tSoilN: { value: TEX.soilN },
       tCob: { value: TEX.cobble }, tCobN: { value: TEX.cobbleN }, tAsph: { value: TEX.asphalt },
       uPit: { value: new THREE.Vector4(f?.cx ?? 0, f?.cz ?? 0, f?.ex ?? 1, f?.ez ?? 0) },
-      uPitS: { value: new THREE.Vector4(f ? f.L + f.blend : 0, f ? f.W + f.blend : 0, f ? f.from : -1e9, patch ? 1 : 0) },
+      uPitS: { value: new THREE.Vector4(f ? f.L + f.blend : 0, f ? f.W + f.blend : 0, f ? f.from : -1e9, patch === true ? 1 : 0) },
+      // the cut's box (inset a cell: the patches overlap the main ground by that much, drawn
+      // behind it), and (its year, which mesh this is: 0 main, 1 today's patch, 2 the one before, 3 the hillside)
+      uCut: { value: this.cut ? new THREE.Vector4(this.cut.x0 + this.cut.step, this.cut.z0 + this.cut.step, this.cut.x1 - this.cut.step, this.cut.z1 - this.cut.step) : new THREE.Vector4(1, 1, 0, 0) },
+      uCutS: { value: new THREE.Vector2(this.cut?.year ?? -1e9, patch === 'now' ? 1 : patch === 'before' ? 2 : patch ? 3 : 0) },
     };
+    if (patch === 'now' || patch === 'before') { m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 2; }
     this.uniforms = U;
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, U);
@@ -247,16 +298,18 @@ export class Terrain {
         .replace('#include <common>', `#include <common>
           varying vec3 vWPos; varying vec3 vWNrm;
           uniform sampler2D uNoise, tLand1, tLand2, tLand3, tLeaf, tGrass, tGrassN, tSoil, tSoilN, tCob, tCobN, tAsph;
-          uniform vec3 uLand; uniform float uYear, uSource; uniform vec4 uPit, uPitS;
+          uniform vec3 uLand; uniform float uYear, uSource; uniform vec4 uPit, uPitS, uCut; uniform vec2 uCutS;
           float wGrass, wRoad, wPave, wSoil;`)
         .replace('void main() {', `void main() {
           vec2 pd = vWPos.xz - uPit.xy;
           bool inPit = uYear < uPitS.z && abs(dot(pd, uPit.zw)) < uPitS.x && abs(pd.y * uPit.z - pd.x * uPit.w) < uPitS.y;
-          if (inPit != (uPitS.w > 0.5)) discard;`)
+          if (inPit != (uPitS.w > 0.5)) discard;
+          if (uCutS.y < 0.5) { if (vWPos.x > uCut.x && vWPos.x < uCut.z && vWPos.z > uCut.y && vWPos.z < uCut.w) discard; }
+          else if (uCutS.y < 2.5 && (uYear < uCutS.x) != (uCutS.y > 1.5)) discard;`)
         .replace('#include <map_fragment>', ALBEDO)
         .replace('#include <normal_fragment_maps>', NORMAL);
     };
-    m.customProgramCacheKey = () => 'gt-ground-7';
+    m.customProgramCacheKey = () => 'gt-ground-8';
     return m;
   }
 }

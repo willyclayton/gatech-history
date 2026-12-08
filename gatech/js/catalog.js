@@ -660,7 +660,9 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
 
   // a footprint that a later one replaced on the same ground: keep the
   // lost building out of the way of its successor's dates
-  for (const r of out) Object.assign(r, groundOf(r.polys, r.gone));
+  // (a building since gone stood on the ground of its own years: the hillside before Grant Field
+  // was cut, the ground before the freeway's cut)
+  for (const r of out) Object.assign(r, groundOf(r.polys, r.gone != null ? Math.min(r.gone - 1, r.built ?? Infinity) : Infinity));
   // parts sit on their building's base
   const byId = new Map(out.map((r) => [r.id, r]));
   for (const r of out) if (r.partOf) { const h = byId.get(r.partOf); r.base = h.base; r.low = Math.min(r.low, h.low); }

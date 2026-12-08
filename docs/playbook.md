@@ -396,6 +396,13 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 70. Look at the map's own tags before modelling by hand: The Varsity's canopy was already a
     record (`building=roof`), drawn as a shed and dated by the county's photographs. A thin
     sign reads as a tree in the survey's crowns: drop it in `trees.js` (guidebook 4.26).
+71. The elevation model is not the ground near a cut: it had the freeway's floor and smeared the
+    banks down to it, so every bridge was a crossing at grade. Compare it with the lidar's ground
+    returns before trusting it (`gen_cut.py`, guidebook 4.27). The lidar classes bridge decks
+    (17): a deck's rectangle and height come from there.
+72. `terrain.heightAt` is what one stands on (a bridge's deck); `groundAt` is the ground under it.
+    Anything that runs under a bridge must ask `groundAt`, and anything of an earlier year must
+    pass that year (a house gone before the freeway stood on the ground before it).
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest
