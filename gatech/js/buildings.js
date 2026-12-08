@@ -374,14 +374,15 @@ function addRecord(B, r, idx, look) {
     }
   }
   // the Shop's tower (1888–1892): its own design on the photograph of 1888, not the Academic
-  // Building's; the 25 m and 8 m are not measured (guidebook 11.1)
+  // Building's. Its size, heights and place are measured on that photograph (history.js
+  // `spire`: at, w, h, rise; guidebook 4.16.4)
   if (r.spire) {
-    const O = obb(r.polys[0][0]);
-    const sx = O.cx + O.ex * (O.L - 4), sz = O.cz + O.ez * (O.L - 4);
-    const ring = [[-3.6, -3.6], [3.6, -3.6], [3.6, 3.6], [-3.6, 3.6]].map(([u, v]) => [sx + u * O.ex - v * O.ez, sz + u * O.ez + v * O.ex]);
-    const top = r.base + 25;
-    walls(B, ring, false, r.base - 1, top, r.base, life, look);
-    pitchedRoof(B, ring, top, 'pyramid', r.base, [life[0], life[1], life[2], top + 8], look, 8, r.look);
+    const S = r.spire, hw = S.w / 2;
+    const ring = [[-hw, -hw], [hw, -hw], [hw, hw], [-hw, hw]].map(([u, v]) => [S.at[0] + u, S.at[1] + v]);
+    const top = r.base + S.h;
+    // (its own top in the vertex's life: above the Shop's eaves the shader would draw trim)
+    walls(B, ring, false, r.base - 1, top, r.base, [life[0], life[1], life[2], top], look);
+    pitchedRoof(B, ring, top, 'pyramid', r.base, [life[0], life[1], life[2], top + S.rise], look, S.rise, r.look);
   }
 }
 

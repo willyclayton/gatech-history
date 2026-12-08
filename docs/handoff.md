@@ -158,7 +158,8 @@ Then, also at the owner's request: **Tech Tower's roof** ("looks off"; guidebook
   plane, what could be better";
 - (done 8 December, guidebook 4.16.3) the tower's top stage (a gabled dormer between two
   round turrets on each face);
-- the Shop's tower of 1888, which is not a twin of Tech Tower's (guidebook 11.1).
+- (done 8 December, guidebook 4.16.4: measured on the photograph of 1888 against Tech
+  Tower's) the Shop's tower of 1888. Left: its place along the line of sight, its top stage.
 
 2. The unsure 1949 houses east of the campus (4.14.3; the verdicts in
    `evidence/east-dorms/rectified/differences.md`, "Re-read on 4 December 2026"). Read on the

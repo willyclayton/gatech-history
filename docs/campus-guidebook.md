@@ -2288,6 +2288,50 @@ shafts below the cornice, the floodlights. **Uncertain:** the turrets' place alo
 (0.3 m), the parapet's height (0.2 m), the heights between the cornice and 29.6 m (0.3 m: one
 oblique photograph, tied to the survey at the top only).
 
+### 4.16.4 The Shop's tower of 1888, measured against Tech Tower's (8 December 2026)
+
+**Before.** A 7.2 m square shaft of 25 m with an 8 m spire, 4 m in from the Shop's east end:
+numbers nobody measured (11.1), and drawn pale without windows.
+
+**The source.** The photograph of 1888 (`img/hist/smartech-archive-014837`, 1280 px) shows both
+towers from the south-south-west. A camera fit (4.14) is not possible: the only things in it
+that stand today are on Tech Tower, a handful of points at one distance. So the Shop's tower is
+measured by carrying Tech Tower's scale across.
+
+**Tech Tower in the photograph.** Spire tip at y 176, the foot of the front steps at y 640:
+464 px for the surveyed 37.4 m, **12.4 px per metre**. Check: the top stage's dormer apex and
+turret tips come out at 30.5 and 29.8 m (4.16.3 has 29.6 and 29.3 from the survey). The
+shaft's south face is 75 px and its west face 25 to 43 px: the view is from about 28 degrees
+west of south.
+
+**The Shop's tower.** Its south face is 70 px and its west face 35 px (the same direction, so
+the two buildings stand square to each other, as on every later map).
+- *Scale.* Along the line of sight it stands about 9 m nearer than Tech Tower's tower; with
+  the camera 100 to 200 m away (the print is 103 m wide at Tech Tower) that is 5 to 10 per
+  cent more: **13.3 px per metre** (13.0 to 13.6).
+- *Foot.* The men standing before it have their feet at y 665, some 15 m nearer; the ground
+  at its wall is at about y 653 (5 px either way).
+- *Heights.* The top of its walls (the eaves of the spire) at y 267: **29.0 m** (28 to 30).
+  The spire's apex at y 168: **7.4 m** more, 36.4 m (Tech Tower: 37.4). A finial 2 m above.
+  The top stage, with a round opening of 2.0 m on each face (centre at 27.2 m), begins at a
+  cornice at 24.9 m; small gables stand on each face at the spire's foot (2 m high).
+- *Size.* 70 px and 35 px for the two faces: **5.8 m** square (5.7 and 5.9).
+- *Place.* Its axis is 451 px left of Tech Tower's: 34 to 36.5 m, measured square to the line
+  of sight. That is a line in the plan (0.886 x + 0.463 z = −15.2, to 1.5 m), not a point.
+  The tower cannot stand inside the outline of the rebuilt Shop (the Sanborn map of 1899,
+  which the first Shop is drawn on): the line passes 3 to 5 m east of where a tower in that
+  outline's south-east corner would be. It is drawn against the outline's east end, centre
+  (−27.4, 19.6), where the line crosses: the rebuilt Shop of 1892 had no tower, and its outline
+  ends where the tower stood. That last step is an inference; the line is the measurement.
+
+**In the model.** `history.js`, the first Shop's `spire: { at, w, h, rise }` (it was a flag);
+`buildings.js` draws it from that record and gives its walls their own top (they had the
+Shop's: above the Shop's eaves the shader drew trim, the pale shaft). The note on the card
+says how it is known and what is not drawn.
+
+**Uncertain.** Every height by about a tenth (the scale's 4 per cent, the foot's 0.4 m); the
+place along the line of sight.
+
 ### 4.17 A building that went up in parts (`stages`, December 2026)
 
 Today's outline of a building is the sum of everything ever added to it. Two findings of the
@@ -5488,13 +5532,12 @@ Found while writing this guide (not fixed; this guide changes no code):
     photographs: the wing is measured plane by plane now.
   - The spire's slate was patterned in 1888 (dark diamonds and bands on the photograph of that
     year). One colour, today's, is drawn in every year.
-- **The Shop's tower (1888–1892)**: a fixed 25 m shaft and 8 m spire in `buildings.js`
-  (`r.spire`), drawn as a plain pale shaft with no windows (the render of 1890 from the
-  south-west). Until 4 December the card called it the Academic Building's twin, "both burned
-  with the Shop in 1892". The note now says what the photograph shows. The photograph of 1888
-  (`img/hist/smartech-archive-014837`) shows a tower of its own design: a round opening in the
-  top stage, gabled dormers and a steep spire. Measure it on that photograph against Tech
-  Tower's surveyed heights (it stands beside Tech Tower there) before changing it.
+- **The Shop's tower (1888–1892)**: measured 8 December (4.16.4) on the photograph of 1888
+  against Tech Tower's surveyed heights, to about a tenth; the pale shaft without windows was
+  a bug (the walls carried the Shop's own height), fixed. Left: its round openings, the small
+  gables at the spire's foot, the corbelled corners of the top stage; its place along the line
+  of sight (set against the east end of the rebuilt Shop's outline, which no map confirms); a
+  second photograph of 1888–1892 from another direction would fix the place.
 
 - **West Campus's walks and car parks before the campus reached them** (found by the source
   switch, 4.25): today's walks and lots inside Ferst Drive's loop take the year of the nearest
@@ -5931,3 +5974,6 @@ Append newest last, one line per change, with the date.
 - **2026-12-08**: 4.16.3 Tech Tower's top stage: on each face a gabled dormer between two
   round turrets and a parapet to the corners, read on a close photograph, heights from the
   survey; the signs stand in front of the turrets.
+- **2026-12-08**: 4.16.4 the Shop's tower of 1888 measured on the photograph of 1888 against
+  Tech Tower's (5.8 m square, walls 29 m, tip 36.4 m, at the Shop's east end); it is brick
+  with windows now, not a pale shaft.

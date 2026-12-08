@@ -378,6 +378,14 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     oblique photograph when the survey ties its top: fit the face as a line in perspective
     through known points (the corners), use a round thing's width as the local scale, and take
     the upward angle from the survey's height. Say what stays uncertain (guidebook 4.16.3).
+66. A lost building beside a standing one in the same photograph can be measured without a
+    camera fit: the standing one's surveyed height gives pixels per metre at its distance;
+    correct for the difference in distance (a few per cent when the camera is far), find the
+    lost one's foot (people stand nearer, so lower in the picture), and its sideways offset
+    is a line in the plan, not a point (guidebook 4.16.4, the Shop's tower).
+67. A part drawn above its record's own wall height must carry its own top in the vertex's
+    life (`[life[0], life[1], life[2], top]`): otherwise the shader draws everything above
+    the record's eaves as trim (the Shop's tower was a pale shaft without windows).
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest

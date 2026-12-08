@@ -383,7 +383,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     const rec = {
       id: 'lost-' + L.id, name: L.nm, fullName: L.nm, num: '', campus: true, built: L.y, gone: L.g, goneText: L.gt || '', approx: false, yt: L.yt || '', polys: [[ring]], minH: 0,
       h: L.h ?? lv * storey + 1.2, levels: lv, storey, look, roof: M && !L.ring && M.ring.length > 4 ? 'flat' : L.roof || 'flat', note: L.note + (M && !L.ring ? ' (Its outline is from the USGS topographic maps.)' : ''), arch: '', from: 'lost', lost: true,
-      cx: L.at[0], cz: L.at[1], area: Math.abs(ringArea(ring)), base: 0, spire: !!L.spire, dome: !!L.dome, domeRise: L.domeRise || 0, wallC: L.wall ? hex(L.wall) : null, domeC: L.domeC ? hex(L.domeC) : null, fac: L.fac || null,
+      cx: L.at[0], cz: L.at[1], area: Math.abs(ringArea(ring)), base: 0, spire: L.spire || false, dome: !!L.dome, domeRise: L.domeRise || 0, wallC: L.wall ? hex(L.wall) : null, domeC: L.domeC ? hex(L.domeC) : null, fac: L.fac || null,
     };
     out.push(rec);
     // wings a later map adds to it: parts of the same building, each from the year of the map

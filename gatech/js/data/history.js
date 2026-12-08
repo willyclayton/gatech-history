@@ -577,10 +577,15 @@ export const LOST = [
   // machine shop on the south, the one-storey foundry running north from it with a head across
   // its end, a boiler house on the west side. `map`: the USGS shape this replaces. The first
   // Shop of 1888 is on no registered map: it is drawn on the outline of the one rebuilt on its site)
-  { id: 'shop1', map: 'Shop', nm: 'The Shop (1888)', y: 1888, g: 1892, lv: 2, look: 'oldbrick', roof: 'gable', spire: true, fac: { bay: 2.2, top: 'segmental', on: 'a photograph of 1888' },
+  { id: 'shop1', map: 'Shop', nm: 'The Shop (1888)', y: 1888, g: 1892, lv: 2, look: 'oldbrick', roof: 'gable',
+    // the tower, measured on the photograph of 1888 against Tech Tower's beside it (guidebook 4.16.4):
+    // 5.8 m square, walls to 29 m, the spire 7.4 m; its place is the photograph's line of sight
+    // (35 m west of Tech Tower's tower seen from the south-south-west), against the east end
+    spire: { at: [-27.4, 19.6], w: 5.8, h: 29, rise: 7.4 },
+    fac: { bay: 2.2, top: 'segmental', on: 'a photograph of 1888' },
     ring: [[-54.5, 4.5], [-30.3, 4.5], [-30.3, 23.7], [-54.5, 23.7]],
     parts: [{ ring: [[-54.3, -53.4], [-32.8, -53.4], [-32.8, 4.5], [-45.2, 4.5], [-45.2, -45], [-54.3, -45]], y: 1888, lv: 1, what: 'the foundry' }],
-    note: 'The workshop where students made goods that helped pay for the school. Its tower, with a round opening in the stage under its spire, stood beside the Academic Building’s (the photograph of 1888); it burned with the Shop in 1892. No map registered here draws this first Shop: it is shown on the outline of the Shop rebuilt on its site (the Sanborn map of 1899).' },
+    note: 'The workshop where students made goods that helped pay for the school. Its tower, with a round opening in the stage under its spire, stood beside the Academic Building’s (the photograph of 1888); it burned with the Shop in 1892. The tower is drawn as that photograph measures it against the Academic Building’s tower, to about a tenth: 5.8 m square, 29 m to the top of its walls, 36 m to the tip; it stood at the Shop’s east end, where the photograph’s line of sight puts it. Its round openings and the small gables at the spire’s foot are not drawn. No map registered here draws this first Shop: it is shown on the outline of the Shop rebuilt on its site (the Sanborn map of 1899).' },
   { id: 'shop2', map: 'Shop', nm: 'The Shop (1892)', y: 1892, g: 1968, lv: 2, look: 'oldbrick', roof: 'gable', fac: { bay: 2.4, ww: 0.49, top: 'flat', on: 'a photograph of about 1902' },
     ring: [[-54.5, 4.5], [-30.3, 4.5], [-30.3, 23.7], [-54.5, 23.7]],
     parts: [
