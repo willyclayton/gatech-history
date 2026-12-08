@@ -1491,8 +1491,18 @@ west of Lovejoy Street.
 - **What followed.** The hull of the project's buildings moved with them: `gen_sanborn.py` re-run
   (30 houses' ends reworded, 7 now end with Techwood Homes in 1936 that ended with Clark Howell
   Homes in 1941).
-- **Clark Howell Homes** (`gen_clarkhowell.py`) is fixed by six crossings in the same way and
-  has not been checked: it lies on the 1949 survey's sheet 42, not fetched south of z 170.
+- **Clark Howell Homes** (`gen_clarkhowell.py`, the same evening): fixed by six crossings in the
+  same way, and worse: the plan lay 6% too wide, its rows up to 16 m too far east at Luckie
+  Street and 10 m too far south at the north end, right only at the south-east corner. Sheet
+  42 of the survey was fetched for it (`tools/.evidence-cache/techwood/gsu42/`); today's Pine,
+  Hunnicutt, Mills and Lovejoy Streets fall on its streets, Luckie Street's centre line of
+  1949 lies about 10 m west of today's. The fit: the 29 rows that run north-south give
+  east-west (both long sides of a dark roof against the ground: 0.7 m rms), the 23 that run
+  east-west give north-south (the roof against the ground south of it: 1.4 m rms; the search
+  windows must stay under half the rows' spacing of 30 m, or a row locks onto its neighbour).
+  On the enlargement every traced row lies on a roof. **The trace itself is short of the
+  photograph**: several roofs have no row (one at about −113 × 410…450, one at 95 × 455…495),
+  and some traced rows are shorter than their roofs. Open item.
 - **Lesson.** A plan of a housing project draws its own new streets; today's centre lines of
   those streets are not control. Where a vertical photograph of the place exists, fit the plan
   on the buildings it shows.
@@ -5180,9 +5190,9 @@ Rendering and testing
 
 Known gaps at Georgia Tech:
 
-- Clark Howell Homes has not been checked on the 1949 photograph as Techwood Homes was (4.12.1:
-  the same kind of fit on street crossings; sheet 42 of the survey, south of z 170, to fetch). A
-  building of three parts at 196…236 × 505…522 on the photograph is not on Techwood's plan.
+- Clark Howell Homes (4.12.1): rows on the 1949 photograph that the trace of the plan lacks or
+  has too short; trace them from the photograph. A building of three parts at
+  196…236 × 505…522 on the photograph is not on Techwood's plan.
 - South of North Avenue (4.14.7): the houses
   of 1949 that are not on the Sanborn map (one between `sb555` and `sb559`, two east of `sb556`,
   the long building at Williams Street) are not drawn. Three Sanborn houses there stand until
@@ -5778,3 +5788,6 @@ Append newest last, one line per change, with the date.
 - **2026-12-08** (evening): 4.12.1 Techwood Homes re-placed from the 1949 photograph (the plan
   had been 10–11 m too far east on its street crossings): `FIT` in `gen_techwood.py`, fitted on
   the west and south roof edges of fifteen buildings; Sanborn ends recomputed.
+- **2026-12-08** (night): 4.12.1 Clark Howell Homes re-placed from the 1949 photograph the same
+  way (`FIT` in `gen_clarkhowell.py`; the plan had been 6% too wide on its street crossings);
+  Sanborn ends recomputed.

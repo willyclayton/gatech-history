@@ -39,13 +39,14 @@ Done so far (guidebook sections in brackets):
    affine fit on five street lines, one of them read on the 1949 photograph; its houses lie on
    the photograph's roofs. 158 houses moved up to 17 m, numbers kept. Also: today's apartment
    blocks on the housing projects' ground no longer "stood by 1911".
-7. Techwood Homes re-placed from the 1949 photograph (4.12.1): the plan had been fixed on street
-   crossings and lay 10–11 m too far east. `FIT` in `gen_techwood.py`.
-   **Next (Fable):** the same check for Clark Howell Homes (sheet 42 of the 1949 survey south
-   of z 170 is not fetched; sheet 62's tiles are in `tools/.evidence-cache/techwood/gsu/` after
-   a fetch, addresses in `evidence/grant-field/rectified/1949-gsu-aerial.json`); sheets 48 and
-   50 of the Sanborn atlas on the photograph as 4.14.7 did for 49; the 1949 houses that are on
-   no map; the building at 196…236 × 505…522 that Techwood's plan does not have.
+7. Techwood Homes and Clark Howell Homes re-placed from the 1949 photograph (4.12.1): both plans
+   had been fixed on street crossings; Techwood lay 10–11 m too far east, Clark Howell was 6%
+   too wide (up to 16 m). `FIT` in `gen_techwood.py` and `gen_clarkhowell.py`.
+   **Next (Fable):** Sanborn sheets 48 and 50 on the photograph as 4.14.7 did for 49 (the tiles
+   of the survey's sheets 62 and 42 are in `tools/.evidence-cache/techwood/` after a fetch;
+   addresses in `evidence/grant-field/rectified/1949-gsu-aerial.json`); the rows of Clark
+   Howell Homes that the trace lacks; the 1949 houses that are on no map; the building at
+   196…236 × 505…522 that Techwood's plan does not have.
 
 Looked at and not done, with the reason:
 - Kappa Sigma's floor of 1993–94 as a height stage: the Blue Print says only "renovated and a new
