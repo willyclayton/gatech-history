@@ -32,6 +32,9 @@ otherwise it stays flat at its measured height. The sheets (survey, roof, differ
 - w42706743 Harris Hall: unit 1, centre (309, 52): flat, eaves 10.1 m, top 10.1 m, spread 1.81 m, 88 returns
 - w42706743 Harris Hall: unit 2, centre (290, 53): hip, eaves 9.3 m, top 13.5 m, 7 planes measured one by one, misfit 0.96 m (as a flat roof 1.27), 67% of 1208 returns within 0.5 m
 - w42706743 Harris Hall: unit 3, centre (275, 66): gable, eaves 8.4 m, top 12.1 m, pitch 43 deg, deck from 4.0 m in, gable ends 1, misfit 0.61 m (as a flat roof 1.24), 75% of 812 returns within 0.5 m
+- w42706747 Brittain Dining Hall: unit 1, centre (328, 18): flat, eaves 5.1 m, top 5.1 m, spread 0.90 m, 2572 returns
+- w42706747 Brittain Dining Hall: unit 2, centre (315, 20): hip, eaves 6.2 m, top 10.8 m, 4 planes measured one by one, misfit 0.55 m (as a flat roof 1.44), 77% of 1995 returns within 0.5 m
+- w42706747 Brittain Dining Hall: unit 3, centre (307, 21): flat, eaves 15.3 m, top 15.3 m, spread 0.95 m, 119 returns
 - w42706752 Cloudman Hall: unit 1, centre (283, -27): gable, eaves 9.1 m, top 13.5 m, pitch 41 deg, deck from 5.0 m in, gable ends 2, misfit 0.97 m (as a flat roof 1.44), 50% of 822 returns within 0.5 m
 - w42706752 Cloudman Hall: unit 2, centre (280, -14): flat, eaves 13.6 m, top 13.6 m, spread 1.21 m, 351 returns
 - w42706752 Cloudman Hall: unit 3, centre (295, -12): hip, eaves 10.2 m, top 13.2 m, 6 planes measured one by one, misfit 0.76 m (as a flat roof 1.22), 75% of 1340 returns within 0.5 m

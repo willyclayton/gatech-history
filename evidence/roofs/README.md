@@ -60,6 +60,7 @@ Building's sheet from the north-east was hidden by the model's trees: check it f
   Guggenheim in the photographs): Level 2 features, not drawn.
 - The roofs are those of 2018. Where a roof was rebuilt between the photograph and the survey
   the model shows the later one in every year.
+- (Brittain Dining Hall done the same day, with cuts; Howell Hall cut and still not good: 4.16.6.)
 - **Howell Hall**, **Brittain Dining Hall**, the **North Avenue Apartments' big block**
   (`r4041025`): the survey shows sloping roofs (the scan of 8 December 2026, guidebook 4.16.6),
   but as one unit neither fit is good (39%, 48%, 58% of returns within 0.5 m): cut them into

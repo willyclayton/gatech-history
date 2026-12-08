@@ -21,6 +21,7 @@
 "w42831047": {"name": "Coon Building", "on": "", "fit": "planes"},
 "w42726177": {"name": "O’Keefe Gymnasium", "on": "", "fit": "planes"},
 "w42726189": {"name": "Custodial Services", "on": "", "fit": "planes"},
+"w42706747": {"name": "Brittain Dining Hall", "on": "", "cuts": [[[320.7, -4], [320.7, 45]], [[309.0, 16], [309.0, 25]]], "skip": [[[309.0, 17], [310.4, 17], [310.4, 24.4], [309.0, 24.4]]], "roofs": [{"at": [315, 20], "fit": "planes"}]},
 "w42706760": {"name": "Glenn Hall", "on": "a photograph of 1954"},
 "w42706762": {"name": "Towers Hall", "on": "a photograph of 1955"},
 "w42706741": {"name": "Smith Hall", "on": "a photograph of 1954", "cuts": [[[337.5, 113.1], [348.5, 113.1]], [[322.9, 96.5], [336.8, 98.5], [336.8, 81]]], "roofs": [{"at": [343, 120], "fit": "planes"}]},

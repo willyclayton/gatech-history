@@ -2442,6 +2442,13 @@ and Brown had): Howell Hall (39%), Brittain Dining Hall (48%), the North Avenue 
 big block `r4041025` (58%, 53 planes). The Greek houses were left alone as before (4.16). The
 Coon Building's dated parts (`stages`) still draw as before in 1915.
 
+**Brittain Dining Hall, later the same day**: cut into the hall (x 309–320.7), the lower east
+range and the tower (west of x 309): the hall measured plane by plane (4 planes, eaves 6.2 m,
+ridge 10.8 m, 77%), the east range flat at 5.1 m, the tower flat at 15.3 m (its returns
+along the hall's wall left out by `skip`). **Howell Hall** was cut the same way (x 352.8,
+z 48.1) and stays flat: its two wings read as low roofs behind parapets (15% and 44% of
+returns within 0.5 m of a flat roof, 54% and 50% plane by plane): not good enough either way.
+
 The whole campus's returns are now in the roof cache (x −750…520, z −900…320: 6 million
 points, 43 MB, gitignored); the earlier fits did not change by it.
 
