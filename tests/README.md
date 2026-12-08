@@ -18,6 +18,7 @@ writes its screenshots to the current folder, so run them from a scratch folder:
 | `gallery_test.js` | A card's photographs full screen: tap, swipe, no links out, close |
 | `yearbook_lb_test.js` | The Yearbook's full-screen viewer on a bad line: the grid asks for no full-size picture, only the nearby photographs load, a dropped load is retried, one that never loads says so and loads on a tap |
 | `ground_test.js` | Things on the ground that are not buildings (guidebook 4.24): a click on Griffin Track, a pool and the ball fields opens a card that says how the year is known; before its year, no card; a rule never reads as a date |
+| `source_test.js` | The switch "Only what a source of each year shows" (guidebook 4.25): a schematic house and a Home Park house in 1950 off and on, the menu's box, rule-dated pools, and every first year back when it is switched off; two screenshots |
 | `touch_test.js` | Map gestures with real multi-touch: drag, flick, pinch, twist, tilt, taps |
 | `touch_nav.js` | The way back to the map on a phone (guidebook 6.26), real touches on an iPhone 13's screen: a tap opens a short card without flying, a double tap zooms, open ground puts the card away, drags and pinches on names move the map, the card pulled up, down and away, Back closing the last thing opened with one history entry. Run it alone (a two-finger tap must end in 300 ms); 36 checks |
 | `tour_phone.js [width]` | Start the tour while walking a route: back to the map, route put away, everything on screen |

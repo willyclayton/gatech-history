@@ -46,6 +46,9 @@ const norm = (v) => { const l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / 
 // (a unit handing over to the whole building: `swap`), otherwise pulled down before y
 const lifeX = (r) => (r.show ? -r.show : r.undated ? -r.built : r.built);
 const lifeY = (r) => (r.swap ? -r.gone : r.gone);
+// the first year a building's own source shows it, for one shown earlier by a rule (a schematic
+// house: never; a house of Home Park: its own first map, photograph or survey); 0 for the rest
+export const sourceYear = (r) => (r.schematic ? 99990 : r.nbhd ? Math.max(r.built, r.seenOwn || 0) : 0);
 
 function tri(B, a, b, c, wa, wb, wc, life, look, out) {
   let n = norm(cross(sub(b, a), sub(c, a)));
@@ -483,7 +486,7 @@ export function freeAfterUpload(attr, geo = null) {
 // ------------------------------------------------------------ material --
 export { REC };
 // uGT: Georgia Tech's buildings marked (gold roofs, the rest greyed), 0..1
-export const BUILD = { uYear: { value: 2026 }, uSel: { value: -1 }, uDim: { value: 0 }, uNight: { value: 0 }, uGT: { value: 0 }, uWeather: { value: 1 } };   // (uWeather: how much the years show on the walls and roofs, 0–1)
+export const BUILD = { uYear: { value: 2026 }, uSel: { value: -1 }, uDim: { value: 0 }, uNight: { value: 0 }, uGT: { value: 0 }, uWeather: { value: 1 }, uSource: { value: 0 } };   // (uWeather: how much the years show on the walls and roofs, 0–1)
 
 // the per-building texture, and reading it in a vertex shader
 const REC = { tRec: { value: null }, tFac: { value: null }, uGrowT: { value: 0.85 } };   // (uGrowT: how long a building takes to go up, in years)
@@ -942,7 +945,9 @@ export function buildSkirts(records, terrain) {
   const W = 2.6;
   for (const r of records) {
     if (r.hidden || r.minH > 0.5 || r.look === 'deck' && r.minH > 0) continue;
-    const L = [lifeX(r), r.gone, r.base, r.base + r.h];
+    // (z: the year its own source shows it, for a building placed by a rule (0: not one); the
+    // switch "only what a source of this year shows", main.js setSourceOnly)
+    const L = [lifeX(r), r.gone, sourceYear(r), 0];
     for (const poly of r.polys) {
       const ring = poly[0];
       const o = ringOrientation(ring);
@@ -969,15 +974,15 @@ export function buildSkirts(records, terrain) {
   g.setAttribute('aA', new THREE.Float32BufferAttribute(alpha, 1));
   const m = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uYear = BUILD.uYear;
+    sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uSource = BUILD.uSource;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec4 aLife; attribute float aA; uniform float uYear; varying float vK; varying float vA;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\n  float gb = abs(aLife.x), gd = aLife.x < 0.0 ? 0.0005 : 0.85;\n  float gk = aLife.x < 0.0 ? step(gb - 0.01, uYear) : clamp((uYear - (gb - gd)) / gd, 0.0, 1.0);\n  gk = min(gk, clamp((aLife.y - uYear) / 0.3, 0.0, 1.0));\n  vK = gk; vA = aA;');
+      .replace('#include <common>', '#include <common>\nattribute vec4 aLife; attribute float aA; uniform float uYear, uSource; varying float vK; varying float vA;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n  float lx = uSource > 0.5 && aLife.z > 0.5 ? -aLife.z : aLife.x;\n  float gb = abs(lx), gd = lx < 0.0 ? 0.0005 : 0.85;\n  float gk = lx < 0.0 ? step(gb - 0.01, uYear) : clamp((uYear - (gb - gd)) / gd, 0.0, 1.0);\n  gk = min(gk, clamp((aLife.y - uYear) / 0.3, 0.0, 1.0));\n  vK = gk; vA = aA;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying float vK; varying float vA;')
       .replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\n  diffuseColor.a = 0.42 * vA * vA * vK;');
   };
-  m.customProgramCacheKey = () => 'gt-skirt';
+  m.customProgramCacheKey = () => 'gt-skirt-2';
   const mesh = new THREE.Mesh(g, m);
   mesh.renderOrder = 1;
   mesh.frustumCulled = false;

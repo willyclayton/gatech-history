@@ -204,6 +204,9 @@ duplicates, `t18`'s outline and the ends acted on, each read twice: `MAP_AUDIT`,
 4.21.1. Neely is Opus task 9, done the same day: the dome is Neely and the shape it sat on the
 Electronics Research Building, guidebook 4.21.2.)
 
+(7 December: the switch is built, guidebook 4.25: a box in the menu, `?source=1`. Its first
+finding: West Campus's walks and car parks in 1950, which the schematic houses had hidden.)
+
 ## 9. Pilot results
 
 **Does the method work?** Yes: the 1952 sheet (`evidence/grant-field/fits/bp1952-p6-aerial.sheet.jpg`)

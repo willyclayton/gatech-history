@@ -16,6 +16,7 @@ import { AREA_FROM, BALLPARKS } from './data/history.js';
 // the renderer's rules for an area without a record (ground.js: the track's surface comes in
 // over 1958-1966, pools from 1950)
 export const AREA_RULE = { track: 1962, pool: 1950 };
+const TODAY = 2026;
 const KIND = { track: 'Running track', pool: 'Swimming pool', pitch: 'Sports pitch', turf: 'Sports pitch', court: 'Court', field: 'Ball field' };
 
 function centroid(ring) { let x = 0, z = 0; for (const p of ring) { x += p[0] / ring.length; z += p[1] / ring.length; } return [x, z]; }
@@ -61,10 +62,12 @@ export function buildGrounds(osm) {
 }
 
 // the record under a point of the ground in a year, the smallest first (a pool inside a track's box)
-export function groundAt(grounds, x, z, year) {
+// (sourceOnly: the switch "only what a source of this year shows": a thing shown by a rule counts
+// from today's map)
+export function groundAt(grounds, x, z, year, sourceOnly = false) {
   let best = null;
   for (const g of grounds) {
-    if (!g.drawn || !g.ring || year < g.from || (g.gone != null && year >= g.gone)) continue;
+    if (!g.drawn || !g.ring || year < (sourceOnly && g.ev === 'rule' ? TODAY : g.from) || (g.gone != null && year >= g.gone)) continue;
     if (!inRing(g.ring, x, z)) continue;
     if (!best || g.area < best.area) best = g;
   }
@@ -85,6 +88,7 @@ export function groundPlace(g, heightAt) {
       view: { dist: Math.max(90, Math.sqrt(g.area) * 4), yaw: 160, pitch: 30 }, desc, facts, year: g.from, photos: [], ground: true };
   }
   if (g.ev === 'record') { desc = `${what === g.name ? 'It' : what} shown from ${yr}, the year a written source gives.`; facts.push(['Shown from', String(yr)], ['Date from', g.src]); }
+  else if (g.ev === 'photo' && yr <= 2000) { desc = 'When it was built is not recorded here. It is on Fulton County’s aerial photograph of 2000, the earliest the county has (it was there by then, and may be much older); it is shown from 2000.'; facts.push(['Shown from', '2000 (there by then)'], ['Seen', g.src]); }
   else if (g.ev === 'photo') { desc = `When it was built is not recorded here. It is shown from ${yr}, the first of Fulton County’s aerial photographs on which it is finished (the county’s photographs begin in 2000).`; facts.push(['Shown from', String(yr)], ['Seen', g.src]); }
   else if (g.ev === 'map') { desc = 'It is on today’s map, but on none of Fulton County’s aerial photographs (2000–2022), so it is shown only today. When it was built is not recorded here.'; facts.push(['Shown from', 'today'], ['Looked for', g.src]); }
   else { desc = `It is on today’s map. When it was built is not recorded here: the model shows a ${g.kind === 'pool' ? 'pool' : 'track'} without a record from ${g.kind === 'pool' ? '1950' : 'the early 1960s'}, which is a rule of the model’s and not a date. It may be much later.`; facts.push(['Shown from', 'a rule, not a record']); }

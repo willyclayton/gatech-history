@@ -2937,6 +2937,55 @@ by year but had no record, so nothing could be clicked and the audit could not c
   Car parks, plazas and the walks are not records yet. A pool on a roof is under its building
   for the click (the building's card opens).
 
+#### 4.24.1 The tracks that a rule dated (7 December 2026)
+
+The audit's new section listed nine track areas shown "from the early 1960s" by the renderer's
+rule. Each was looked at on the county's photographs (`tools/aerial_crop.py`); all are in
+`AREA_FROM` now, and no track is left on the rule.
+
+| where | what the photographs show | shown from |
+|---|---|---|
+| (−1672, −606), 4,223 m² | a painted loop on the roof of a parking deck west of Northside Drive: woods and a railway spur in 2000, the deck's plain roof in 2010, the loop on 2012 and after | 2012 |
+| (−1548, 2165), 13,161 m², and four strips at its south end | a stadium's track at Atlanta University Center, on the photograph of 2000. The USGS maps of 1954–1983 letter "Atlanta University" across the site and draw nothing under it, so nothing earlier dates it | 2000 (there by then) |
+| (−1543, 2095), 970 m², and a strip in it | the same stadium's north end: pale ground inside the curve on every photograph to 2018, the track's surface on 2020–2022 (2019 was not fetched) | 2020 |
+| (1072, 1187), 1,722 m² | a track round two courts on a roof in Midtown, on the photograph of 2000 | 2000 (there by then) |
+
+Until now the red surface was painted on the ground from the 1960s in all four places: over
+woods at the first, and under buildings the model dates later at the first and the last (the
+deck from 2014 and the Midtown building from 2017, both "first mapped in OpenStreetMap" though
+the photographs have the deck by 2010 and the other by 2000: two of the buildings the
+photographs date wrongly, 11.1). A card for a thing on the photograph of 2000 says it was there
+by then and may be much older.
+
+### 4.25 The switch "Only what a source of each year shows" (7 December 2026)
+
+The accuracy plan's section 8 asked for it, so that the owner can see what the model places by a
+rule. It is a box in the menu ("On the map"), remembered for the visit; `?source=1` opens the
+page with it on.
+
+- **What it holds back.** The 1,772 records of the audit's class `rule` (`evidenceOf`): the
+  schematic houses of the West Hemphill neighbourhood, which no picture shows one by one (never
+  drawn while the switch is on), and the houses of Home Park, shown from 1925 by the
+  neighbourhood's history (each from `seenOwn`, its own first map, photograph or survey). On the
+  ground, the tracks and pools without a record wait for today's map.
+- **How.** `sourceYear(r)` (`buildings.js`). `main.js` `setSourceOnly` sets `BUILD.uSource` and
+  calls `applyLife`, which writes each building's first year into the per-building texture for
+  both switches (the city hidden, the source only): one place, so they cannot undo each other.
+  The contact shadows carry the source year in `aLife.z` (unused until now) and read the
+  uniform; the ground shader takes `uSource` for the rule's tracks and pools. Picking goes
+  through `shown(r, y)`; `groundAt` takes the switch. No record is changed, so switching off
+  puts every year back (the test adds them up).
+- **Test.** `tests/source_test.js`.
+- **What it showed at once (open, 11.1).** With the schematic houses gone, West Campus in 1950
+  has today's walks and car parks on bare ground: paving and walks are dated by the nearest
+  building (`nearYear`), which there is a schematic house of 1905–1965. They were always drawn
+  so; the houses hid them. The walks and lots inside Ferst Drive's loop want their own years
+  (the photographs of 2000 on, the campus map of 1972), as the Hill's got in 4.18.
+- **Not done.** Trees, lamps, people and parked cars keep their places (they are sown once, by
+  `nearYear`); streets are not touched (they have their own sources, 4.20). The switch does not
+  yet hold back a building of the class `seen` before its own evidence year, because those are
+  already drawn from it.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -5157,6 +5206,15 @@ Found while writing this guide (not fixed; this guide changes no code):
   top stage, gabled dormers and a steep spire. Measure it on that photograph against Tech
   Tower's surveyed heights (it stands beside Tech Tower there) before changing it.
 
+- **West Campus's walks and car parks before the campus reached them** (found by the source
+  switch, 4.25): today's walks and lots inside Ferst Drive's loop take the year of the nearest
+  building, a schematic house, and so lie on the ground from 1905–1965. Give them years from the
+  photographs and the campus map of 1972 (`WALK_FROM`, `GROUND_FROM`).
+- **Two buildings dated by their first mapping though the photographs have them earlier**
+  (4.24.1): the parking deck at (−1672, −606), shown from 2014 (on the photograph of 2010), and
+  the building at (1072, 1187), shown from 2017 (on that of 2000).
+- **Neely's height** (4.21.3): a known height in the 2006 photograph's own frame, or a drawing.
+
 ### 11.2 Changelog
 
 Append newest last, one line per change, with the date.
@@ -5556,3 +5614,7 @@ Append newest last, one line per change, with the date.
   section (`dump_catalog.mjs --grounds`, `gen_audit.py`'s third argument), `tests/ground_test.js`.
 - **2026-12-07 (Fable: the phone card's lift)**: 6.30: `ui.bottomLift()`, half the card's own
   height; `revealPoint`'s band from the view chips' foot.
+- **2026-12-07 (Fable: the tracks by rule; the source switch)**: 4.24.1: the nine track areas a
+  rule dated are in `AREA_FROM` from the photographs (2012, 2000, 2020, 2000). 4.25: the switch
+  "Only what a source of each year shows" (`setSourceOnly`, `applyLife`, `uSource`, `shown`,
+  `?source=1`), `tests/source_test.js`. Found by it: West Campus's walks and car parks in 1950.

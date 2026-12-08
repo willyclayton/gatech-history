@@ -20,7 +20,7 @@ import { Scooter } from './scooter.js';
 import { StreetView } from './streetview.js';
 import { buildClouds } from './clouds.js';
 import { Directions } from './directions.js';
-import { buildBuildings, buildSkirts, BUILD, obb } from './buildings.js';
+import { buildBuildings, buildSkirts, BUILD, obb, sourceYear } from './buildings.js';
 import { buildRoads, streetIndex } from './roads.js';
 import { StreetNames } from './streetnames.js';
 import { TechYears } from './years.js';
@@ -64,7 +64,7 @@ const CONFIG = {
   // touch: drag the ground with one finger, pinch, twist and tilt with two (shared/engine/touchmap.js)
   touchMap: true,
   welcome: false,
-  toggles: { city: true, gameday: false, gt: false },
+  toggles: { city: true, gameday: false, gt: false, source: false },
 };
 
 class GaTech extends SpotApp {
@@ -439,6 +439,7 @@ class GaTech extends SpotApp {
     if (p.get('view') === 'blueprint') this.toggleBlueprint(true);
     // the GT switch: off when the page opens (the owner's choice; ?gt=1 turns it on)
     if (p.get('gt') === '1') this.setGT(true);
+    if (p.get('source') === '1') this.setSourceOnly(true);
     document.getElementById('gtBtn')?.addEventListener('click', () => this.setGT(!this.gtOn));
     addEventListener('keydown', (e) => { if (e.code === 'KeyK' && !e.metaKey && !e.ctrlKey && !typing(e)) this.setGT(!this.gtOn); });
     // "Your Tech years": the class year, the dorm, a link to share (?class=1996&dorm=<id>)
@@ -474,6 +475,7 @@ class GaTech extends SpotApp {
       addEventListener('keydown', (e) => { if (e.code === 'KeyG') done(); });
       setTimeout(done, 25000);
     }
+    if (this._wantSource) this.setSourceOnly(true, true);
     progress(0.95, 'Sounding the whistle'); await this.nextFrame();
   }
 
@@ -526,7 +528,7 @@ class GaTech extends SpotApp {
   // the building standing at (x, z) now (the tallest, if parts overlap)
   standingAt(x, z, y = this.clock?.year ?? YEAR1) {
     let best = null;
-    for (const r of this.recordsAt(x, z)) if (standing(r, y) && (!this.cityHidden || r.campus) && (!best || r.h > best.h)) best = r;
+    for (const r of this.recordsAt(x, z)) if (this.shown(r, y) && (!best || r.h > best.h)) best = r;
     return best;
   }
 
@@ -618,7 +620,7 @@ class GaTech extends SpotApp {
       for (const h of hits) {
         if (gHit && h.distance > gHit.distance + 2) break;
         const c = this.records[this.triRec[h.faceIndex]];
-        if (c && standing(c, yr) && (!this.cityHidden || c.campus)) return c;
+        if (c && this.shown(c, yr)) return c;
       }
       return null;
     };
@@ -627,7 +629,7 @@ class GaTech extends SpotApp {
       const r = dom.getBoundingClientRect();
       ray.setFromCamera(r0.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), this.camera);
       const g = ray.intersectObject(this.ground, false)[0];
-      return g && !this.cityHidden ? groundAt(this.grounds || [], g.point.x, g.point.z, this.clock.year) : null;
+      return g && !this.cityHidden ? groundAt(this.grounds || [], g.point.x, g.point.z, this.clock.year, this.sourceOnly) : null;
     };
     this.groundThingAt = groundThing;   // (for the tests)
     // a tap or a click on the map: the building there opens its card; on open ground, what is open
@@ -752,7 +754,7 @@ class GaTech extends SpotApp {
     for (const h of hits) {
       if (gHit && h.distance > gHit.distance + 2) break;
       const c = this.records[this.triRec[h.faceIndex]];
-      if (c && standing(c, y) && (!this.cityHidden || c.campus)) { rec = c.partOf ? this.records.find((q) => q.id === c.partOf) || c : c; break; }
+      if (c && this.shown(c, y)) { rec = c.partOf ? this.records.find((q) => q.id === c.partOf) || c : c; break; }
     }
     if (rec === this.aimRec) return;
     this.aimRec = rec;
@@ -989,6 +991,7 @@ class GaTech extends SpotApp {
   applyToggle(name, on) {
     if (name === 'gameday') CROWD.uCrowd.value = on ? 1 : 0;
     if (name === 'gt') this.setGT(on);
+    if (name === 'source') this.setSourceOnly(on);
     if (name === 'city') {
       this.cityHidden = !on;
       BUILD.uDim.value = 0;
@@ -1007,13 +1010,41 @@ class GaTech extends SpotApp {
     this.state.toggles.gt = on;
     if (this.blueprint?.active) this.blueprint.draw();
   }
-  setCityVisible(on) {
-    // off-campus buildings: pushed out of their years (in the per-building texture)
+  // is this building drawn in this year, as the switches leave it (for picking and the hover name)
+  shown(r, y) { return standing(r, y) && (!this.cityHidden || r.campus) && !(this.sourceOnly && r.srcY && y < r.srcY); }
+  setCityVisible(on) { this.applyLife(); }
+  // "Only what a source of each year shows" (the accuracy plan, section 8): the buildings the
+  // model places by a rule are held back to the year their own source shows them. That is the
+  // schematic houses of the West Hemphill neighbourhood (never: no picture of each) and the
+  // houses of Home Park, shown from 1925 (each from its own first map, photograph or survey);
+  // and on the ground, the tracks and pools without a record (from today's map). guidebook 4.25
+  setSourceOnly(on, quiet = false) {
+    // (asked before the buildings exist, by the address or a remembered setting: once they do)
+    if (!this.bmesh) { this._wantSource = on; return; }
+    this.sourceOnly = on;
+    BUILD.uSource.value = on ? 1 : 0;
+    // (srcY: the year a rule-placed building's own source shows it; nothing else about it changes)
+    let n = 0;
+    for (const r of this.records) {
+      if (r.srcY === undefined) { const host = r.partOf ? this.records.find((q) => q.id === r.partOf) || r : r; r.srcY = sourceYear(host); }
+      if (r.srcY && !r.partOf && !r.hidden) n++;
+    }
+    this.applyLife();
+    const c = document.querySelector('[data-toggle="source"]'); if (c) c.checked = on;
+    this.state.toggles.source = on;
+    if (!this.STILL && !quiet) this.ui.toast?.(on ? `Only what a source shows: ${n.toLocaleString('en-US')} houses placed by a rule wait for their own first map or photograph` : 'Buildings placed by a rule are shown again');
+  }
+  // each building's first year in the per-building texture, as the two switches leave it:
+  // off-campus buildings pushed out of their years while the city is hidden, rule-placed ones
+  // held to their own source's year
+  applyLife() {
+    if (!this.bmesh) return;
     const { recData, recTex } = this.bmesh.userData;
     if (!this._builtOrig) this._builtOrig = this.records.map((r, i) => recData[i * 16]);
     this.records.forEach((r, i) => {
       const host = r.partOf ? this.records.find((q) => q.id === r.partOf) || r : r;
-      if (!host.campus) recData[i * 16] = on ? this._builtOrig[i] : 99990;
+      const y = this.sourceOnly ? r.srcY || 0 : 0;
+      recData[i * 16] = this.cityHidden && !host.campus ? 99990 : y ? (y >= 99990 ? y : -y) : this._builtOrig[i];
     });
     recTex.needsUpdate = true;
   }

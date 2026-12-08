@@ -485,8 +485,11 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   across an outline's shorter side (`ridge: 'across'`); a record and a card for things on the
   ground (`grounds.js`, the audit's new section); the lift above a phone's short card
   (`ui.bottomLift()`). Left: Neely's height (a known height in the 2006 photograph's own frame);
-  the four big tracks shown by rule; Kappa Sigma's floor of 1993–94 (no picture of the house
+  Kappa Sigma's floor of 1993–94 (no picture of the house
   before it).
+- (done 7 December, guidebook 4.25) The switch "only what a source of this year shows": the
+  menu's box, `?source=1`. Left, Opus (found by it): years for West Campus's walks and car parks,
+  which take a schematic house's year (`nearYear`) and show in 1950 once the houses are hidden.
 - New precincts from scratch: Peters Park and the open ground, north of Third Street, West
   Campus.
 - Photofit of the 1934–36 oblique to carry the 1949 houses back to 1936.

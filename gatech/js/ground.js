@@ -231,7 +231,7 @@ export class Terrain {
     const f = this.flats.find((q) => q.from > -Infinity);
     const U = {
       uNoise: { value: TEX.noise }, tLand1: { value: this.land1 }, tLand2: { value: this.land2 }, tLand3: { value: this.land3 }, tLeaf: { value: this.leafTex || null },
-      uLand: { value: new THREE.Vector3(LAND.x0, LAND.z0, LAND.size) }, uYear: BUILD.uYear,
+      uLand: { value: new THREE.Vector3(LAND.x0, LAND.z0, LAND.size) }, uYear: BUILD.uYear, uSource: BUILD.uSource,
       tGrass: { value: TEX.lawn || TEX.grass }, tGrassN: { value: TEX.lawnN || TEX.grassN }, tSoil: { value: TEX.soil }, tSoilN: { value: TEX.soilN },
       tCob: { value: TEX.cobble }, tCobN: { value: TEX.cobbleN }, tAsph: { value: TEX.asphalt },
       uPit: { value: new THREE.Vector4(f?.cx ?? 0, f?.cz ?? 0, f?.ex ?? 1, f?.ez ?? 0) },
@@ -247,7 +247,7 @@ export class Terrain {
         .replace('#include <common>', `#include <common>
           varying vec3 vWPos; varying vec3 vWNrm;
           uniform sampler2D uNoise, tLand1, tLand2, tLand3, tLeaf, tGrass, tGrassN, tSoil, tSoilN, tCob, tCobN, tAsph;
-          uniform vec3 uLand; uniform float uYear; uniform vec4 uPit, uPitS;
+          uniform vec3 uLand; uniform float uYear, uSource; uniform vec4 uPit, uPitS;
           float wGrass, wRoad, wPave, wSoil;`)
         .replace('void main() {', `void main() {
           vec2 pd = vWPos.xz - uPit.xy;
@@ -321,9 +321,11 @@ const ALBEDO = /* glsl */`
   float dated = step(0.004, L3.r) * step(0.02, max(L2.g, poolL));
   float areaYear = 1880.0 + clamp(L3.r / max(max(L2.g, poolL), 0.02), 0.0, 1.0) * 150.0;
   float areaOn = step(areaYear, uYear);
-  col = mix(col, vec3(0.55, 0.22, 0.17), L2.g * mix(smoothstep(1958.0, 1966.0, uYear), areaOn, dated));
+  // (uSource, the switch "only what a source of this year shows": without a record, from today's map)
+  float today = step(2025.5, uYear);
+  col = mix(col, vec3(0.55, 0.22, 0.17), L2.g * mix(mix(smoothstep(1958.0, 1966.0, uYear), today, uSource), areaOn, dated));
   // (the pool's own mark taken off, not multiplied: at a soft edge a product leaves a rim)
-  col = mix(col, vec3(0.07, 0.17, 0.2), max(L2.r - poolL * (1.0 - mix(step(1950.0, uYear), areaOn, dated)), 0.0));
+  col = mix(col, vec3(0.07, 0.17, 0.2), max(L2.r - poolL * (1.0 - mix(mix(step(1950.0, uYear), today, uSource), areaOn, dated)), 0.0));
   // beyond the mapped area: Atlanta's tree canopy over the neighbourhoods, roofs showing through
   vec2 dd = max(vec2(${(MAPPED.x0 + 30).toFixed(1)}, ${(MAPPED.z0 + 30).toFixed(1)}) - wp, wp - vec2(${(MAPPED.x1 - 30).toFixed(1)}, ${(MAPPED.z1 - 30).toFixed(1)}));
   float beyond = smoothstep(-60.0, 40.0, max(dd.x, dd.y));

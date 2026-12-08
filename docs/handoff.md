@@ -22,6 +22,19 @@ Done so far (guidebook sections in brackets):
 3. The lift above a phone's short card (6.30): `ui.bottomLift()`. Left: the third, middle height
    for the card, if the owner wants one.
 
+4. The tracks a rule dated (4.24.1): all nine areas dated from the county's photographs
+   (`AREA_FROM`); none is left on the rule. The 98 pools by rule remain.
+5. The switch "Only what a source of each year shows" (4.25; the accuracy plan's section 8):
+   the menu, `?source=1`, `tests/source_test.js`. **It found something**: with the schematic
+   houses hidden, West Campus in 1950 shows today's walks and car parks on bare ground (they are
+   dated by the nearest building, a schematic house there). Next: years for the walks and lots
+   inside Ferst Drive's loop from the photographs of 2000 on and the campus map of 1972
+   (Opus, by the method of guidebook 4.18.2; `WALK_FROM`, `GROUND_FROM`).
+   Also seen on the way: the parking deck at (−1672, −606) is shown from 2014 and the Midtown
+   building at (1072, 1187) from 2017 ("first mapped in OpenStreetMap"), though the county's
+   photographs have the deck by 2010 and the other by 2000 (two more for the list of buildings
+   the photographs date wrongly).
+
 Looked at and not done, with the reason:
 - Kappa Sigma's floor of 1993–94 as a height stage: the Blue Print says only "renovated and a new
   floor was added"; which part of the house got it, and how tall the house was before, are on no

@@ -721,6 +721,20 @@ export const AREA_FROM = [
   // site; the county's photograph of 2000 the track (guidebook 4.23.1)
   { c: 'track', name: 'Griffin Track', box: [-60, -832, 60, -745], y: 1985.5,
     src: 'Georgia Tech Men\'s Track & Field media guide 2008-09 ("built in the summer of 1985"); a street on the USGS map of 1983' },
+  // the other running tracks of today's map, each looked at on the county's photographs (7 December
+  // 2026, guidebook 4.24.1; until then a rule showed them from the early 1960s). The first box
+  // that holds an area's middle counts, so the stadium's north end comes before the stadium
+  // (a painted loop on the roof of a parking deck west of Northside Drive: woods and a railway
+  // spur in 2000, the deck's plain roof in 2010)
+  { c: 'track', name: 'a running track', box: [-1745, -650, -1600, -565], y: 2012, src: "first on the county's aerial photograph of 2012; the deck's roof without it on that of 2010" },
+  // (the stadium at Atlanta University Center, 2.1 km south: its north end was pale ground inside
+  // the curve until 2018 and has the track's surface from 2020)
+  { c: 'track', name: 'a running track', box: [-1580, 2080, -1505, 2110], y: 2020, src: "first on the county's aerial photograph of 2020; pale ground inside the track's curve on that of 2018" },
+  // (the track itself: on the photograph of 2000, the county's earliest; the USGS maps letter
+  // "Atlanta University" across the site and draw nothing under it)
+  { c: 'track', name: 'a running track', box: [-1600, 2060, -1490, 2270], y: 2000, src: "first on the county's aerial photograph of 2000, the earliest the county has" },
+  // (a track round two courts on a roof in Midtown: there in 2000)
+  { c: 'track', name: 'a running track', box: [1045, 1160, 1100, 1218], y: 2000, src: "first on the county's aerial photograph of 2000, the earliest the county has (round two courts on a roof)" },
   // swimming pools of 150 m² or more not on the county's photograph of 2000: each from the first
   // photograph that shows it finished (water, or a cover over a finished pool; construction on the
   // one before); three on none of the photographs, as a pool only on today's map, from today
