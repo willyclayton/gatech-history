@@ -3509,10 +3509,9 @@ z -1120..300 was added with `gen_roofs.py points`). `tools/gen_cut.py gatech` re
   | Fifth Street (with Williams Street) | 92 x 73 m | -5.1 m | (ground) | 0.4 m |
   | North Avenue | 81 x 30 m | 0.3 m | 8.3 m | 0.9 m |
 
-  Fifth Street's deck, which OpenStreetMap maps as a tunnel's roof (the freeway under it is
-  `tunnel`), is made **ground** at the deck's height: its lawns, trees, walks and the street lie
-  on it as on any ground, and the freeway's ribbons stop at its faces. The other two are
-  **slabs** over the freeway.
+  All three are **slabs** over the freeway. (Fifth Street's was first made ground at the deck's
+  height, because OpenStreetMap maps the freeway under it as a tunnel: the freeway then ran into
+  a grassy bank and climbed onto the deck. Replaced the same day: 4.27.1.)
 - **The ground before the freeway** (a second grid): the cut drawn straight from bank to bank,
   east to west, and the decks' planes where the bridges are. The reasoning: the three streets are
   older than the freeway and ran on the ground, so the ground was where they are. Its true
@@ -3578,6 +3577,48 @@ to have been paved.
 - The faces of Fifth Street's deck are steep ground, not walls.
 - The ground away from the freeway is still the elevation model (it differs from the lidar by
   a metre or two in places).
+
+#### 4.27.1 Fifth Street's bridge: the park deck and the bridge before it (8 December 2026)
+
+**What was wrong** (the owner: "5th street bridge is all messed up"). The deck was drawn as
+ground: from the freeway one saw a grass bank where the tunnel mouth is, the carriageways
+climbed onto the deck as grey ramps, the freeway's paint showed through the lawn as dark
+blots, and the bank north-east of it (a retaining wall under Williams Street) was a saw-tooth
+ramp with the sidewalk draped down it in tall grey slabs.
+
+**Sources.** The wide deck with lawns is the rebuilding of the mid-2000s: the bridge "more than
+tripled in size" (Project for Public Spaces, 2006; GDOT's $10 million retrofit, Planetizen); a
+2007 PCI Bridge Design Award, "recently completed" (Aspire, Winter 2008). Aspire also says its
+two spans keep the old bridge's **centre wall pier**, widened. Shown **from 2007**. The old
+bridge's width is not recorded.
+
+**Now** (`gen_cut.py` `PARK`, `cut.json`):
+
+- The park deck is a slab like the others (`park: true`, from 2007), the freeway's floor
+  under it (the `now` grid), the freeway's two tunnel ways drawn on that floor (`roads.js`
+  draws `tunnel` motorways inside the cut's box; `people.js` lets the freeway's cars through).
+- Its top is a ground-material mesh on the deck's plane (`Terrain.deckPatch`, material mode
+  `deck`): lawn, without the freeway's paint (`fwy`), hidden before 2007.
+- **1951–2007**: a slab on the street's own line (a straight line through Fifth Street's points
+  over the deck; the deck's rectangle is 5 degrees off it), on the same plane, **18 m wide,
+  placed**: the street as drawn (11.4 m) and a 3 m sidewalk each side. The sources' "more than
+  tripled" puts the old bridge under 24 m.
+- The centre wall pier, in the median half-way between the two bores, under each bridge for its
+  years; 1.2 m thick (nominal).
+- What stands on the deck outside the old bridge (lawn trees, walks, lamps, benches) waits for
+  2007 (`Terrain.coverFrom`, used by `trees.js` and `main.js`'s `groundFrom`).
+- The cut's grid is **2 m** (was 4; `cut.json` 364 KB), small holes in the survey's ground
+  (as at a wall's foot) take the nearest level instead of a smoothed slope, and a 5-cell median
+  north-south straightens a wall's edge. A way whose cross-section spans more height than a
+  cross-slope has (inside the cut's box only) is laid level at the top (`roads.js` `lev`): the
+  sidewalk mapped a metre or two off the wall's edge no longer drapes down it.
+
+**Fixed with it**: `deckAt` with no year skipped every deck without an end year (`Infinity >=
+Infinity`), so 10th Street's road lay on the freeway's floor under its bridge for a few hours.
+
+**Open.** A lump where the wall meets the deck's north-east corner (no ground returns there:
+the survey classes them as building). The parapets and the deck's depth are nominal; the old
+bridge's width is placed.
 
 ### 4.28 Bank of America Plaza (the "pencil building") from the lidar survey (8 December 2026)
 
@@ -6312,3 +6353,7 @@ Append newest last, one line per change, with the date.
 - **2026-12-08**: 4.28 Bank of America Plaza measured on the lidar survey: its plan with corner
   steps ending at three heights, the roof, an eight-sided crown on the tower's own axes (it was
   four-sided and 45 degrees off) and the obelisk.
+- **2026-12-08**: 4.27.1 Fifth Street's bridge redone: the park deck of 2007 as a bridge with its
+  lawn on top and the freeway through the tunnel under it, the narrower bridge before it (placed),
+  the centre wall pier; the cut's grid at 2 m; ways along a retaining wall laid level; 10th
+  Street's road back on its deck.

@@ -9,8 +9,10 @@ and about 100 yards beyond) this tool reads the 2018 lidar survey instead:
 - the ground (returns classed as ground, median on a 4 m grid) replaces the elevation model
   within 40 m of the freeway's carriageways and ramps, fading out by 80 m;
 - the bridge decks (returns classed as bridge deck): each cluster's rectangle and the plane
-  through its returns (curved along its length: a bridge's crest). A deck OpenStreetMap maps as a tunnel's roof (Fifth Street's, with its
-  lawns) becomes ground; the others are slabs over the freeway (roads.js);
+  through its returns (curved along its length: a bridge's crest), slabs over the freeway
+  (roads.js). A deck OpenStreetMap maps as a tunnel's roof (Fifth Street's, with its lawns) is a
+  park deck: its top is lawn (ground.js draws it), from the year in PARK; before that year a
+  bridge the street's width stood there (PARK's `old`), on the same plane;
 - the ground before the freeway: the cut drawn straight from bank to bank (the streets that
   are bridges now ran on the ground; its true shape is not recorded), the decks' planes where
   the bridges are.
@@ -27,8 +29,16 @@ from scipy import ndimage as ndi
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 BOX = (200, -1120, 580, 300)      # x0, z0, x1, z1
-ST = 4
+ST = 2                            # (2 m: a retaining wall stays a wall; 4 m made a ramp of it)
 FROM = 1951                       # the freeway's year in the model (roads.js, ground.js)
+# Fifth Street's park deck: "more than tripled in size" (Project for Public Spaces, 2006); a 2007 PCI
+# Bridge Design Award (Aspire, Winter 2008, which calls it recently completed): shown from 2007. Its
+# two spans keep the old bridge's centre wall pier, widened (Aspire): `pier` is drawn from 1951 in the
+# freeway's median. The old bridge's width is not recorded: the street as roads.js draws it and a 3 m
+# sidewalk each side (placed).
+PARK = {'Fifth Street': dict(y=2007, src='Project for Public Spaces (2006); Aspire, Winter 2008 (a 2007 PCI Bridge Design Award)',
+                             old=dict(W=9.0, how='placed: the street (11.4 m as drawn) and a 3 m sidewalk each side'),
+                             pier='the old bridge\'s centre wall pier, kept and widened (Aspire, Winter 2008)')}
 BAND = (40, 80)                   # the lidar's ground in full within, none beyond (m from the carriageways)
 HEIGHTMAP = dict(cx=-150, cz=250, size=5632, off=-200, scale=300, base=298)   # gatech/js/data/site.js
 
@@ -51,14 +61,17 @@ def seg_dist(GX, GZ, a, b):
     return np.hypot(GX - a[0] - dx * t, GZ - a[1] - dz * t)
 
 
-def fill_diffuse(G, n=400):
-    """Cells without a value take the mean of their neighbours, outward from the known ones."""
+def fill_diffuse(G, n=900, near=3):
+    """Cells without a value take the nearest known value; those more than `near` cells from one
+    then take the mean of their neighbours (under buildings and decks). (Small holes, as at the
+    foot of a retaining wall, keep the nearest level: smoothing across them made the wall a ramp.)"""
     G = G.copy(); known = ~np.isnan(G)
-    idx = ndi.distance_transform_edt(~known, return_distances=False, return_indices=True)
+    dist, idx = ndi.distance_transform_edt(~known, return_distances=True, return_indices=True)
     G = G[tuple(idx)]                        # nearest known value first
+    keep = known | (dist <= near)
     for _ in range(n):
         S = ndi.uniform_filter(G, 3, mode='nearest')
-        G = np.where(known, G, S)
+        G = np.where(keep, G, S)
     return G
 
 
@@ -83,6 +96,10 @@ def main(site):
             if b - a >= 2: G[kk] = np.median(yy[a:b])
         return G.reshape(nz, nx)
     G = med(pc == 2)
+    # (along a retaining wall the cells at its edge take the top or the foot at random, a saw-tooth:
+    # a median over 5 cells north-south, the way the freeway and its walls run, straightens the edge
+    # and keeps it sharp; holes stay holes)
+    G = ndi.generic_filter(G, lambda w: np.nan if np.isnan(w[2]) else np.nanmedian(w), size=(5, 1), mode='nearest')
 
     # the freeway's carriageways and ramps (OpenStreetMap), and its tunnels
     osm = json.load(open(os.path.join(ROOT, site, 'data', 'osm.json'))); S = osm['scale']
@@ -133,6 +150,37 @@ def main(site):
         D['name'] = ' / '.join(sorted(names)); D['from'] = FROM
         decks.append(D)
     decks.sort(key=lambda D: D['cz'])
+    old = []
+    for D in decks:
+        P = next((v for k, v in PARK.items() if D['name'].startswith(k)), None) if D.pop('land') else None
+        if not P: continue
+        D.update(park=True, src=P['src'])
+        D['from'] = P['y']
+        # the centre wall pier: in the freeway's median, half-way between the tunnel's two bores
+        us = [((a[0] + b[0]) / 2 - D['cx']) * D['ex'] + ((a[1] + b[1]) / 2 - D['cz']) * D['ez'] for a, b in tun
+              if abs(((a[0] + b[0]) / 2 - D['cx']) * D['ex'] + ((a[1] + b[1]) / 2 - D['cz']) * D['ez']) < D['L']]
+        if len(us) >= 2: D['pier'] = round((min(us) + max(us)) / 2, 1); D['pierSrc'] = P['pier']
+        # the old bridge: the same plane, the street's width (along the street: the deck's long axis)
+        o = dict(D); o.pop('park')
+        o.update(W=P['old']['W'], how=P['old']['how'], until=P['y'], src='the street over the freeway from its year; its width ' + P['old']['how'])
+        o['from'] = FROM
+        # (on the street's own line, which is not quite the deck's long axis: points every metre
+        # along the street inside the deck, a straight line through them)
+        S_ = osm['scale']; key = next(k for k in PARK if D['name'].startswith(k)); pts = []
+        for r in osm['roads']:
+            if not r.get('name', '').startswith(key) or r['c'] in ('footway', 'path'): continue
+            P_ = [(p[0] / S_, p[1] / S_) for p in r['p']]
+            for (ax, az), (bx, bz) in zip(P_, P_[1:]):
+                n = max(1, int(math.hypot(bx - ax, bz - az)))
+                pts += [(ax + (bx - ax) * t / n, az + (bz - az) * t / n) for t in range(n + 1)]
+        pts = np.array([q for q in pts if abs((q[0] - D['cx']) * D['ex'] + (q[1] - D['cz']) * D['ez']) < D['L'] and abs(-(q[0] - D['cx']) * D['ez'] + (q[1] - D['cz']) * D['ex']) < D['W']])
+        if len(pts) > 10:
+            c = pts.mean(0); _, _, vt = np.linalg.svd(pts - c); e = vt[0] * (1 if vt[0] @ [D['ex'], D['ez']] > 0 else -1)
+            du = (c[0] - D['cx']) * D['ex'] + (c[1] - D['cz']) * D['ez']; dv = -(c[0] - D['cx']) * D['ez'] + (c[1] - D['cz']) * D['ex']
+            o.update(cx=round(float(c[0]), 1), cz=round(float(c[1]), 1), ex=round(float(e[0]), 4), ez=round(float(e[1]), 4),
+                     y=round(D['y'] + D['su'] * du + D['sv'] * dv + D['q'] * du * du, 2), su=round(D['su'] + 2 * D['q'] * du, 4))
+        old.append(o)
+    decks += old
     def deck_mask(D, pad=0.0):
         u = (GX - D['cx']) * D['ex'] + (GZ - D['cz']) * D['ez']; v = -(GX - D['cx']) * D['ez'] + (GZ - D['cz']) * D['ex']
         return (abs(u) <= D['L'] + pad) & (abs(v) <= D['W'] + pad), D['y'] + D['su'] * u + D['sv'] * v + D['q'] * u * u
@@ -149,16 +197,13 @@ def main(site):
             f = F[:, i] & np.isnan(col)
             col[f] = np.interp(gz[f], gz[k], col[k])
     for D in decks:
-        if D['land']:
-            m, pl = deck_mask(D); now[m] = pl[m]
-        else:
-            # (the banks behind the abutments, cleared above: the ground as measured)
-            m, _ = deck_mask(D, 3); now[m & ~F] = G[m & ~F]
+        # (the banks behind the abutments, cleared above: the ground as measured)
+        m, _ = deck_mask(D, 3); now[m & ~F] = G[m & ~F]
     now = fill_diffuse(now)
 
     # the ground before the freeway: straight from bank to bank across the cut (east-west),
     # and the decks' planes where the bridges are
-    C = ndi.binary_dilation(F, iterations=3)
+    C = ndi.binary_dilation(F, iterations=round(12 / ST))
     for D in decks: C |= deck_mask(D, 2)[0]
     before = now.copy()
     for j in range(nz):
@@ -166,8 +211,8 @@ def main(site):
         if c.any() and k.sum() >= 2: row[c] = np.interp(gx[c], gx[k], row[k])
     for D in decks:
         m, pl = deck_mask(D); before[m] = pl[m]
-    sm = ndi.gaussian_filter(before, 1.5)
-    soft = ndi.binary_dilation(C, iterations=2)
+    sm = ndi.gaussian_filter(before, 6 / ST)
+    soft = ndi.binary_dilation(C, iterations=round(8 / ST))
     for D in decks: soft &= ~deck_mask(D)[0]
     before[soft] = sm[soft]
 
@@ -190,7 +235,7 @@ def main(site):
                 'median %+.1f m, 5th-95th percentile %+.1f..%+.1f m.\n\n' % tuple(np.percentile((now - T)[dist < BAND[0]], [50, 5, 95])))
         f.write('| Deck | centre | length x width (m) | bearing of its long axis | height (m, model) | fall along / across | returns | rms (m) | drawn as |\n|---|---|---|---|---|---|---|---|---|\n')
         for D in decks:
-            f.write(f"| {D['name'] or '(unnamed)'} | {D['cx']}, {D['cz']} | {2 * D['L']:.0f} x {2 * D['W']:.0f} | {math.degrees(math.atan2(D['ex'], -D['ez'])) % 180:.0f} deg | {D['y']} | {D['su'] * 100:+.1f}% / {D['sv'] * 100:+.1f}% | {D['n']} | {D['rms']} | {'ground (a tunnel in OpenStreetMap)' if D['land'] else 'a slab over the freeway'} |\n")
+            f.write(f"| {D['name'] or '(unnamed)'} | {D['cx']}, {D['cz']} | {2 * D['L']:.0f} x {2 * D['W']:.0f} | {math.degrees(math.atan2(D['ex'], -D['ez'])) % 180:.0f} deg | {D['y']} | {D['su'] * 100:+.1f}% / {D['sv'] * 100:+.1f}% | {D['n']} | {D['rms']} | {('a park deck from %d (lawn on top)' % D['from']) if D.get('park') else ('a slab, %d-%d, %s' % (D['from'], D['until'], D['how'])) if D.get('until') else 'a slab over the freeway'} |\n")
         f.write('\nUnder each slab: the floor ')
         for D in decks:
             m, pl = deck_mask(D)

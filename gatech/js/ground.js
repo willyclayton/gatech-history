@@ -57,11 +57,39 @@ export class Terrain {
   // a bridge deck's top at a point (a slab over the freeway, from its year), or null
   deckAt(x, z, pad = 0, year = Infinity) {
     for (const D of this.cut?.decks || []) {
-      if (D.land || year < D.from) continue;
+      if (year < D.from || (D.until != null && year >= D.until)) continue;
       const u = (x - D.cx) * D.ex + (z - D.cz) * D.ez, v = -(x - D.cx) * D.ez + (z - D.cz) * D.ex;
       if (Math.abs(u) <= D.L + pad && Math.abs(v) <= D.W + pad) return D.y + D.su * u + D.sv * v + D.q * u * u;
     }
     return null;
+  }
+  // the year a park deck (Fifth Street's: lawns, trees and walks on a bridge) first carries a
+  // point that no earlier bridge carried, else 0: what stands there waits for it
+  coverFrom(x, z) {
+    let y = 0;
+    for (const D of this.cut?.decks || []) {
+      const u = (x - D.cx) * D.ex + (z - D.cz) * D.ez, v = -(x - D.cx) * D.ez + (z - D.cz) * D.ex;
+      if (Math.abs(u) > D.L || Math.abs(v) > D.W) continue;
+      if (!D.park) return 0;
+      y = D.from;
+    }
+    return y;
+  }
+  inCut(x, z) { const c = this.cut; return !!c && x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1; }
+  // a park deck's top: ground (its lawns, in the ground's own material) on the deck's plane
+  deckPatch() {
+    const D = (this.cut?.decks || []).find((q) => q.park);
+    if (!D) return null;
+    const nu = Math.ceil(D.L), nv = Math.ceil(D.W);
+    const us = Array.from({ length: nu + 1 }, (_, i) => -D.L + (2 * D.L * i) / nu), vs = Array.from({ length: nv + 1 }, (_, i) => -D.W + (2 * D.W * i) / nv);
+    const g = gridGeometry(us, vs, (u, v) => D.y + D.su * u + D.sv * v + D.q * u * u);
+    const P = g.attributes.position;
+    for (let i = 0; i < P.count; i++) { const u = P.getX(i), v = P.getZ(i); P.setXYZ(i, D.cx + u * D.ex - v * D.ez, P.getY(i), D.cz + u * D.ez + v * D.ex); }
+    g.computeVertexNormals(); g.computeBoundingSphere();
+    for (const k in g.attributes) freeAfterUpload(g.attributes[k], g);
+    freeAfterUpload(g.index);
+    this.parkFrom = D.from;
+    return g;
   }
   // the ground inside the cut's box on its own finer meshes, today's and the one before the
   // freeway: each on the grid's own nodes, so streets laid by heightAt lie on it exactly
@@ -285,7 +313,8 @@ export class Terrain {
       // the cut's box (inset a cell: the patches overlap the main ground by that much, drawn
       // behind it), and (its year, which mesh this is: 0 main, 1 today's patch, 2 the one before, 3 the hillside)
       uCut: { value: this.cut ? new THREE.Vector4(this.cut.x0 + this.cut.step, this.cut.z0 + this.cut.step, this.cut.x1 - this.cut.step, this.cut.z1 - this.cut.step) : new THREE.Vector4(1, 1, 0, 0) },
-      uCutS: { value: new THREE.Vector2(this.cut?.year ?? -1e9, patch === 'now' ? 1 : patch === 'before' ? 2 : patch ? 3 : 0) },
+      // (4: a park deck's top, from its year, without the freeway's paint under it)
+      uCutS: { value: patch === 'deck' ? new THREE.Vector2(this.parkFrom ?? 0, 4) : new THREE.Vector2(this.cut?.year ?? -1e9, patch === 'now' ? 1 : patch === 'before' ? 2 : patch ? 3 : 0) },
     };
     if (patch === 'now' || patch === 'before') { m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 2; }
     this.uniforms = U;
@@ -305,11 +334,12 @@ export class Terrain {
           bool inPit = uYear < uPitS.z && abs(dot(pd, uPit.zw)) < uPitS.x && abs(pd.y * uPit.z - pd.x * uPit.w) < uPitS.y;
           if (inPit != (uPitS.w > 0.5)) discard;
           if (uCutS.y < 0.5) { if (vWPos.x > uCut.x && vWPos.x < uCut.z && vWPos.z > uCut.y && vWPos.z < uCut.w) discard; }
-          else if (uCutS.y < 2.5 && (uYear < uCutS.x) != (uCutS.y > 1.5)) discard;`)
+          else if (uCutS.y < 2.5 && (uYear < uCutS.x) != (uCutS.y > 1.5)) discard;
+          else if (uCutS.y > 3.5 && uYear < uCutS.x - 0.5) discard;`)
         .replace('#include <map_fragment>', ALBEDO)
         .replace('#include <normal_fragment_maps>', NORMAL);
     };
-    m.customProgramCacheKey = () => 'gt-ground-8';
+    m.customProgramCacheKey = () => 'gt-ground-9';
     return m;
   }
 }
@@ -329,7 +359,7 @@ const ALBEDO = /* glsl */`
   float paved = smoothstep(1912.0, 1932.0, uYear);
   float lotYear = 1880.0 + texture2D(tLand3, luv).r * 150.0;
   float lots = step(lotYear, uYear);
-  float fwy = L2.b * step(1951.0, uYear);
+  float fwy = L2.b * step(1951.0, uYear) * step(uCutS.y, 3.5);
   float road = smoothstep(0.78, 0.95, L1.r) * lots;      // (a street not there yet: its year is in the lots' map)
   float park = smoothstep(0.3, 0.5, L1.r) * (1.0 - road);
   // (the two add up: where a street's soft edge meets a car park, max() of the two fell to one half,

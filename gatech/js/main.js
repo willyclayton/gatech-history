@@ -220,7 +220,8 @@ class GaTech extends SpotApp {
       for (const f of [...GROUND_FROM, ...STREET_FROM]) if (!f.name && x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3]) return f.y;
       if (lateNear(x, z)) return lateNear(x, z);
       for (const G of oldGround) if (x > G.bb[0] && x < G.bb[2] && z > G.bb[1] && z < G.bb[3] && inRing(G.ring, x, z)) return G.g || 0;
-      return 0;
+      // (on a park deck, from its year: before it the freeway was open below)
+      return terrain.coverFrom(x, z);
     };
     const nearYear = (x, z, r = 30) => Math.max(this.nearYear(x, z, r), groundFrom(x, z));
     this.groundFrom = groundFrom;   // (for the tests)
@@ -240,6 +241,9 @@ class GaTech extends SpotApp {
       const g = terrain.cutPatch(which === 'before');
       if (g) { const m = new THREE.Mesh(g, terrain.material(which)); m.receiveShadow = true; m.frustumCulled = false; m.name = 'terrain-cut-' + which; scene.add(m); }
     }
+    // Fifth Street's park deck: its lawn on the bridge (guidebook 4.27.1)
+    const deckTop = terrain.deckPatch();
+    if (deckTop) { const m = new THREE.Mesh(deckTop, terrain.material('deck')); m.receiveShadow = true; m.name = 'terrain-deck'; scene.add(m); }
 
     progress(0.45, 'Raising the buildings'); await this.nextFrame();
     const { mesh, triRec } = buildBuildings(records, terrain);

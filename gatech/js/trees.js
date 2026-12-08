@@ -289,7 +289,7 @@ export function buildTrees({ osm, terrain, blocked, quality, leaves, canopy = nu
       im.setMatrixAt(i, m4);
       const [h0, sat, l0] = spec.tint;
       im.setColorAt(i, col.setHSL(h0 + rnd() * 0.06, sat + rnd() * 0.15, l0 + rnd() * 0.3));
-      year[i] = yr ?? 1885 + Math.pow(rnd(), 0.8) * 75;
+      year[i] = Math.max(yr ?? 1885 + Math.pow(rnd(), 0.8) * 75, terrain.coverFrom ? terrain.coverFrom(x, z) : 0);
     });
     im.geometry.setAttribute('aYear', new THREE.InstancedBufferAttribute(year, 1));
     im.castShadow = true; im.receiveShadow = true;

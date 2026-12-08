@@ -407,6 +407,12 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     plan and heights in the building's own frame (fold the four corners over one another to see
     a stepped plan; Bank of America Plaza, guidebook 4.28). `obb()` of an outline whose corners
     are notched comes out square to the axes: do not take a crown's direction from it.
+74. `x >= (y ?? Infinity)` is true when x is Infinity: a test for "after its end year" must check
+    that the end exists (`terrain.deckAt` dropped every bridge for callers passing no year).
+75. A way mapped along the top of a retaining wall drapes down the wall when its two edges straddle
+    the step: lay it level at the top where its cross-section spans more height than a cross-slope
+    has (`roads.js` `lev`), and fill small holes in a lidar ground with the nearest level, not a
+    smooth slope (`gen_cut.py` `fill_diffuse`).
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest

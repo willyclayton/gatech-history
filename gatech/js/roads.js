@@ -43,8 +43,10 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   // nodes shared by two or more ways are junctions: paint stops short of them
   const key = (p) => p[0] * 100003 + p[1];
   const count = new Map();
+  // (the freeway's own tunnel under Fifth Street's deck is drawn: the deck is a bridge over it)
+  const skip = (r) => r.tunnel && !(r.c === 'motorway' && terrain.inCut?.(r.p[0][0] / S, r.p[0][1] / S));
   for (const r of roads) {
-    if (!CLS[r.c] || r.tunnel) continue;
+    if (!CLS[r.c] || skip(r)) continue;
     for (const p of r.p) count.set(key(p), (count.get(key(p)) || 0) + 1);
   }
   const pos = [], uvs = [], rd = [], yr = [], gn = [], idx = [];
@@ -58,7 +60,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   const ePos = [], eYr = [], eIdx = [];   // the edges of the walks: the slab's side, down into the lawn
   for (const r of roads) {
     const c = CLS[r.c];
-    if (!c || r.tunnel) continue;
+    if (!c || skip(r)) continue;
     let [w, code, major, lift] = c;
     if (r.fw === 'crossing') { code = 3; w = 3.2; lift = 0.11; }
     if (r.lanes && code === 0) w = Math.max(w * 0.7, Math.min(w * 1.7, r.lanes * 3.4 + 1.2));
@@ -99,6 +101,18 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
     const s = [0];
     for (let i = 1; i < P.length; i++) s.push(s[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
     const js = s.filter((_, i) => J[i]);
+    // (only where the ground is the lidar's, inside the cut's box: elsewhere it has no walls)
+    // (the ground across each point, out to 1.5 m beyond the edges: where it spans more height
+    // than a cross-slope has, the point is level at the highest; a point between two such is too)
+    const lev = P.map(([x, z], i) => {
+      if (code === 1 || !terrain.inCut?.(x, z)) return null;
+      const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const qx = -(b[1] - a[1]) / L, qz = (b[0] - a[0]) / L;
+      let lo = Infinity, hi = -Infinity;
+      for (let t = -1; t <= 1; t += 0.25) { const o = t * (w / 2 + 1.5), h = H(x + qx * o, z + qz * o); lo = Math.min(lo, h); hi = Math.max(hi, h); }
+      return hi - lo > 0.25 * w + 0.8 ? hi : null;
+    });
+    for (let i = 1; i < P.length - 1; i++) if (lev[i] == null && lev[i - 1] != null && lev[i + 1] != null) lev[i] = Math.max(lev[i - 1], lev[i + 1]);
     const base = pos.length / 3;
     let prevE = -1;
     for (let i = 0; i < P.length; i++) {
@@ -113,6 +127,11 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
         k = 1 / Math.max(0.5, m);
       }
       const dj = Math.min(...js.map((x) => Math.abs(x - s[i])));
+      // (a way along the top of a retaining wall, its line a metre or two off the wall's edge:
+      // where its two edges lie at heights no cross-slope has, it is laid level at the higher one,
+      // not draped down the wall's face)
+      const level = lev[i];
+      const Hl = (x, z) => level ?? H(x, z);
       let y0 = r.gone ? 0 : isWalk || code === 5 ? nearYear(P[i][0], P[i][1]) : 0;
       // (an old street or alley is there from its map's year or its own first year, not from the buildings near it)
       if (r.from != null) y0 = r.from;
@@ -125,7 +144,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
         for (const side of [-1, 1]) {
           for (const [o, up] of [[0, 0], [0, 0.15], [0.18, 0.15]]) {
             const x = P[i][0] + nx * side * (w / 2 + o) * k, z = P[i][1] + nz * side * (w / 2 + o) * k;
-            kPos.push(x, H(x, z) + lift + up, z);
+            kPos.push(x, Hl(x, z) + lift + up, z);
             kYr.push(y0); kDy.push(D(x, z));
           }
         }
@@ -140,7 +159,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
         const eb = ePos.length / 3;
         for (const side of [-1, 1]) {
           const x = P[i][0] + nx * side * (w / 2) * k, z = P[i][1] + nz * side * (w / 2) * k;
-          const g = H(x, z);
+          const g = Hl(x, z);
           ePos.push(x, g + lift, z, x, g - 0.08, z);
           eYr.push(y0, y0); { const d = D(x, z); eDy.push(d, d); }
         }
@@ -149,7 +168,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
       } else prevE = -1;
       for (const side of [-1, 1]) {
         const x = P[i][0] + nx * side * (w / 2) * k, z = P[i][1] + nz * side * (w / 2) * k;
-        pos.push(x, H(x, z) + lift, z);
+        pos.push(x, Hl(x, z) + lift, z);
         uvs.push(s[i], side * w / 2);
         rd.push(w, code + major * 10, dj, lanes);
         yr.push(y0); gn.push(r.gone || 99999); dy.push(D(x, z));
@@ -252,53 +271,69 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
 }
 
 // The bridges over the freeway (terrain.cut.decks, tools/gen_cut.py): each a slab on the rectangle
-// and at the height of the lidar's deck returns, from the freeway's year. The survey sees a deck
-// from above only: the slab's depth (1.4 m) and the parapets (0.3 m wide, 0.9 m high) are
-// nominal, and piers are not drawn (no source here shows them).
-const DECK_DEPTH = 1.4, PARAPET = [0.3, 0.9];
+// and at the height of the lidar's deck returns, from its year to its end (Fifth Street's bridge
+// of 1951-2007, the street's width, placed; then the park deck, whose top is lawn: ground.js). The
+// survey sees a deck from above only: the slab's depth (1.4 m) and the parapets (0.3 m wide, 0.9 m
+// high) are nominal. Piers are drawn only where a source names one: Fifth Street's centre wall
+// pier (Aspire, Winter 2008), 1.2 m thick (nominal), in the freeway's median under each of its bridges.
+const DECK_DEPTH = 1.4, PARAPET = [0.3, 0.9], PIER = 1.2;
 function buildBridges(terrain) {
-  const decks = (terrain.cut?.decks || []).filter((D) => !D.land);
+  const decks = terrain.cut?.decks || [];
   if (!decks.length) return null;
-  const pos = [], yr = [], idx = [];
+  const pos = [], yr = [], go = [], idx = [];
+  const quad = (a, b, c, d, y0, y1) => { const v = pos.length / 3; pos.push(...a, ...b, ...c, ...d); yr.push(y0, y0, y0, y0); go.push(y1, y1, y1, y1); idx.push(v, v + 1, v + 2, v, v + 2, v + 3); };
   for (const D of decks) {
-    const n = Math.max(2, Math.ceil(D.L / 2)), top = (u) => D.y + D.su * u + D.q * u * u - 0.03;
+    const y0 = D.from, y1 = D.until ?? 99999;
+    // (a park deck's own top is the lawn just above it)
+    const n = Math.max(2, Math.ceil(D.L / 2)), top = (u) => D.y + D.su * u + D.q * u * u - (D.park ? 0.12 : 0.03);
     // the cross-section, anticlockwise from the north parapet's inner foot: [v, dy] (dy above the deck)
     const [pw, ph] = PARAPET, W = D.W;
     const sec = [[-W + pw, 0], [-W + pw, ph], [-W, ph], [-W, -DECK_DEPTH], [W, -DECK_DEPTH], [W, ph], [W - pw, ph], [W - pw, 0]];
-    const ring = (u) => sec.map(([v, dy]) => [D.cx + u * D.ex - v * D.ez, top(u) + D.sv * v + dy, D.cz + u * D.ez + v * D.ex]);
+    const at = (u, v, dy) => [D.cx + u * D.ex - v * D.ez, top(u) + D.sv * v + dy, D.cz + u * D.ez + v * D.ex];
+    const ring = (u) => sec.map(([v, dy]) => at(u, v, dy));
     for (let i = 0; i <= n; i++) {
       const u = -D.L + (2 * D.L * i) / n, R = ring(u), b = pos.length / 3;
       // (each face has its own vertices, so its normal is its own: 8 faces, the last the deck's top)
-      for (let k = 0; k < 8; k++) { pos.push(...R[k], ...R[(k + 1) % 8]); yr.push(D.from, D.from); }
+      for (let k = 0; k < 8; k++) { pos.push(...R[k], ...R[(k + 1) % 8]); yr.push(y0, y0); go.push(y1, y1); }
       if (i > 0) for (let k = 0; k < 8; k++) { const a = b + k * 2, a0 = a - 16; idx.push(a0, a, a0 + 1, a0 + 1, a, a + 1); }
     }
     // the two ends: a wall across the slab's depth (the abutment's face)
-    for (const u of [-D.L, D.L]) {
-      const R = ring(u), b = pos.length / 3;
-      pos.push(...R[2].map((v, k) => (k === 1 ? v - PARAPET[1] : v)), ...R[3], ...R[4], ...R[5].map((v, k) => (k === 1 ? v - PARAPET[1] : v)));
-      yr.push(D.from, D.from, D.from, D.from); idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+    for (const u of [-D.L, D.L]) { const R = ring(u); quad(R[2].map((v, k) => (k === 1 ? v - ph : v)), R[3], R[4], R[5].map((v, k) => (k === 1 ? v - ph : v)), y0, y1); }
+    // the centre wall pier, the length of the bridge across the freeway, down to the floor
+    if (D.pier != null) {
+      const u0 = D.pier - PIER / 2, u1 = D.pier + PIER / 2, m = Math.max(2, Math.ceil(W / 3));
+      for (let k = 0; k < m; k++) {
+        const va = -W + (2 * W * k) / m, vb = -W + (2 * W * (k + 1)) / m;
+        for (const [ua, ub] of [[u0, u0], [u1, u1]]) {
+          const g = (u, v) => { const p = at(u, v, 0); return [p[0], terrain.groundAt(p[0], p[2]) - 0.3, p[2]]; };
+          const t = (u, v) => at(u, v, -DECK_DEPTH);
+          quad(g(ua, va), g(ub, vb), t(ub, vb), t(ua, va), y0, y1);
+        }
+      }
+      for (const v of [-W, W]) { const g = (u) => { const p = at(u, v, 0); return [p[0], terrain.groundAt(p[0], p[2]) - 0.3, p[2]]; }; quad(g(u0), g(u1), at(u1, v, -DECK_DEPTH), at(u0, v, -DECK_DEPTH), y0, y1); }
     }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('aYr', new THREE.Float32BufferAttribute(yr, 1));
+  g.setAttribute('aGo', new THREE.Float32BufferAttribute(go, 1));
   g.setIndex(idx);
   g.computeVertexNormals();
   for (const k in g.attributes) freeAfterUpload(g.attributes[k], g);
   freeAfterUpload(g.index);
   const m = new THREE.MeshStandardMaterial({ color: 0xb9b4aa, roughness: 0.9, side: THREE.DoubleSide });
-  // (not there before its year: in the picture and in the shadow map)
+  // (there only from its year to its end: in the picture and in the shadow map)
   const hide = (sh) => {
     sh.uniforms.uYear = BUILD.uYear;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uYear; attribute float aYr;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\n  if (uYear < aYr - 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uYear; attribute float aYr, aGo;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\n  if (uYear < aYr - 0.5 || uYear >= aGo - 0.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);');
   };
   m.onBeforeCompile = hide;
-  m.customProgramCacheKey = () => 'gt-bridge';
+  m.customProgramCacheKey = () => 'gt-bridge-2';
   const mesh = new THREE.Mesh(g, m);
   mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   mesh.customDepthMaterial.onBeforeCompile = hide;
-  mesh.customDepthMaterial.customProgramCacheKey = () => 'gt-bridge-depth';
+  mesh.customDepthMaterial.customProgramCacheKey = () => 'gt-bridge-depth-2';
   mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.name = 'bridges';
   return mesh;
 }

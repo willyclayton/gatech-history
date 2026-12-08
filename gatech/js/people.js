@@ -326,7 +326,7 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0 }) {
   const edges = [];
   for (const r of osm.roads) {
     const lane = LANE[r.c];
-    if (!lane || r.tunnel) continue;
+    if (!lane || r.tunnel && !(r.c === 'motorway' && terrain.inCut?.(r.p[0][0] / S, r.p[0][1] / S))) continue;
     const p = r.p.map(([x, z]) => [x / S, z / S]);
     for (let i = 0; i < p.length - 1; i++) {
       const a = p[i], b = p[i + 1];
