@@ -95,6 +95,7 @@ export function yearText(r) {
   if (r.undated && r.seenHow === 'aerial') return `not recorded; standing by ${r.seenBy} (aerial photograph)`;
   if (r.undated && r.seenHow === 'lidar') return 'not recorded; standing by 2018 (lidar survey)';
   if (r.undated && r.seenHow === 'record' && /^the Blue Print/.test(r.src || '')) return `not recorded; standing by ${r.seenBy} (Blue Print yearbook)`;
+  if (r.undated && r.seenHow === 'record' && /campus map of 1908/.test(r.src || '')) return `not recorded; standing by ${r.seenBy} (students’ campus map)`;
   if (r.undated && r.seenHow === 'record' && /campus map of 1972/.test(r.src || '')) return `not recorded; standing by ${r.seenBy} (campus map)`;
   if (r.undated && r.seenHow === 'record' && /aerial photograph of/.test(r.src || '')) return `not recorded; standing by ${r.seenBy} (aerial photograph)`;
   if (r.undated) return r.seenBy ? `not recorded; standing by ${r.seenBy}` : 'not confirmed';

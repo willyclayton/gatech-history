@@ -1899,6 +1899,49 @@ not my answers. Both readings are in `evidence/grant-field/rectified/1949-gsu-ae
   is not enough when all the streets left in run the same way; check a registration on
   buildings of another source, in both directions, before drawing conclusions from it.
 
+### 4.14.8 The students' campus map of 1908, registered (8 December 2026)
+
+`evidence/hill/rectified/1908-campus-map` (spec in `specs/`): the map of the Junior C.E. class
+of 1908 (L. W. Robert Jr. del., scale 1 inch = 30 feet, printed in the Annual Announcement
+1908-09). One affine on sixteen corners of four brick buildings that still stand (Savant,
+Swann, A. French, Lyman Hall); the walls were found as peaks of dark pixels along the scan's
+rows and columns. Median 1.1 m, worst 1.75 m on those. **But it is a students' drawing**: the
+Academic Building and the Library are drawn 4–5 m west of where they stand (Carnegie's long
+walls, the check points, are 4.5 and 5.3 m out), and the three frame buildings east of Lyman
+sit 3–13 m north of where the Sanborn sheet of 1911 has them. So the map gives what stood and
+what it was called, not a place or a shape; nothing was moved or redrawn from it.
+
+What it gave the model (`SB_NAMED` in `history.js`; a new `by: [year, source]` there shows a
+Sanborn building from an earlier drawing than its first sheet, and the card's Built line says
+"standing by 1908 (students' campus map)"):
+
+| Map | Sanborn | Now in the model |
+|---|---|---|
+| "E, Dormitory" | `sb50` (1899: "Dormitories, Div. E"; 1911: "Dormitory") | Dormitory, Division E |
+| "F, Dormitory" | `sb59` (1911: "Dormitory", two storeys) | Dormitory F, standing by 1908 (was 1911) |
+| "G, Janitor's Residence" | `sb67` (1911: "D", a storey and a half) | Janitor's Residence, standing by 1908 (was 1911) |
+| (not on it: Lyman Hall stands there) | `sb5` (1899: "Dormitories, Div. F") | Dormitory, Division F, to 1906 |
+| "President's Lot & Res." | `sb388`, the one house on the lot between McAfee and Fowler Streets | President's House, standing by 1908, a Georgia Tech building |
+
+E, F and G are matched by their order from south to north and their sizes (the map's 11 × 15,
+11 × 15 and 15 × 12 m against 13 × 11, 11 × 13 and 16 × 10 m), not by place. Until now `sb59`
+and `sb67` were both taken for dormitories (`evidence/grant-field/rectified/differences.md`).
+
+Read on the map and not acted on:
+- **The Shops**: one building from z −55 to 22 along Cherry Street (x −55…−31), stepped on its
+  west side; the model has the Shop of 1892 as the south 18 m only, and the Coon Building's
+  first units from the sheet of 1911.
+- **Knowles Dormitory**: drawn 73…84 × −17…62, one long range.
+- **The Chapin Building** (1910) is not on it, the Savant Building's east porch and the Textile
+  Mill's south porch are; "I" is a small building at about −45, −75, "H" the smith shop (`sb12`).
+- **The athletic field**: a bent stand on its west side, a long narrow building on the north
+  edge, a narrow one with a centre bay on the east (`evidence/grant-field/observations-archives.md`).
+- **The President's house**: the map draws it 10 m east of `sb388`; the sheet's place is kept.
+  Its end (1988, by the Burge Parking Deck) is the catalogue's rule, not a record.
+- `sb50` (Division E) is shown to 1949 by `SB_SEEN`: a frame dormitory of 1899 against the north
+  end of Knowles on the photograph of 1949 wants a second look.
+- The lawn: no walk across it, as read before (4.18.2); the registration does not change that.
+
 ### 4.15 Facade records: a building's windows as counted on a photograph (December 2026)
 
 Level 1 of `docs/accuracy-plan.md`, section 7: the mechanism is in, no building has a record
@@ -6021,3 +6064,7 @@ Append newest last, one line per change, with the date.
 - **2026-12-08**: 4.16.5 the Alumni and Faculty House's outline moved 2.6 m east onto the roof
   the lidar survey measures (`OUTLINE_MOVE`, an Outline line on the card), and its roof fitted:
   a hip over the main block, a hipped deck over the south wing.
+- **2026-12-08**: 4.14.8 the students' campus map of 1908 registered (1 m on four buildings,
+  5 m out on two others: names and standing, not shapes); the frame dormitories E and F, the
+  janitor's residence and the President's house named from it, three of them standing by 1908
+  (`SB_NAMED` `by`).

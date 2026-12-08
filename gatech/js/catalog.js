@@ -525,7 +525,8 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       if (ringArea(ring) < 0) ring.reverse();      // wound as OpenStreetMap's outlines (the eaves go outward)
       const [cx, cz] = centroid(ring);
       const area = Math.abs(ringArea(ring));
-      const first = L.eds[0], lastMap = L.eds[L.eds.length - 1];
+      // (`by`: an earlier drawing than the first sheet shows it, SB_NAMED)
+      const sheet1 = L.eds[0], first = Math.min(sheet1, NM?.by?.[0] || 9999), lastMap = L.eds[L.eds.length - 1];
       const seen = SB_SEEN[L.id]?.[0] || 0;
       // (seen on a photograph after the end the tool inferred from a housing project's hull:
       // the hull took in a house the project left standing)
@@ -541,7 +542,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
         : named ? `before ${L.gone} (${successor} stands on its ground)` : /^its site/.test(L.goneWhy) ? `by ${L.gone}: ${L.goneWhy}` : `by ${L.gone} (${L.goneWhy})`;
       const house = L.mat === 'frame' && area < 260;
       const lv = L.mat === 'frame' ? (area < 125 ? 1 : 2) : area < 120 ? 1 : 2;
-      const eds = L.eds.length > 1 ? `maps of ${L.eds.join(' and ')}` : `map of ${first}`;
+      const eds = L.eds.length > 1 ? `maps of ${L.eds.join(' and ')}` : `map of ${sheet1}`;
       // Georgia Tech's own: on the campus block between Cherry and Fowler Streets, North Avenue and
       // Third Street (the houses round it were the neighbours')
       const campus = cx > -62 && cx < 95 && cz > -140 && cz < 143 && area >= 40;   // (not the privies and sheds)
@@ -556,7 +557,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
         + (NM?.what ? ' ' + NM.what : '');
       out.push({
         id: L.id, name: NM?.nm || (campus ? 'Georgia Tech building' : house ? 'House' : 'Building'), fullName: '', num: '', campus: NM?.campus ?? campus, built: first, gone, approx: false, undated: true,
-        seenBy: first, seenHow: 'sanborn', mapBy: null, mapAfter: 0, goneText, yt: '', src: `Sanborn fire-insurance ${eds} (Library of Congress)`,
+        seenBy: first, seenHow: first < sheet1 ? 'record' : 'sanborn', mapBy: null, mapAfter: 0, goneText, yt: '', src: (first < sheet1 ? NM.by[1] + '; ' : '') + `Sanborn fire-insurance ${eds} (Library of Congress)`,
         polys: [[ring]], minH: 0, h: lv * (house ? 3.1 : 3.8) + (house ? 0.4 : 1.2), levels: lv, storey: house ? 3.1 : 3.8,
         look: house ? 'house' : 'oldbrick', roof: house || (L.mat === 'frame' && area < 400) ? ((cx * 7 + cz * 13) % 2 > 1 ? 'gable' : 'hip') : 'flat',
         note, arch: '', from: 'sanborn', lost: true, maplost: true, sanborn: true, cx, cz, area, base: 0,

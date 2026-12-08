@@ -1,0 +1,288 @@
+{
+ "year": 1908,
+ "source": "Campus, Georgia School of Technology, scale 1 inch = 30 feet, Junior C.E. '08, L. W. Robert Jr. del.; printed in the school's Annual Announcement 1908-09 (Georgia Tech Archives, gtanno190809-000a)",
+ "url": "https://hdl.handle.net/1853/0198",
+ "rights": "Public domain (published in the United States in 1908)",
+ "bounds": [
+  -140,
+  -90,
+  260,
+  235
+ ],
+ "m_per_px": 0.25,
+ "size": [
+  1600,
+  1300
+ ],
+ "method": "One affine on the walls of four brick buildings that still stand (Savant, lettered Electrical Bldg.; Swann; A. French, lettered Textile Mill; Lyman Hall, lettered Chemical): 16 corners, the walls found as the peaks of dark pixels along rows and columns of the scan.",
+ "control_points": [
+  {
+   "px": [
+    389.4,
+    609.6
+   ],
+   "world": [
+    -58.5,
+    45.7
+   ],
+   "what": "Electrical Building (Savant), NW corner",
+   "residual_m": 0.8,
+   "layer": 0
+  },
+  {
+   "px": [
+    509.7,
+    609.6
+   ],
+   "world": [
+    -33.1,
+    46.0
+   ],
+   "what": "Savant, NE corner",
+   "residual_m": 0.67,
+   "layer": 0
+  },
+  {
+   "px": [
+    509.7,
+    740.4
+   ],
+   "world": [
+    -33.4,
+    74.6
+   ],
+   "what": "Savant, SE corner",
+   "residual_m": 0.76,
+   "layer": 0
+  },
+  {
+   "px": [
+    389.4,
+    740.4
+   ],
+   "world": [
+    -58.9,
+    74.2
+   ],
+   "what": "Savant, SW corner",
+   "residual_m": 0.1,
+   "layer": 0
+  },
+  {
+   "px": [
+    396.0,
+    777.0
+   ],
+   "world": [
+    -56.1,
+    82.2
+   ],
+   "what": "Swann Dormitory, NW corner of the main block",
+   "residual_m": 1.14,
+   "layer": 0
+  },
+  {
+   "px": [
+    474.9,
+    777.0
+   ],
+   "world": [
+    -39.9,
+    82.3
+   ],
+   "what": "Swann, NE corner of the main block",
+   "residual_m": 0.54,
+   "layer": 0
+  },
+  {
+   "px": [
+    474.9,
+    984.1
+   ],
+   "world": [
+    -40.4,
+    126.5
+   ],
+   "what": "Swann, SE corner",
+   "residual_m": 1.03,
+   "layer": 0
+  },
+  {
+   "px": [
+    396.0,
+    984.1
+   ],
+   "world": [
+    -56.6,
+    126.4
+   ],
+   "what": "Swann, SW corner",
+   "residual_m": 0.83,
+   "layer": 0
+  },
+  {
+   "px": [
+    656.5,
+    198.6
+   ],
+   "world": [
+    -4.7,
+    -44.7
+   ],
+   "what": "Textile Mill (A. French), NW corner of the main block",
+   "residual_m": 1.15,
+   "layer": 0
+  },
+  {
+   "px": [
+    869.1,
+    198.6
+   ],
+   "world": [
+    43.1,
+    -44.1
+   ],
+   "what": "A. French, NE corner",
+   "residual_m": 1.32,
+   "layer": 0
+  },
+  {
+   "px": [
+    869.1,
+    297.5
+   ],
+   "world": [
+    42.9,
+    -21.8
+   ],
+   "what": "A. French, SE corner",
+   "residual_m": 1.51,
+   "layer": 0
+  },
+  {
+   "px": [
+    656.5,
+    297.5
+   ],
+   "world": [
+    -5.0,
+    -22.6
+   ],
+   "what": "A. French, SW corner",
+   "residual_m": 1.75,
+   "layer": 0
+  },
+  {
+   "px": [
+    916.9,
+    148.0
+   ],
+   "world": [
+    52.1,
+    -57.2
+   ],
+   "what": "Chemical (Lyman Hall), NW corner of the north wing",
+   "residual_m": 1.39,
+   "layer": 0
+  },
+  {
+   "px": [
+    976.4,
+    148.0
+   ],
+   "world": [
+    65.9,
+    -56.7
+   ],
+   "what": "Lyman, NE corner of the north wing",
+   "residual_m": 1.39,
+   "layer": 0
+  },
+  {
+   "px": [
+    995.0,
+    300.5
+   ],
+   "world": [
+    68.8,
+    -22.4
+   ],
+   "what": "Lyman, SE corner of the south block",
+   "residual_m": 0.65,
+   "layer": 0
+  },
+  {
+   "px": [
+    895.6,
+    300.5
+   ],
+   "world": [
+    47.0,
+    -22.7
+   ],
+   "what": "Lyman, SW corner of the south block",
+   "residual_m": 1.01,
+   "layer": 0
+  },
+  {
+   "px": [
+    806.7,
+    483.7
+   ],
+   "world": [
+    34.2,
+    17.5
+   ],
+   "what": "Library (Carnegie), west wall at mid length",
+   "residual_m": 4.54,
+   "layer": 0,
+   "check": true
+  },
+  {
+   "px": [
+    906.6,
+    483.7
+   ],
+   "world": [
+    56.4,
+    17.5
+   ],
+   "what": "Carnegie, east wall at mid length",
+   "residual_m": 5.34,
+   "layer": 0,
+   "check": true
+  }
+ ],
+ "residual_m": {
+  "median": 1.08,
+  "max": 5.34
+ },
+ "layers": [
+  {
+   "image": "gta-gtanno190809-000a.jpg",
+   "method": "affine",
+   "source_m_per_px": 0.216,
+   "covers": 0.954,
+   "matrix": [
+    [
+     0.21434438,
+     0.00386590921,
+     -145.125145
+    ],
+    [
+     -0.00209915385,
+     0.217596467,
+     -86.0958158
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ]
+  }
+ ],
+ "notes": "A students' survey drawing: good to about 1 m on the four fitted buildings (median 1.1 m, worst 1.75 m), but the Academic Building and the Library are drawn 4-5 m west of where they stand (Carnegie's two long walls are the check points), and the frame dormitories E, F and G sit 3-13 m from where the Sanborn sheet of 1911 has them. Take from it what it letters and what stands; not a place or a shape. Transparent north of z about -87 (the scan's edge).",
+ "credit": "Georgia Tech Archives",
+ "year_how": "the map's own title: Junior C.E. '08"
+}

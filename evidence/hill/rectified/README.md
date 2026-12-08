@@ -89,3 +89,10 @@ Traces (rings in frame metres, read off the sheets): `1899-sanborn.trace.json`,
 - **County photographs**: one `export` request a year with `f=json` (the address is in each
   sheet's `.json`), then the picture at the `href` it returns
   (`tools/.evidence-cache/hill/fulton/`).
+
+## 1908: the students' campus map
+
+`1908-campus-map.png` / `.json` (8 December 2026; guidebook 4.14.8). Fitted on Savant, Swann,
+A. French and Lyman Hall (1.1 m median). The Academic Building and the Library are drawn 4-5 m
+west of their places and the frame dormitories 3-13 m north of the Sanborn sheet's: use it for
+what stood in 1908 and what it was called, not for places or shapes.

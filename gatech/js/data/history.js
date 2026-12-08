@@ -525,6 +525,13 @@ export const SB_NAMED = {
   // units of the building itself: `stages` on its entry)
   sb12: { nm: 'Blacksmith Shop', what: 'The sheets of 1899 and 1911 letter it as the blacksmith shop.' },
   sb49: { nm: 'Blacksmith Shop', what: 'The sheet of 1911 letters it as the blacksmith shop (brick to 6 ft, frame above).' },
+  // the frame dormitories and the houses the students' campus map of 1908 letters (guidebook
+  // 4.14.8; `by`: [year, source] where that map shows a building before the first sheet does)
+  sb5: { nm: 'Dormitory, Division F', what: 'The sheet of 1899 letters this and its twin to the east “Dormitories”, this one “Div. F”: two storeys, frame.' },
+  sb50: { nm: 'Dormitory, Division E', what: 'The sheet of 1899 letters it “Div. E” of the dormitories (two storeys, frame); the students’ campus map of 1908 has it as “E, Dormitory” and the sheet of 1911 as a dormitory.' },
+  sb59: { nm: 'Dormitory F', by: [1908, 'the students’ campus map of 1908 (Junior C.E. ’08, Georgia Tech Archives)'], what: 'The students’ campus map of 1908 draws it and letters it “F, Dormitory”; the sheet of 1911 letters it a dormitory of two storeys. (The Division F of 1899 stood where Lyman Hall was built in 1906.)' },
+  sb67: { nm: 'Janitor’s Residence', by: [1908, 'the students’ campus map of 1908 (Junior C.E. ’08, Georgia Tech Archives)'], what: 'The students’ campus map of 1908 draws a house here and letters it “G, Janitor’s Residence”; the sheet of 1911 marks it a dwelling of a storey and a half.' },
+  sb388: { nm: 'President’s House', campus: true, by: [1908, 'the students’ campus map of 1908 (Junior C.E. ’08, Georgia Tech Archives)'], what: 'The students’ campus map of 1908 letters this lot, between McAfee and Fowler Streets south of North Avenue, “President’s Lot & Res.” and draws the house on it.' },
   // marked "D" (dwelling) on the sheet, inside the block the model takes for the campus
   sb74: { nm: 'House', campus: false }, sb81: { nm: 'House', campus: false }, sb89: { nm: 'House', campus: false },
   // the Randall Brothers yard between State, Marietta and West North Avenue (sheet 57 of 1911:

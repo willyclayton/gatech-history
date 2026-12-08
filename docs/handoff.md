@@ -213,7 +213,8 @@ quarter from 2000, a second east walk and the steps to Fowler Street on today's 
 twice; both readings are in 4.18.2.
 
 **For Fable:**
-- register the students' campus map of 1908 and the bird's-eye drawing of 1915
+- (the map of 1908: registered 8 December, guidebook 4.14.8; it is 5 m out on the Academic
+  Building, so it cannot place a walk) register the students' campus map of 1908 and the bird's-eye drawing of 1915
   (`evidence/grant-field/img/gta-gtanno190809-000a.jpg`, `bp1915-birdseye.jpg`): the drawing has
   the north-west–south-east diagonal, from steps at the street corner, by 1915;
 - when the ring at the crossing was made: no county photograph before 2000; the Blue Print's and

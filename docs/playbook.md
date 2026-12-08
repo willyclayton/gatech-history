@@ -390,6 +390,9 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     fitting a roof, compare the survey's roof (its centre and size, less the eaves' overhang)
     with the outline; move the outline with `OUTLINE_MOVE` and write the numbers down (guidebook
     4.16.5). `gen_lidar.py` does not know of the move.
+69. A map can fit four buildings to a metre and still draw the next one 5 m off (the students'
+    map of 1908): give it check points on buildings left out of the fit before taking a place
+    from it, and say in the record what it is good for (guidebook 4.14.8).
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest
