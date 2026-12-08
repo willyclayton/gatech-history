@@ -393,6 +393,9 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 69. A map can fit four buildings to a metre and still draw the next one 5 m off (the students'
     map of 1908): give it check points on buildings left out of the fit before taking a place
     from it, and say in the record what it is good for (guidebook 4.14.8).
+70. Look at the map's own tags before modelling by hand: The Varsity's canopy was already a
+    record (`building=roof`), drawn as a shed and dated by the county's photographs. A thin
+    sign reads as a tree in the survey's crowns: drop it in `trees.js` (guidebook 4.26).
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest

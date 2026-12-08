@@ -15,6 +15,7 @@ import { TECHWOOD_PLAN, TECHWOOD_GRID } from './data/techwood.js';
 import { CLARK_HOWELL_PLAN } from './data/clarkhowell.js';
 
 const BY_ID = {
+  w234941899: { hide: true, nm: 'The Varsity’s drive-in canopy', note: 'The canopy over the drive-in lanes west of The Varsity: an open flat roof on red posts, its edge in red and white bands (a photograph on Wikimedia Commons), 4.5 m above the lot on the lidar survey of 2018. The posts are placed, not counted.' },
   // Alpha Sigma Phi's house: OpenStreetMap gives it Alpha Gamma Delta's letters and building number
   // (333) as well as its own name (checked 3 December 2026); labelled by its name here
   w42725972: { lv: 2, look: 'house', roof: 'hip', nm: 'ΑΣΦ' },
@@ -671,6 +672,18 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     if (r.crown !== 'twin' || r.partOf) continue;
     const towers = out.filter((q) => q.partOf === r.id && q.area < r.area * 0.3 && q.area > 200).sort((a, b) => b.h - a.h).slice(0, 2);
     for (const q of towers) { q.h -= 13; q.crownBase = true; }
+  }
+  // What OpenStreetMap maps as a roof without walls (a filling station's canopy, a bus platform,
+  // a covered walk) is drawn as one: a slab at its height, open underneath (guidebook 4.26). The
+  // map has no posts: where the roof is low enough to stand on the ground, they are placed at
+  // its corners, and the card says so.
+  {
+    const hosts = new Set(out.filter((r) => r.partOf).map((r) => r.partOf));
+    for (const r of out) {
+      if (r.type !== 'roof' || r.from !== 'osm' || r.partOf || r.hidden || hosts.has(r.id) || r.roof !== 'flat' || r.skel || r.minH > 0) continue;
+      r.openRoof = r.h <= 7; r.minH = Math.max(0.5, r.h - 0.4); r.look = 'mech'; r.plant = null;
+      if (!r.note) r.note = 'An open roof: OpenStreetMap maps it as a roof without walls.' + (r.openRoof ? ' Its posts are placed at the corners; the map does not have them.' : '');
+    }
   }
   return out;
 }

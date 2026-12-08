@@ -258,6 +258,9 @@ hidden in `onYear`; all four eras' meshes were drawn every frame before), so the
 fewer triangles a frame than the old.
 
 **For Fable:**
+- (realism, the owner's request of 8 December; guidebook 4.26 has The Varsity and the open
+  roofs) The Varsity's North Avenue front from a square-on photograph; the same kind of pass on
+  other landmarks round the campus;
 - the traffic's head lamps at night (a beam on the road ahead), and the lamps' light on walls and
   on cars: the pools light only the ground;
 - finer crowns near the camera (more, smaller cards within a few tens of metres) and crowns by

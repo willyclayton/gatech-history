@@ -738,6 +738,70 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
     }
   }
 
+  // The Varsity (guidebook 4.26): the V sign on its pole at the corner of the lot and the
+  // drive-in canopy west of the building. Places and heights from the lidar survey of 2018
+  // (the sign's board lies east-west at x 459-465.2, z 134.7, its top 11.5 m above the lot,
+  // the wings' tops at 13.1 and 14.1 m; the canopy's roof is 473.3-481.8 by 89.2-134.5, 4.5 m
+  // up); forms and colours from a photograph (Wikimedia Commons, The_Varsity_-_panoramio.jpg).
+  // The sign is shown from 2016, the photograph's year: when it was put up is not recorded here.
+  const varsity = records.find((r) => r.name === 'The Varsity' && !r.partOf);
+  if (varsity) {
+    const V = new THREE.Group();
+    const red = new THREE.MeshStandardMaterial({ color: 0xc4161c, roughness: 0.45, metalness: 0.1 });
+    const white = new THREE.MeshStandardMaterial({ color: 0xf1efe8, roughness: 0.5 });
+    const steel = new THREE.MeshStandardMaterial({ color: 0xb9bcbf, roughness: 0.35, metalness: 0.7 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x2a2523, roughness: 0.7 });
+    const box = (w, h, d, x, y, z, m) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); V.add(b); return b; };
+    // --- the sign
+    const sx = 462.1, sz = 134.7, g0 = terrain.heightAt(sx, sz), TH = 0.5;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 9.8, 16), steel); pole.position.set(sx, g0 + 4.9, sz); V.add(pole);
+    // the V: its outer edges run from the tip on the pole (7.3 m) to the wings' tops
+    const edge = (y) => 0.45 + (y - 7.3) * (2.35 - 0.45) / (13.6 - 7.3);
+    const slab = (pts) => {
+      const sh = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
+      const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: TH, bevelEnabled: false }), red);
+      m.position.set(sx, g0, sz - TH / 2); V.add(m);
+    };
+    slab([[-edge(7.3), 7.3], [edge(7.3), 7.3], [edge(9.8), 9.8], [-edge(9.8), 9.8]]);                       // the solid V under the board
+    slab([[-edge(11.5), 11.5], [-edge(11.5) + 1.6, 11.5], [-edge(13.3) + 1.6, 13.3], [-edge(14.1), 14.1]]);  // the west wing, the taller
+    slab([[edge(11.5) - 1.6, 11.5], [edge(11.5), 11.5], [edge(13.3), 13.3], [edge(12.9) - 1.6, 12.9]]);      // the east wing
+    // the board: VARSITY in red on white, on both faces
+    const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 256;
+    const c2 = cv.getContext('2d');
+    c2.fillStyle = '#f1efe8'; c2.fillRect(0, 0, 1024, 256);
+    c2.fillStyle = '#c4161c'; c2.font = 'bold 170px Arial, Helvetica, sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'middle';
+    'VARSITY'.split('').forEach((ch, i) => c2.fillText(ch, 86 + i * 142, 136));
+    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
+    const face = new THREE.MeshStandardMaterial({ map: tx, roughness: 0.5, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 0.12 });
+    box(6.2, 1.7, TH + 0.2, sx, g0 + 10.65, sz, [white, white, white, white, face, face]);
+    box(5.0, 0.45, TH + 0.1, sx, g0 + 9.55, sz, dark);                                                       // the smaller dark board under it
+    box(0.9, 0.5, TH, sx, g0 + 11.75, sz, dark);                                                             // "THE"
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, TH * 0.6, 24), red); disc.rotation.x = Math.PI / 2; disc.position.set(sx, g0 + 12.5, sz); V.add(disc);
+    // --- the drive-in canopy: a flat roof on red posts, its edge in red and white bands
+    add(V, 2016, varsity.gone ?? 99999, 0.3);
+  }
+  // (the canopy is on the map, as a building dated by the county's photographs: drawn here as
+  // the open roof it is, over that record's own rectangle and years)
+  const canopy = records.find((r) => r.id === 'w234941899');
+  if (canopy) {
+    const V = new THREE.Group();
+    const red = new THREE.MeshStandardMaterial({ color: 0xc4161c, roughness: 0.45, metalness: 0.1 });
+    const white = new THREE.MeshStandardMaterial({ color: 0xf1efe8, roughness: 0.5 });
+    const box = (w, h, d, x, y, z, m) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); V.add(b); return b; };
+    const cr = canopy.polys[0][0], xs = cr.map((p) => p[0]), zs = cr.map((p) => p[1]);
+    const cx0 = Math.min(...xs), cx1 = Math.max(...xs), cz0 = Math.min(...zs), cz1 = Math.max(...zs), cg = terrain.heightAt((cx0 + cx1) / 2, (cz0 + cz1) / 2), ctop = cg + 4.5;
+    const mx = (cx0 + cx1) / 2, mz = (cz0 + cz1) / 2, cw = cx1 - cx0, cl = cz1 - cz0;
+    box(cw, 0.5, cl, mx, ctop - 0.25, mz, white);
+    box(cw + 0.12, 0.12, cl + 0.12, mx, ctop - 0.1, mz, red);
+    box(cw + 0.12, 0.12, cl + 0.12, mx, ctop - 0.41, mz, red);
+    // (the posts: red, in two rows; their number is not measured, about 7.5 m apart)
+    for (let k = 0; k < 7; k++) for (const px of [cx0 + 1.2, cx1 - 1.2]) {
+      const pz = cz0 + 1.2 + k * (cl - 2.4) / 6;
+      box(0.22, 4.0, 0.22, px, terrain.heightAt(px, pz) + 2.0, pz, red);
+    }
+    add(V, canopy.built, canopy.gone ?? 99999, 0.3);
+  }
+
   function update(year) {
     for (const t of timed) {
       const k = THREE.MathUtils.clamp((year - (t.from - t.grow)) / t.grow, 0, 1) * (year < t.to ? 1 : 0);

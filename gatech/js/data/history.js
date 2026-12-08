@@ -294,7 +294,7 @@ export const BY_NAME = {
   'Crum and Forster Building': { y: 1928, look: 'oldbrick', lv: 2, nm: 'Crum & Forster Building (front)', note: 'The front third of the 1928 office building, kept when the rest was demolished in 2013 for Coda.' },
   'Shirley Clements Mewborn Field': { lv: 2, look: 'brick' },
   // landmarks round the campus
-  'The Varsity': { y: 1928, note: 'The drive-in on North Avenue since 1928.' },
+  'The Varsity': { y: 1928, lv: 1, look: 'modern', wall: 'ece3c6', note: 'The drive-in on North Avenue since 1928. The outline is today’s building; how the first one of 1928 stood is not recorded here. Its walls are drawn cream, as a photograph of the west side shows them (Wikimedia Commons). The V sign on its pole is drawn where the lidar survey of 2018 measures it (its board 11.5 m above the lot, its taller wing 14.1 m), in the form and colours of that photograph, and shown from 2016, the photograph’s year: when it was put up is not recorded here.' },
   'Bank of America Plaza': { y: 1992, note: 'At 312 m the tallest building in the South.' },
   'One Coca-Cola Plaza': {},
   'Coca-Cola USA Building': {},

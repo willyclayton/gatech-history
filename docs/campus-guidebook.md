@@ -3385,6 +3385,60 @@ page with it on.
   yet hold back a building of the class `seen` before its own evidence year, because those are
   already drawn from it.
 
+### 4.26 The Varsity, and open roofs as open roofs (8 December 2026)
+
+At the owner's request (realism; "the Varsity needs to be super realistic"), a short pass.
+
+**What was wrong.** The Varsity was an orange brick box with punched windows; its drive-in
+canopy, which OpenStreetMap maps as a roof without walls (`building=roof`, `w234941899`), was a
+solid grey shed; the V sign was a tree (the lidar survey's crown at its place).
+
+**Sources.** The lidar survey of 2018 over x 440…560, z 10…160 (fetched into a scratch copy):
+the sign's board is a thin east-west plane at x 459–465.2, z 134.7, its top 11.5 m above the
+lot, with returns at 12.9–13.3 m over the east half and 13.6–14.1 m at the west end (the two
+wings; the west one is the taller); the canopy's roof is 473.3–481.8 × 89.2–134.5 at 4.5 m; the
+main building's roof 5.1 m above its ground, its north block 7 m. Two photographs from
+Wikimedia Commons (in the gitignored `tools/.evidence-cache/varsity/`; both already on the
+building's card): `The_Varsity_-_panoramio.jpg` (the sign and the canopy from the south: a
+silver pole, a red V solid below a white board lettered VARSITY in red, two red wings above,
+a dark board under the white one, a small dark box and a red disc between the wings; the
+canopy a flat roof on red posts with its edge in red and white bands; the building's west wall
+cream) and `The_Varsity_restaurant_at_night.JPG` (2010: the North Avenue front, see "Not
+done"). On the first photograph the scale is 51 px to the metre at the sign (ground to the
+board's top, 11.5 m by lidar); the board then measures 6.1 m long (lidar 6.4 m), its foot
+9.8 m, the V's tip 7.3 m, the east wing's top 12.8 m (lidar 12.9–13.3): the two agree.
+
+**In the model** (`landmarks.js`, `history.js`, `catalog.js`):
+- the sign, from 2016 (the photograph's year: when it was put up is not recorded);
+- the canopy over its own map record's rectangle and years (standing by 2000 on the county's
+  photographs): a white slab with red bands on fourteen red posts. The posts are placed (two
+  rows, about 7.5 m apart), not counted: the card says so. The solid shed is hidden (`BY_ID`,
+  `hide`);
+- the building's walls cream with a glazed ground floor (`look: 'modern'`, `wall`); its note
+  says the outline is today's and the building of 1928 is not recorded;
+- the survey's false tree at the sign is dropped (`trees.js`, with the light masts).
+
+**For every building: open roofs.** The same mistake was in 86 records: what OpenStreetMap
+maps as a roof without walls (filling-station canopies, covered walks, shelters) was drawn as
+a shed with walls and windows. `buildCatalog`'s last pass now gives the 74 plain ones
+(flat, not hidden, not in parts) `minH = h − 0.4` (a slab, open underneath) and, where the
+roof is no more than 7 m up, `openRoof`: `addRecord` stands slim posts at the outline's
+corners (the corners of the box round it for an outline of more than six). The map has no
+posts, so they are placed, and the record's note says so. Higher ones (roofs on roofs) are a
+slab only. Not converted: the four gabled ones, the North Avenue bus platform and five others
+that are in parts or already raised.
+
+**Not done.**
+- The North Avenue front: the night photograph shows a dark red polished-stone wall lettered
+  THE VARSITY, a curved wall of glossy red tile, a vertical VARSITY sign in red and white neon
+  and a corrugated metal penthouse; which wall and where along it is not measured, so none is
+  drawn. A square-on daylight photograph of the front would do it.
+- The lower roof along the main building's west side (4.0–4.7 m in the frame, x 490–495) and
+  the flags on the canopy.
+- The building before today's: the record shows today's outline from 1928.
+- Two more Commons photographs (`Varsity_Diner.jpg`, the main entrance at night) answered 429
+  and were not retried; the Commons API also refused (too many requests).
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -6068,3 +6122,6 @@ Append newest last, one line per change, with the date.
   5 m out on two others: names and standing, not shapes); the frame dormitories E and F, the
   janitor's residence and the President's house named from it, three of them standing by 1908
   (`SB_NAMED` `by`).
+- **2026-12-08**: 4.26 The Varsity's V sign and open drive-in canopy from the lidar survey and a
+  Commons photograph, cream walls; every roof-without-walls on the map (74 records) drawn as an
+  open slab on placed corner posts instead of a shed.

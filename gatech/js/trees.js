@@ -176,7 +176,8 @@ export function buildTrees({ osm, terrain, blocked, quality, leaves, canopy = nu
     const around = (x, z) => { let n = 0; const cx = Math.floor(x / C), cz = Math.floor(z / C); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) n += cells.get((cx + i) * 100003 + cz + j) || 0; return n; };
     // the survey's "trees" that the photograph of 2018 shows are not (data/canopy.js), and the
     // returns off the lamps of a light tower the model draws itself
-    const masts = BALLPARKS.flatMap((P) => P.lights?.at || []);
+    // (and off The Varsity's V sign on its pole, landmarks.js: the survey has it as a crown)
+    const masts = [...BALLPARKS.flatMap((P) => P.lights?.at || []), [462.1, 134.7]];
     const notTree = (x, z) => NOT_TREES.some(([a, b]) => Math.abs(a - x) < 0.5 && Math.abs(b - z) < 0.5) ||
       masts.some(([a, b]) => (a - x) ** 2 + (b - z) ** 2 < 16);
     for (const [x0, z0, h, r] of keep) {

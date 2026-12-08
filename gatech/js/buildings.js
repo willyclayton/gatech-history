@@ -289,6 +289,20 @@ function addRecord(B, r, idx, look) {
     const domeRise = r.roof === 'dome' && !holes ? (() => { const O = obb(poly[0]); return Math.min(r.domeRise || Infinity, Math.max(O.L, O.W) * 0.55, r.domeRise ? r.h * 0.9 : r.h * 0.5); })() : 0;
     poly.forEach((ring, k) => walls(B, ring, k > 0, y0, y1 - domeRise, r.base, life, look, k === 0 && !r.minH && r.look !== 'deck' && r.look !== 'mech' && r.area > 40));
     if (r.minH > 0 && !r.zone) flatCap(B, poly, y0, KIND.under, life, look, true);
+    // an open roof's posts (catalog.js: placed, not mapped): at the corners of its outline, or
+    // of the box round it where the outline has many
+    if (r.openRoof) {
+      const O = obb(poly[0]);
+      const at = poly[0].length <= 6 ? poly[0] : [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([u, v]) => [O.cx + O.ex * u * O.L + -O.ez * v * O.W, O.cz + O.ez * u * O.L + O.ex * v * O.W]);
+      const [mx, mz] = [O.cx, O.cz];
+      for (const [px, pz] of at) {
+        const d = Math.hypot(mx - px, mz - pz) || 1, k = Math.min(0.6, d * 0.3) / d;
+        const qx = px + (mx - px) * k, qz = pz + (mz - pz) * k, w = 0.11;
+        let post = [[qx - w, qz - w], [qx + w, qz - w], [qx + w, qz + w], [qx - w, qz + w]];
+        if (ringOrientation(post) !== ringOrientation(poly[0])) post = post.reverse();
+        walls(B, post, false, Math.min(r.base, r.low ?? r.base) - 1.5, y0, r.base, [life[0], life[1], life[2], y0], look);
+      }
+    }
     if (domeRise) {
       // the walls stop where the dome springs; the record's height is the top of the dome
       const lifeD = [life[0], life[1], life[2], y1];
