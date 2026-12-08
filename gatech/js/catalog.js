@@ -10,6 +10,7 @@
 // (`seen`) and the outlines of buildings since demolished (`lost`).
 import { BY_NUM, BY_NAME, LOST, LOST72, TRACED, TECHWOOD, SB_GONE, SB_SEEN, SB_NAMED, MAP_AUDIT, OUTLINE_MOVE } from './data/history.js';
 import { PLAN, PLAN_SRC } from './data/gtplan.js';
+import { PENCIL, pencilShaft, pencilCorners } from './data/pencil.js';
 import { TOWERS } from './data/towers.js';
 import { TECHWOOD_PLAN, TECHWOOD_GRID } from './data/techwood.js';
 import { CLARK_HOWELL_PLAN } from './data/clarkhowell.js';
@@ -19,11 +20,11 @@ const BY_ID = {
   // Alpha Sigma Phi's house: OpenStreetMap gives it Alpha Gamma Delta's letters and building number
   // (333) as well as its own name (checked 3 December 2026); labelled by its name here
   w42725972: { lv: 2, look: 'house', roof: 'hip', nm: 'ΑΣΦ' },
-  // the "pencil building": the occupied shaft ends in a flat roof; landmarks.js adds the gilded
-  // lattice pyramid and the 27 m gold-leaf obelisk above it (312 m in all). The roof height is
-  // estimated from the total less the crown, as the article gives no figure for it.
+  // the "pencil building": its plan (a square with stepped corners that end at three heights),
+  // its roof and its crown are the lidar survey's (data/pencil.js, guidebook 4.28); landmarks.js
+  // draws the crown. (h here is only what stands if that file is not applied.)
   w39449840: { y: 1992, h: 239, lv: 55, roof: 'flat', look: 'granite', crown: 'pencil', nm: 'Bank of America Plaza',
-    note: 'Called the pencil building: 312 m to the tip of its spire, the tallest building in Georgia. Completed in 1992 as NationsBank Plaza in only 14 months, to designs by Kevin Roche John Dinkeloo and Associates: a dark tower set at 45 degrees to the street grid, its occupied floors ending in a flat roof under an open lattice pyramid of steel and a 27 m obelisk covered in gold leaf, lit orange at night.',
+    note: 'Called the pencil building: 312 m to the tip of its spire, the tallest building in Georgia. Completed in 1992 as NationsBank Plaza in only 14 months, to designs by Kevin Roche John Dinkeloo and Associates: a dark tower set at 45 degrees to the street grid, its corners stepping back near the top, its occupied floors ending in a flat roof under an open pyramid of steel and a 27 m obelisk covered in gold leaf, lit orange at night. Its shape here is measured: the plan, the corner steps (169 and 212 m above the street), the roof (230 m), the eight-sided crown and the obelisk are those of the lidar survey of 2018.',
     src: 'Bank of America Plaza (Atlanta), Wikipedia' },
   // drawn as stands by landmarks.js (BALLPARKS): the outline is the grandstand of 2002
   r3156682: { y: 2002, h: 11, look: 'concrete', nm: 'Russ Chandler Stadium', hide: true, note: 'Georgia Tech’s baseball stadium, on Rose Bowl Field (1930). Rebuilt in brick in 2002 (the aluminium grandstand of 1985 before it); renovated with Champions Hall in 2020 and renamed Mac Nease Baseball Park at Russ Chandler Stadium.', src: 'Russ Chandler Stadium, Wikipedia' },
@@ -666,6 +667,16 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   // parts sit on their building's base
   const byId = new Map(out.map((r) => [r.id, r]));
   for (const r of out) if (r.partOf) { const h = byId.get(r.partOf); r.base = h.base; r.low = Math.min(r.low, h.low); }
+  // the pencil building as the lidar measured it: the shaft on its own plan to its roof, and the
+  // corner pieces that end lower as parts
+  for (const r of out.filter((q) => q.crown === 'pencil' && !q.partOf)) {
+    const ring = pencilShaft();
+    r.polys = [[ring]]; r.h = PENCIL.shaft.top - r.base; r.outlineOn = PENCIL.on; r.area = Math.abs(ringArea(ring));
+    pencilCorners().forEach((c, k) => {
+      const pr = ringArea(c.ring) < 0 ? c.ring.slice().reverse() : c.ring, [cx, cz] = centroid(pr);
+      out.push({ ...r, id: r.id + '~c' + (k + 1), partOf: r.id, crown: '', polys: [[pr]], h: c.top - r.base, cx, cz, area: Math.abs(ringArea(pr)) });
+    });
+  }
   applyLidar(out, LID_YEAR);
   applyStages(out, groundOf);
   // 191 Peachtree's two crowns stand within its height (234.7 m to the roof): the towers under

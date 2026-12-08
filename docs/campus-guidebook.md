@@ -3579,6 +3579,40 @@ to have been paved.
 - The ground away from the freeway is still the elevation model (it differs from the lidar by
   a metre or two in places).
 
+### 4.28 Bank of America Plaza (the "pencil building") from the lidar survey (8 December 2026)
+
+**What was wrong.** The shaft stood on OpenStreetMap's outline (a little lopsided: one side's
+steps 3 m off the other's) to an estimated roof ("the total less the crown": 239 m). The crown
+was a four-sided pyramid set square to the model's axes, 45 degrees off the tower's faces, on a
+base of 33 m; the corners did not step back.
+
+**The survey** (`gen_roofs.py points gatech 750 150 850 245` adds the tower to the lidar cache;
+22,000 returns on it). In the tower's own frame (faces at 45.5 degrees, centre 799.45, 196.42;
+the street at about 14 m in the model's heights):
+
+- **Plan**: a square of 50.2 m with stepped corners. The corner steps end at three heights:
+  the outer pieces at 183 m (169 m above the street), the next at 226.6 m (212 m), the rest
+  at the roof, 244.6 m (230 m). All four corners read alike to a metre.
+- **Crown**: eight-sided. At each height the returns fill a square (half-width `a`) with its
+  corners cut (`|u| + |v| <= d`); `a` falls from 25.1 m at 250 m to 4.6 m at 300 m, `d` from
+  35.4 to 5.7 m, so the faces over the tower's stepped corners widen upward until the section
+  is nearly a square turned 45 degrees. Dense levels inside its foot at 250, 257 and 269 to
+  271 m (closed floors, or gratings the laser did not pass).
+- **Obelisk**: 4 m square at 300 m, 2 m at 322 m, the highest return at 324.3 m (310 m above
+  the street; the published 312 m is to the tip, which a survey at this density can miss).
+
+**In the model.** `gatech/js/data/pencil.js` holds the numbers. `catalog.js` gives the record
+the measured plan and roof and adds the corner pieces as parts (twelve small records);
+`landmarks.js` draws the crown: hips through the eight corners of each measured section, a ring
+at each, braces between, the closed levels dark inside, the obelisk. The card's note says the
+shape is measured and the Outline line names the survey.
+
+**Not measured, and said so in the code.** The girders' own pattern (the survey gives the
+crown's envelope, not its members), and the facade (still the "granite" look of 5.3: piers and
+dark glass). A photograph would settle both; Wikimedia answered "too many requests" on this
+day, and `thumb.wikimedia.org` is not a host the environment allows (the same picture under
+`upload.wikimedia.org/.../thumb/...` is).
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -6275,3 +6309,6 @@ Append newest last, one line per change, with the date.
   10th Street bridges from the lidar survey (`gen_cut.py`: the streets crossed the freeway at
   grade), the ground before the freeway, traffic signals and stop signs from OpenStreetMap
   (`gen_signals.py`), streets' own surfaces.
+- **2026-12-08**: 4.28 Bank of America Plaza measured on the lidar survey: its plan with corner
+  steps ending at three heights, the roof, an eight-sided crown on the tower's own axes (it was
+  four-sided and 45 degrees off) and the obelisk.

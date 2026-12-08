@@ -10,6 +10,7 @@ import { BUILD } from './buildings.js';
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
 import { STADIUM, BALLPARKS } from './data/history.js';
 import { GRANT_FIELD } from './data/stadium.js';
+import { PENCIL, pencilOct } from './data/pencil.js';
 import { CROWD, seatsMaterial, stand, buildGrantField } from './stadium.js';
 export { CROWD };
 import { obb } from './buildings.js';
@@ -627,46 +628,48 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
   }
 
   // ------------------------------- Bank of America Plaza: the pencil's crown
-  // above the flat roof of the occupied floors, an open pyramid of steel girders, gilded and lit
-  // yellow-orange at night, and on it a 27 m obelisk covered in 23-carat gold leaf: 312 m in all
+  // as the lidar survey measured it (data/pencil.js, guidebook 4.28): above the roof an open
+  // eight-sided pyramid of steel, gilded and lit yellow-orange at night, closed levels inside its
+  // foot, and on it the obelisk covered in gold leaf. The girders' own pattern is not measured:
+  // the hips, a ring at each measured level and the braces between them are drawn.
   let crownMat = null;
   for (const r of records) {
     if (r.crown !== 'pencil') continue;
-    const O = obb(r.polys[0][0]);
-    const top = r.base + r.h, total = r.base + 312;
-    const obeliskH = 27.4, pyrH = total - top - obeliskH;
-    const s = Math.min(O.L, O.W) * 0.62;                // half the pyramid's base, inside the notched corners
     const gold = new THREE.MeshStandardMaterial({ color: 0xd9a843, roughness: 0.32, metalness: 0.9, emissive: 0xff9a2a, emissiveIntensity: 0.1 });
     crownMat = gold;
     const parts = [];
     const beam = (a, b, t = 0.45) => {
       const d = new THREE.Vector3().subVectors(b, a), len = d.length();
+      if (len < 0.05) return;
       const g = new THREE.CylinderGeometry(t, t, len, 4, 1);
       g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()));
       g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
       parts.push(g.toNonIndexed());
     };
-    const apex = new THREE.Vector3(0, pyrH, 0);
-    const corner = (k, h) => { const f = 1 - h / pyrH, a = (k * Math.PI) / 2 + Math.PI / 4; return new THREE.Vector3(Math.cos(a) * s * Math.SQRT2 * f, h, Math.sin(a) * s * Math.SQRT2 * f); };
-    const levels = 8;
-    for (let k = 0; k < 4; k++) {
-      beam(corner(k, 0), apex, 0.7);                       // the hips
-      for (let i = 0; i < levels; i++) {
-        const h0 = (pyrH * i) / levels, h1 = (pyrH * (i + 1)) / levels;
-        beam(corner(k, h0), corner(k + 1, h0), 0.4);       // rings
-        beam(corner(k, h0), corner(k + 1, h1), 0.28);      // the lattice's diagonals
-        beam(corner(k + 1, h0), corner(k, h1), 0.28);
-      }
+    const L = PENCIL.crown.map(([y, a, d]) => pencilOct(a, d).map(([u, v]) => new THREE.Vector3(u, y, v)));
+    for (let i = 0; i < L.length; i++) for (let k = 0; k < 8; k++) {
+      beam(L[i][k], L[i][(k + 1) % 8], i === 0 ? 0.5 : 0.32);               // a ring at each level
+      if (i === L.length - 1) continue;
+      beam(L[i][k], L[i + 1][k], 0.55);                                    // the hips
+      beam(L[i][k], L[i + 1][(k + 1) % 8], 0.24); beam(L[i][(k + 1) % 8], L[i + 1][k], 0.24);   // braces
     }
     const pyramid = new THREE.Mesh(BufferGeometryUtils.mergeGeometries(parts), gold);
-    // the obelisk: a tapering square shaft and its point
-    const ob = new THREE.CylinderGeometry(1.15, 2.1, obeliskH - 3, 4, 1).rotateY(Math.PI / 4).translate(0, pyrH + (obeliskH - 3) / 2, 0);
-    const tip = new THREE.ConeGeometry(1.15 * Math.SQRT2 * 0.72, 3, 4).rotateY(Math.PI / 4).translate(0, pyrH + obeliskH - 1.5, 0);
+    // the closed levels inside its foot
+    const dark = new THREE.MeshStandardMaterial({ color: 0x3a3532, roughness: 0.8 });
+    const decks = PENCIL.decks.map(([y0, y1, a, d]) => {
+      const sh = new THREE.Shape(pencilOct(a, d).map(([u, v]) => new THREE.Vector2(u, -v)));
+      return new THREE.ExtrudeGeometry(sh, { depth: y1 - y0, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, y0, 0);
+    });
+    const O = PENCIL.obelisk, hOb = O.y1 - O.y0;
+    // (a four-sided cylinder's "radius" is to its corners; its faces are turned to the tower's)
+    const ob = new THREE.CylinderGeometry(O.a1 * Math.SQRT2, O.a0 * Math.SQRT2, hOb, 4, 1).rotateY(Math.PI / 4).translate(0, O.y0 + hOb / 2, 0);
+    const tip = new THREE.ConeGeometry(O.a1 * Math.SQRT2, O.tip - O.y1, 4).rotateY(Math.PI / 4).translate(0, (O.y1 + O.tip) / 2, 0);
     const leaf = new THREE.MeshStandardMaterial({ color: 0xf0c45a, roughness: 0.22, metalness: 1.0, emissive: 0xffa640, emissiveIntensity: 0.05 });
     const crown = new THREE.Group();
-    crown.add(pyramid, new THREE.Mesh(ob, leaf), new THREE.Mesh(tip, leaf));
-    crown.position.set(O.cx, top, O.cz);
-    crown.rotation.y = -Math.atan2(O.ez, O.ex);
+    crown.add(pyramid, new THREE.Mesh(BufferGeometryUtils.mergeGeometries(decks), dark), new THREE.Mesh(ob, leaf), new THREE.Mesh(tip, leaf));
+    for (const m of crown.children) m.castShadow = true;
+    crown.position.set(PENCIL.c[0], 0, PENCIL.c[1]);
+    crown.rotation.y = -(PENCIL.deg * Math.PI) / 180;
     add(crown, r.built, r.gone, 0.3);
   }
 

@@ -403,6 +403,10 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 72. `terrain.heightAt` is what one stands on (a bridge's deck); `groundAt` is the ground under it.
     Anything that runs under a bridge must ask `groundAt`, and anything of an earlier year must
     pass that year (a house gone before the freeway stood on the ground before it).
+73. A landmark off the campus can be measured too: fetch its box into the lidar cache and read
+    plan and heights in the building's own frame (fold the four corners over one another to see
+    a stepped plan; Bank of America Plaza, guidebook 4.28). `obb()` of an outline whose corners
+    are notched comes out square to the axes: do not take a crown's direction from it.
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest

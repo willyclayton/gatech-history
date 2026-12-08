@@ -18,6 +18,9 @@ own surfaces. Left, in order of use:
    campus's footbridges.
 4. The freeway as first built (1951: narrower; today's cut is shown from 1951).
 
+Also that day: Bank of America Plaza from the lidar (guidebook 4.28). Left: the crown's girder
+pattern and the facade from a photograph (Wikimedia was throttling).
+
 ## Latest: Fable's list, session of 7 December 2026 (evening)
 
 Working down the "For Fable" items below and in `docs/playbook.md` section 9, one commit each.
