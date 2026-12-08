@@ -2416,6 +2416,35 @@ building (Daniel Laboratory). Two shapes differ from the survey and are left: th
 Center's south end (the survey's roof is narrower there) and Howell Hall's north arm. The
 outlines 1–2 m off were not plotted.
 
+### 4.16.6 Sloping roofs the model drew flat: a scan of the survey (8 December 2026)
+
+A scan, not a search by eye (kept in the session's scratch, the method here): for every campus
+building standing in 2018, the survey's returns classed as building, 0.8 m inside the outline,
+in cells of 3 m; a plane through each cell's returns; the share of cells that are flat to
+0.12 m and slope between 0.18 and 1.5. Buildings with more than half their cells sloping that
+were drawn flat and were not in `roof_units.json`: fourteen. Fitted (`on: ""`: the survey
+itself shows the pitch, and the card says so):
+
+| Building | Fit | Within 0.5 m |
+|---|---|---|
+| Center Street Apartments (both) | gabled, 40°: the plain fit | 100%, 92% |
+| OIT Engineering Building | hip, 26° | 88% |
+| North Avenue Apartments, the low block and `w43890894` | plane by plane (6, 21 planes) | 86%, 82% |
+| Stein and Goldin Houses; Hayes and Gray Houses | plane by plane (10, 11) | 91%, 89% |
+| Emerson Building | plane by plane (5) | 85% |
+| Coon Building | plane by plane (19) | 89% |
+| O'Keefe Gymnasium | plane by plane (3) | 96% |
+| Custodial Services | plane by plane (6) | 92% |
+
+`fit: 'planes'` may now stand on a building without cuts (its whole outline is one unit).
+Left flat, because neither fit is good enough as one unit (they want cuts first, as Harris
+and Brown had): Howell Hall (39%), Brittain Dining Hall (48%), the North Avenue Apartments'
+big block `r4041025` (58%, 53 planes). The Greek houses were left alone as before (4.16). The
+Coon Building's dated parts (`stages`) still draw as before in 1915.
+
+The whole campus's returns are now in the roof cache (x −750…520, z −900…320: 6 million
+points, 43 MB, gitignored); the earlier fits did not change by it.
+
 ### 4.17 A building that went up in parts (`stages`, December 2026)
 
 Today's outline of a building is the sum of everything ever added to it. Two findings of the
@@ -6132,3 +6161,7 @@ Append newest last, one line per change, with the date.
 - **2026-12-08**: 4.26 The Varsity's V sign and open drive-in canopy from the lidar survey and a
   Commons photograph, cream walls; every roof-without-walls on the map (74 records) drawn as an
   open slab on placed corner posts instead of a shed.
+- **2026-12-08**: 4.16.6 a scan of the lidar survey for sloping roofs drawn flat: eleven more
+  campus buildings roofed as measured (the Coon and Emerson Buildings, the North Avenue and
+  Center Street Apartments, O'Keefe Gymnasium and others); Howell Hall and Brittain Dining Hall
+  still want cuts.

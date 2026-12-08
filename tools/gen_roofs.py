@@ -16,7 +16,7 @@ may also cut a building into units with their own roofs (a flat wing beside a ga
 by `cuts`: polylines read off the survey's height picture (the first panel of the sheet),
 each starting and ending outside the outline. `skip`: polygons whose returns are left out of the
 fit (a tower that stands through the roof and is drawn as a part of its own).
-`roofs: [{at, fit: 'planes'}]`: that unit is not fitted as one roof but measured plane by plane
+`roofs: [{at, fit: 'planes'}]` (or `fit: 'planes'` on a building without cuts): that unit is not fitted as one roof but measured plane by plane
 (roof_planes.py: cross gables, hips at several heights, decks). TRY_PLANES=1 in the environment
 prints, for every unit, what measuring it plane by plane would give (a comparison; the files
 are written as usual, so `git checkout` them).
@@ -613,7 +613,8 @@ def fit(site, catfn, only):
             for q in S['skip']: off |= inside(q, X6, Z6)
             X6s, Z6s, Y6s = X6[~off], Z6[~off], Y6[~off]
         units = []
-        Us = S.get('units') or [{}]
+        # (`fit: 'planes'` on the building itself: its whole outline is one unit, measured plane by plane)
+        Us = S.get('units') or [{'fit': S.get('fit')}]
         ends = []
         if S.get('cuts'):
             # the outline cut into units along lines read off the survey's picture

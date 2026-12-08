@@ -626,7 +626,7 @@ F. **The accuracy plan** (3 December 2026; `docs/accuracy-plan.md`, guidebook 4.
    2018 (`tools/gen_roofs.py`: a hipped roof over any outline, gable ends, a deck; eaves and pitch
    by least squares; `gatech/data/pitched.json`; sheets in `evidence/roofs/`). 23 of 35 units came
    out pitched; what stayed flat or unfitted is in `evidence/roofs/README.md` (the Alumni House
-   first: its OpenStreetMap outline sits 3 m west of the roof the survey shows). (The Alumni House done 8 December, guidebook 4.16.5: `OUTLINE_MOVE`.)
+   first: its OpenStreetMap outline sits 3 m west of the roof the survey shows). (The Alumni House done 8 December, guidebook 4.16.5: `OUTLINE_MOVE`.) (Eleven more by a scan of the survey, 4.16.6; left: Howell Hall, Brittain Dining Hall and the North Avenue Apartments' big block, which want cuts.)
 
    **Buildings in parts** (3 December, last; guidebook 4.17): `stages` on a history entry draws
    a building unit by unit until the year it stood whole, without a demolition between. Coon:
