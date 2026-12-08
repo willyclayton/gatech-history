@@ -4,6 +4,13 @@
 
 Read this first in a new session; it is written so the chat that produced it can be cleared.
 
+## Latest: a survey before the competition, session of 8 December 2026 (evening)
+
+Asked for: where the site can be better across the board (the Yearbook's photographs, buildings
+and ground, people and cars), as a list divided between Fable, Opus and Sonnet. It is
+**`docs/improvement-survey.md`**: 21 renders looked at, the open lists read, about 70 items in six
+sections with a first ten. Nothing in the model was changed.
+
 ## Latest: roads on and round the campus, session of 8 December 2026
 
 Asked for: road and highway accuracy (bridges, stoplights, dirt roads), on the campus and about
