@@ -5198,6 +5198,13 @@ Known gaps at Georgia Tech:
   the long building at Williams Street) are not drawn. Three Sanborn houses there stand until
   1995 with nothing after 1949 to show it. Sheets 48 and 50 have not been checked on the
   photograph the same way (48 has two scales as well; its Fowler Street was 5–7 m off).
+  Numbers for sheet 48, read 8 December and not acted on: its control is Luckie Street's centre
+  line of today (x −123), but the 1949 photograph has Luckie Street's roadway centred at about
+  −136, and Fowler Street's south of North Avenue at about 95 (roadway 90.5…99, ending at
+  z 218; today's line is 97.7). With those two the sheet would be 5% *wider* from east to
+  west than from north to south, where sheet 49 is 6% narrower. Nearly all its houses were
+  cleared for Clark Howell Homes in 1941, so the photograph cannot check the fit on roofs:
+  only a few houses at −115…−75 × 375…400 and those west of Luckie Street are left to try.
 - Russ Chandler Stadium (4.22): the date the outfield wall moved (2004–05), the south block's
   height, the seats' colours after 2020, the 1985 grandstand's height and roofs, the dugout on the
   third-base side, the bullpens and the backstop's netting (`evidence/russ-chandler/rectified/differences.md`).

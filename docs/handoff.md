@@ -42,7 +42,9 @@ Done so far (guidebook sections in brackets):
 7. Techwood Homes and Clark Howell Homes re-placed from the 1949 photograph (4.12.1): both plans
    had been fixed on street crossings; Techwood lay 10–11 m too far east, Clark Howell was 6%
    too wide (up to 16 m). `FIT` in `gen_techwood.py` and `gen_clarkhowell.py`.
-   **Next (Fable):** Sanborn sheets 48 and 50 on the photograph as 4.14.7 did for 49 (the tiles
+   **Next (Fable):** Sanborn sheets 48 and 50 on the photograph as 4.14.7 did for 49 (what
+   was read for 48 is in the guidebook's open items, 11.1: do not refit it without a check on
+   roofs) (the tiles
    of the survey's sheets 62 and 42 are in `tools/.evidence-cache/techwood/` after a fetch;
    addresses in `evidence/grant-field/rectified/1949-gsu-aerial.json`); the rows of Clark
    Howell Homes that the trace lacks; the 1949 houses that are on no map; the building at
