@@ -3565,8 +3565,16 @@ to have been paved.
 - The freeway of 1951 was narrower than today's (widened in the 1980s); the model shows
   today's cut and bridges from 1951. The first bridges' own years and shapes are not looked up.
 - North Avenue's underpass at the railway (x -548..-472: `tunnel` in OpenStreetMap, so the
-  street is not drawn there) and the campus's footbridges (the Binary Bridge and nine others,
-  on the ground as before; the lidar has no deck returns for most).
+  street is not drawn there). Looked at on the lidar: the street runs in a trench at -1.5 to
+  -0.5 m under five railway decks at +5.5 m (one about 60 m wide, four narrow ones west of it,
+  x -600..-463), open to the sky between them; the yard is at +5. The model shows the street
+  ending at the tracks and the yard's ground running across, which is what one sees from
+  above except for the gaps. To do it: a second box in `gen_cut.py` (the trench as ground, the
+  decks as slabs, the `tunnel` ways drawn on `groundAt`); the bridges' year is not known.
+- The campus's footbridges (the Binary Bridge and nine others, on the ground as before; the
+  lidar has no deck returns for most).
+- The 1911 Sanborn sheets of the Hill were looked at for paving notes on the streets: none
+  (pipes and hydrants only).
 - The faces of Fifth Street's deck are steep ground, not walls.
 - The ground away from the freeway is still the elevation model (it differs from the lidar by
   a metre or two in places).
