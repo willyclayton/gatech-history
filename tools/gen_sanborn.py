@@ -52,6 +52,8 @@ K = 0.5          # the fetched scale (half resolution)
 # `fit_to`: refine on another sheet's brick outlines (the same buildings), by ICP.
 C = lambda k: lambda x, y: (round(x / k), round(y / k))   # read off a preview at scale k
 p13, p15 = C(0.13), C(0.15)
+# (a point of the 13% preview as fetched px of a panel cropped at x0, y0: what `lines` takes)
+f13 = lambda x, y, x0, y0: ((x / 0.13 - x0) * K, (y / 0.13 - y0) * K)
 V1911 = '81911' + '01'
 SHEETS = [
     # 1911, volume 1: the campus between Cherry and Fowler, North Avenue to Third Street
@@ -92,12 +94,25 @@ SHEETS = [
                   ('Venable Street', 0.13, [(458, 312), (458, 997)]),
                   ('Orchard Avenue', 0.13, [(458, 455), (825, 455)]),
                   ('McAfee Street', 0.13, [(637, 12), (637, 340)]),
-                  ('McAfee Street', 0.13, [(637, 690), (637, 997)]),
-                  ('Fowler Street', 0.13, [(825, 12), (825, 997)])]),
+                  ('McAfee Street', 0.13, [(637, 690), (637, 997)])]),
+         # (Fowler Street, at this sheet's east edge, is drawn from sheet 49, which is fitted on
+         # the street itself: this sheet has it 5-7 m too far west, and it came out as a second
+         # street beside today's)
     # Fowler to Williams (Techwood Homes from 1936)
     dict(ed=1911, vol=V1911, name='01378_01_1911-0049', crop=(100, 40, 6470, 7760),
+         # (`ctrl` alone was the fit until 7 December 2026. Lovejoy Street has been rebuilt twice
+         # (Techwood Homes, Centennial Place) and lies 13.6 m west of the sheet's: that point turned
+         # the sheet 2.4 degrees, 10 m off at its east end. Now fitted on the centre lines of four
+         # streets that still run on their lines, as sheet 57 is: North Avenue, Pine Street, Merritts
+         # Avenue and Fowler Street's block south of North Avenue (means 0.3-0.7 m, at most 1.4 m;
+         # 0.44 degrees, where sheet 59 north of it has 0.4). The sheet's Williams Street then lies
+         # at x 393-396, 17 m east of the street on the aerial photograph of 1949 (x 374.5-381.5):
+         # the street was moved, the sheet is not wrong. `refit`: the buildings keep the numbers
+         # they had under `ctrl`. guidebook 4.14.6)
          ctrl=[(*p13(62, 12), 'Fowler Street Northwest', 'North Avenue Northwest'),
-               (*p13(255, 993), 'Lovejoy Street Northwest', 'Pine Street Northwest')], sim=True,
+               (*p13(255, 993), 'Lovejoy Street Northwest', 'Pine Street Northwest')], sim=True, refit=True,
+         lines=[('North Avenue Northwest', f13(62, 12, 100, 40), f13(816, 12, 100, 40)), ('Pine Street Northwest', f13(230, 993, 100, 40), f13(520, 993, 100, 40)),
+                ('Merritts Avenue Northwest', f13(300, 688, 100, 40), f13(430, 688, 100, 40)), ('Fowler Street Northwest', f13(62, 12, 100, 40), f13(62, 160, 100, 40))],
          streets=[('Fowler Street', 0.13, [(62, 12), (62, 993)]),
                   ('Gresham Street', 0.13, [(62, 335), (255, 335)]),
                   ('Orchard Avenue', 0.13, [(62, 453), (440, 453)]),
@@ -422,6 +437,7 @@ def main():
         O = outlines(im)
         line = f"{sh['ed']} {sh['name']}: control residuals {', '.join(f'{v:.1f}' for v in res)} m"
         if sh.get('lines'):
+            if sh.get('refit'): sh['M_was'] = M
             M, lres = fit_lines(M, sh['lines'])
             line = (f"{sh['ed']} {sh['name']}: fitted on today's centre lines of its streets (similarity, {math.hypot(M[0, 0], M[1, 0]):.4f} m per px): "
                     + ', '.join(f'{n.replace(" Northwest", "")} {a:.1f} m (max {b:.1f})' for n, a, b in lres))
@@ -522,6 +538,10 @@ def main():
                 c = np.asarray(L['ring']).mean(0)
                 if yr > last and cv2.pointPolygonTest(hull, (float(c[0]), float(c[1])), True) > -10 and (gone is None or yr < gone):
                     gone, why = yr, f'its site was cleared for {nm} ({yr})'
+            # the two projects adjoined: a house in the strip between their buildings (nearer than
+            # 20 m to both hulls) stood on ground one of them cleared, by the later one's year
+            if gone is None and len(PROJECTS) == 2 and all(yr > last and cv2.pointPolygonTest(hull, (float(c[0]), float(c[1])), True) > -20 for yr, nm, hull in PROJECTS):
+                gone, why = max(p[0] for p in PROJECTS), 'its site lay between ' + ' and '.join(f'{nm} ({yr})' for yr, nm, _ in PROJECTS) + ', which cleared their ground'
         # the USGS maps (1954-1983): a building they draw in its place still stood then; blocks
         # they tint as built up still stood as a neighbourhood (the tint leaves out single houses)
         usgs, tinted = [], []
@@ -553,6 +573,20 @@ def main():
         for o in out:
             o['id'] = prev.get(json.dumps(o['ring']))
             if o['id']: kept.add(o['id'])
+        # (a sheet registered anew, `refit`: its buildings are where the old fit's were moved to;
+        # each takes the number of the old outline its middle falls on, taken back to the old fit)
+        was = {sh['name']: (sh['M_was'], sh['M']) for sh in SHEETS if sh.get('M_was') is not None}
+        if was:
+            old = [(np.asarray(json.loads(k), float), i) for k, i in prev.items() if i not in kept]
+            oc = np.array([r.mean(0) for r, _ in old]) if old else np.zeros((0, 2))
+            for o in out:
+                if o['id'] or o.get('sheet') not in was or not len(oc): continue
+                Mo, Mn = was[o['sheet']]
+                c = np.asarray(o['ring'], float).mean(0)
+                px = np.linalg.solve(Mn[:, :2], c - Mn[:, 2])            # back to the sheet
+                d = np.hypot(*(oc - (Mo[:, :2] @ px + Mo[:, 2])).T); k = int(d.argmin())
+                if d[k] < 0.8 and len(old[k][0]) == len(o['ring']) and old[k][1] not in kept:
+                    o['id'] = old[k][1]; kept.add(o['id'])
         for o in out:
             if not o['id']: top += 1; o['id'] = f'sb{top}'
         gone_ids = sorted(set(prev.values()) - kept, key=lambda i: int(i[2:]))

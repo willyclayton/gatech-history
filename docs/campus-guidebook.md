@@ -1670,9 +1670,9 @@ roof's shadow. The verdicts, item by item, are in `evidence/east-dorms/rectified
   (what it is when not a house, storeys when its shadow gives them, a sentence for the card).
 - **What it did not change.** The sixteen houses already in the model, traced the same way,
   waited for their own second reading (done the same day: 4.14.4). The houses
-  south of North Avenue (five roofs, both readings) wait for Sanborn sheet 49's third control
-  point: the sheet's houses on that ground lie 12–16 m off, and drawing the photograph's would
-  show each house twice. The renderer lays a gable's ridge along an outline's longer side; one
+  south of North Avenue (five roofs, both readings) waited for Sanborn sheet 49 (re-registered
+  8 December, 4.14.6; the roofs still do not match its houses, and the photograph is to be
+  registered there first). The renderer lays a gable's ridge along an outline's longer side; one
   house whose shadow says otherwise (`h49-br-n4`) is drawn rising to a point instead.
 
 #### 4.14.4 Two readings of one outline: what moves (4 December 2026)
@@ -1749,6 +1749,57 @@ not my answers. Both readings are in `evidence/grant-field/rectified/1949-gsu-ae
     an east or west edge needs the lean taken off, or the shadow's end used (the end of a shadow
     cast north is the wall's x).
   - The registration's 1–2 m holds at ground level.
+
+#### 4.14.6 Sanborn sheet 49 again: the control point that had moved (8 December 2026)
+
+- **What was wrong.** Sheet 49 of 1911 (south of North Avenue, Fowler Street to Williams Street,
+  166 houses) was fitted on two street crossings of today: Fowler Street at North Avenue and
+  Lovejoy Street at Pine Street. Today's Lovejoy Street is not the street of 1911: it was laid
+  out again for Techwood Homes and once more for Centennial Place, 13.6 m from the old line. The
+  fit came out turned by 2.4° (sheet 59, north of it, has 0.4°) and its houses lay 2–16 m off.
+- **The first diagnosis was wrong too.** The verdicts of 3 December asked for a third control
+  point, Williams Street at North Avenue from the 1949 photograph. Tried: the sheet came out 5.7%
+  short from north to south (Pine Street at z 510, 24 m off). Williams Street itself had moved
+  between 1911 and 1949: a crossing read on a later picture is no control point for an
+  earlier map unless the street is known not to have moved.
+- **The fit now.** `lines`, as sheet 57 has (4.19): a similarity fitted on the centre lines of
+  four streets that still run where they ran, North Avenue, Pine Street, Merritts Avenue and
+  Fowler Street's block south of North Avenue. Residual means 0.3–0.7 m, at most 1.4 m; rotation
+  0.44°; 0.1025 m per pixel. Checks that were not part of the fit: left out, Merritts Avenue
+  still lands within 0.3 m; Orme Street (today's Techwood Drive) lies wholly within 7 m of
+  today's street.
+- **Numbers kept.** `history.js` names Sanborn buildings by number, and the tool keeps a number
+  only for an identical ring. A sheet with `refit: True` keeps its old matrix beside the new
+  (`M_was`): each outline is carried back through it to find the number it had. 158 houses moved
+  2.4–16.1 m (median 10.4) and kept their numbers; six outlines are new (`sb846`–`sb851`, near
+  Fowler and Lovejoy Streets) and one is no longer made (`sb415`): where the sheets overlap, the
+  move changed which outlines the tool takes for one building. `refit` can stay: it acts only
+  on outlines whose rings are not in the last run.
+- **What the move changed besides places.**
+  - Three of today's buildings north of Pine Street (`w269885856`, `w269885857`, `w269885891`)
+    lost "stood by 1911": the old fit had laid houses of 1911 on them.
+  - Six houses now lie in the strip between the hulls of Techwood Homes' and Clark Howell Homes'
+    buildings, outside both. The two projects adjoined, so the tool ends a house that is nearer
+    than 20 m to both hulls by the later project's year (1941): "its site lay between Techwood
+    Homes (1936) and Clark Howell Homes (1941), which cleared their ground".
+  - Williams Street of 1911 lay 15 m east of the street on the 1949 photograph (centre x 393–395
+    against a roadway at 374.5…381.5), with a row of houses on its west side exactly where the
+    street of 1949 runs. It is no longer ended by Techwood Homes (it was the project's east
+    edge, not under it): `STREET_FIX` ends its stretch from North Avenue to z 260, as far as the
+    photograph was read, at 1949, and `SB_GONE` ends the six houses in the later roadway
+    (`sb558`, `sb547`, `sb541`, `sb536`, `sb529`, `sb526`) the same way. Why the street moved is
+    not recorded here (the expressway was being built beside it in those years).
+  - Fowler Street south of North Avenue was drawn twice, 5–7 m apart: sheet 48 has it at its
+    east edge too, too far west, and that line had been drawn as a lost street beside today's
+    from z 157. Sheet 48 no longer draws it; sheet 49, fitted on the street, does (south of
+    z 320, where today has no street).
+- **Still open.** The four houses on the south side of North Avenue (`sb554`, `sb555`, `sb559`,
+  `sb556`) now stand at x 286…348, z 158…175. The roofs read on the 1949 photograph there (E1–E3,
+  4.14.3) are at 311…350 × 165…181: the easternmost pair could be the same houses (`sb556` and
+  E3 differ by 2 m in x), the others do not match in width or place, and all lie 5–6 m further
+  south, on a part of the print read 90 m past its fitted grid. Not settled: registering the
+  1949 sheet south of North Avenue comes first. Sheet 48's east edge (its houses along Fowler
+  Street) is probably 5–7 m too far west as its Fowler Street was; sheet 50 is on two points.
 
 ### 4.15 Facade records: a building's windows as counted on a photograph (December 2026)
 
@@ -5041,6 +5092,10 @@ Rendering and testing
 
 Known gaps at Georgia Tech:
 
+- South of North Avenue (4.14.6): the 1949 photograph is not registered there (read 90 m past its
+  grid), so the four Sanborn houses on North Avenue's south side still stand until 1995 and the
+  roofs of 1949 are not drawn; sheet 48's east edge lies 5–7 m too far west; sheet 50 is fitted
+  on two points and unchecked.
 - Russ Chandler Stadium (4.22): the date the outfield wall moved (2004–05), the south block's
   height, the seats' colours after 2020, the 1985 grandstand's height and roofs, the dugout on the
   third-base side, the bullpens and the backstop's netting (`evidence/russ-chandler/rectified/differences.md`).
@@ -5618,3 +5673,8 @@ Append newest last, one line per change, with the date.
   rule dated are in `AREA_FROM` from the photographs (2012, 2000, 2020, 2000). 4.25: the switch
   "Only what a source of each year shows" (`setSourceOnly`, `applyLife`, `uSource`, `shown`,
   `?source=1`), `tests/source_test.js`. Found by it: West Campus's walks and car parks in 1950.
+- **2026-12-08**: 4.14.6 Sanborn sheet 49 re-registered on four street centre lines (its second
+  control point, Lovejoy Street, had moved 13.6 m): 158 houses moved up to 16 m and kept their
+  numbers (`refit`, `M_was` in `gen_sanborn.py`); a house between the two housing projects ends
+  with the later one; Williams Street of 1911 and six houses in the street of 1949 end at the
+  photograph (`STREET_FIX`, `SB_GONE`); sheet 48's second Fowler Street dropped.

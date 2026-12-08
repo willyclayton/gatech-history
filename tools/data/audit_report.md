@@ -7,12 +7,12 @@ The classes are in the tool's head and in the accuracy plan, section 8. Parts of
 
 | class | records |
 |---|---|
-| picture | 981 |
+| picture | 990 |
 | dated | 548 |
 | seen | 6,191 |
 | today | 109 |
 | rule | 1,750 |
-| all | 9,579 |
+| all | 9,588 |
 
 ## By precinct and era
 
@@ -23,10 +23,10 @@ Records standing at some time in the era (a record counts in every era it stands
 | era | picture | dated | seen | today | rule |
 |---|---|---|---|---|---|
 | 1885–1899 | 0 | 0 | 0 | 0 | 0 |
-| 1900–1919 | 4 | 0 | 0 | 0 | 0 |
-| 1920–1945 | 6 | 3 | 0 | 0 | 0 |
-| 1946–1969 | 7 | 3 | 0 | 0 | 0 |
-| 1970–1999 | 6 | 4 | 0 | 0 | 0 |
+| 1900–1919 | 3 | 0 | 0 | 0 | 0 |
+| 1920–1945 | 5 | 3 | 0 | 0 | 0 |
+| 1946–1969 | 6 | 3 | 0 | 0 | 0 |
+| 1970–1999 | 5 | 4 | 0 | 0 | 0 |
 | 2000–2026 | 1 | 4 | 0 | 0 | 0 |
 
 ### 2 The Hill
@@ -45,10 +45,10 @@ Records standing at some time in the era (a record counts in every era it stands
 | era | picture | dated | seen | today | rule |
 |---|---|---|---|---|---|
 | 1885–1899 | 0 | 0 | 0 | 0 | 0 |
-| 1900–1919 | 129 | 0 | 0 | 0 | 0 |
-| 1920–1945 | 142 | 3 | 0 | 0 | 0 |
-| 1946–1969 | 76 | 10 | 0 | 0 | 0 |
-| 1970–1999 | 17 | 15 | 0 | 0 | 0 |
+| 1900–1919 | 133 | 0 | 0 | 0 | 0 |
+| 1920–1945 | 146 | 3 | 0 | 0 | 0 |
+| 1946–1969 | 78 | 10 | 0 | 0 | 0 |
+| 1970–1999 | 18 | 15 | 0 | 0 | 0 |
 | 2000–2026 | 0 | 15 | 14 | 0 | 0 |
 
 ### 4 Peters Park and the south-west corner
@@ -100,10 +100,10 @@ Records standing at some time in the era (a record counts in every era it stands
 | era | picture | dated | seen | today | rule |
 |---|---|---|---|---|---|
 | 1885–1899 | 0 | 17 | 0 | 0 | 0 |
-| 1900–1919 | 451 | 81 | 10 | 0 | 0 |
-| 1920–1945 | 534 | 155 | 10 | 0 | 357 |
-| 1946–1969 | 351 | 219 | 53 | 0 | 357 |
-| 1970–1999 | 97 | 280 | 75 | 0 | 357 |
+| 1900–1919 | 457 | 81 | 7 | 0 | 0 |
+| 1920–1945 | 539 | 155 | 7 | 0 | 357 |
+| 1946–1969 | 350 | 219 | 50 | 0 | 357 |
+| 1970–1999 | 98 | 280 | 72 | 0 | 357 |
 | 2000–2026 | 1 | 383 | 6030 | 108 | 357 |
 
 ## Map shapes without a name (checked first)
@@ -207,7 +207,7 @@ from 1950); none: on today's map and drawn as plain lawn or paving in every year
 
 | kind | record | photo | map | placed | rule | none | all |
 |---|---|---|---|---|---|---|---|
-| track | 6 | 0 | 0 | 0 | 9 | 0 | 15 |
+| track | 6 | 9 | 0 | 0 | 0 | 0 | 15 |
 | pool | 0 | 31 | 3 | 0 | 98 | 0 | 132 |
 | field | 0 | 4 | 0 | 1 | 0 | 0 | 5 |
 | pitch | 0 | 0 | 0 | 0 | 0 | 79 | 79 |
@@ -218,10 +218,6 @@ from 1950); none: on today's map and drawn as plain lawn or paving in every year
 
 | id | kind | where | m² | shown from |
 |---|---|---|---|---|
-| g-track-1795 | track | -1548, 2165 | 13161 | 1962 (rule) |
-| g-track-39 | track | -1672, -606 | 4223 | 1962 (rule) |
-| g-track-1581 | track | 1072, 1187 | 1722 | 1962 (rule) |
-| g-track-71 | track | -1543, 2095 | 970 | 1962 (rule) |
 | g-pool-1741 | pool | 1736, 1071 | 316 | 1950 (rule) |
 | g-pool-1022 | pool | 560, -1859 | 192 | 1950 (rule) |
 | g-pool-1201 | pool | 990, -29 | 185 | 1950 (rule) |
@@ -258,4 +254,8 @@ from 1950); none: on today's map and drawn as plain lawn or paving in every year
 | g-pool-1712 | pool | 1322, -1632 | 103 | 1950 (rule) |
 | g-pool-298 | pool | -801, -1734 | 101 | 1950 (rule) |
 | g-pool-991 | pool | 426, -804 | 101 | 1950 (rule) |
+| g-pool-85 | pool | -1495, -188 | 100 | 1950 (rule) |
+| g-pool-502 | pool | -136, 2508 | 99 | 1950 (rule) |
+| g-pool-1596 | pool | 1132, 422 | 99 | 1950 (rule) |
+| g-pool-1660 | pool | 1394, -1362 | 99 | 1950 (rule) |
 

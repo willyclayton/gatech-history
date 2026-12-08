@@ -34,6 +34,13 @@ Done so far (guidebook sections in brackets):
    building at (1072, 1187) from 2017 ("first mapped in OpenStreetMap"), though the county's
    photographs have the deck by 2010 and the other by 2000 (two more for the list of buildings
    the photographs date wrongly).
+6. Sanborn sheet 49 re-registered (4.14.6): on the centre lines of four streets instead of two
+   crossings, one of which (Lovejoy Street) had moved. 158 houses moved up to 16 m, numbers
+   kept. The "third control point" asked for below was the wrong cure: Williams Street moved
+   too, between 1911 and 1949. Left: register the 1949 photograph south of North Avenue (its
+   sheet 62), then settle the four houses `sb554`, `sb555`, `sb559`, `sb556` against roofs
+   E1–E5; check sheet 48's east edge (5–7 m west) and sheet 50 (two points) the same way, with
+   `lines` and `refit`.
 
 Looked at and not done, with the reason:
 - Kappa Sigma's floor of 1993–94 as a height stage: the Blue Print says only "renovated and a new
@@ -156,7 +163,8 @@ Then, also at the owner's request: **Tech Tower's roof** ("looks off"; guidebook
    "Still open" in the verdicts. The sun of the 1949 survey was near due south, not south-east.
 
    **For Fable:**
-   - Sanborn sheet 49 (south of North Avenue) needs a third control point: its houses lie 12–16 m
+   - (Done 8 December, 4.14.6, by a fit on four street lines; a third point would not have
+     done it.) Sanborn sheet 49 (south of North Avenue) needs a third control point: its houses lie 12–16 m
      off. Then the five roofs of 1949 read there (E1–E5 in the verdicts) can end or replace
      `sb554`, `sb555`, `sb559`, `sb556`.
    - (Done 7 December, 4.21.3: `ridge: 'across'`.) A gable's ridge across an outline's shorter side (the renderer lays it along the longer):

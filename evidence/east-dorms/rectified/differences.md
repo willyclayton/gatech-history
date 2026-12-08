@@ -61,14 +61,20 @@ year when `built ≤ year < gone`. The 1949 houses were read on the source print
    photograph. The 1956 building needs its own outline (not on any sheet in a form that can be
    traced: the 1949 photograph has houses there, the USGS maps tint), and today's house a date
    between 2000 and 2022.
-7. **Williams Street south of North Avenue is 12–16 m too far east in the model and ended too
+7. *(8 December 2026: wrong in its cure. Sheet 49 was re-registered on four street lines,
+   guidebook 4.14.6; its Williams Street of 1911 still lies at x 393–395. The street moved
+   between 1911 and 1949; `sb558` and five houses south of it stand where the street of 1949
+   runs and end at the photograph now. What follows is the note as written on 3 December.)*
+   **Williams Street south of North Avenue is 12–16 m too far east in the model and ended too
    early.** Sanborn sheet 49 as registered puts it at x 393.6 (`sanborn.json`, "gone 1936, Techwood
    Homes"); the 1949 photograph has the street at 370…385 (roadway 374.5…381.5), still open in
    1949, in line with Williams Street north of North Avenue (373…390). `sb558`
    (377…385 × 168…204) lies in that roadway, and `sb746` (388…398 × 164…170) is traced from the
    hydrant and fire-alarm symbols at the corner, not from a house. Sheet 49 needs a third control
    point (Williams Street at North Avenue) before anything on its east half is used.
-8. **Along the south side of North Avenue the model keeps four Sanborn houses until 1995**
+8. *(8 December 2026: after the re-registration the four stand at x 286…348, z 158…175; the
+   roofs of 1949 still do not match them, see "Still open".)*
+   **Along the south side of North Avenue the model keeps four Sanborn houses until 1995**
    (`sb554`, `sb555`, `sb559`, `sb556`: "by 1996, when North Avenue Apartments went up") and two
    until 1955 (`sb557`, `sb553`). The 1949 photograph has buildings on that strip, but none with
    those shapes in those places: a dark stepped roof at 287…304 × 150…160, a long building at
@@ -110,7 +116,8 @@ Street; the photograph's street lies 2 m south of today's at Third Street, the r
 tilt). Its houses in area A (z 28…128) cannot be checked against anything; by the streets round
 them they should be within about 3 m.
 
-**Sheet 49** (south of North Avenue; two control points, Fowler/North Avenue and Lovejoy/Pine):
+**Sheet 49** *(as it was until 8 December 2026; now fitted on four street lines, rotation 0.44°,
+guidebook 4.14.6)* (south of North Avenue; two control points, Fowler/North Avenue and Lovejoy/Pine):
 fitted with a rotation of 2.4° where sheet 59 has 0.4°; its North Avenue line slopes from z 158.5
 (x 300) to 161 (x 370); its Williams Street is 12–16 m east of the 1949 street. Do not trust it
 east of x 250. Lovejoy Street was rebuilt twice (Techwood Homes, Centennial Place): the second
@@ -490,14 +497,19 @@ Heights are still not measured (open, below).
 - The south side of North Avenue (`sb554`, `sb555`, `sb559`, `sb556`, `sb558`): at the sheet's edge.
 - ΑΕΠ's earlier house, Hayes and Gray Houses' year, ΑΧΩ's east wing, `ml-6ff444fd-080e-0` on the
   photograph of 2000; Phi Delta Theta's wings in 1949.
-- Sheet 49 of 1911 east of x 250 needs a third control point.
+- (Done 8 December, guidebook 4.14.6, by a fit on four street lines; Williams Street could not
+  have been a control point, it moved.) Sheet 49 of 1911 east of x 250 needs a third control point.
 - (4 December) The sixteen houses of 1949 already in the model: twelve corrected on two readings
   (above). Left, where the readings disagree or neither sees the edge: e5's west wing; the north
   eaves of w1, w3, s1 and the Fourth Street house; s3's south edge and s2's west end; the corners
   at e1 (north-west), e3 (north-east), w2 (south-east). Another print of the same flight, or the
   oblique of 1934–36 once its camera is fitted, could settle them.
 - (4 December) South of North Avenue: once sheet 49 has its third point, the five roofs of 1949
-  (E1–E5 above) can end or replace `sb554`, `sb555`, `sb559`, `sb556`.
+  (E1–E5 above) can end or replace `sb554`, `sb555`, `sb559`, `sb556`. (8 December: the sheet
+  is re-registered; `sb555` 297.5…314.3, `sb559` 321.6…331.7, `sb556` 337.9…347.7, all
+  z 158…175, against E1 311…321.5, E2 325.1…338.3, E3 339…350.2, z 165…181. Only E3 and `sb556`
+  agree in x; every roof lies 5–6 m south of the houses. The photograph is read here 90 m past
+  its fitted grid: register its sheet south of North Avenue before deciding.)
 - (4 December) The north end of the Brittain Drive block, north of z −270: buildings square to
   Fourth Street, at the edge of the fitted area and cut by the seam at x 214; a look of its own,
   with the fit checked there. The gabled building east of `h49-br-n4` (x 184…197, from z −266.7

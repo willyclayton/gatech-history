@@ -503,6 +503,14 @@ export const SB_GONE = {
   sb107: [1949, 'open ground at the edge of a car park'], sb97: [1949, 'open ground beside a car park'], sb106: [1949, 'open ground'],
   sb91: [1949, 'open ground'], sb92: [1949, 'a yard'], sb95: [1949, 'a lawn'], sb87: [1949, 'a lawn crossed by walks'],
   sb93: [1949, 'a lawn and a walk'],
+  // (south of North Avenue, on Sanborn sheet 49 as re-registered on 8 December 2026: the house
+  // read on the print 90 m beyond its fitted grid, evidence/east-dorms/rectified/differences.md;
+  // at the west side of the Williams Street of 1911, where the photograph has the street itself;
+  // the row of houses south of it likewise, as far as the street was read (z 260);
+  sb558: [1949, 'the roadway and east walk of Williams Street, which had been moved west'],
+  sb547: [1949, 'Williams Street, which had been moved west'], sb541: [1949, 'Williams Street, which had been moved west'],
+  sb536: [1949, 'Williams Street, which had been moved west'], sb529: [1949, 'Williams Street, which had been moved west'],
+  sb526: [1949, 'Williams Street, which had been moved west'],
   // (sb140 and sb137, on Grant Field's ground, keep their end of 1912: the field was graded for
   // the first concrete stand from 1913, evidence/grant-field/chronology.md)
 };
@@ -857,6 +865,11 @@ export const STREET_FIX = [
   // Kimball Street ran on east of Fowler Street into what became the field: closed for the
   // northern third of Grant Field (added January 1913) and the first concrete stand
   { name: 'West Kimball Street', near: [119, 20], gone: 1913, why: 'Grant Field' },
+  // Williams Street south of North Avenue: the Sanborn map of 1911 (sheet 49, fitted on four
+  // streets that still run on their lines, guidebook 4.14.6) has it 15 m east of the street on
+  // the aerial photograph of 1 March 1949 (roadway x 374.5...381.5, read as far as z 260). When
+  // it was moved between 1911 and 1949 is not recorded here: shown until the photograph
+  { name: 'Williams Street', near: [394, 200], box: [384, 150, 402, 260], gone: 1949, why: 'the aerial photograph of 1949 has the street about 15 m further west' },
   // Plum Street north of Third Street (Sanborn 1911): the aerial photograph of 1 March 1949 shows
   // a lawn crossed by walks on its line, beside the car park (OLD_GROUND). When it was closed
   // between 1911 and 1949 is not recorded here: shown until the photograph (box: this stretch only)
