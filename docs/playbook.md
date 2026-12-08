@@ -335,13 +335,22 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     batches, and keep a list of what has been seen (`commons_reviewed.txt`) so the work can stop
     anywhere and go on.
 57. A street crossing of today is a control point for an old map only if the street has not
-    moved: Lovejoy Street (rebuilt for Techwood Homes and Centennial Place, 13.6 m) turned
-    Sanborn sheet 49 by 2° for a year, and Williams Street moved 15 m between 1911 and 1949.
-    Fit on the centre lines of several streets that still run (`lines`), leave one out and see
-    where it lands (guidebook 4.14.6). To re-fit a sheet without renumbering its houses: `refit`.
+    moved: Lovejoy Street (rebuilt for Techwood Homes and Centennial Place) turned Sanborn
+    sheet 49 by 2° for a year. Fit on the centre lines of several streets that still run
+    (`lines`). To re-fit a sheet without renumbering its houses: `refit` (and `was`).
 58. Two neighbouring sheets both draw the street between them: one of them will put it a few
     metres off and it comes out as a second, "lost" street beside the real one. Look at the plan
     of `sanborn.json`'s streets after any change (Fowler Street, sheets 48 and 49).
+59. A Sanborn sheet can have two scales: sheet 49 is 6% narrower from east to west than from
+    north to south, sheet 48 3%. A similarity fitted on streets that mostly run one way looks
+    perfect (residuals under 1.5 m) and is 17 m out at the far edge. Fit `affine` with lines in
+    both directions, and before concluding anything from a new registration ("the street
+    moved", "the houses were gone") lay its houses on a photograph: if a whole row sits one
+    house-depth beside a row of roofs of the same shapes, the fit is wrong, not the city
+    (guidebook 4.14.7; this cost a wrong commit on 8 December).
+60. An undated building of today under a house of an old map is not that house when the ground
+    was cleared in between (a housing project, a campus expansion): the tool checks the
+    projects' hulls; elsewhere look before believing "stood by 1911".
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest
@@ -522,8 +531,8 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
 - The low-confidence 1949 houses: re-read on the enlargement, keep or drop, say why. (Done 4
   December, Opus task 2, guidebook 4.14.3: seven kept on two readings, one dropped, the rest
   written down in `evidence/east-dorms/rectified/differences.md`. Left: the houses south of
-  North Avenue (sheet 49 was re-registered 8 December, guidebook 4.14.6; the 1949 photograph is
-  to be registered there next: Fable); the buildings square to Fourth
+  North Avenue (sheet 49 re-registered 8 December, guidebook 4.14.7; eight of its houses seen on
+  the photograph; the 1949 houses that are on no map still to draw: Fable); the buildings square to Fourth
   Street at the north end of the Brittain Drive block; heights from the shadows. The sixteen
   already in the model: twelve corrected on a second reading the same day, guidebook 4.14.4;
   the edges the readings disagree on are written down.)

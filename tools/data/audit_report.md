@@ -7,12 +7,12 @@ The classes are in the tool's head and in the accuracy plan, section 8. Parts of
 
 | class | records |
 |---|---|
-| picture | 990 |
+| picture | 1,002 |
 | dated | 548 |
 | seen | 6,191 |
 | today | 109 |
 | rule | 1,750 |
-| all | 9,588 |
+| all | 9,600 |
 
 ## By precinct and era
 
@@ -23,9 +23,9 @@ Records standing at some time in the era (a record counts in every era it stands
 | era | picture | dated | seen | today | rule |
 |---|---|---|---|---|---|
 | 1885–1899 | 0 | 0 | 0 | 0 | 0 |
-| 1900–1919 | 3 | 0 | 0 | 0 | 0 |
-| 1920–1945 | 5 | 3 | 0 | 0 | 0 |
-| 1946–1969 | 6 | 3 | 0 | 0 | 0 |
+| 1900–1919 | 4 | 0 | 0 | 0 | 0 |
+| 1920–1945 | 6 | 3 | 0 | 0 | 0 |
+| 1946–1969 | 7 | 3 | 0 | 0 | 0 |
 | 1970–1999 | 5 | 4 | 0 | 0 | 0 |
 | 2000–2026 | 1 | 4 | 0 | 0 | 0 |
 
@@ -45,10 +45,10 @@ Records standing at some time in the era (a record counts in every era it stands
 | era | picture | dated | seen | today | rule |
 |---|---|---|---|---|---|
 | 1885–1899 | 0 | 0 | 0 | 0 | 0 |
-| 1900–1919 | 133 | 0 | 0 | 0 | 0 |
-| 1920–1945 | 146 | 3 | 0 | 0 | 0 |
-| 1946–1969 | 78 | 10 | 0 | 0 | 0 |
-| 1970–1999 | 18 | 15 | 0 | 0 | 0 |
+| 1900–1919 | 129 | 0 | 0 | 0 | 0 |
+| 1920–1945 | 142 | 3 | 0 | 0 | 0 |
+| 1946–1969 | 77 | 10 | 0 | 0 | 0 |
+| 1970–1999 | 20 | 15 | 0 | 0 | 0 |
 | 2000–2026 | 0 | 15 | 14 | 0 | 0 |
 
 ### 4 Peters Park and the south-west corner
@@ -100,10 +100,10 @@ Records standing at some time in the era (a record counts in every era it stands
 | era | picture | dated | seen | today | rule |
 |---|---|---|---|---|---|
 | 1885–1899 | 0 | 17 | 0 | 0 | 0 |
-| 1900–1919 | 457 | 81 | 7 | 0 | 0 |
-| 1920–1945 | 539 | 155 | 7 | 0 | 357 |
-| 1946–1969 | 350 | 219 | 50 | 0 | 357 |
-| 1970–1999 | 98 | 280 | 72 | 0 | 357 |
+| 1900–1919 | 472 | 81 | 0 | 0 | 0 |
+| 1920–1945 | 555 | 155 | 0 | 0 | 357 |
+| 1946–1969 | 351 | 219 | 43 | 0 | 357 |
+| 1970–1999 | 97 | 280 | 65 | 0 | 357 |
 | 2000–2026 | 1 | 383 | 6030 | 108 | 357 |
 
 ## Map shapes without a name (checked first)

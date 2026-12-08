@@ -100,19 +100,27 @@ SHEETS = [
          # street beside today's)
     # Fowler to Williams (Techwood Homes from 1936)
     dict(ed=1911, vol=V1911, name='01378_01_1911-0049', crop=(100, 40, 6470, 7760),
-         # (`ctrl` alone was the fit until 7 December 2026. Lovejoy Street has been rebuilt twice
-         # (Techwood Homes, Centennial Place) and lies 13.6 m west of the sheet's: that point turned
-         # the sheet 2.4 degrees, 10 m off at its east end. Now fitted on the centre lines of four
-         # streets that still run on their lines, as sheet 57 is: North Avenue, Pine Street, Merritts
-         # Avenue and Fowler Street's block south of North Avenue (means 0.3-0.7 m, at most 1.4 m;
-         # 0.44 degrees, where sheet 59 north of it has 0.4). The sheet's Williams Street then lies
-         # at x 393-396, 17 m east of the street on the aerial photograph of 1949 (x 374.5-381.5):
-         # the street was moved, the sheet is not wrong. `refit`: the buildings keep the numbers
-         # they had under `ctrl`. guidebook 4.14.6)
+         # (`ctrl` alone was the fit until 7 December 2026: Lovejoy Street has been rebuilt twice,
+         # and that point turned the sheet 2.4 degrees. On 8 December it was fitted as a similarity
+         # on four streets that still run on their lines (`was`): right from north to south, but
+         # the sheet is drawn 5% narrower from east to west than from north to south (sheet 48,
+         # west of it, 3%), and its east half came out up to 17 m too far east. Now an affine fit:
+         # North Avenue, Merritts Avenue and Pine Street give north-south, Fowler Street and
+         # Williams Street east-west. Williams Street south of North Avenue is under the
+         # expressway today: its line is read on the aerial photograph of 1 March 1949 (`at`;
+         # roadway x 372.5-381 between its walks, the same line as today's street north of North
+         # Avenue). The check, not part of the fit: the sheet's houses along Williams Street and
+         # North Avenue then lie on roofs of the photograph. `refit`: the buildings keep the
+         # numbers they had. guidebook 4.14.6, 4.14.7)
          ctrl=[(*p13(62, 12), 'Fowler Street Northwest', 'North Avenue Northwest'),
-               (*p13(255, 993), 'Lovejoy Street Northwest', 'Pine Street Northwest')], sim=True, refit=True,
+               (*p13(255, 993), 'Lovejoy Street Northwest', 'Pine Street Northwest')], sim=True, refit=True, fit='affine',
+         was=[('North Avenue Northwest', f13(62, 12, 100, 40), f13(816, 12, 100, 40)), ('Pine Street Northwest', f13(230, 993, 100, 40), f13(520, 993, 100, 40)),
+              ('Merritts Avenue Northwest', f13(300, 688, 100, 40), f13(430, 688, 100, 40)), ('Fowler Street Northwest', f13(62, 12, 100, 40), f13(62, 160, 100, 40))],
          lines=[('North Avenue Northwest', f13(62, 12, 100, 40), f13(816, 12, 100, 40)), ('Pine Street Northwest', f13(230, 993, 100, 40), f13(520, 993, 100, 40)),
-                ('Merritts Avenue Northwest', f13(300, 688, 100, 40), f13(430, 688, 100, 40)), ('Fowler Street Northwest', f13(62, 12, 100, 40), f13(62, 160, 100, 40))],
+                ('Merritts Avenue Northwest', f13(300, 688, 100, 40), f13(430, 688, 100, 40)), ('Fowler Street Northwest', f13(62, 12, 100, 40), f13(62, 160, 100, 40)),
+                ('Williams Street in 1949', f13(816, 30, 100, 40), f13(816, 380, 100, 40))],
+         at={'Williams Street in 1949': [(376.7, 140), (376.7, 310)]},
+         today=('Orme Street',),      # Techwood Drive: laid out wider for Techwood Homes, its east side on the old street
          streets=[('Fowler Street', 0.13, [(62, 12), (62, 993)]),
                   ('Gresham Street', 0.13, [(62, 335), (255, 335)]),
                   ('Orchard Avenue', 0.13, [(62, 453), (440, 453)]),
@@ -286,12 +294,14 @@ def similarity(src, dst):
     return M
 
 
-def fit_lines(M, lines, it=60, n=12):
+def fit_lines(M, lines, it=60, n=12, at=None, fit=None):
     """Refine M (a similarity, sheet px -> frame) so that points along the sheet's street centre
-    lines lie on today's centre lines of the same streets. -> M, [(street, mean, max m)]."""
+    lines lie on today's centre lines of the same streets. -> M, [(street, mean, max m)].
+    `at`: {name: [(x, z), ...]}, a street's line where today's map does not have it (read on a
+    registered picture); `fit='affine'`: the sheet's two directions get their own scales."""
     ways = {}
     for name in {l[0] for l in lines}:
-        ways[name] = [np.array([(x / SC, z / SC) for x, z in r['p']]) for r in OSM['roads'] if r.get('name') == name]
+        ways[name] = [np.array(at[name], float)] if at and name in at else [np.array([(x / SC, z / SC) for x, z in r['p']]) for r in OSM['roads'] if r.get('name') == name]
         if not ways[name]: raise SystemExit('no street of today called ' + name)
     def nearest(P, W):
         best = (1e18, None)
@@ -305,7 +315,7 @@ def fit_lines(M, lines, it=60, n=12):
     src = np.vstack([p for _, p in S])
     for _ in range(it):
         dst = np.array([nearest(q, ways[name]) for name, p in S for q in apply(M, p)])
-        M = similarity(src, dst)
+        M = affine(src, dst) if fit == 'affine' else similarity(src, dst)
     res = []
     for name, p in S:
         d = [math.hypot(*(q - nearest(q, ways[name]))) for q in apply(M, p)]
@@ -437,9 +447,10 @@ def main():
         O = outlines(im)
         line = f"{sh['ed']} {sh['name']}: control residuals {', '.join(f'{v:.1f}' for v in res)} m"
         if sh.get('lines'):
-            if sh.get('refit'): sh['M_was'] = M
-            M, lres = fit_lines(M, sh['lines'])
-            line = (f"{sh['ed']} {sh['name']}: fitted on today's centre lines of its streets (similarity, {math.hypot(M[0, 0], M[1, 0]):.4f} m per px): "
+            if sh.get('refit'): sh['M_was'] = fit_lines(M, sh['was'])[0] if sh.get('was') else M
+            M, lres = fit_lines(M, sh['lines'], at=sh.get('at'), fit=sh.get('fit'))
+            kind = f"affine, {math.hypot(M[0, 0], M[1, 0]):.4f} m per px east-west, {math.hypot(M[0, 1], M[1, 1]):.4f} north-south" if sh.get('fit') == 'affine' else f"similarity, {math.hypot(M[0, 0], M[1, 0]):.4f} m per px"
+            line = (f"{sh['ed']} {sh['name']}: fitted on the centre lines of its streets ({kind}): "
                     + ', '.join(f'{n.replace(" Northwest", "")} {a:.1f} m (max {b:.1f})' for n, a, b in lres))
         if sh.get('fit_to'):
             ref = done[sh['fit_to']]
@@ -487,6 +498,10 @@ def main():
                 # about its size: the same building
                 best = max(ov, key=ov.get) if ov else None
                 same = best is not None and ov[best] >= 0.5 and A >= 0.3 * recs[best]['area'] and recs[best]['area'] >= 0.3 * A
+                # (not a building of today on a housing project's site: the project cleared the
+                # ground after the map, so the map's house of the same size is another building)
+                if same and recs[best]['undated'] and any(yr > ed and cv2.pointPolygonTest(hull, tuple(float(v) for v in np.asarray(recs[best]['ring']).mean(0)), True) > -10 for yr, nm, hull in PROJECTS):
+                    same = False
                 if same:
                     r = recs[best]
                     if r['undated']:
@@ -615,6 +630,9 @@ def main():
             # (`not_today`: a street that is gone although streets of today cross or follow its
             # line: a car park's drives, a road laid across it)
             if name in sh.get('not_today', ()): d = np.full(len(line), 99.0)
+            # (`today`: the same street, since widened to one side: its old centre line lies
+            # more than 7 m from today's)
+            if name in sh.get('today', ()): d = np.zeros(len(line))
             if (d < 7).mean() >= 0.7:
                 srep.append(f"- {sh['ed']} {name}: still there ({(d < 7).mean():.0%} within 7 m of a street of today)")
                 continue

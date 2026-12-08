@@ -523,6 +523,9 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       const area = Math.abs(ringArea(ring));
       const first = L.eds[0], lastMap = L.eds[L.eds.length - 1];
       const seen = SB_SEEN[L.id]?.[0] || 0;
+      // (seen on a photograph after the end the tool inferred from a housing project's hull:
+      // the hull took in a house the project left standing)
+      if (seen && L.gone && L.gone <= seen && /^its site/.test(L.goneWhy || '')) L = { ...L, gone: null, goneWhy: '' };
       const lastSeen = Math.max(lastMap, ...(L.usgs || []), ...(L.tint || []), seen);
       // (with no recorded end: whole through the last year of evidence; the renderer takes a
       // building down in the months before its end)

@@ -3,12 +3,12 @@
 - 1911 01378_01_1911-0058: control residuals 1.4, 1.4, 1.4, 1.4 m; 133 outlines (brick 14, frame 117, fireproof 1, stone 1)
 - 1911 01378_01_1911-0059: control residuals 0.0, 0.0 m; 14 outlines (brick 0, frame 14, fireproof 0, stone 0)
 - 1911 01378_01_1911-0048: control residuals 2.3, 4.4, 3.0, 2.1, 3.0 m; 281 outlines (brick 9, frame 271, fireproof 1, stone 0)
-- 1911 01378_01_1911-0049: fitted on today's centre lines of its streets (similarity, 0.1025 m per px): North Avenue 0.7 m (max 1.4), Pine Street 0.3 m (max 0.6), Merritts Avenue 0.4 m (max 0.7), Fowler Street 0.3 m (max 0.6); 166 outlines (brick 2, frame 164, fireproof 0, stone 0)
+- 1911 01378_01_1911-0049: fitted on the centre lines of its streets (affine, 0.0962 m per px east-west, 0.1025 north-south): North Avenue 0.7 m (max 1.3), Pine Street 0.3 m (max 0.6), Merritts Avenue 0.6 m (max 1.6), Fowler Street 0.3 m (max 0.6), Williams Street in 1949 0.3 m (max 0.6); 166 outlines (brick 2, frame 164, fireproof 0, stone 0)
 - 1911 01378_01_1911-0050: control residuals 0.0, 0.0 m; 201 outlines (brick 13, frame 187, fireproof 0, stone 1)
-- 1911 01378_01_1911-0057: fitted on today's centre lines of its streets (similarity, 0.0997 m per px): State Street 1.6 m (max 4.4), State Street 0.5 m (max 1.0), North Avenue 2.1 m (max 2.5), North Avenue 2.4 m (max 3.4), Marietta Street 1.7 m (max 3.6); 97 outlines (brick 4, frame 93, fireproof 0, stone 0)
+- 1911 01378_01_1911-0057: fitted on the centre lines of its streets (similarity, 0.0997 m per px): State Street 1.6 m (max 4.4), State Street 0.5 m (max 1.0), North Avenue 2.1 m (max 2.5), North Avenue 2.4 m (max 3.4), Marietta Street 1.7 m (max 3.6); 97 outlines (brick 4, frame 93, fireproof 0, stone 0)
 - 1899 01378_1899-0109: control residuals 0.0, 0.0, 0.0 m; fitted on 01378_01_1911-0058's brick outlines: median 0.5 m (97% of the outline within 3 m); 18 outlines (brick 4, frame 13, fireproof 1, stone 0)
 
-## Buildings of today on the maps (8 undated now dated "standing by"; 22 matches in all)
+## Buildings of today on the maps (1 undated now dated "standing by"; 15 matches in all)
 
 - 1899: Knowles Dormitory (recorded 1897)
 - 1899: Tech Tower (recorded 1888)
@@ -24,16 +24,9 @@
 - 1911: The Shop (1888) (recorded 1888)
 - 1911: Chapin Building (recorded 1910)
 - 1911: Building (undated: stood by 1911)
-- 1911: w269885871 (undated: stood by 1911)
-- 1911: w269885877 (undated: stood by 1911)
-- 1911: w269885878 (undated: stood by 1911)
-- 1911: w269885879 (undated: stood by 1911)
-- 1911: w269885895 (undated: stood by 1911)
-- 1911: w269885900 (undated: stood by 1911)
-- 1911: w269885855 (undated: stood by 1911)
 - 1911: Baltimore Block (recorded 1885)
 
-## On the map, but sources date the building there later (10; drawn as a predecessor)
+## On the map, but sources date the building there later (8; drawn as a predecessor)
 
 - 1911: Clark Howell Homes, recorded 1941 (Hentz, Adler and Shutze, site plan of Clark Howell Homes, Ma); the map's outline 125 m²
 - 1911: Clark Howell Homes, recorded 1941 (Hentz, Adler and Shutze, site plan of Clark Howell Homes, Ma); the map's outline 203 m²
@@ -42,25 +35,23 @@
 - 1911: Clark Howell Homes, recorded 1941 (Hentz, Adler and Shutze, site plan of Clark Howell Homes, Ma); the map's outline 136 m²
 - 1911: Clark Howell Homes, recorded 1941 (Hentz, Adler and Shutze, site plan of Clark Howell Homes, Ma); the map's outline 140 m²
 - 1911: Clark Howell Homes, recorded 1941 (Hentz, Adler and Shutze, site plan of Clark Howell Homes, Ma); the map's outline 88 m²
-- 1911: Techwood Homes, Building 18, recorded 1936 (Burge and Stevens, site plan of Techwood Homes, November 193); the map's outline 107 m²
-- 1911: Techwood Homes, recorded 1936 (Burge and Stevens, site plan of Techwood Homes, November 193); the map's outline 104 m²
-- 1911: Techwood Homes, recorded 1936 (Burge and Stevens, site plan of Techwood Homes, November 193); the map's outline 105 m²
+- 1911: Techwood Homes, Building 18, recorded 1936 (Burge and Stevens, site plan of Techwood Homes, November 193); the map's outline 101 m²
 
-## Demolished buildings (850; 486 with no later building on their ground)
+## Demolished buildings (857; 482 with no later building on their ground)
 
 - (1899, 'frame'): 12
-- (1911, 'brick'): 30
+- (1911, 'brick'): 31
 - (1899, 'brick'): 1
-- (1911, 'frame'): 804
+- (1911, 'frame'): 810
 - (1911, 'fireproof'): 1
 - (1911, 'stone'): 2
 
-Their ends: not recorded: 465, its site was cleared for Clark Howell Homes (1941): 109, its site was cleared for Techwood Homes (1936): 78, Clark Howell Homes: 39, on a USGS map, then not recorded: 21, Techwood Homes: 14, Skiles Building: 10, Greybar Electric Building: 8 (and the buildings recorded on their ground)
+Their ends: not recorded: 461, its site was cleared for Clark Howell Homes (1941): 116, its site was cleared for Techwood Homes (1936): 78, Clark Howell Homes: 41, on a USGS map, then not recorded: 21, Skiles Building: 10, Techwood Homes, Building 4: 10, Techwood Homes, McDaniel Dormitory: 8 (and the buildings recorded on their ground)
 
-Numbers: 850 buildings keep their numbers, 0 new
-On the USGS maps after 1911: 25; in blocks still tinted built-up: 427
+Numbers: 855 buildings keep their numbers, 2 new
+On the USGS maps after 1911: 25; in blocks still tinted built-up: 425
 
-## Streets of 1911 (38 gone since)
+## Streets of 1911 (33 gone since)
 
 - 1911 Plum Street: gone by 1959 (Skiles Building)
 - 1911 West Third Street: gone by 1959 (Skiles Building)
@@ -77,14 +68,14 @@ On the USGS maps after 1911: 25; in blocks still tinted built-up: 427
 - 1911 McAfee Street: shown while the buildings along it stand, to 1983
 - 1911 McAfee Street: still there (100% within 7 m of a street of today)
 - 1911 Fowler Street: gone by 1941 (Clark Howell Homes)
-- 1911 Gresham Street: still there (78% within 7 m of a street of today)
+- 1911 Gresham Street: still there (90% within 7 m of a street of today)
 - 1911 Orchard Avenue: gone by 1936 (Techwood Homes, Building 20)
-- 1911 Lovejoy Street: gone by 1936 (Techwood Homes, Building 18)
+- 1911 Lovejoy Street: still there (70% within 7 m of a street of today)
 - 1911 Orme Street: still there (100% within 7 m of a street of today)
 - 1911 West Linden Avenue: gone by 1936 (Techwood Homes, McDaniel Dormitory)
 - 1911 Lizas Alley: gone by 1936 (Techwood Homes, Building 1)
-- 1911 West Merritts Avenue: still there (92% within 7 m of a street of today)
-- 1911 Williams Street: shown while the buildings along it stand, to 1954
+- 1911 West Merritts Avenue: still there (100% within 7 m of a street of today)
+- 1911 Williams Street: gone by 1936 (Techwood Homes)
 - 1911 Linden Way: shown while the buildings along it stand, to 1995
 - 1911 West Linden Avenue: still there (72% within 7 m of a street of today)
 - 1911 Moody Place: shown while the buildings along it stand, to 1954

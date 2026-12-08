@@ -34,13 +34,15 @@ Done so far (guidebook sections in brackets):
    building at (1072, 1187) from 2017 ("first mapped in OpenStreetMap"), though the county's
    photographs have the deck by 2010 and the other by 2000 (two more for the list of buildings
    the photographs date wrongly).
-6. Sanborn sheet 49 re-registered (4.14.6): on the centre lines of four streets instead of two
-   crossings, one of which (Lovejoy Street) had moved. 158 houses moved up to 16 m, numbers
-   kept. The "third control point" asked for below was the wrong cure: Williams Street moved
-   too, between 1911 and 1949. Left: register the 1949 photograph south of North Avenue (its
-   sheet 62), then settle the four houses `sb554`, `sb555`, `sb559`, `sb556` against roofs
-   E1–E5; check sheet 48's east edge (5–7 m west) and sheet 50 (two points) the same way, with
-   `lines` and `refit`.
+6. Sanborn sheet 49 re-registered, twice (4.14.6, then 4.14.7 the same day: the first fit was
+   wrong from east to west and its conclusions about Williams Street are withdrawn). Now an
+   affine fit on five street lines, one of them read on the 1949 photograph; its houses lie on
+   the photograph's roofs. 158 houses moved up to 17 m, numbers kept. Also: today's apartment
+   blocks on the housing projects' ground no longer "stood by 1911".
+   **Next (Fable):** Techwood Homes' outlines are 10–15 m off the buildings on the 1949
+   photograph (sheet 62 is in `tools/.evidence-cache/techwood/gsu/` after a fetch; its matrix
+   holds to Pine Street): re-place them from the photograph. Then check sheets 48 and 50 on
+   the photograph as 4.14.7 did for 49, and draw the 1949 houses that are on no map.
 
 Looked at and not done, with the reason:
 - Kappa Sigma's floor of 1993–94 as a height stage: the Blue Print says only "renovated and a new
@@ -163,8 +165,7 @@ Then, also at the owner's request: **Tech Tower's roof** ("looks off"; guidebook
    "Still open" in the verdicts. The sun of the 1949 survey was near due south, not south-east.
 
    **For Fable:**
-   - (Done 8 December, 4.14.6, by a fit on four street lines; a third point would not have
-     done it.) Sanborn sheet 49 (south of North Avenue) needs a third control point: its houses lie 12–16 m
+   - (Done 8 December, 4.14.7: the third point was right, with an affine fit.) Sanborn sheet 49 (south of North Avenue) needs a third control point: its houses lie 12–16 m
      off. Then the five roofs of 1949 read there (E1–E5 in the verdicts) can end or replace
      `sb554`, `sb555`, `sb559`, `sb556`.
    - (Done 7 December, 4.21.3: `ridge: 'across'`.) A gable's ridge across an outline's shorter side (the renderer lays it along the longer):
