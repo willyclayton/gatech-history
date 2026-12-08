@@ -3436,8 +3436,15 @@ that are in parts or already raised.
 - The lower roof along the main building's west side (4.0–4.7 m in the frame, x 490–495) and
   the flags on the canopy.
 - The building before today's: the record shows today's outline from 1928.
-- Two more Commons photographs (`Varsity_Diner.jpg`, the main entrance at night) answered 429
-  and were not retried; the Commons API also refused (too many requests).
+- (Later the same day: the two other Commons photographs came on one quiet retry.
+  `Varsity_Diner.jpg` (2008, the sign square-on from the north-east, far enough to be nearly
+  without perspective; scaled on the board, 6.1 m): the V is solid from its tip to 3.0–3.2 m
+  wide behind the board, the wings above are more upright (4.7–4.8 m across their tops), the
+  west one 13.7–14 m, the east 13.2 m: the sign was redrawn so, and the V and the board's
+  letters now light at night (`litMats`). `Varisty_main_entrance_at_night.JPG` (2015): an
+  entrance under a red and white canopy, THE VARSITY in red neon on dark panels over a glazed
+  transom, glass-block walls beside the doors, the wall in cream panels with a zigzag top
+  under a corrugated red-brown metal band. Which wall it is on is not known: not drawn.)
 
 ## 5. Rendering realism
 

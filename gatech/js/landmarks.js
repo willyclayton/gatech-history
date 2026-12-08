@@ -755,16 +755,19 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
     // --- the sign
     const sx = 462.1, sz = 134.7, g0 = terrain.heightAt(sx, sz), TH = 0.5;
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 9.8, 16), steel); pole.position.set(sx, g0 + 4.9, sz); V.add(pole);
-    // the V: its outer edges run from the tip on the pole (7.3 m) to the wings' tops
-    const edge = (y) => 0.45 + (y - 7.3) * (2.35 - 0.45) / (13.6 - 7.3);
+    // the V (a second photograph, Varsity_Diner.jpg of 2008, square-on from a distance): solid
+    // from its tip on the pole (7.3 m, 0.8 m wide) to 3 m wide behind the board; above the
+    // board two wings, more upright, 4.7 m across at their tops. It glows red at night.
+    const glow = new THREE.MeshStandardMaterial({ color: 0xc4161c, roughness: 0.45, metalness: 0.1, emissive: 0xff2a22, emissiveIntensity: 0 });
+    litMats.push(glow);
     const slab = (pts) => {
       const sh = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
-      const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: TH, bevelEnabled: false }), red);
+      const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: TH, bevelEnabled: false }), glow);
       m.position.set(sx, g0, sz - TH / 2); V.add(m);
     };
-    slab([[-edge(7.3), 7.3], [edge(7.3), 7.3], [edge(9.8), 9.8], [-edge(9.8), 9.8]]);                       // the solid V under the board
-    slab([[-edge(11.5), 11.5], [-edge(11.5) + 1.6, 11.5], [-edge(13.3) + 1.6, 13.3], [-edge(14.1), 14.1]]);  // the west wing, the taller
-    slab([[edge(11.5) - 1.6, 11.5], [edge(11.5), 11.5], [edge(13.3), 13.3], [edge(12.9) - 1.6, 12.9]]);      // the east wing
+    slab([[-0.4, 7.3], [0.4, 7.3], [1.5, 9.8], [1.62, 10.6], [-1.62, 10.6], [-1.5, 9.8]]);       // the solid V, up behind the board
+    slab([[-1.75, 11.5], [-0.45, 11.5], [-0.85, 13.8], [-2.35, 14.05]]);                         // the west wing, the taller
+    slab([[0.45, 11.5], [1.75, 11.5], [2.35, 13.25], [0.85, 13.15]]);                            // the east wing
     // the board: VARSITY in red on white, on both faces
     const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 256;
     const c2 = cv.getContext('2d');
@@ -772,7 +775,8 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
     c2.fillStyle = '#c4161c'; c2.font = 'bold 170px Arial, Helvetica, sans-serif'; c2.textAlign = 'center'; c2.textBaseline = 'middle';
     'VARSITY'.split('').forEach((ch, i) => c2.fillText(ch, 86 + i * 142, 136));
     const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
-    const face = new THREE.MeshStandardMaterial({ map: tx, roughness: 0.5, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 0.12 });
+    const face = new THREE.MeshStandardMaterial({ map: tx, roughness: 0.5, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 0 });
+    litMats.push(face);
     box(6.2, 1.7, TH + 0.2, sx, g0 + 10.65, sz, [white, white, white, white, face, face]);
     box(5.0, 0.45, TH + 0.1, sx, g0 + 9.55, sz, dark);                                                       // the smaller dark board under it
     box(0.9, 0.5, TH, sx, g0 + 11.75, sz, dark);                                                             // "THE"
