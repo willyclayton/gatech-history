@@ -2362,6 +2362,17 @@ those returns are 2–4.5 m above the ground and may be the terrace's walls or t
 map's porch stays. The county's photograph of 2022 was not looked at for this (the survey is
 the better witness of a roof's place: a photograph leans a 15 m wall by a metre or two).
 
+**The other campus outlines, checked the same day** (`tools/outline_check.py`: each outline slid
+over the survey's returns; the survey over x −750…520, z −900…320 fetched into a scratch copy).
+Of about 140 campus buildings standing in 2018, 80 had a best place a metre or more away; the 18
+furthest were plotted and none is a displaced outline like this one. What pulled them: a
+neighbour's roof (Bradley, Guggenheim, Skiles, the Student Center's low wing), the north stand
+over the Edge Center's west block, the solar canopy round Caddell, a relation whose other
+outlines the check does not see (Matheson, Perry), roofs the survey classed only in part as
+building (Daniel Laboratory). Two shapes differ from the survey and are left: the Instructional
+Center's south end (the survey's roof is narrower there) and Howell Hall's north arm. The
+outlines 1–2 m off were not plotted.
+
 ### 4.17 A building that went up in parts (`stages`, December 2026)
 
 Today's outline of a building is the sum of everything ever added to it. Two findings of the
