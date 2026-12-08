@@ -1467,6 +1467,36 @@ Georgia Tech: 34 Techwood buildings (residuals 0.4–3.1 m) and 61 Clark Howell 
 Before, Techwood was a schematic block of slabs, and in the wrong place: on Clark Howell's ground,
 west of Lovejoy Street.
 
+#### 4.12.1 The plan on the ground: fit on the buildings, not on the streets (8 December 2026)
+
+- **What was wrong.** Techwood Homes' plan was fixed to the map by seven street crossings, all
+  on Techwood Drive and Lovejoy Street. Laid on the aerial photograph of 1 March 1949 (sheet 62,
+  which holds as far as Pine Street: 4.14.7), every one of its 34 outlines lay 10–11 m east of
+  its building and up to 4 m off from north to south. The crossings were not where the plan's
+  street lines put them: Techwood Drive was laid out wider with the project, and today's centre
+  lines are not the plan's.
+- **The fit now** (`FIT` in `gen_techwood.py`). For each of fifteen three-storey buildings: a
+  first place by the darkness of its roof against the ground round it (a search of ±30 m;
+  the big blocks all gave 9–12 m west), then the offset at which its west walls and its south
+  walls lie on the strongest edges of the photograph (the north and east sides are in shadow:
+  a three-storey block throws 7–9 m of shadow north on that day, and a fit on darkness alone
+  came out 2–3 m too far north). An affine on all their corners, twice. After it the south
+  edges of twelve of the fifteen and the west edges of eleven lie within 1 m of the outline,
+  the rest within 3 m but for Building 8's west side (5.5 m: not looked into).
+- **Checked by eye** on three enlargements: the outlines lie on the roofs from the dormitory at
+  North Avenue to the row houses at Mills Street, the garages along Williams Street on their
+  long low roofs.
+- **Not in the plan, on the photograph**: a building of three parts at about 196…236 × 505…522
+  (west of Techwood Drive, north of Pine Street). Not drawn: open item.
+- **What followed.** The hull of the project's buildings moved with them: `gen_sanborn.py` re-run
+  (30 houses' ends reworded, 7 now end with Techwood Homes in 1936 that ended with Clark Howell
+  Homes in 1941).
+- **Clark Howell Homes** (`gen_clarkhowell.py`) is fixed by six crossings in the same way and
+  has not been checked: it lies on the 1949 survey's sheet 42, not fetched south of z 170.
+- **Lesson.** A plan of a housing project draws its own new streets; today's centre lines of
+  those streets are not control. Where a vertical photograph of the place exists, fit the plan
+  on the buildings it shows.
+
 ### 4.13 Building inventory: every campus building accounted for (`gen_inventory.py`)
 
 A visitor will notice a building that is missing, misnamed or not there, so check the model
@@ -1853,8 +1883,8 @@ not my answers. Both readings are in `evidence/grant-field/rectified/1949-gsu-ae
     them (and that house was then not drawn). The tool no longer takes an undated building
     of today for the map's when it stands on a housing project's site: the ten are back to
     their own evidence, and twelve more outlines of 1911 are drawn than before.
-  - **Techwood Homes' own outlines lie 10–15 m east and south-east of the buildings on the
-    photograph** (traced from a plan, 4.12). Not touched here: open item.
+  - **Techwood Homes' own outlines lay 10–11 m east of the buildings on the photograph**
+    (traced from a plan, 4.12): re-placed the same day, 4.12.1.
 - **Lesson** (playbook pitfalls 57–59): leave a street out of a fit and look where it lands
   is not enough when all the streets left in run the same way; check a registration on
   buildings of another source, in both directions, before drawing conclusions from it.
@@ -5150,9 +5180,10 @@ Rendering and testing
 
 Known gaps at Georgia Tech:
 
-- South of North Avenue (4.14.7): **Techwood Homes' outlines lie 10–15 m off the buildings on
-  the 1949 photograph** (sheet 62, which holds to Pine Street with the matrix it has): re-place
-  them from the photograph, then the hull that ends houses and streets is right too. The houses
+- Clark Howell Homes has not been checked on the 1949 photograph as Techwood Homes was (4.12.1:
+  the same kind of fit on street crossings; sheet 42 of the survey, south of z 170, to fetch). A
+  building of three parts at 196…236 × 505…522 on the photograph is not on Techwood's plan.
+- South of North Avenue (4.14.7): the houses
   of 1949 that are not on the Sanborn map (one between `sb555` and `sb559`, two east of `sb556`,
   the long building at Williams Street) are not drawn. Three Sanborn houses there stand until
   1995 with nothing after 1949 to show it. Sheets 48 and 50 have not been checked on the
@@ -5744,3 +5775,6 @@ Append newest last, one line per change, with the date.
   houses then lie on its roofs (eight in `SB_SEEN`, three in `SB_GONE`); the Williams Street
   entries of 4.14.6 withdrawn; today's buildings on the housing projects' ground no longer
   "stood by 1911" (ten), their 1911 houses drawn instead.
+- **2026-12-08** (evening): 4.12.1 Techwood Homes re-placed from the 1949 photograph (the plan
+  had been 10–11 m too far east on its street crossings): `FIT` in `gen_techwood.py`, fitted on
+  the west and south roof edges of fifteen buildings; Sanborn ends recomputed.

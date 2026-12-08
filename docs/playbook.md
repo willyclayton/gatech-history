@@ -351,6 +351,10 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 60. An undated building of today under a house of an old map is not that house when the ground
     was cleared in between (a housing project, a campus expansion): the tool checks the
     projects' hulls; elsewhere look before believing "stood by 1911".
+61. A plan of a housing project fixed on street crossings can be 10 m off (Techwood Homes): the
+    project laid its own streets out anew. Fit it on its buildings in a vertical photograph:
+    first by roof darkness, then on the west and south edges only (the shadows lie north and
+    east), guidebook 4.12.1.
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest

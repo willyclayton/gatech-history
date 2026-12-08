@@ -26,7 +26,7 @@
 - 1911: Building (undated: stood by 1911)
 - 1911: Baltimore Block (recorded 1885)
 
-## On the map, but sources date the building there later (8; drawn as a predecessor)
+## On the map, but sources date the building there later (9; drawn as a predecessor)
 
 - 1911: Clark Howell Homes, recorded 1941 (Hentz, Adler and Shutze, site plan of Clark Howell Homes, Ma); the map's outline 125 m²
 - 1911: Clark Howell Homes, recorded 1941 (Hentz, Adler and Shutze, site plan of Clark Howell Homes, Ma); the map's outline 203 m²
@@ -36,6 +36,7 @@
 - 1911: Clark Howell Homes, recorded 1941 (Hentz, Adler and Shutze, site plan of Clark Howell Homes, Ma); the map's outline 140 m²
 - 1911: Clark Howell Homes, recorded 1941 (Hentz, Adler and Shutze, site plan of Clark Howell Homes, Ma); the map's outline 88 m²
 - 1911: Techwood Homes, Building 18, recorded 1936 (Burge and Stevens, site plan of Techwood Homes, November 193); the map's outline 101 m²
+- 1911: Techwood Homes, Building 1, recorded 1936 (Burge and Stevens, site plan of Techwood Homes, November 193); the map's outline 181 m²
 
 ## Demolished buildings (857; 482 with no later building on their ground)
 
@@ -46,10 +47,10 @@
 - (1911, 'fireproof'): 1
 - (1911, 'stone'): 2
 
-Their ends: not recorded: 461, its site was cleared for Clark Howell Homes (1941): 116, its site was cleared for Techwood Homes (1936): 78, Clark Howell Homes: 41, on a USGS map, then not recorded: 21, Skiles Building: 10, Techwood Homes, Building 4: 10, Techwood Homes, McDaniel Dormitory: 8 (and the buildings recorded on their ground)
+Their ends: not recorded: 461, its site was cleared for Clark Howell Homes (1941): 114, its site was cleared for Techwood Homes (1936): 78, Clark Howell Homes: 41, on a USGS map, then not recorded: 21, Techwood Homes: 14, Skiles Building: 10, Techwood Homes, McDaniel Dormitory: 8 (and the buildings recorded on their ground)
 
-Numbers: 855 buildings keep their numbers, 2 new
-On the USGS maps after 1911: 25; in blocks still tinted built-up: 425
+Numbers: 857 buildings keep their numbers, 0 new
+On the USGS maps after 1911: 25; in blocks still tinted built-up: 427
 
 ## Streets of 1911 (33 gone since)
 
@@ -72,10 +73,10 @@ On the USGS maps after 1911: 25; in blocks still tinted built-up: 425
 - 1911 Orchard Avenue: gone by 1936 (Techwood Homes, Building 20)
 - 1911 Lovejoy Street: still there (70% within 7 m of a street of today)
 - 1911 Orme Street: still there (100% within 7 m of a street of today)
-- 1911 West Linden Avenue: gone by 1936 (Techwood Homes, McDaniel Dormitory)
+- 1911 West Linden Avenue: gone by 1936 (Techwood Homes)
 - 1911 Lizas Alley: gone by 1936 (Techwood Homes, Building 1)
 - 1911 West Merritts Avenue: still there (100% within 7 m of a street of today)
-- 1911 Williams Street: gone by 1936 (Techwood Homes)
+- 1911 Williams Street: shown while the buildings along it stand, to 1995
 - 1911 Linden Way: shown while the buildings along it stand, to 1995
 - 1911 West Linden Avenue: still there (72% within 7 m of a street of today)
 - 1911 Moody Place: shown while the buildings along it stand, to 1954

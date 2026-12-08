@@ -13,6 +13,8 @@ apartments; Type B, five and six rooms, are row houses; Group 111 is the
 How the trace was made (see docs/campus-guidebook.md, "Tracing a lost
 place from an old plan"):
   1. The 5000 x 3948 px TIFF was viewed in crops with a labelled 50 px grid.
+  (Step 2 was the fit until 8 December 2026; the plan now lies where the aerial
+  photograph of 1949 has the buildings: FIT below.)
   2. Seven street crossings that still exist were read off the plan and
      matched to today's OpenStreetMap streets (Techwood Drive is today's
      Centennial Olympic Park Drive; Merritts, Pine, Hunnicutt, Parker and
@@ -100,11 +102,23 @@ B = [
 ]
 
 
+# The plan on the ground, since 8 December 2026 (guidebook 4.12.1): fitted on the buildings
+# themselves as the aerial photograph of 1 March 1949 shows them (Aerial Survey of Atlanta, sheet
+# 62, Georgia State University Library; registered in evidence/grant-field/rectified/ and good to
+# a few metres as far as Pine Street, where today's streets fall on its streets). Each of fifteen
+# three-storey buildings was moved until its west walls and its south walls lay on the roof's
+# edges in the photograph (the north and east sides are in shadow), and an affine was fitted to
+# all their corners: [plan x, plan y, 1] @ FIT = [x, z]. The street crossings above (CONTROL)
+# had put the whole plan 10-11 m too far east and up to 4 m off from north to south: they are
+# kept as the record of the first fit, and their distance from this one is printed.
+FIT = [[-0.003458, 0.152259], [-0.156461, -0.001397], [588.305, 110.345]]
+
+
 def affine():
     P = np.array([c[0] for c in CONTROL], float)
     W = np.array([c[1] for c in CONTROL], float)
     A = np.c_[P, np.ones(len(P))]
-    M, *_ = np.linalg.lstsq(A, W, rcond=None)
+    M = np.array(FIT, float)
     r = A @ M - W
     return M, np.hypot(r[:, 0], r[:, 1])
 
@@ -150,7 +164,7 @@ def union_outline(rects):
 
 def main():
     M, res = affine()
-    print('affine residuals (m):', ' '.join(f'{v:.1f}' for v in res))
+    print('the street crossings of the first fit lie this far from the fit on the buildings (m):', ' '.join(f'{v:.1f}' for v in res))
     recs = []
     for k, (grp, kind, name, addr, rects) in enumerate(B):
         ring = union_outline(rects)
