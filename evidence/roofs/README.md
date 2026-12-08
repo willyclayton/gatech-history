@@ -50,8 +50,8 @@ Building's sheet from the north-east was hidden by the model's trees: check it f
   saw); plane by plane it is hardly better (60%).
 - **Cloudman Hall**: the north wing (misfit about 1 m either way) and the pavilion on the
   corner (flat; two planes fit 52%).
-- **Tech Tower**: the tower's top stage (a dormer between two round turrets on each face, to
-  30 m; no corner pinnacles: 4.16.1) and the porch roof (6.2 m) are not drawn. Under the tower
+- **Tech Tower**: the porch roof (6.2 m) is not drawn. (The tower's top stage, a dormer
+  between two round turrets on each face: drawn since 8 December, guidebook 4.16.3.) Under the tower
   the planes beside it are carried through. (The cross gables, the middle roof and the eaves,
   14.8 m: done 8 December, 4.16.2.)
 - **Roofs measured plane by plane**: a step border is known to half a metre (the survey's

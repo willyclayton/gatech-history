@@ -156,7 +156,8 @@ Then, also at the owner's request: **Tech Tower's roof** ("looks off"; guidebook
   plane by plane now where that fits better (`tools/roof_planes.py`; Tech Tower, Lyman's
   pediment, Harris's main range and parts of five more). Left: 11.1, "Roofs measured plane by
   plane, what could be better";
-- the tower's top stage (a gabled dormer between two round turrets on each face; 4.16.1);
+- (done 8 December, guidebook 4.16.3) the tower's top stage (a gabled dormer between two
+  round turrets on each face);
 - the Shop's tower of 1888, which is not a twin of Tech Tower's (guidebook 11.1).
 
 2. The unsure 1949 houses east of the campus (4.14.3; the verdicts in

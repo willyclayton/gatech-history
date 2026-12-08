@@ -2251,6 +2251,43 @@ plane and is taken into the roof round it. The survey's lines of returns are a m
 a step border is known to about half a metre. Under Tech Tower's tower (the returns left out)
 the planes beside it are carried through. The attic windows are not drawn on the raised walls.
 
+### 4.16.3 Tech Tower's top stage: dormers and turrets (8 December 2026)
+
+**The source.** A close photograph of the sign from below (Wikimedia Commons,
+`TechTowerSign.jpg`, 1280 px; fetched to `tools/.evidence-cache/tower/`, not redistributed)
+shows one whole face of the stage above the cornice:
+- in the middle a brick dormer: a gable with a white raking cornice, a panel of pierced
+  terracotta under its apex, and a large round-arched window (behind the letters);
+- on each side of it a round brick turret with a white moulded cap and a white cone;
+- from each turret to the tower's corner a low brick parapet with pierced panels and a white
+  coping; the spire's fish-scale slate rises behind;
+- the cornice bows out under the dormer (the tower's middle bay is a shallow bow, and the
+  turrets continue round engaged shafts at its edges). The letters stand out on the cornice,
+  in front of the turrets.
+The photographs of 1888 and about 1895 show the same stage (4.16.1), so it stands from 1888.
+
+**The measures.** Along the face, fitted as a line in perspective through the two corners
+and the two turrets' axes (`u = (a t + b) / (c t + 1)`; the turrets' caps, 168 and 102 px,
+give the perspective): the axes are **3.1 to 3.2 m apart** on the 6.6 m face (every trial),
+the shafts **0.55 to 0.7 m** thick, the caps about 0.9 m. Their place along the face comes
+out between 1.2 and 1.7 m from the corner depending on the reading; they are drawn centred
+(1.7 m from each corner), which the square-on views show. Heights: on the left turret the
+cone is 70 px, the moulding 45, the shaft 410 down to the cornice, in all 2.8 m divided by
+the cosine of the view's upward angle; the survey has returns here to 29–29.6 m over a
+cornice at 26 m (4.16.1), so the tips are at **29.3 m** (an angle of 32 degrees), the gable's
+apex, a little higher on the photograph, at **29.6 m**, the gable's feet at 28 m, the
+parapet's coping at 26.9 m.
+
+**Drawn** (`landmarks.js`, with the signs; four faces alike): the dormer's wall and gable, its
+window (dark, round-arched, 1.6 m wide), its roof running back into the spire, the raking
+cornice, two turrets (shaft 0.65 m, cap, cone), the parapets with their coping. The signs
+moved 0.37 m outward, in front of the turrets. About 1,000 triangles.
+
+**Not drawn:** the bow of the middle bay and its cornice, the pierced terracotta, the round
+shafts below the cornice, the floodlights. **Uncertain:** the turrets' place along the face
+(0.3 m), the parapet's height (0.2 m), the heights between the cornice and 29.6 m (0.3 m: one
+oblique photograph, tied to the survey at the top only).
+
 ### 4.17 A building that went up in parts (`stages`, December 2026)
 
 Today's outline of a building is the sum of everything ever added to it. Two findings of the
@@ -5442,8 +5479,8 @@ Found while writing this guide (not fixed; this guide changes no code):
   one. Look at it as Sigma Chi was looked at (`tools/aerial_crop.py`, 4.7.2b) before changing it.
 
 - **Tech Tower's roof, what is not drawn** (4.16.1).
-  - The top stage's gabled dormers and the round turrets beside them (to 30 m on the survey;
-    the second reading of 4.16.1: there are no corner pinnacles).
+  - (done 8 December, 4.16.3, from a close photograph and the survey's heights) The top
+    stage's gabled dormers and the round turrets beside them.
   - (done 8 December, 4.16.2: the roof is measured plane by plane) The cross gables over the
     end pavilions, and the middle cross roof rising to 25 m behind the tower.
   - The porch's roof (6.2 m).
@@ -5891,3 +5928,6 @@ Append newest last, one line per change, with the date.
   Tech Tower's main block (23 planes: the middle roof, the pavilions' gables, three decks) and
   north wing, Lyman Hall's pediment, Harris Hall's main range, parts of Old Civil Engineering,
   Brown, Smith, Harrison and Cloudman. Tech Tower's eaves settled at 14.8 m.
+- **2026-12-08**: 4.16.3 Tech Tower's top stage: on each face a gabled dormer between two
+  round turrets and a parapet to the corners, read on a close photograph, heights from the
+  survey; the signs stand in front of the turrets.

@@ -374,6 +374,10 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     fetch the returns again (`gen_roofs.py points gatech -115 -205 105 135` and
     `... 260 -135 370 135` cover all sixteen fitted buildings; `pip install "laspy[lazrs]"
     shapely matplotlib` first). The refit is then identical for the untouched buildings.
+65. A small feature high on a building (a turret, a dormer) can be measured on one close
+    oblique photograph when the survey ties its top: fit the face as a line in perspective
+    through known points (the corners), use a round thing's width as the local scale, and take
+    the upward angle from the survey's height. Say what stays uncertain (guidebook 4.16.3).
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest
@@ -492,7 +496,7 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   (Tech Tower, 4 December, guidebook 4.16.1, at the owner's request) Roofs fitted (`skip`,
   `fit: 'profile'`), the tower measured on the survey, the ring bug fixed. Left, Fable: cross
   gables in the roof model (Tech Tower's pavilions and middle roof, Lyman's pediment; done
-  8 December, 4.16.2); the tower's dormers and turrets.
+  8 December, 4.16.2); the tower's dormers and turrets (done 8 December, 4.16.3).
 - (sheet 57 done 3 December, guidebook 4.19) Registering Sanborn sheet 57 and the West
   Hemphill sheets: sheet 57 fitted on the lines of three surviving streets, 96 buildings and
   five streets in the model, the streets' ends and Tech Parkway's start from the USGS maps.

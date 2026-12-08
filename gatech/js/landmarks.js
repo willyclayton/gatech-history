@@ -1,7 +1,7 @@
 // The landmarks the footprints alone cannot draw, each on the clock:
 //   - Grant Field: the pitch and the stands as they were added round it,
 //     from the students' first stand of 1913 to the north upper deck of 2003;
-//   - Tech Tower's TECH signs (1922), lit at dusk;
+//   - Tech Tower's TECH signs (1922), lit at dusk, and its top stage (dormers and turrets);
 //   - the Coliseum's dome, 1956, kept when it became McCamish Pavilion;
 //   - the Kessler Campanile and its fountain, 1996;
 //   - the Holland plant's chimney.
@@ -478,7 +478,8 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
     const letter = 1.22, top = base + towerRec.h + letter * 0.55 + 0.05;
     for (let k = 0; k < 4; k++) {
       const ox = [O.ex, -O.ez, -O.ex, O.ez][k], oz = [O.ez, O.ex, -O.ez, -O.ex][k];
-      const half = (k % 2 === 0 ? O.L : O.W) + 0.08;
+      // (the letters stand out on the cornice, in front of the turrets' shafts)
+      const half = (k % 2 === 0 ? O.L : O.W) + 0.45;
       const p = new THREE.Mesh(new THREE.PlaneGeometry(letter * 4.4, letter * 1.1), mat);
       p.position.set(cx + ox * half, top, cz + oz * half);
       p.lookAt(cx + ox * (half + 5), top, cz + oz * (half + 5));
@@ -486,6 +487,69 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
     }
     add(signs, 1918, 99999, 0.3);
     signsMat = mat;
+
+    // The tower's top stage (guidebook 4.16.3), on each face: a brick dormer with a gable and a
+    // round-arched window, between two round brick turrets with white conical caps, and a low
+    // parapet from each turret to the corner. The form and the proportions are read on a
+    // close photograph (Wikimedia Commons, TechTowerSign.jpg): turrets 3.2 m apart and 0.65 m
+    // thick; the heights are tied to the lidar survey of 2018 (returns to 29-29.6 m).
+    {
+      const H = base + towerRec.h;
+      const T = { gap: 1.6, r: 0.325, shaft: 2.57, cap: 2.85, capR: 0.45, tip: 3.3, foot: 2.0, apex: 3.6, parapet: 0.9, win: 0.8, spring: 1.0 };
+      const brickP = [], whiteP = [], slateP = [], glassP = [];
+      const slope = (towerRec.rise || 11.4) / (side || 3.3);          // the spire's faces: rise per metre inward
+      for (let k = 0; k < 4; k++) {
+        const ox = [O.ex, -O.ez, -O.ex, O.ez][k], oz = [O.ez, O.ex, -O.ez, -O.ex][k];
+        const half = k % 2 === 0 ? O.L : O.W, wide = k % 2 === 0 ? O.W : O.L;
+        const tx = -oz, tz = ox;
+        // a along the face, y above the cornice, d inward from the wall
+        const P = (a, y, d = 0) => [cx + ox * (half - d) + tx * a, H + y, cz + oz * (half - d) + tz * a];
+        const tri = (arr, p, q, r) => arr.push(...p, ...q, ...r);
+        const quad = (arr, p, q, r, t) => { tri(arr, p, q, r); tri(arr, p, r, t); };
+        const g0 = T.gap - T.r;                                         // the gable wall's half width
+        // the dormer's wall and gable, its cheeks and its roof running back into the spire
+        quad(brickP, P(-g0, 0, -0.02), P(g0, 0, -0.02), P(g0, T.foot, -0.02), P(-g0, T.foot, -0.02));
+        tri(brickP, P(-g0, T.foot, -0.02), P(g0, T.foot, -0.02), P(0, T.apex, -0.02));
+        const dF = T.foot / slope, dA = T.apex / slope;
+        for (const sg of [-1, 1]) {
+          tri(brickP, P(sg * g0, 0), P(sg * g0, T.foot), P(sg * g0, T.foot, dF));
+          quad(slateP, P(sg * g0, T.foot), P(0, T.apex), P(0, T.apex, dA), P(sg * g0, T.foot, dF));
+          // the white raking cornice
+          const L = Math.hypot(g0, T.apex - T.foot), nx = (T.apex - T.foot) / L * 0.2, ny = -g0 / L * 0.2;
+          quad(whiteP, P(sg * (g0 + 0.1), T.foot - 0.12, -0.06), P(0, T.apex + 0.02, -0.06), P(-sg * nx * 0, T.apex + 0.02 + ny * 1.3, -0.06), P(sg * (g0 + 0.1 - nx), T.foot - 0.12 + ny, -0.06));
+          // the parapet to the corner, with its coping
+          const a0 = sg * (T.gap + T.r), a1 = sg * wide;
+          quad(brickP, P(a0, 0, -0.01), P(a1, 0, -0.01), P(a1, T.parapet - 0.15, -0.01), P(a0, T.parapet - 0.15, -0.01));
+          quad(whiteP, P(a0, T.parapet - 0.15, -0.05), P(a1, T.parapet - 0.15, -0.05), P(a1, T.parapet, -0.05), P(a0, T.parapet, -0.05));
+          quad(whiteP, P(a0, T.parapet, -0.05), P(a1, T.parapet, -0.05), P(a1, T.parapet, 0.3), P(a0, T.parapet, 0.3));
+          // the turret: shaft, moulding, cone
+          const N = 12, ac = sg * T.gap;
+          for (let i = 0; i < N; i++) {
+            const t0 = i / N * Math.PI * 2, t1 = (i + 1) / N * Math.PI * 2;
+            const C = (rr, y, t) => P(ac + Math.cos(t) * rr, y, Math.sin(t) * rr);
+            quad(brickP, C(T.r, 0, t0), C(T.r, 0, t1), C(T.r, T.shaft, t1), C(T.r, T.shaft, t0));
+            quad(whiteP, C(T.r + 0.03, T.shaft, t0), C(T.r + 0.03, T.shaft, t1), C(T.capR, T.cap, t1), C(T.capR, T.cap, t0));
+            tri(whiteP, C(T.capR, T.cap, t0), C(T.capR, T.cap, t1), P(ac, T.tip, 0));
+          }
+        }
+        // the round-arched window in the dormer (behind the letters)
+        const wn = 10;
+        quad(glassP, P(-T.win, 0.15, -0.04), P(T.win, 0.15, -0.04), P(T.win, T.spring, -0.04), P(-T.win, T.spring, -0.04));
+        for (let i = 0; i < wn; i++) {
+          const t0 = i / wn * Math.PI, t1 = (i + 1) / wn * Math.PI;
+          tri(glassP, P(0, T.spring, -0.04), P(Math.cos(t0) * T.win, T.spring + Math.sin(t0) * T.win, -0.04), P(Math.cos(t1) * T.win, T.spring + Math.sin(t1) * T.win, -0.04));
+        }
+      }
+      const stage = new THREE.Group();
+      const mk = (arr, color, rough) => {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(arr), 3));
+        geo.computeVertexNormals();
+        stage.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: rough, side: THREE.DoubleSide, flatShading: true })));
+      };
+      mk(brickP, 0x8c422d, 0.9); mk(whiteP, 0xe9e6dc, 0.7); mk(slateP, towerRec.roofC ? new THREE.Color().setRGB(...towerRec.roofC, THREE.SRGBColorSpace) : 0x7f8b85, 0.8); mk(glassP, 0x232c33, 0.35);
+      add(stage, towerRec.built, towerRec.gone ?? 99999, 0.3);
+    }
   }
 
   // --------------------------------------------------- the Coliseum's dome
