@@ -19,7 +19,9 @@ Nothing in the model was changed.
 
 Every task below still obeys the rules: no year and no shape without a source. A realism task
 that needs a fact (which cars, what a crowd wore, when a street was paved) names where the fact
-is to come from; where none is known, the task is to find it first.
+is to come from; where none is known, the task is to find it first. The historical facts
+mentioned in passing here (the streetcars' last years, the RAT cap's first, the Wreck's, the
+whistle) are leads from memory, not sources: each must be found in a source before it is shown.
 
 **Order for a competition.** A judge spends a few minutes. What they meet first counts most:
 the first screen, one flight through the years, one walk at eye level, the Yearbook. So the
