@@ -428,6 +428,10 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 80. `standingAt` is the tallest part at a point, not what blocks a body there: where parts are
     stacked the tallest may begin above head height. Ask `groundedAt` for walls (guidebook 5.19).
     And `onFrame` in a probe is the site's hook, not the shell's loop: call `keepOutOfStone` itself.
+81. A height that is switched by year (`aDy`) must be reckoned from the height actually drawn, not
+    from the ground again: any rule between the two (`lev`, a clamp) otherwise shows as teeth in the
+    other years. To find such faults, reckon every vertex against the ground of its year rather than
+    look (guidebook 5.22): keep the arrays for one run with a temporary global, then take it out.
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest

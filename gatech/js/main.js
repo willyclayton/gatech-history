@@ -19,6 +19,7 @@ import { trackDock } from './layout.js';
 import { Scooter } from './scooter.js';
 import { StreetView } from './streetview.js';
 import { buildClouds } from './clouds.js';
+import { buildStars } from './stars.js';
 import { Directions } from './directions.js';
 import { buildBuildings, buildSkirts, BUILD, obb, sourceYear } from './buildings.js';
 import { buildRoads, streetIndex } from './roads.js';
@@ -339,6 +340,7 @@ class GaTech extends SpotApp {
     // fair-weather clouds
     this.clouds = buildClouds();
     scene.add(this.clouds.mesh);
+    scene.add(buildStars());
 
     // places
     const S = osm.scale;

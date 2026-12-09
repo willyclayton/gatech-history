@@ -4138,6 +4138,31 @@ Survey item 3.6 (`people.js`: `PLACE`, `buildTraffic`, `CYCLE`; `tests/signal_qu
 - Not done: stopping and starting are instant; the signal heads show no changing lamps; stop
   signs are not obeyed; turning vehicles do not yield. Phone heap 204.9 MB.
 
+### 5.22 Streets without teeth: the lift before the cut, level kerb to kerb, a limit on the grade (9 December 2026)
+
+The owner's picture: Williams Street in 1938, its edge a saw's. Three faults in `roads.js`, all
+found by reckoning every ribbon point against the ground of its year (777,000 points):
+
+- **Before the freeway** a street older than the cut is lifted by `aDy` to the ground as it
+  lay. The lift was reckoned from the draped height, but where today's street runs along the
+  Connector's wall the point is laid level at the wall's top (`lev`): such points stood metres
+  off the old ground, alternating with their neighbours. `Dl` now takes the lift from the height
+  drawn. Before: 2,613 points more than 0.7 m off the old ground; after: none.
+- **Kerb to kerb** a street or drive (codes 0, 5) is held within a cross-slope of 4% (plus
+  0.1 m) of its middle. Draped freely, an edge that met a levelled pad or a bank's foot dropped by
+  metres at one point (North Avenue's notch at Grant Field).
+- **Along its length** the middle climbs no more than 18% (a drive 25%), the step spread
+  forwards and back; a lone point laid level between two draped ones is draped.
+- Left: 15 steps of about 1.2 m in 3 m, nearly all drives at parking decks. A street may now lie
+  up to a metre off the ground at such places (184 points of 349,000).
+
+### 5.23 Stars (9 December 2026)
+
+Survey item 5.6, in part (`stars.js`). 2,200 points on the far plane after dark, scattered by
+rule: no catalogue is read, so no constellation is to be found, and the code says so. All of
+them show in 1885, the brightest tenth today (the city's glow, a rule), dimmed toward the horizon.
+Not done: the moon, a redder dusk, overcast, rain.
+
 ## 6. Navigation and UX
 
 ### 6.1 Modes
@@ -6514,3 +6539,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-09**: 5.19 the eye kept out of walls: stacked parts no longer walked into (`groundedAt`), 0.6 m from walls on foot, walks begin on open ground facing it, the orbit camera over the ridge and back from walls.
 - **2026-12-09**: 5.20 the canopy beyond the mapped area darker and uneven at neighbourhood scale (it read as a lawn over bare hills).
 - **2026-12-09**: 5.21 street vehicles wait at the mapped signals and queue behind one another (worked out in the shader; `tests/signal_queue.js`).
+- **2026-12-09**: 5.22 the saw-edged streets beside the Connector in the years before it (the lift reckoned from the wrong height), streets level kerb to kerb and limited in grade; 5.23 stars after dark, by rule.

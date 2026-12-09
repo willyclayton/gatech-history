@@ -113,6 +113,18 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
       return hi - lo > 0.25 * w + 0.8 ? hi : null;
     });
     for (let i = 1; i < P.length - 1; i++) if (lev[i] == null && lev[i - 1] != null && lev[i + 1] != null) lev[i] = Math.max(lev[i - 1], lev[i + 1]);
+    // (and a lone level point between two draped ones is a spike in the street: draped too)
+    for (let i = 0; i < P.length; i++) if (lev[i] != null && lev[i - 1] == null && lev[i + 1] == null) lev[i] = null;
+    // (and along its length a street climbs no steeper than 18%, a drive 25%: where its middle
+    // steps by more, onto a levelled pad or at the end of a stretch laid level along a wall, the
+    // step is spread out, forwards and then back)
+    let mid = null;
+    if (code === 0 || code === 5) {
+      const g = code === 0 ? 0.18 : 0.25;
+      mid = P.map(([x, z], i) => lev[i] ?? H(x, z));
+      for (let i = 1; i < P.length; i++) { const d = g * (s[i] - s[i - 1]); mid[i] = Math.min(mid[i - 1] + d, Math.max(mid[i - 1] - d, mid[i])); }
+      for (let i = P.length - 2; i >= 0; i--) { const d = g * (s[i + 1] - s[i]); mid[i] = Math.min(mid[i + 1] + d, Math.max(mid[i + 1] - d, mid[i])); }
+    }
     const base = pos.length / 3;
     let prevE = -1;
     for (let i = 0; i < P.length; i++) {
@@ -131,7 +143,15 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
       // where its two edges lie at heights no cross-slope has, it is laid level at the higher one,
       // not draped down the wall's face)
       const level = lev[i];
-      const Hl = (x, z) => level ?? H(x, z);
+      // (a street is nearly level from kerb to kerb: its edge is held within a cross-slope of 4% of
+      // its middle. Draped freely, an edge that meets a levelled pad, a bank or a wall's foot fell
+      // or rose by metres at one point, a notch in the roadway: North Avenue at Grant Field)
+      const Hc = mid ? mid[i] : null, slack = 0.04 * (w / 2) + 0.1;
+      const Hl = (x, z) => (Hc == null ? level ?? H(x, z) : level != null ? Hc : Math.min(Hc + slack, Math.max(Hc - slack, H(x, z))));
+      // (the lift to the ground before the cut, from the height drawn here: reckoned from the draped
+      // height where the point was laid level, alternate points stood metres off the old ground and
+      // a street beside the Connector was a saw's edge in the years before it; 9 December 2026)
+      const Dl = r.gone || code === 1 || !terrain.cut ? () => 0 : (x, z) => terrain.heightAt(x, z, false, cutYear - 1) - Hl(x, z);
       let y0 = r.gone ? 0 : isWalk || code === 5 ? nearYear(P[i][0], P[i][1]) : 0;
       // (an old street or alley is there from its map's year or its own first year, not from the buildings near it)
       if (r.from != null) y0 = r.from;
@@ -145,7 +165,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
           for (const [o, up] of [[0, 0], [0, 0.15], [0.18, 0.15]]) {
             const x = P[i][0] + nx * side * (w / 2 + o) * k, z = P[i][1] + nz * side * (w / 2 + o) * k;
             kPos.push(x, Hl(x, z) + lift + up, z);
-            kYr.push(y0); kDy.push(D(x, z));
+            kYr.push(y0); kDy.push(Dl(x, z));
           }
         }
         if (i > 0) for (const base6 of [0, 3]) for (const q of [0, 1]) {
@@ -161,7 +181,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
           const x = P[i][0] + nx * side * (w / 2) * k, z = P[i][1] + nz * side * (w / 2) * k;
           const g = Hl(x, z);
           ePos.push(x, g + lift, z, x, g - 0.08, z);
-          eYr.push(y0, y0); { const d = D(x, z); eDy.push(d, d); }
+          eYr.push(y0, y0); { const d = Dl(x, z); eDy.push(d, d); }
         }
         if (prevE >= 0) for (const o of [0, 2]) { const a = eb + o, a0 = prevE + o; eIdx.push(a0, a, a0 + 1, a0 + 1, a, a + 1); }
         prevE = eb;
@@ -171,7 +191,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
         pos.push(x, Hl(x, z) + lift, z);
         uvs.push(s[i], side * w / 2);
         rd.push(w, code + major * 10, dj, lanes);
-        yr.push(y0); gn.push(r.gone || 99999); dy.push(D(x, z));
+        yr.push(y0); gn.push(r.gone || 99999); dy.push(Dl(x, z));
       }
       if (i > 0) { const v = base + i * 2; idx.push(v - 2, v, v - 1, v - 1, v, v + 1); }
     }
