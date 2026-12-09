@@ -4205,6 +4205,27 @@ on it opens its card.
 - It does not know the traffic or the signals: it drives through both.
 - Phone heap 206.0 MB (the pictures on its canvases and its 6,490 triangles).
 
+### 5.26 More kinds of vehicle: buses, lorries, vans, taller cars (9 December 2026)
+
+Survey 3.8, without the streetcar (its lines and years are Opus's to find first).
+
+- **Models** in `cars.js` `MODELS`: `suv`, `van`, `bus` (35 ft: 10.7 × 2.55 × 3.0 m), `lorry` (a
+  bonneted tractor and a 40 ft box trailer, 16 m). Generic shapes at real sizes, like the cars. A
+  new surface in `carSurfaces`: vertex colour 0.86 is a bus's or trailer's matte white.
+- **Which vehicle is which** (`people.js` `KINDS`): every traffic slot has a fixed number (from its
+  index); a slot in a kind's share is a car until the kind's year, then that kind. Buses 3% of the
+  streets' slots from 1972 (MARTA took over the city's buses that year); lorries 10% of the
+  freeway's, in the slower lanes only, from its opening; vans 5% from 1985 and taller cars 30% from
+  2000, both everywhere. The shares are a rule: no count has been read. The van's and the taller
+  car's years are when such shapes were common, not a record.
+- **How**: each kind is a small fleet of its own (44 buses, 89 lorries, 178 vans, 1,064 taller cars
+  at full quality) carrying copies of its slots' route, lane and rank, so a slot's vehicle keeps its
+  place, its lane's speed and its turn at the lights whatever it is. The car eras end a slot at its
+  kind's year (`aYr`). Lights after dusk: `FRONT` has each kind's lamps.
+- A bus is 10.7 m in a queue of 7.5 m slots: it touches the car behind by a few centimetres.
+  A lorry is one rigid piece: on a curve its trailer swings wide (the Connector is nearly straight).
+- Phone heap 206.7 MB.
+
 ## 6. Navigation and UX
 
 ### 6.1 Modes
@@ -6584,3 +6605,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-09**: 5.22 the saw-edged streets beside the Connector in the years before it (the lift reckoned from the wrong height), streets level kerb to kerb and limited in grade; 5.23 stars after dark, by rule.
 - **2026-12-09**: 5.24 Techwood Drive no longer dives to Grant Field's level (streets beside a levelled pad keep their ground, `keepStreets`); a smoothed bed for streets in the lidar ground (`bedRoads`); the cut grid eased at its rim.
 - **2026-12-09**: the Ramblin' Wreck drives a round of the old campus from 1974, an Easter egg with a card (5.25; `wreck.js`, `evidence/ramblin-wreck/`). Phone heap 206.0 MB.
+- **2026-12-09**: buses (1972), lorries on the Connector, vans (1985) and taller cars (2000) among the traffic (5.26; `KINDS`). Phone heap 206.7 MB.

@@ -8,7 +8,8 @@ Read this first in a new session; it is written so the chat that produced it can
 
 Also that day, asked for by the owner: the Ramblin' Wreck as an Easter egg (guidebook 5.25),
 driving North Avenue, Techwood Drive, Bobby Dodd Way and Cherry Street from 1974. It ignores the
-traffic and the signals. Paused for it: more kinds of vehicle (survey 3.8).
+traffic and the signals. Then more kinds of vehicle (guidebook 5.26): buses, lorries, vans, taller cars; the streetcar
+waits for its lines and years (Opus).
 
 Working down `docs/improvement-survey.md` (the Fable items). Done (guidebook 5.16): traffic in
 lanes, five times as many vehicles, the freeway one way, fuller with the years and at rush hour

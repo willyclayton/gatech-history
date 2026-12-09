@@ -10,7 +10,7 @@ import { BUILD, obb } from './buildings.js';
 import { inRing } from './catalog.js';
 import { inCore } from './ground.js';
 
-// vertex colour 1 = paint (instance colour), 0.04 = black, 0.55 = chrome, 0.7 = alloy wheels, 0.08 = glass,
+// vertex colour 1 = paint (instance colour), 0.86 = a bus's or trailer's white, 0.04 = black, 0.55 = chrome, 0.7 = alloy wheels, 0.08 = glass,
 // 0.95 = head lamps, 0.3 = tail lamps (carSurfaces)
 function partsGeometry(parts) {
   const out = parts.map(([g, c]) => {
@@ -126,6 +126,84 @@ export const MODELS = {
       [box(0.08, 0.16, 1.5, 2.33, 0.42, 0), 0.04], [box(0.08, 0.16, 1.5, -2.35, 0.42, 0), 0.04],      // bumpers' black strips
     ]);
   },
+  // Other kinds of vehicle in the traffic (people.js: KINDS). Generic shapes at real sizes, like
+  // the cars: no one maker's.
+  // today's taller car (a sport utility): the 'now' car's plan, a higher body and a squarer tail
+  suv: () => {
+    const ext = (pts, depth, bevel = 0) => new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))),
+      { depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 1 }).translate(0, 0, -depth / 2);
+    const body = ext([[-2.28, 0.42], [2.28, 0.42], [2.36, 0.72], [2.2, 1.0], [1.05, 1.12], [-2.3, 1.14], [-2.38, 0.8]], 1.7, 0.07);
+    const cabin = ext([[1.0, 1.13], [0.42, 1.66], [-2.05, 1.68], [-2.3, 1.14]], 1.56);
+    const roof = ext([[0.46, 1.64], [0.4, 1.71], [-2.05, 1.73], [-2.12, 1.66]], 1.6, 0.03);
+    const pillar = (x0, x1) => ext([[x0, 1.13], [x1, 1.68], [x1 - 0.08, 1.68], [x0 - 0.08, 1.13]], 1.59);
+    const tyre = (x, z) => new THREE.CylinderGeometry(0.38, 0.38, 0.24, 16).rotateX(Math.PI / 2).translate(x, 0.38, z);
+    const hub = (x, z) => new THREE.CylinderGeometry(0.22, 0.22, 0.02, 12).rotateX(Math.PI / 2).translate(x, 0.38, z);
+    const parts = [[body, 1], [cabin, 0.08], [roof, 1], [pillar(-0.15, -0.15), 1], [pillar(-1.2, -1.2), 1], [pillar(-2.2, -2.0), 1],
+      [box(0.06, 0.14, 0.36, 2.36, 0.9, 0.6), 0.95], [box(0.06, 0.14, 0.36, 2.36, 0.9, -0.6), 0.95],
+      [box(0.06, 0.3, 0.16, -2.41, 1.0, 0.72), 0.3], [box(0.06, 0.3, 0.16, -2.41, 1.0, -0.72), 0.3],
+      [box(0.08, 0.2, 1.6, 2.39, 0.5, 0), 0.04], [box(0.08, 0.2, 1.6, -2.41, 0.5, 0), 0.04], [box(0.04, 0.2, 0.9, 2.4, 0.86, 0), 0.04]];
+    for (const x of [1.45, -1.45]) for (const z of [0.82, -0.82]) parts.push([tyre(x, z), 0.04], [hub(x, z + Math.sign(z) * 0.125), 0.7]);
+    return partsGeometry(parts);
+  },
+  // a delivery van: a short bonnet, a tall box of a body with no side windows behind the cab
+  van: () => {
+    const ext = (pts, depth, bevel = 0) => new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))),
+      { depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 1 }).translate(0, 0, -depth / 2);
+    const body = ext([[-2.9, 0.42], [2.85, 0.42], [2.95, 0.75], [2.85, 1.15], [2.2, 1.3], [1.55, 2.3], [1.3, 2.42], [-2.9, 2.45]], 1.9, 0.06);
+    const tyre = (x, z) => new THREE.CylinderGeometry(0.36, 0.36, 0.24, 16).rotateX(Math.PI / 2).translate(x, 0.36, z);
+    const hub = (x, z) => new THREE.CylinderGeometry(0.2, 0.2, 0.02, 12).rotateX(Math.PI / 2).translate(x, 0.36, z);
+    // the windscreen on the slope (2.2, 1.3) to (1.55, 2.3), and the cab's side windows
+    const screen = new THREE.BoxGeometry(0.04, 1.0, 1.7).rotateZ(Math.atan2(0.65, 1.0)).translate(1.93, 1.82, 0);
+    const parts = [[body, 1], [screen, 0.08], [box(0.75, 0.6, 2.05, 1.1, 1.78, 0), 0.08],
+      [box(0.06, 0.16, 0.3, 2.97, 0.95, 0.7), 0.95], [box(0.06, 0.16, 0.3, 2.97, 0.95, -0.7), 0.95],
+      [box(0.06, 0.5, 0.12, -2.97, 1.3, 0.88), 0.3], [box(0.06, 0.5, 0.12, -2.97, 1.3, -0.88), 0.3],
+      [box(0.1, 0.24, 1.9, 2.97, 0.5, 0), 0.04], [box(0.1, 0.2, 1.9, -2.97, 0.48, 0), 0.04], [box(0.04, 0.22, 1.0, 2.99, 0.92, 0), 0.04],
+      [box(0.02, 1.9, 0.02, -2.97, 1.45, 0), 0.04]];                                      // the back doors' seam
+    for (const x of [1.95, -1.75]) for (const z of [0.9, -0.9]) parts.push([tyre(x, z), 0.04], [hub(x, z + Math.sign(z) * 0.125), 0.7]);
+    return partsGeometry(parts);
+  },
+  // a city bus of 35 feet (10.7 m by 2.55 by 3.0): a flat front, a band of windows, two doors on
+  // the kerb side (its right, +z), a stripe under the windows in the paint's colour
+  bus: () => {
+    const parts = [
+      [box(10.7, 2.5, 2.55, 0, 1.7, 0), 0.86],                                             // the body, white
+      [box(10.72, 0.22, 2.57, 0, 1.22, 0), 1],                                              // the stripe
+      [box(9.6, 0.95, 2.58, -0.3, 2.05, 0), 0.08],                                          // the windows' band
+      [box(0.04, 1.25, 2.3, 5.36, 1.95, 0), 0.08],                                          // windscreen
+      [box(0.04, 0.3, 1.5, 5.36, 2.75, 0), 0.04],                                           // the destination sign
+      [box(0.04, 0.7, 1.9, -5.36, 2.1, 0), 0.08],                                           // rear window
+      [box(0.9, 2.0, 0.03, 4.4, 1.5, 1.285), 0.08], [box(1.0, 2.0, 0.03, -0.9, 1.5, 1.285), 0.08],   // doors
+      [box(0.06, 0.16, 0.3, 5.37, 0.85, 0.9), 0.95], [box(0.06, 0.16, 0.3, 5.37, 0.85, -0.9), 0.95],
+      [box(0.06, 0.2, 0.3, -5.37, 1.0, 0.95), 0.3], [box(0.06, 0.2, 0.3, -5.37, 1.0, -0.95), 0.3],
+      [box(0.12, 0.3, 2.56, 5.36, 0.55, 0), 0.04], [box(0.12, 0.3, 2.56, -5.36, 0.55, 0), 0.04],
+      [box(3.2, 0.25, 1.9, -1.5, 3.07, 0), 0.86],                                           // the roof's air conditioner
+    ];
+    for (const x of [3.3, -3.0]) for (const z of [1.08, -1.08]) {
+      parts.push([new THREE.CylinderGeometry(0.5, 0.5, 0.32, 16).rotateX(Math.PI / 2).translate(x, 0.5, z), 0.04]);
+      parts.push([new THREE.CylinderGeometry(0.28, 0.28, 0.02, 12).rotateX(Math.PI / 2).translate(x, 0.5, z + Math.sign(z) * 0.17), 0.7]);
+    }
+    return partsGeometry(parts);
+  },
+  // a lorry: a bonneted tractor and a box trailer of 40 feet (16 m in all, 2.6 wide, 4.1 high)
+  lorry: () => {
+    const parts = [
+      [box(1.9, 1.1, 2.2, 6.9, 1.45, 0), 1], [box(1.7, 2.1, 2.4, 5.2, 2.0, 0), 1],          // bonnet, cab
+      [box(0.04, 0.75, 2.1, 6.06, 2.55, 0), 0.08], [box(0.9, 0.7, 2.44, 5.5, 2.55, 0), 0.08],   // windscreen, side windows
+      [box(0.06, 0.9, 1.3, 7.86, 1.45, 0), 0.55],                                            // radiator
+      [box(0.14, 0.3, 2.4, 7.9, 0.7, 0), 0.55],                                              // bumper
+      [box(0.06, 0.18, 0.3, 7.87, 1.2, 0.9), 0.95], [box(0.06, 0.18, 0.3, 7.87, 1.2, -0.9), 0.95],
+      [new THREE.CylinderGeometry(0.09, 0.09, 2.2, 8).translate(4.25, 3.0, 1.1), 0.55],     // the exhaust stack
+      [box(7.9, 0.3, 1.0, 4.0, 0.85, 0), 0.04],                                              // the frame
+      [box(12.2, 2.75, 2.6, -1.9, 2.72, 0), 0.86],                                           // the trailer, white
+      [box(12.2, 0.12, 0.9, -1.9, 1.28, 0), 0.04],
+      [box(0.06, 0.2, 0.3, -8.01, 1.2, 1.0), 0.3], [box(0.06, 0.2, 0.3, -8.01, 1.2, -1.0), 0.3],
+      [box(0.1, 0.12, 2.4, -7.95, 0.6, 0), 0.04],                                            // the under-run bar
+    ];
+    const tyre = (x, z, w = 0.3) => parts.push([new THREE.CylinderGeometry(0.52, 0.52, w, 16).rotateX(Math.PI / 2).translate(x, 0.52, z), 0.04],
+      [new THREE.CylinderGeometry(0.26, 0.26, 0.02, 12).rotateX(Math.PI / 2).translate(x, 0.52, z + Math.sign(z) * (w / 2 + 0.01)), 0.7]);
+    for (const z of [1.05, -1.05]) { tyre(6.7, z); for (const x of [2.6, 1.4, -5.6, -6.85]) tyre(x, z * 0.93, 0.6); }
+    return partsGeometry(parts);
+  },
 };
 export const ERAS = [
   // horse-drawn, fewer: bays, chestnuts, greys and blacks (the paint colour is the horse's)
@@ -150,6 +228,7 @@ export function carSurfaces(fs, part, col, [rough, metal]) {
   float pRough = ${f(rough)}, pMetal = ${f(metal)}, pk = ${part};
   if (pk > 0.975) diffuseColor.rgb = ${col};
   else if (pk > 0.9) { diffuseColor.rgb = vec3(0.8, 0.8, 0.78); pRough = 0.1; pMetal = 0.0; }
+  else if (pk > 0.8) { diffuseColor.rgb = vec3(0.82, 0.82, 0.8); pRough = 0.55; pMetal = 0.0; }
   else if (pk > 0.62) { diffuseColor.rgb = vec3(0.36, 0.37, 0.39); pRough = 0.45; pMetal = 0.85; }
   else if (pk > 0.45) { diffuseColor.rgb = vec3(0.72, 0.73, 0.75); pRough = 0.18; pMetal = 1.0; }
   else if (pk > 0.2) { diffuseColor.rgb = vec3(0.42, 0.015, 0.012); pRough = 0.22; pMetal = 0.0; }

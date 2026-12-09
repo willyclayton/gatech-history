@@ -506,6 +506,19 @@ export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, reco
   return group;
 }
 
+// Other kinds of vehicle among the cars (survey 3.8), each from a year: `at` is the share of the
+// slots (a slot is a car before the year), `on` where. A rule, like the vehicles' number: no count
+// of buses or lorries has been read. The years: MARTA's buses from 1972 (it took over the city's
+// buses that year); lorries on the freeway from its opening; the van and the taller car are today's
+// shapes, from the years such shapes were common (vans 1985, sport utilities 2000). Lorries keep
+// to the slower lanes.
+const NEUTRAL = [[0.92, 0.92, 0.92, 40], [0.62, 0.63, 0.65, 14], [0.08, 0.08, 0.09, 10], [0.1, 0.2, 0.42, 8], [0.55, 0.08, 0.07, 6]];
+const KINDS = [
+  { model: 'bus', from: 1972, on: 'street', at: [0, 0.03], paint: [0.5, 0.05], palette: [[0.95, 0.55, 0.1, 40], [0.1, 0.3, 0.6, 40], [0.75, 0.62, 0.3, 20]] },
+  { model: 'lorry', from: 1952, on: 'motor', at: [0, 0.1], slow: true, paint: [0.4, 0.2], palette: [[0.92, 0.92, 0.92, 20], [0.55, 0.08, 0.07, 20], [0.1, 0.2, 0.42, 20], [0.08, 0.08, 0.09, 15], [0.1, 0.3, 0.15, 10], [0.8, 0.6, 0.1, 8]] },
+  { model: 'van', from: 1985, on: 'both', at: [0.1, 0.15], paint: [0.4, 0.1], palette: [[0.92, 0.92, 0.92, 70], [0.62, 0.63, 0.65, 10], [0.45, 0.3, 0.15, 8], [0.1, 0.2, 0.42, 6]] },
+  { model: 'suv', from: 2000, on: 'both', at: [0.15, 0.45], paint: [0.26, 0.2], palette: NEUTRAL },
+];
 // ------------------------------------------------------------------ traffic
 // Vehicles keep to the lanes the street is drawn with (roads.js: the same widths and lane lines),
 // several to a route: those of one lane on one route share a speed and are spread along it, so
@@ -614,6 +627,19 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0, signals =
     aLane: new THREE.InstancedBufferAttribute(new Float32Array(n), 1),
   };
   chosen.forEach(({ s, L, id, off, m, rank }, i) => { shared.aRoute.array.set([id, L], i * 2); shared.aOff.array[i] = off; shared.aLane.array[i] = m; shared.aKind.array[i] = (0.002 + rank * 0.446) * (s.motor ? -1 : 1); });
+  // which slots are another kind of vehicle from its year on (KINDS): a car until then
+  const kindOf = chosen.map(({ s, pace }, i) => {
+    const q = (i * 0.7548776662 + 0.31) % 1;
+    return KINDS.findIndex((K) => q >= K.at[0] && q < K.at[1] && (K.on === 'both' || (K.on === 'motor') === s.motor) && (!K.slow || pace < 0.5));
+  });
+  const speed = (s, model) => model === 'buggy' ? 3 : s.motor ? 22 : model === 'old' ? 9 : 11;
+  const paintOf = (palette) => {
+    const totalW = palette.reduce((q, c) => q + c[3], 0);
+    let t = rnd() * totalW, c = palette[0];
+    for (const p of palette) { if ((t -= p[3]) <= 0) { c = p; break; } }
+    const col = new THREE.Color().setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace);
+    return [col.r, col.g, col.b];
+  };
   for (const era of ERAS) {
     const geo = MODELS[era.model]();
     const mesh = instanced(geo, n, moverMaterial('car-' + era.model, 'vPaint = aPaint;', routes, era.paint));
@@ -621,23 +647,38 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0, signals =
     for (const k in shared) g.setAttribute(k, shared[k]);
     attrs(g, n, [['aMove', 2], ['aYr', 2], ['aPaint', 3]]);
     const A = (k) => g.attributes[k].array;
-    const totalW = era.palette.reduce((s, c) => s + c[3], 0);
     chosen.forEach(({ s, ph, pace, r }, i) => {
-      const v = era.model === 'buggy' ? 3 : s.motor ? 22 : era.model === 'old' ? 9 : 11;
-      A('aMove').set([v * (0.85 + pace * 0.3), ph], i * 2);
+      A('aMove').set([speed(s, era.model) * (0.85 + pace * 0.3), ph], i * 2);
       // the buggies were fewer than the cars that followed; not on the motorway
-      const off = (era.share && r > era.share) || (s.motor && era.model === 'buggy');
-      A('aYr').set(off ? [99999, 0] : [Math.max(era.from, s.y0), era.to], i * 2);
-      let t = rnd() * totalW, c = era.palette[0];
-      for (const p of era.palette) { if ((t -= p[3]) <= 0) { c = p; break; } }
-      const col = new THREE.Color().setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace);
-      A('aPaint').set([col.r, col.g, col.b], i * 3);
+      const from = Math.max(era.from, s.y0), to = kindOf[i] < 0 ? era.to : Math.min(era.to, Math.max(KINDS[kindOf[i]].from, s.y0));
+      const off = (era.share && r > era.share) || (s.motor && era.model === 'buggy') || from >= to;
+      A('aYr').set(off ? [99999, 0] : [from, to], i * 2);
+      A('aPaint').set(paintOf(era.palette), i * 3);
     });
     // (main.js draws only the year's own era)
     mesh.userData.era = [era.from, era.to];
     group.add(mesh);
     if (era.model !== 'buggy') group.add(carLights(g, n, routes, era));
   }
+  // the other kinds: each a small fleet of its own, with its slots' routes and lanes (so a slot's
+  // vehicle keeps its place, its speed and its turn at the lights whatever it is)
+  KINDS.forEach((K, ki) => {
+    const idx = []; kindOf.forEach((k, i) => { if (k === ki) idx.push(i); });
+    const m = idx.length; if (!m) return;
+    const mesh = instanced(MODELS[K.model](), m, moverMaterial('car-' + K.model, 'vPaint = aPaint;', routes, K.paint));
+    const g = mesh.geometry;
+    attrs(g, m, [['aRoute', 2], ['aOff', 1], ['aKind', 1], ['aLane', 1], ['aMove', 2], ['aYr', 2], ['aPaint', 3]]);
+    const A = (k) => g.attributes[k].array;
+    idx.forEach((i, j) => {
+      const { s, ph, pace } = chosen[i];
+      for (const k in shared) { const sz = shared[k].itemSize; for (let c = 0; c < sz; c++) A(k)[j * sz + c] = shared[k].array[i * sz + c]; }
+      A('aMove').set([speed(s, K.model) * (0.85 + pace * 0.3), ph], j * 2);
+      A('aYr').set([Math.max(K.from, s.y0), 99999], j * 2);
+      A('aPaint').set(paintOf(K.palette), j * 3);
+    });
+    mesh.userData.era = [K.from, 99999];
+    group.add(mesh, carLights(g, m, routes, { model: K.model, from: K.from, to: 99999 }));
+  });
   return group;
 }
 
@@ -645,7 +686,8 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0, signals =
 // and a red one at the tail lamps (they face the camera and keep a least size on the screen, so a
 // street's traffic reads from the air as white and red points). The same instances as the era's
 // vehicles (their attributes, no copies); nothing is drawn by day.
-const FRONT = { old: [2.0, 1.0, 0.5, 1.8], mid: [2.7, 0.68, 0.68, 2.7], now: [2.3, 0.7, 0.58, 2.33] };   // head lamps: x, y, z; tail x
+const FRONT = { old: [2.0, 1.0, 0.5, 1.8], mid: [2.7, 0.68, 0.68, 2.7], now: [2.3, 0.7, 0.58, 2.33],
+  suv: [2.36, 0.9, 0.6, 2.41], van: [2.97, 0.95, 0.7, 2.97], bus: [5.37, 0.85, 0.9, 5.37], lorry: [7.87, 1.2, 0.9, 8.01] };   // head lamps: x, y, z; tail x
 function carLights(src, n, routes, era) {
   const [fx, fy, fz, tx] = FRONT[era.model];
   const pos = [], which = [], uv = [], idx = [];
