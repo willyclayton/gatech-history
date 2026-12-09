@@ -17,6 +17,7 @@ import { buildFurniture } from './furniture.js';
 import { habsFor } from './data/habs.js';
 import { trackDock } from './layout.js';
 import { Scooter } from './scooter.js';
+import { Wreck } from './wreck.js';
 import { StreetView } from './streetview.js';
 import { buildClouds } from './clouds.js';
 import { buildStars } from './stars.js';
@@ -693,6 +694,7 @@ class GaTech extends SpotApp {
       return rec;
     };
     const tapAt = (x, y, touch) => {
+      if (this.wreck?.pickAt(x, y)) { const p = this.wreck.place(); BUILD.uSel.value = -1; this.state.selected = p.id; this.labels.select(p.id); this.ui.showInfo(p); return; }
       const rec = this.pickRecordAt(x, y, touch ? 20 : 0);
       if (!rec) {
         // no building: a track, a pool or a ball field under the point, else back to the map
@@ -1112,6 +1114,9 @@ class GaTech extends SpotApp {
     this.streetView?.update(dt);
     if (!this.scooter && this.streetView && this.directions) this.scooter = new Scooter(this);
     this.scooter?.update(dt);
+    // (the Ramblin' Wreck on its round: wreck.js)
+    if (!this.wreck && this.osm && this.terrain && this.clock) this.wreck = new Wreck(this);
+    this.wreck?.update(dt);
     this.directions?.update(dt);
     if (this.wantPlay && this.time > 1.0 && !this.tour.active) {
       this.wantPlay = false; this.clock.play();

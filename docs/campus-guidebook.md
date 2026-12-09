@@ -4184,6 +4184,27 @@ stand's foot, lay in that: at the field's level (-16.5) along the whole stand an
   these headless pictures is the software GPU's (survey 3.11), not on the owner's phone picture.
 - Phone heap 205.1 MB.
 
+### 5.25 The Ramblin' Wreck, an Easter egg (9 December 2026)
+
+One hand-made car, `gatech/js/wreck.js`, drives a round of the old campus: North Avenue, Techwood
+Drive, Bobby Dodd Way, Cherry Street (a shortest path over the driveable OSM roads through four
+corners, rounded, 1.8 m right of the line, 6.5 m/s). Nothing announces it: one finds it, and a tap
+on it opens its card.
+
+- **The model**: a 1930 Ford Model A Sport Coupe, shaped from the photograph in
+  `evidence/ramblin-wreck/` (Commons, public domain, 2006) and the Model A's published size:
+  lofted body and bonnet, white soft top, white fenders and running boards, wire wheels of thirty
+  laced spokes in whitewalls, radiator shell and stone guard, lamps on a bar, horn, twin-bar
+  bumpers, the GT on the doors, rumble seat, spare, a driver, and the two pennants (felt with a
+  picture on each face, so the words read from both sides; they ripple).
+- **Its years**: shown from 1974 (`WRECK_FROM`), the year of today's gold and white (Wikipedia);
+  the school's since 1961, but its paint of 1961-73 is in no source here, so it is not drawn then.
+  The card says so, and that the round is the model's own.
+- **Wiring**: made in the frame hook beside the scooter (`app.wreck`); `tapAt` asks
+  `wreck.pickAt(x, y)` first (a screen-space circle, since it moves). Lamps light with `uNight`.
+- It does not know the traffic or the signals: it drives through both.
+- Phone heap 206.0 MB (the pictures on its canvases and its 6,490 triangles).
+
 ## 6. Navigation and UX
 
 ### 6.1 Modes
@@ -6562,3 +6583,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-09**: 5.21 street vehicles wait at the mapped signals and queue behind one another (worked out in the shader; `tests/signal_queue.js`).
 - **2026-12-09**: 5.22 the saw-edged streets beside the Connector in the years before it (the lift reckoned from the wrong height), streets level kerb to kerb and limited in grade; 5.23 stars after dark, by rule.
 - **2026-12-09**: 5.24 Techwood Drive no longer dives to Grant Field's level (streets beside a levelled pad keep their ground, `keepStreets`); a smoothed bed for streets in the lidar ground (`bedRoads`); the cut grid eased at its rim.
+- **2026-12-09**: the Ramblin' Wreck drives a round of the old campus from 1974, an Easter egg with a card (5.25; `wreck.js`, `evidence/ramblin-wreck/`). Phone heap 206.0 MB.
