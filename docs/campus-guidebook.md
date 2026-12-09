@@ -4226,6 +4226,15 @@ Survey 3.8, without the streetcar (its lines and years are Opus's to find first)
   A lorry is one rigid piece: on a curve its trailer swings wide (the Connector is nearly straight).
 - Phone heap 206.7 MB.
 
+### 5.27 Finer grass at eye height (9 December 2026)
+
+Survey 5.3. `grass.js`: the clumps were cards 0.48 m wide every 0.42 m, one height and nearly one
+shade, so the lawn at eye height was rows of the same flat star. Now 0.32 m wide every 0.3 m (0.36
+at medium quality, 0.5 at low), each clump its own width (0.6 to 1.5), height (most short, a few
+twice as tall), lean and shade, all from its fixed seed. Twice the clumps at full quality (30,000
+within 26 m); phone heap unchanged, 206.7 MB. The Connector's banks, striped and over-bright in the
+survey, were looked at again and are not so since 5.20 and 5.24.
+
 ## 6. Navigation and UX
 
 ### 6.1 Modes
@@ -6606,3 +6615,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-09**: 5.24 Techwood Drive no longer dives to Grant Field's level (streets beside a levelled pad keep their ground, `keepStreets`); a smoothed bed for streets in the lidar ground (`bedRoads`); the cut grid eased at its rim.
 - **2026-12-09**: the Ramblin' Wreck drives a round of the old campus from 1974, an Easter egg with a card (5.25; `wreck.js`, `evidence/ramblin-wreck/`). Phone heap 206.0 MB.
 - **2026-12-09**: buses (1972), lorries on the Connector, vans (1985) and taller cars (2000) among the traffic (5.26; `KINDS`). Phone heap 206.7 MB.
+- **2026-12-09**: grass clumps finer and varied (5.27).

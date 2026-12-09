@@ -35,15 +35,17 @@ export class Grass {
   constructor({ terrain, land, walks, landFrame, quality = 'high' }) {
     this.terrain = terrain;
     this.R = quality === 'low' ? 14 : quality === 'medium' ? 20 : 26;     // radius (m)
-    this.step = quality === 'low' ? 0.55 : 0.42;                          // spacing (m)
+    this.step = quality === 'low' ? 0.5 : quality === 'medium' ? 0.36 : 0.3;   // spacing (m)
     const n = Math.ceil((this.R * 2) / this.step);
     this.n = n;
-    // one clump of mown lawn: three cards crossed at 60 degrees, 0.45 m wide, 0.11 m tall
+    // one clump of mown lawn: three cards crossed at 60 degrees, 0.32 m wide, 0.12 m tall (until
+    // 9 December 2026 0.48 m wide every 0.42 m, all one height and three shades: from eye height
+    // the lawn was rows of the same flat star)
     const geo = new THREE.BufferGeometry();
     const pos = [], uv = [], nrm = [];
     for (let k = 0; k < 3; k++) {
-      const a = (k / 3) * Math.PI, cx = Math.cos(a) * 0.24, cz = Math.sin(a) * 0.24;
-      const H = 0.11;
+      const a = (k / 3) * Math.PI, cx = Math.cos(a) * 0.16, cz = Math.sin(a) * 0.16;
+      const H = 0.12;
       const quad = [[-cx, 0, -cz, 0, 0], [cx, 0, cz, 1, 0], [cx, H, cz, 1, 1], [-cx, 0, -cz, 0, 0], [cx, H, cz, 1, 1], [-cx, H, -cz, 0, 1]];
       for (const [x, y, z, u, v] of quad) { pos.push(x, y, z); uv.push(u, v); nrm.push(0, 1, 0); }
     }
@@ -71,13 +73,15 @@ export class Grass {
           float lawn = (1.0 - smoothstep(0.15, 0.4, L.r)) * (1.0 - smoothstep(0.15, 0.4, L.b)) * (1.0 - smoothstep(0.08, 0.3, W.g)) * step(luv.x, 1.0) * step(0.0, luv.x) * step(luv.y, 1.0) * step(0.0, luv.y);
           float d = length(aOff.xz - uCam.xz);
           float k = lawn * (1.0 - smoothstep(uR * 0.6, uR, d)) * step(1925.0, uYear);
-          float s = (0.8 + aOff.w * 0.4) * k;
+          float s = (0.6 + fract(aOff.w * 3.7) * 0.9) * k;
           float a = aOff.w * 6.2831;
           mat2 rot = mat2(cos(a), -sin(a), sin(a), cos(a));
           transformed.xz = rot * transformed.xz;
-          transformed *= vec3(s, s * (0.8 + fract(aOff.w * 7.3) * 0.5), s);
+          transformed *= vec3(s, k * (0.55 + fract(aOff.w * 7.3) * fract(aOff.w * 7.3) * 1.3), s);
+          // (the blades lean a little, each clump its own way)
+          transformed.xz += (vec2(fract(aOff.w * 11.9), fract(aOff.w * 23.3)) - 0.5) * 0.12 * uv.y * k;
           transformed += aOff.xyz;
-          vShade = 0.65 + 0.35 * uv.y;
+          vShade = (0.78 + 0.34 * uv.y) * (0.85 + fract(aOff.w * 17.1) * 0.3);
           // the lawn's own patchiness (greener and drier patches), as the ground beneath has
           vec4 nzl = texture2D(uNoiseG, aOff.xz / 17.0 + 0.61);
           vTintG = mix(vec3(1.0), vec3(1.12, 1.04, 0.72), smoothstep(0.55, 0.8, nzl.r) * 0.55) * mix(vec3(1.0), vec3(0.82, 0.95, 0.8), smoothstep(0.5, 0.75, nzl.g) * 0.45);`)
