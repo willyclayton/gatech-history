@@ -67,12 +67,72 @@ export class Terrain {
         }
         [cur, nxt] = [nxt, cur];
       }
+      // (and eased to nothing over the last 10 m at the grid's rim: the survey's ground and the
+      // elevation model differ by a few decimetres there, a step across every street that
+      // leaves the box)
       const out = new Int16Array(n);
-      for (let i = 0; i < n; i++) out[i] = Math.round(cur[i] * 10);
+      for (let i = 0; i < n; i++) {
+        const e = Math.min(i % nx, nx - 1 - (i % nx), Math.floor(i / nx), nz - 1 - Math.floor(i / nx)), t = Math.min(1, e / 5);
+        out[i] = Math.round(cur[i] * 10 * t * t * (3 - 2 * t));
+      }
       return out;
     };
     this.cut = { x0: c.x0, z0: c.z0, step: c.step, nx: c.nx, nz: c.nz, year: c.year, now: grid(c.now), before: grid(c.before), decks: c.decks || [],
       x1: c.x0 + (c.nx - 1) * c.step, z1: c.z0 + (c.nz - 1) * c.step };
+  }
+  // A bed for the streets in the lidar's ground (today's grid). The survey's ground under a
+  // street carries what stood on it (cars, kerbs, the noise of the returns): draped on it a street
+  // undulated and the ground came through it in bands (North Avenue at Techwood Drive, the owner's
+  // remark of 9 December 2026). Along each street's middle the ground is read every 2 m and
+  // smoothed (the mean over 12 m each way, twice: a hill stays, a bump goes); the grid's nodes
+  // within the roadway take that height, easing back to the survey's over 4 m beyond the kerb.
+  // Not under a bridge's deck (there the ground is the freeway's), not the freeway, not a tunnel.
+  bedRoads(roads, S) {
+    const c = this.cut;
+    if (!c) return;
+    const n = c.nx * c.nz, sum = new Float32Array(n), wt = new Float32Array(n), top = new Float32Array(n);
+    const BED = { trunk: 15, primary: 14, secondary: 12.5, tertiary: 10.5, residential: 8.5, unclassified: 7.5, trunk_link: 7, primary_link: 7, secondary_link: 6, tertiary_link: 6 };
+    for (const r of roads) {
+      let w = BED[r.c];
+      if (!w || r.tunnel || r.bridge || r.gone) continue;
+      if (r.lanes) w = Math.max(w * 0.7, Math.min(w * 1.7, r.lanes * 3.4 + 1.2));
+      // the middle line, every 2 m
+      const P = [];
+      for (let i = 0; i < r.p.length - 1; i++) {
+        const ax = r.p[i][0] / S, az = r.p[i][1] / S, bx = r.p[i + 1][0] / S, bz = r.p[i + 1][1] / S;
+        const L = Math.hypot(bx - ax, bz - az), m = Math.max(1, Math.ceil(L / 2));
+        for (let k = i ? 1 : 0; k <= m; k++) P.push([ax + (bx - ax) * k / m, az + (bz - az) * k / m]);
+      }
+      if (P.length < 2 || !P.some(([x, z]) => this.inCut(x, z))) continue;
+      // (the line is read 12 m on beyond each end, straight ahead, where the street as a rule goes
+      // on as another way: smoothed only to its own ends, two ways met in a step)
+      const X = 6, ext = (p, q) => Array.from({ length: X }, (_, k) => { const l = Math.hypot(p[0] - q[0], p[1] - q[1]) || 1; return [p[0] + (p[0] - q[0]) / l * 2 * (k + 1), p[1] + (p[1] - q[1]) / l * 2 * (k + 1)]; });
+      const Q = [...ext(P[0], P[1]).reverse(), ...P, ...ext(P[P.length - 1], P[P.length - 2])];
+      let hq = Q.map(([x, z]) => this.hf.at(x, z) + this.cutAt(x, z));
+      for (let pass = 0; pass < 2; pass++) {
+        const o = hq.slice();
+        for (let i = 0; i < hq.length; i++) { let a = 0, m = 0; for (let k = Math.max(0, i - 6); k <= Math.min(hq.length - 1, i + 6); k++) { a += o[k]; m++; } hq[i] = a / m; }
+      }
+      const h = hq.slice(X, X + P.length);
+      const half = w / 2 + 0.5, reach = half + 4, rc = Math.ceil(reach / c.step);
+      P.forEach(([x, z], i) => {
+        if (!this.inCut(x, z) || this.deckAt(x, z, 3) != null) return;
+        const ci = Math.round((x - c.x0) / c.step), cj = Math.round((z - c.z0) / c.step);
+        for (let j = Math.max(0, cj - rc); j <= Math.min(c.nz - 1, cj + rc); j++) for (let ii = Math.max(0, ci - rc); ii <= Math.min(c.nx - 1, ci + rc); ii++) {
+          const d = Math.hypot(c.x0 + ii * c.step - x, c.z0 + j * c.step - z);
+          if (d > reach) continue;
+          const q = d <= half ? 1 : 1 - (d - half) / 4, k = j * c.nx + ii, u = q * q;
+          sum[k] += h[i] * u; wt[k] += u; if (q > top[k]) top[k] = q;
+        }
+      });
+    }
+    for (let k = 0; k < n; k++) {
+      if (!wt[k]) continue;
+      const x = c.x0 + (k % c.nx) * c.step, z = c.z0 + Math.floor(k / c.nx) * c.step;
+      if (this.deckAt(x, z, 1) != null) continue;
+      const base = this.hf.at(x, z), was = base + c.now[k] / 100, f = top[k] * top[k] * (3 - 2 * top[k]);
+      c.now[k] = Math.round((was + (sum[k] / wt[k] - was) * f - base) * 100);
+    }
   }
   cutAt(x, z, year = Infinity) {
     const c = this.cut;
@@ -137,6 +197,27 @@ export class Terrain {
     return d ?? this.groundAt(x, z, year);
   }
   // the ground itself (under a bridge: the freeway's floor)
+  // The streets beside a levelled pad keep their own ground. A pad (Grant Field's bowl) eases back
+  // to the hillside over its `blend`, 26 m at the stadium, and Techwood Drive, 8 m from the east
+  // stand's foot, lay in that: at the field's level along the stand, and climbing 6 m in 20 m to
+  // North Avenue (the owner's remark of 9 December 2026). Within 1.5 m of a street's kerb the
+  // pad has no say, and its full say from 6.5 m; the bank that makes is under the stand.
+  keepStreets(roads, S) {
+    const KEEP = { trunk: 15, primary: 14, secondary: 12.5, tertiary: 10.5, residential: 8.5, unclassified: 7.5 };
+    for (const f of this.flats) {
+      const R = Math.max(f.L, f.W) + f.blend + 30, keep = [];
+      for (const r of roads) {
+        let w = KEEP[r.c];
+        if (!w || r.tunnel || r.gone) continue;
+        if (r.lanes) w = Math.max(w * 0.7, Math.min(w * 1.7, r.lanes * 3.4 + 1.2));
+        for (let i = 0; i < r.p.length - 1; i++) {
+          const ax = r.p[i][0] / S, az = r.p[i][1] / S, bx = r.p[i + 1][0] / S, bz = r.p[i + 1][1] / S;
+          if (Math.abs((ax + bx) / 2 - f.cx) < R && Math.abs((az + bz) / 2 - f.cz) < R) keep.push([ax, az, bx, bz, w / 2]);
+        }
+      }
+      if (keep.length) f.keep = keep;
+    }
+  }
   groundAt(x, z, year = Infinity) {
     let h = this.hf.at(x, z) + this.cutAt(x, z, year);
     for (const f of this.flats) {
@@ -145,7 +226,19 @@ export class Terrain {
       const u = Math.abs(dx * f.ex + dz * f.ez) - f.L, v = Math.abs(-dx * f.ez + dz * f.ex) - f.W;
       const d = Math.hypot(Math.max(u, 0), Math.max(v, 0));
       if (d >= f.blend) continue;
-      const t = d / f.blend, w = 1 - t * t * (3 - 2 * t);
+      const t = d / f.blend;
+      let w = 1 - t * t * (3 - 2 * t);
+      // (a street beside the pad keeps its own ground: keepStreets)
+      if (f.keep) {
+        let m = Infinity;
+        for (const [ax, az, bx, bz, hw] of f.keep) {
+          const ux = bx - ax, uz = bz - az, q = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1)));
+          const e = Math.hypot(x - ax - ux * q, z - az - uz * q) - hw;
+          if (e < m) m = e;
+        }
+        const k = Math.max(0, Math.min(1, (m - 1.5) / 5));
+        w *= k * k * (3 - 2 * k);
+      }
       h += (f.h - h) * w;
     }
     return h;

@@ -106,6 +106,7 @@ class GaTech extends SpotApp {
     // level the pitch and the stands' footprint before anything is placed on the ground
     // the Downtown Connector's banks and bridges as the lidar measured them (tools/gen_cut.py)
     terrain.setCut(cut);
+    terrain.bedRoads(osm.roads, osm.scale);
     const pitch = osm.areas.find((ar) => ar.name && /Grant Field/.test(ar.name));
     // (from 1913, the students' first stand: before it the hillside, and the houses there stood on it)
     // (the cut stops at the foot of the first concrete stand on the west, which was set into the
@@ -117,6 +118,7 @@ class GaTech extends SpotApp {
       const [x0, z0, x1, z1] = P.level.box;
       terrain.addFlat({ cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, ex: 0, ez: 1, L: (z1 - z0) / 2, W: (x1 - x0) / 2, h: P.level.y }, 0, 0, P.level.blend ?? 10);
     }
+    terrain.keepStreets(osm.roads, osm.scale);
     const records = buildCatalog(osm, terrain, topo, { survey: survey || {}, aerial, lidar, roofs, wiki: wiki || {}, inventory, factbook, sanborn, pitched });
     this.records = records;
     // photographs from the Wikipedia articles about the buildings (tools/gen_photos.py)

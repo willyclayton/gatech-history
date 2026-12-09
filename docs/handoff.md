@@ -16,7 +16,8 @@ ponding gone, lit rooms by the kind of building and the hour (left for Opus: the
 light). Then the eye kept out of walls (5.19; the cause was stacked building parts). Next, in the
 survey's order (the horizon's tone done, 5.20; trees to the rim and a far ring of terrain open):
 (done, 5.21: vehicles wait and queue at the signals; 5.22: the owner's saw-edged street of
-1938 and every street's cross-slope and grade; 5.23: stars) more
+1938 and every street's cross-slope and grade; 5.23: stars; 5.24: Techwood Drive out of Grant
+Field's pad, a bed for the streets) more
 kinds of vehicle; before this list read: vehicles that stop at
 signals, more kinds of vehicle (3.6, 3.8); RAT caps and uniforms once Opus has read the
 Yearbook's dress by decade (3.4).

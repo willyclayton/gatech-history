@@ -4163,6 +4163,27 @@ rule: no catalogue is read, so no constellation is to be found, and the code say
 them show in 1885, the brightest tenth today (the city's glow, a rule), dimmed toward the horizon.
 Not done: the moon, a redder dusk, overcast, rain.
 
+### 5.24 Streets beside a levelled pad keep their ground; a bed for the streets in the lidar's ground (9 December 2026)
+
+The owner's remark: North Avenue at Techwood Drive, 2026, "wavy, sloppy". Read along the streets
+(`terrain.heightAt` every 4 m), the fault was Techwood Drive: Grant Field's levelled pad
+(`addFlat`, east edge x 244) eases back to the hillside over 26 m, and the street, 8 m from the
+stand's foot, lay in that: at the field's level (-16.5) along the whole stand and climbing 6 m in
+20 m to North Avenue, where the lidar has it falling evenly from -10.6.
+
+- **`Terrain.keepStreets`** (`ground.js`, called in `main.js` after the pads): each pad gets the
+  streets near it (trunk to unclassified, as wide as drawn); within 1.5 m of a kerb the pad has no
+  say, its full say from 6.5 m. The bank that makes at Grant Field is under the east stand.
+  Techwood Drive now falls 5.6 m in 240 m.
+- **`Terrain.bedRoads`** (after `setCut`): along each street's middle the lidar's ground is read
+  every 2 m and smoothed (the mean over 12 m each way, twice, read 12 m on beyond the way's ends);
+  the grid's nodes in the roadway take it, easing back over 4 m beyond the kerb. Not under a deck.
+- **The cut grid's rim** eases to nothing over its last 10 m (a step of decimetres where the
+  survey and the elevation model meet).
+- Left: steps of 0.3 m in 4 m along North Avenue at x 200, 242 and 262. The kerbs' dotted band in
+  these headless pictures is the software GPU's (survey 3.11), not on the owner's phone picture.
+- Phone heap 205.1 MB.
+
 ## 6. Navigation and UX
 
 ### 6.1 Modes
@@ -6540,3 +6561,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-09**: 5.20 the canopy beyond the mapped area darker and uneven at neighbourhood scale (it read as a lawn over bare hills).
 - **2026-12-09**: 5.21 street vehicles wait at the mapped signals and queue behind one another (worked out in the shader; `tests/signal_queue.js`).
 - **2026-12-09**: 5.22 the saw-edged streets beside the Connector in the years before it (the lift reckoned from the wrong height), streets level kerb to kerb and limited in grade; 5.23 stars after dark, by rule.
+- **2026-12-09**: 5.24 Techwood Drive no longer dives to Grant Field's level (streets beside a levelled pad keep their ground, `keepStreets`); a smoothed bed for streets in the lidar ground (`bedRoads`); the cut grid eased at its rim.
