@@ -135,7 +135,11 @@ export class StreetView {
       for (let k = 0; k < n; k++) {
         const a = (k / n) * Math.PI * 2, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
         const py = app.terrain.heightAt(px, pz);
-        if (app.world.fits(px, pz, py)) return { x: px, y: py, z: pz, moved: r > 0 };
+        if (!app.world.fits(px, pz, py)) continue;
+        // (not a light well or a slot between two wings: open ground 3 m off on five sides of eight)
+        let open = 0;
+        for (let j = 0; j < 8; j++) { const b = (j / 8) * Math.PI * 2, qx = px + Math.cos(b) * 3, qz = pz + Math.sin(b) * 3; if (app.world.fits(qx, qz, app.terrain.heightAt(qx, qz))) open++; }
+        if (open >= 5) return { x: px, y: py, z: pz, moved: r > 0 };
       }
     }
     return null;
@@ -186,6 +190,8 @@ export class StreetView {
 
   enter(x, z) {
     const app = this.app;
+    // (never in a wall or against one: the nearest spot a body fits)
+    { const sp = this.standAt(x, z); if (sp) { x = sp.x; z = sp.z; } }
     // remember the map view to come back to
     if (app.state.mode !== 'walk') this.saved = { cam: app.camera.position.clone(), target: app.controls.target.clone() };
     // face the way the map was looking
@@ -195,6 +201,17 @@ export class StreetView {
     if (app.blueprint?.active) app.toggleBlueprint(false);
     app._svBusy = true;           // (the site's setMode would send a walk back here)
     try { app.walkFrom(new THREE.Vector3(x, 0, z), -yawDeg); } finally { app._svBusy = false; }
+    // (not nose to a wall: with one within 6 m straight ahead, turn the least it takes to have
+    // 12 m of open ground in front)
+    {
+      const open = (yaw, far) => { const dx = -Math.sin(yaw), dz = -Math.cos(yaw); for (let t = 1; t <= far; t += 1) if (app.groundedAt(x + dx * t, z + dz * t)) return false; return true; };
+      const y0 = app.walk.yaw;
+      if (!open(y0, 6)) for (let k = 1; k <= 8; k++) {
+        const d = (k * Math.PI) / 8;
+        if (open(y0 + d, 12)) { app.walk.yaw = y0 + d; break; }
+        if (open(y0 - d, 12)) { app.walk.yaw = y0 - d; break; }
+      }
+    }
     app.walk.pitch = 0.02; app.walk.apply();
     document.body.classList.add('street-view');
     app.ui.toast?.(matchMedia('(pointer: coarse)').matches

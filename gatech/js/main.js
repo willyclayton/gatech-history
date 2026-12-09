@@ -33,6 +33,8 @@ import { YearClock } from './clock.js';
 import { gtTour, stadiumTour, unstagger, frameRecords } from './tour.js';
 import { typing } from '../../shared/engine/util.js';
 
+const NEAR8 = [[1, 0], [0.707, 0.707], [0, 1], [-0.707, 0.707], [-1, 0], [-0.707, -0.707], [0, -1], [0.707, -0.707]];
+
 const CONFIG = {
   id: 'gatech', name: 'Atlanta',
   site: { lat: SITE.lat, lon: SITE.lon, utcOffset: SITE.utcOffset, timeZone: SITE.timeZone },
@@ -540,8 +542,17 @@ class GaTech extends SpotApp {
   // the building standing at (x, z) now (the tallest, if parts overlap)
   standingAt(x, z, y = this.clock?.year ?? YEAR1) {
     let best = null;
-    for (const r of this.recordsAt(x, z)) if (this.shown(r, y) && (!best || r.h > best.h)) best = r;
+    for (const r of this.recordsAt(x, z)) if (this.shown(r, y) && (!best || r.h + (r.rise || 0) > best.h + (best.rise || 0))) best = r;
     return best;
+  }
+
+  // the building that stands on the ground at (x, z) now, the tallest of the parts stacked there
+  // (standingAt alone gave the upper part of a stack, which starts above head height: one walked
+  // in under it, through the lower part; found 9 December 2026); null under an overhang
+  groundedAt(x, z, y = this.clock?.year ?? YEAR1) {
+    let low = false, best = null;
+    for (const r of this.recordsAt(x, z)) if (this.shown(r, y)) { if (r.minH < 2.2) low = true; if (!best || r.h + (r.rise || 0) > best.h + (best.rise || 0)) best = r; }
+    return low ? best : null;
   }
 
   onYear(year) {
@@ -555,9 +566,13 @@ class GaTech extends SpotApp {
 
   // ------------------------------------------------------------ walking --
   configureWorld(world) {
+    // (a body is 0.6 m from a wall at the nearest: with the eye on the wall itself the view was one
+    // blurred brick, or the fog through a wall's back; 9 December 2026)
+    const wall = (x, z) => this.groundedAt(x, z) !== null;
     world.blockedAt = (x, z) => {
-      const r = this.standingAt(x, z);
-      return !!r && r.minH < 2.2;
+      if (wall(x, z)) return true;
+      for (const [dx, dz] of NEAR8) if (wall(x + dx * 0.6, z + dz * 0.6)) return true;
+      return false;
     };
     world.maxDrop = Infinity;
   }
@@ -567,11 +582,26 @@ class GaTech extends SpotApp {
   }
   keepOutOfStone(p, margin = 1.5) {
     const r = this.standingAt(p.x, p.z);
-    if (r && p.y < r.base + r.h + margin) p.y = r.base + r.h + margin;
+    if (r && p.y < r.base + r.h + (r.rise || 0) + margin) { p.y = r.base + r.h + (r.rise || 0) + margin; return; }   // (over the ridge, not in the roof)
+    // beside a wall: step back from it, so the near plane does not cut the wall open
+    const m = THREE.MathUtils.clamp(this.camera.near * 1.6, 1.2, 2.5);
+    for (let pass = 0; pass < 2; pass++) {
+      let px = 0, pz = 0;
+      for (const [dx, dz] of NEAR8) {
+        const q = this.standingAt(p.x + dx * m, p.z + dz * m);
+        if (q && p.y < q.base + q.h && (p.y > q.base + q.minH || this.groundedAt(p.x + dx * m, p.z + dz * m))) { px -= dx; pz -= dz; }
+      }
+      const l = Math.hypot(px, pz);
+      if (l < 1e-6) return;
+      p.x += (px / l) * m * 0.5; p.z += (pz / l) * m * 0.5;
+      // (pushed into the next building, in a gap narrower than the margin: over the roofs)
+      const in2 = this.standingAt(p.x, p.z);
+      if (in2 && p.y < in2.base + in2.h + (in2.rise || 0) + margin) { p.y = in2.base + in2.h + (in2.rise || 0) + margin; return; }
+    }
   }
   solidAt(pt) {
-    const r = this.standingAt(pt.x, pt.z);
-    return !!r && pt.y < r.base + r.h && pt.y > r.base + r.minH;
+    const g = this.groundedAt(pt.x, pt.z), r = g || this.standingAt(pt.x, pt.z);
+    return !!r && pt.y < r.base + r.h && (!!g || pt.y > r.base + r.minH);
   }
 
   // a place shows its building: if it is not standing in the year on the clock, go to a year it was

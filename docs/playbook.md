@@ -425,6 +425,9 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 79. A mesh hidden by year never sends its textures: a data texture that frees its array "once
     uploaded" keeps it for good if the page opens in a year that draws none of its meshes.
     Upload it at build (`renderer.initTexture`; `main.js`, the route textures).
+80. `standingAt` is the tallest part at a point, not what blocks a body there: where parts are
+    stacked the tallest may begin above head height. Ask `groundedAt` for walls (guidebook 5.19).
+    And `onFrame` in a probe is the site's hook, not the shell's loop: call `keepOutOfStone` itself.
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest

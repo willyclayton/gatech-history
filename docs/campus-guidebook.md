@@ -4088,6 +4088,22 @@ Survey items 4.2 and 4.3 (the building shader in `buildings.js`, `BUILD.uLate` s
   source: Opus, survey 4.3).
 - Phone heap unchanged: 204.7 MB.
 
+### 5.19 The eye kept out of walls (9 December 2026)
+
+Survey item 1.3 (`main.js`: `groundedAt`, `configureWorld`, `keepOutOfStone`, `solidAt`;
+`streetview.js`: `standAt`, `enter`).
+
+- **The cause of walking into buildings**: `standingAt` gives the tallest part at a point, and where
+  parts are stacked (Tech Tower: a lower part from the ground, an upper part from 8.5 m) the
+  tallest starts above head height, so the walk took it for an overhang. `groundedAt` asks whether
+  any part at the point stands on the ground; the walk, the labels' `solidAt` and the orbit use it.
+- **On foot** a body stays 0.6 m from a wall (eight points round it). A walk begins on the nearest
+  spot a body fits with open ground 3 m off on five sides of eight (not a light well), and with a
+  wall within 6 m straight ahead the view turns the least it takes to have 12 m open.
+- **In orbit** the camera is lifted over the ridge (eaves plus the roof's rise, where it was put
+  inside a pitched roof), and beside a wall it steps back by 1.6 near planes (1.2 to 2.5 m).
+- `standingAt` and `groundedAt` now rank parts by eaves plus rise.
+
 ## 6. Navigation and UX
 
 ### 6.1 Modes
@@ -6461,3 +6477,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-09**: 5.16 traffic in lanes, several to a route, the freeway one way, by year and hour (rush hour at a quarter past five), lights after dusk; the lidar ground's 10 cm steps smoothed at load (the wavy roads). `docs/improvement-survey.md` (8 December) corrected: game day and dated road markings existed.
 - **2026-12-09**: 5.17 people: rounder figures with knees and elbows, pairs standing, people on the benches, riders on bicycles; one style drawn a frame; route textures uploaded at once.
 - **2026-12-09**: 5.18 flat roofs lose the cloud-like ponding; lit rooms by the kind of building and the hour (`uLate`), whole floors dark, towers thin out after midnight.
+- **2026-12-09**: 5.19 the eye kept out of walls: stacked parts no longer walked into (`groundedAt`), 0.6 m from walls on foot, walks begin on open ground facing it, the orbit camera over the ridge and back from walls.
