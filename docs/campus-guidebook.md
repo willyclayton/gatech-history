@@ -4068,6 +4068,26 @@ Survey items 3.1 to 3.3 (`people.js`: `figure`, `WALK_BODY`, `buildPeople`).
   each other.
 - Tests: tour, phone controls; phone heap 204.7 MB (204.4 before).
 
+### 5.18 Flat roofs without the cloud, lit rooms by use and hour (9 December 2026)
+
+Survey items 4.2 and 4.3 (the building shader in `buildings.js`, `BUILD.uLate` set in `main.js`).
+
+- **Flat roofs** read as cloud from the air: the ponding rings were 30% dark and 20 m across,
+  on top of a wide tone range. Now the tone range is narrow (the orthophoto's colour, where a
+  roof has one, varies 3% either way), the rings are faint (12%) and about 11 m across, the
+  browning 6%. Nothing new is drawn on a roof: parapets and plant remain what the lidar measured.
+- **Lit rooms** were one rule for every building (38 to 58% of the windows, by the room). Now a
+  share by the kind of wall: houses and halls of residence (style 6) 55%, glass buildings (styles 4,
+  5, 10) 42%, the rest 30%, each building between 0.55 and 1.3 times that. Outside the houses half
+  of the choice is by the floor, so whole floors are lit or dark. `uLate` thins them from half past
+  nine to half past midnight (houses to a tenth, glass to 30%, the rest to 22%) and brings them
+  back from five to half past six. The far glow of a tower uses the same rule (it kept the old one
+  at first: towers half lit at two in the morning).
+- This is a rule, not a record of any building's lights, like the cars and the people. Not done:
+  the light's colour by decade and no electric light before the campus had it (the year needs a
+  source: Opus, survey 4.3).
+- Phone heap unchanged: 204.7 MB.
+
 ## 6. Navigation and UX
 
 ### 6.1 Modes
@@ -6440,3 +6460,4 @@ Append newest last, one line per change, with the date.
   Street's road back on its deck.
 - **2026-12-09**: 5.16 traffic in lanes, several to a route, the freeway one way, by year and hour (rush hour at a quarter past five), lights after dusk; the lidar ground's 10 cm steps smoothed at load (the wavy roads). `docs/improvement-survey.md` (8 December) corrected: game day and dated road markings existed.
 - **2026-12-09**: 5.17 people: rounder figures with knees and elbows, pairs standing, people on the benches, riders on bicycles; one style drawn a frame; route textures uploaded at once.
+- **2026-12-09**: 5.18 flat roofs lose the cloud-like ponding; lit rooms by the kind of building and the hour (`uLate`), whole floors dark, towers thin out after midnight.

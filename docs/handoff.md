@@ -11,8 +11,9 @@ lanes, five times as many vehicles, the freeway one way, fuller with the years a
 (the Connector crawls at a quarter past five today), head and tail lamps after dusk; the wavy
 roads by the Connector (the lidar ground's 10 cm steps, smoothed at load). Then the people
 (5.17): rounder figures with knees and elbows, pairs standing, people on the mapped benches,
-riders on bicycles from 1970 (a rule). Next, in the survey's order: flat roofs and night windows
-by use (4.2, 4.3); the camera inside walls and the horizon (1.3, 1.4); vehicles that stop at
+riders on bicycles from 1970 (a rule). Then flat roofs and night windows (5.18): the cloud-like
+ponding gone, lit rooms by the kind of building and the hour (left for Opus: the year of electric
+light). Next, in the survey's order: the camera inside walls and the horizon (1.3, 1.4); vehicles that stop at
 signals, more kinds of vehicle (3.6, 3.8); RAT caps and uniforms once Opus has read the
 Yearbook's dress by decade (3.4).
 

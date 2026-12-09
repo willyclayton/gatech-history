@@ -501,7 +501,7 @@ export function freeAfterUpload(attr, geo = null) {
 // ------------------------------------------------------------ material --
 export { REC };
 // uGT: Georgia Tech's buildings marked (gold roofs, the rest greyed), 0..1
-export const BUILD = { uYear: { value: 2026 }, uSel: { value: -1 }, uDim: { value: 0 }, uNight: { value: 0 }, uGT: { value: 0 }, uWeather: { value: 1 }, uSource: { value: 0 } };   // (uWeather: how much the years show on the walls and roofs, 0–1)
+export const BUILD = { uYear: { value: 2026 }, uSel: { value: -1 }, uDim: { value: 0 }, uNight: { value: 0 }, uGT: { value: 0 }, uWeather: { value: 1 }, uSource: { value: 0 }, uLate: { value: 0 } };   // (uWeather: how much the years show on the walls and roofs, 0–1)
 
 // the per-building texture, and reading it in a vertex shader
 const REC = { tRec: { value: null }, tFac: { value: null }, uGrowT: { value: 0.85 } };   // (uGrowT: how long a building takes to go up, in years)
@@ -613,7 +613,7 @@ function buildingMaterial() {
         vWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform sampler2D tBrick, tBrickN, tConc, uNoise; uniform highp sampler2D tFac; uniform float uSel, uYear, uDim, uNight, uGT, uWeather;
+        uniform sampler2D tBrick, tBrickN, tConc, uNoise; uniform highp sampler2D tFac; uniform float uSel, uYear, uDim, uNight, uGT, uWeather, uLate;
         varying vec4 vWall; varying vec4 vLook; varying float vK; varying float vNew; varying float vH; varying vec3 vWPos; varying float vGround; varying vec4 vTint; varying vec4 vWallC; varying float vLevel; varying float vAge;
         float gGlass = 0.0; float gRough = 0.86; vec3 gEmis = vec3(0.0);
         float gBump = 0.0; vec2 gBUV = vec2(0.0);
@@ -697,6 +697,14 @@ function buildingMaterial() {
             fr *= thin; bar *= mix(1.0, thin, step(curtain, 0.5));
             vec2 cell = vec2(floor(u), fl);
             float var = h21(cell + seed * 31.0);
+            // which rooms are lit after dark: more in a house in the evening and in the glass
+            // buildings, fewer in the rest, one building more than another; late at night (uLate) a
+            // few, the houses nearly dark; half by the room, half by its floor, so whole floors
+            // are lit or dark
+            bool home = st == 6, glassy = st == 4 || st == 5 || st == 10;
+            float share = (home ? 0.55 : glassy ? 0.42 : 0.3) * mix(0.55, 1.3, fract(seed * 7.3));
+            share *= mix(1.0, home ? 0.1 : glassy ? 0.3 : 0.22, uLate);
+            float litW = step(home ? var : mix(var, h21(vec2(cell.y + seed * 91.0, 3.7)), 0.45), share);
             // glass: dark and reflective; blinds in some
             vec3 g = glass * mix(0.55, 0.9, var);
             g = mix(g, S2L(vec3(0.62, 0.7, 0.76)), clamp(ly / max(winH, 0.1), 0.0, 1.0) * 0.18);
@@ -740,7 +748,7 @@ function buildingMaterial() {
               }
               // daylight from the window falls off into the room; at night some rooms are lit
               float daylight = mix(1.0, 0.25, clamp(hp.z / D, 0.0, 1.0));
-              float litN = step(var, 0.38 + 0.2 * seed) * uNight;
+              float litN = litW * uNight;
               room = rc * (0.16 * daylight * (1.0 - uNight) + 0.9 * litN);
               room *= (0.25 + 0.75 * d.z) * (1.0 - blind) * (1.0 - reveal * 0.6);
             }
@@ -824,7 +832,7 @@ function buildingMaterial() {
             if (st == 7) gGlass = 0.0;
             // the room shows through the glass; far away, lit windows at night become an average glow
             float pane = inside * (1.0 - max(fr, bar));
-            float lit = step(var, 0.38 + 0.2 * seed) * uNight * (st == 7 ? 0.25 : 1.0);
+            float lit = litW * uNight * (st == 7 ? 0.25 : 1.0);
             gEmis += room * pane * (1.0 - fade) * S2L(vec3(1.0, 0.92, 0.8));
             gEmis += S2L(vec3(1.0, 0.76, 0.5)) * 0.9 * lit * cover * 0.55 * fade;
             // the entrance: a door in the middle bay of the main wall, on the ground floor
@@ -853,7 +861,7 @@ function buildingMaterial() {
             vec4 nz = texture2D(uNoise, vWall.xy / 23.0);
             vec4 nz2 = texture2D(uNoise, vWall.xy / 4.0);
             bool light = (st == 3 || st == 4 || st == 5 || st == 9);
-            vec3 r = light ? mix(vec3(0.6), vec3(0.76), nz.g) : (st == 7 ? vec3(0.5, 0.49, 0.48) : mix(vec3(0.32, 0.31, 0.3), vec3(0.44, 0.43, 0.41), nz.g));
+            vec3 r = light ? mix(vec3(0.66), vec3(0.73), nz.g) : (st == 7 ? vec3(0.5, 0.49, 0.48) : mix(vec3(0.35, 0.34, 0.33), vec3(0.41, 0.4, 0.38), nz.g));
             float seam = (1.0 - smoothstep(0.03, 0.15, fwidth(vWall.x / 1.5))) * step(0.96, fract(vWall.x / 1.5));
             r *= 1.0 - seam * 0.12 * (light ? 1.0 : 0.0);
             if (kind > 3.5 && kind < 4.5) r = mix(vec3(0.17, 0.27, 0.1), vec3(0.3, 0.38, 0.16), nz2.r);
@@ -864,14 +872,16 @@ function buildingMaterial() {
               gGlass = (1.0 - gap) * 0.7;
             }
             // the colour measured on the aerial photograph, with the same membrane/gravel grain
-            if (mod(floor(vTint.a + 0.5), 2.0) > 0.5 && kind < 3.5) r = S2L(vTint.rgb) * 0.92 * mix(0.94, 1.06, nz.g) * (1.0 - seam * 0.1);
-            col = r * mix(0.9, 1.08, nz2.g);
-            // ponding: dark rings where water stands, and the membrane browns with the years
+            if (mod(floor(vTint.a + 0.5), 2.0) > 0.5 && kind < 3.5) r = S2L(vTint.rgb) * 0.92 * mix(0.97, 1.03, nz.g) * (1.0 - seam * 0.1);
+            col = r * mix(0.94, 1.05, nz2.g);
+            // ponding: faint rings where water stands, and the membrane browns with the years
+            // (until 9 December 2026 the rings were 30% dark and 20 m across: from the air every
+            // large roof read as cloud)
             if (kind < 3.5) {
               float wr = smoothstep(0.0, 30.0, vAge) * uWeather;
-              vec2 pz = clamp((nz.ba - 0.5) * 3.0 + 0.5, 0.0, 1.0);
-              float pond = smoothstep(0.55, 0.7, pz.x) * (1.0 - smoothstep(0.8, 0.95, pz.x));
-              col *= 1.0 - wr * (0.3 * pond + 0.14 * smoothstep(0.4, 0.9, pz.y));
+              vec2 pz = clamp((texture2D(uNoise, vWall.xy / 11.0 + 0.37).ba - 0.5) * 3.0 + 0.5, 0.0, 1.0);
+              float pond = smoothstep(0.7, 0.8, pz.x) * (1.0 - smoothstep(0.86, 0.95, pz.x));
+              col *= 1.0 - wr * (0.12 * pond + 0.06 * smoothstep(0.4, 0.9, pz.y));
               col = mix(col, col * vec3(1.05, 0.98, 0.88), wr * 0.5);
             }
             gRough = 0.92;
