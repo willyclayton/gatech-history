@@ -1,4 +1,5 @@
-// Ride a scooter: along a set of walking directions, or round the campus on a
+// Rides: the Ramblin' Wreck's round in its rumble seat (the Tour menu), and a scooter
+// along a set of walking directions, or round the campus on a
 // loop past its landmarks. Quick (about 25 km/h) but the view is free: drag to
 // look round, and it turns back to the road ahead after a moment. The scooter
 // (deck, stem and handlebar) stays pointing the way it rolls; as you pass a
@@ -8,6 +9,8 @@ import { standing } from './catalog.js';
 
 const SPEED = 7;          // m/s
 const EYE = 1.85;         // standing on the deck
+const EYE_WRECK = 1.9;    // sitting in the Wreck's rumble seat: over the top
+const SEAT = 1.33;        // the rumble seat, behind the middle of the car (wreck.js)
 
 // the loop: Tech Tower, the Hill, Tech Green, the library, Clough Commons,
 // Klaus, the Student Center, Bobby Dodd Stadium, and back
@@ -103,7 +106,7 @@ export class Scooter {
     m.innerHTML = `
       <button role="menuitem" data-t="history"><b>Quick tour: the highlights</b><span>Tech Tower to Tech Square, about a minute and a half</span></button>
       <button role="menuitem" data-t="full"><b>Full history tour</b><span>Era by era, 1885 to today, about three minutes</span></button>
-      <button role="menuitem" data-t="ride"><b>Ride a scooter</b><span>A quick loop past the landmarks; drag to look round</span></button>
+      <button role="menuitem" data-t="ride"><b>Ride the Ramblin’ Wreck</b><span>Round the old campus in the rumble seat; drag to look round</span></button>
       <button role="menuitem" data-t="stadium"><b>Bobby Dodd Stadium</b><span>Grant Field, stand by stand</span></button>`;
     document.body.appendChild(m);
     const close = () => m.classList.add('hidden');
@@ -126,7 +129,7 @@ export class Scooter {
       if (b.dataset.t === 'history') app.tour.start();
       else if (b.dataset.t === 'full') app.startFullTour?.();
       else if (b.dataset.t === 'stadium') app.startStadiumTour?.();
-      else this.loop();
+      else this.wreckRide();
     });
   }
 
@@ -145,26 +148,41 @@ export class Scooter {
     this.ride({ pts }, 'Riding round campus · drag to look round · choose the speed below');
   }
 
-  // ride a route ({ pts: [[x, z], ...] })
-  ride(route, hint = 'Riding · drag to look round · choose the speed below') {
+  // Ride the Ramblin' Wreck (wreck.js): one round of its own, from where it is, in the rumble seat
+  // behind the top. The car is the one that drives the round anyway: for the ride it is held under
+  // the rider and goes at the ride's speed. (It took the scooter loop's place in the Tour menu on
+  // 9 December 2026, the owner's wish; the scooter still rides a route from Directions.)
+  wreckRide() {
+    const app = this.app, K = app.wreck;
+    if (!K?.path) { app.ui.toast?.('No round for the Wreck here'); return; }
+    if (app.clock.year < 1974) { app.clock.pause(); app.clock.set(1974); app.ui.toast?.('The Wreck is shown from 1974, the year of its gold and white'); }
+    const v = new THREE.Vector3(), pts = [], s0 = K.s, L = K.path.L;
+    for (let d = 0; d <= L; d += 2) { K.at(s0 + d - SEAT, v); pts.push([v.x, v.z]); }
+    this.ride({ pts }, 'In the rumble seat of the Ramblin’ Wreck · drag to look round', { s0 });
+  }
+
+  // ride a route ({ pts: [[x, z], ...] }); wreck: on the Ramblin' Wreck ({ s0: where on its round })
+  ride(route, hint = 'Riding · drag to look round · choose the speed below', wreck = null) {
     const app = this.app, W = app.walk;
     if (!W || !app.streetView) return;
-    const P = smooth(route.pts);
+    const P = wreck ? route.pts : smooth(route.pts);   // (the Wreck's round is smooth already)
     const [x, z] = P[0];
     app.streetView.enter(x, z);
-    W.eye = EYE; W.eyeCur = EYE; W.ride = true; W.ridePitch = -0.13;
+    const eye = wreck ? EYE_WRECK : EYE;
+    W.eye = eye; W.eyeCur = eye; W.ride = true; W.ridePitch = wreck ? -0.1 : -0.13;
     // a wider view on wheels: the bar in sight, and the sense of speed
     this.fov = app.camera.fov; app.camera.fov = 68; app.camera.updateProjectionMatrix();
     const [nx, nz] = P[Math.min(4, P.length - 1)];
     W.yaw = Math.atan2(-(nx - x), -(nz - z)); W.apply();
     this.heading = W.yaw; this.last = W.feet.clone();
-    this.active = true; this.mesh.visible = true; this.seen = new Set();
+    this.active = true; this.mesh.visible = !wreck; this.seen = new Set();
+    this.onWreck = wreck; if (wreck) app.wreck.hold = true;
     document.body.classList.add('riding');
     const pts = P.slice(1).map(([px, pz]) => new THREE.Vector3(px, app.terrain.heightAt(px, pz), pz));
     // the distance left from each point to the end (for the time left)
     this.rest = new Float32Array(pts.length + 1);
     for (let i = pts.length - 2; i >= 0; i--) this.rest[i] = this.rest[i + 1] + Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].z - pts[i].z);
-    this.pts = pts;
+    this.pts = pts; this.rest0 = this.rest[0] + Math.hypot(pts[0].x - x, pts[0].z - z);
     W.paused = false;
     const pb = this.bar.querySelector('.rb-pause'); pb.textContent = '❚❚'; pb.setAttribute('aria-label', 'Pause the ride');
     W.autoWalk(pts, { speed: SPEED * this.k }).then((done) => { this.stop(); if (done) { app.ui.toast?.('End of the ride'); app.directions?.clear(); } });
@@ -175,6 +193,7 @@ export class Scooter {
     if (!this.active) return;
     const W = this.app.walk;
     this.active = false; this.mesh.visible = false;
+    if (this.onWreck) { this.app.wreck.hold = false; this.onWreck = null; }
     W.eye = 1.62; W.ride = false; W.ridePitch = 0; W.paused = false;
     if (this.fov) { this.app.camera.fov = this.fov; this.app.camera.updateProjectionMatrix(); this.fov = 0; }
     if (W.auto) W.cancelAuto(false);
@@ -197,7 +216,9 @@ export class Scooter {
     // the time left, at this speed
     if (W.auto && this.pts) {
       const i = Math.min(W.auto.i, this.pts.length - 1), p = this.pts[i];
-      const left = (Math.hypot(p.x - f.x, p.z - f.z) + this.rest[i]) / (SPEED * this.k);
+      const dist = Math.hypot(p.x - f.x, p.z - f.z) + this.rest[i], left = dist / (SPEED * this.k);
+      // (the Wreck under the rider: as far round as the rider has come, its seat where the rider is)
+      if (this.onWreck) { const K = app.wreck; K.s = this.onWreck.s0 + (this.rest0 - dist); }
       const t = Math.max(0, Math.round(left));
       const txt = W.paused ? 'Paused' : `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} left`;
       if (txt !== this.leftTxt) { this.leftTxt = txt; this.bar.querySelector('.rb-left').textContent = txt; }

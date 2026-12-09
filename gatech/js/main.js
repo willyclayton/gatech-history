@@ -333,7 +333,7 @@ class GaTech extends SpotApp {
     // benches, bins, bicycle racks, fountains where they are mapped
     const furniture = buildFurniture({ osm, terrain, nearYear: (x, z, r) => Math.max(nearYear(x, z, r), walkBox(x, z)), signals, streetYear: (x, z) => sbUntil(x, z) });
     scene.add(furniture);
-    this.people = buildPeople({ osm, terrain, quality, nearYear, records, benches: furniture.userData.benches.filter((b) => inCore(b.x, b.z)) });
+    this.people = buildPeople({ osm, terrain, quality, nearYear, records, benches: furniture.userData.benches.filter((b) => inCore(b.x, b.z)), stands: (lm.stadiumOutlines || []).filter((o) => o.kind === 'stand' || o.kind === 'deck') });
     this.traffic = buildTraffic({ osm, terrain, quality, until: sbUntil, signals });
     scene.add(this.people, this.traffic);
     for (const g of [this.people, this.traffic]) if (g.userData.routes) this.renderer.initTexture(g.userData.routes);

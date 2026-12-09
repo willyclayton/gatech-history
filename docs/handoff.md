@@ -11,6 +11,9 @@ driving North Avenue, Techwood Drive, Bobby Dodd Way and Cherry Street from 1974
 traffic and the signals. Then more kinds of vehicle (guidebook 5.26): buses, lorries, vans, taller cars; the streetcar
 waits for its lines and years (Opus).
 
+Then the owner's report on Grant Field (guidebook 5.29): floating stands, walkers under them,
+the crowd, the tour's years, and Ride the Ramblin' Wreck in place of the scooter loop.
+
 Working down `docs/improvement-survey.md` (the Fable items). Done (guidebook 5.16): traffic in
 lanes, five times as many vehicles, the freeway one way, fuller with the years and at rush hour
 (the Connector crawls at a quarter past five today), head and tail lamps after dusk; the wavy

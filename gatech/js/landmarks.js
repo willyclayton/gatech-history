@@ -141,12 +141,14 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
     const gf = buildGrantField({ data: GRANT_FIELD, terrain, frame: world, origin: [F.cx, gy, F.cz], add, seats });
     stadiumOutlines = gf.outlines; stadiumLit = gf.lit;
     for (const s of STADIUM.stands) {
-      if (s.y >= (s.g ?? 99999) || s.y < 2003) continue;
+      if (s.y >= (s.g ?? 99999) || s.y < 2002) continue;
       const upper = s.side.length > 1, side = s.side[0];
       const sp = spec[side];
       const lw = lower[s.lower || side];
       const o = s.out !== undefined ? { y0: s.y0 ?? 0, out0: s.out, riser: s.riser, tread: s.tread, mitre: s.mitre ?? 0 }
         : upper && lw ? { y0: lw.top + 4.5, out0: sp.out + lw.depth * 0.55, riser: 0.55, tread: 0.82 } : { y0: 0, out0: sp.out };
+      // (the back wall down into the ground whatever its height behind: the ground falls 5 m north of the field)
+      o.foot = o.y0 + 9;
       const st = stand(s.len ?? sp.len, s.rows, o);
       if (!upper) { lower[s.key || side] = st; if (!lower[side]) lower[side] = st; }
       const m = new THREE.Mesh(st.geo, seats);

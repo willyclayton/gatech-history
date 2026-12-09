@@ -4246,6 +4246,39 @@ with the years. Counted on the instances' years (a probe summing `aYr`): 569 peo
 such gap at any era's change. Pitfall: a thing shown by eras needs its number checked across each
 boundary, not only inside an era.
 
+### 5.29 Grant Field: stands on the ground, nobody under them, a crowd of figures, the rebuilding's years; the Wreck ridden (9 December 2026)
+
+The owner's report: today's stadium floats in places, people walk under the stands, the crowd is
+not like people, the stadium tour leaves stands that should be gone; and the scooter ride should
+be a ride on the Ramblin' Wreck.
+
+- **Floating.** Today's stands (`STADIUM` from 2003, `stand()` in `stadium.js`) had a back wall 2 m
+  deep whatever stood under them: an upper deck's back stopped 2 m under its front row, in the air,
+  and the north stand's wherever the ground behind is more than 2 m under the field (it falls 5 m).
+  `stand()` takes `foot`; `landmarks.js` gives every Grant Field stand a back down into the ground.
+  The stands before 2003 (`sweepStand`) read the ground only at a span's two ends: a straight stand
+  is one span, so its wall hung over any dip between. Now the lowest ground along the span, every 4 m.
+- **People under the stands.** Today's walks run through where the stands are and were. A walk
+  edge under a stand's or deck's outline (`stadiumOutlines`) is closed to walkers whose years meet
+  the stand's (`people.js`, `stands`, `under`).
+- **The crowd** (game day) was a square of shirt and a square of head on each tread, and stripes on
+  the risers. Now a seated figure drawn over three faces: legs, lap, shoulders and head from above
+  on the tread; the back and shoulders on the riser behind; the head over that riser on the front
+  of the tread above; skins, hair and caps of several tones. For this a riser's first number is
+  now the rows below it plus how far up it (both `stand()` and `sweepStand`). Still paint on the
+  stand's faces, not figures: from a seat among them they are flat.
+- **The tour and 2002.** The tour said the north stands were cleared in 1995; the chronology
+  (`evidence/grant-field/chronology.md`, section 8) has the gymnasium cleared in 1995 and the steel
+  north stand of 1958 standing to 2001. The text now says so. And the rebuilt lower east stand, the
+  new north stand and the south seats were made for the 2002 season (the same table, 2001-2003):
+  they were all 2003 in `STADIUM`, so in 2002 the east deck of 1962 hung over nothing and the north
+  end was empty. Now 2002 for E, N and S; the north upper deck and the west stay 2003.
+- **Ride the Ramblin' Wreck** takes the scooter loop's place in the Tour menu (`scooter.js`
+  `wreckRide`): one round of the Wreck's own from where it is, the rider in the rumble seat (eye
+  1.9 m, 1.33 m behind the car's middle), the car held under the rider (`wreck.hold`) at the
+  ride's speed. Before 1974 the clock is set to 1974 with a note. The scooter still rides a route
+  from Directions. `tests/ride_test.js` passes unchanged.
+
 ## 6. Navigation and UX
 
 ### 6.1 Modes
@@ -6628,3 +6661,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-09**: buses (1972), lorries on the Connector, vans (1985) and taller cars (2000) among the traffic (5.26; `KINDS`). Phone heap 206.7 MB.
 - **2026-12-09**: grass clumps finer and varied (5.27).
 - **2026-12-09**: people no longer vanish at 1946 and 1970: a style takes over the number of the styles it follows (5.28).
+- **2026-12-09**: Grant Field's stands down to the ground, no walkers under them, the crowd as seated figures, the rebuilt stands from 2002 and the tour's text by the chronology; Ride the Ramblin' Wreck in the Tour menu (5.29).

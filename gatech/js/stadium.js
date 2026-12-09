@@ -71,15 +71,17 @@ export const seatsMaterial = () => {
             c = vec3(0.6, 0.59, 0.56);
           } else if (vRow.y > 0.15) {
             // the risers between the rows
+            // (a riser's first number: the rows below it, and how far up it: sweepStand)
+            float rh = vRow.x - floor(vRow.x - 0.0005);
             float fwy = max(fwidth(vRow.x), 1e-4);
             if (seat < 0.5) {
-              float edge = smoothstep(0.55 - fwy, 0.55 + fwy, vRow.x);
+              float edge = smoothstep(0.55 - fwy, 0.55 + fwy, rh);
               c = mix(vec3(0.2, 0.2, 0.21), vec3(0.74, 0.75, 0.76), edge);
               c = mix(c, vec3(0.5, 0.5, 0.5), smoothstep(0.3, 0.8, fwy));
             } else if (seat < 1.5) {
               c = vec3(0.5, 0.49, 0.455);
             } else if (seat < 2.5) {
-              c = mix(vec3(0.1, 0.09, 0.08), vec3(0.42, 0.35, 0.27), step(0.72, vRow.x));
+              c = mix(vec3(0.1, 0.09, 0.08), vec3(0.42, 0.35, 0.27), step(0.72, rh));
             } else if (seat > 3.5) {
               c = vec3(0.55, 0.54, 0.51);
             } else {
@@ -178,20 +180,46 @@ export const seatsMaterial = () => {
               if (vr > 0.0 && vr < vPlan.z && vu < 1.5) c = mix(vec3(0.07, 0.07, 0.08), vec3(0.62, 0.61, 0.57), step(1.2, vu) + step(vPlan.z - 0.5, vr));
             }
           }
-          // game day: a spectator on most seats (a seat every 0.5 m along a row): shirts in the
-          // school's gold and white and navy, a head at the back of the tread, the aisles clear
+          // game day: a spectator on most seats (a seat every 0.5 m along a row), drawn on the
+          // stand's own faces: on the tread the legs, the lap and shoulders and the head from above;
+          // on the riser behind, the back and shoulders; on the front of the tread above, the head
+          // that stands over that riser. Shirts in the school's gold, white and navy; hair, caps and
+          // skins of several tones; the aisles clear. (Until 9 December 2026 a square of shirt and
+          // a square of head on the tread alone, the risers striped with shirts of row 0.)
           if (uCrowd > 0.0 && seating && !(vRow.y > 0.4 && vRow.y < 0.5)) {
+            bool onTread = vRow.y > 0.5;
+            float rid = floor(vRow.x - 0.0005), rr = vRow.x - rid;
+            bool below = !onTread || rr < 0.3;                 // (the one sitting a row down)
+            float own = below ? rid - 1.0 : rid;
             float al = fract(vAlong / aisleEvery + 0.5);
-            vec2 cell = vec2(floor(vRow.x), floor(vAlong / 0.5));
-            float h = hCrowd(cell), h2 = hCrowd(cell + 17.0);
+            vec2 cell = vec2(own, floor(vAlong / 0.5));
+            float h = hCrowd(cell), h2 = hCrowd(cell + 17.0), h3 = hCrowd(cell + 31.0), h4 = hCrowd(cell + 53.0);
             float near = 1.0 - smoothstep(0.08, 0.3, fwidth(vAlong / 0.5));
-            if (al < 0.93 && h < uCrowd * 0.92) {
+            if (own > -0.5 && al < 0.93 && h < uCrowd * 0.92) {
               vec3 shirt = h2 < 0.5 ? vec3(0.70, 0.64, 0.41) : h2 < 0.8 ? vec3(0.93, 0.93, 0.9) : h2 < 0.95 ? vec3(0.1, 0.16, 0.3) : vec3(0.3, 0.3, 0.32);
-              float r = fract(vRow.x), s = fract(vAlong / 0.5);
-              float head = step(0.62, r) * step(r, 0.92) * step(0.3, s) * step(s, 0.7);
-              float gap = step(s, 0.08) + step(0.92, s);
-              vec3 p = mix(shirt, vec3(0.35, 0.26, 0.2), head * near);
-              c = mix(p, c, gap * near * 0.7);
+              shirt *= 0.9 + 0.2 * h4;
+              vec3 skin = h3 < 0.3 ? vec3(0.78, 0.6, 0.48) : h3 < 0.6 ? vec3(0.66, 0.47, 0.35) : h3 < 0.8 ? vec3(0.45, 0.3, 0.22) : vec3(0.3, 0.2, 0.15);
+              vec3 hair = h4 < 0.3 ? vec3(0.1, 0.08, 0.07) : h4 < 0.55 ? vec3(0.28, 0.19, 0.12) : h4 < 0.7 ? vec3(0.62, 0.5, 0.3) : h4 < 0.8 ? vec3(0.55, 0.55, 0.55) : h4 < 0.92 ? vec3(0.70, 0.64, 0.41) : vec3(0.92, 0.92, 0.9);
+              vec3 legs = h3 < 0.5 ? vec3(0.16, 0.2, 0.3) : h3 < 0.8 ? vec3(0.6, 0.53, 0.4) : vec3(0.12, 0.12, 0.13);
+              float sx = abs(fract(vAlong / 0.5) - 0.5) + (h4 - 0.5) * 0.04;   // (from the seat's middle; nobody sits dead centre)
+              vec3 p = c; float on = 0.0;
+              if (!onTread) {
+                // the back: shoulders rounding in to the neck at the top of the riser
+                float wd = 0.4 - 0.2 * smoothstep(0.7, 1.0, rr);
+                if (sx < wd) { p = shirt * (0.82 + 0.18 * rr); on = 1.0; }
+                if (rr > 0.86 && sx < 0.11) p = skin;
+              } else if (rr < 0.3) {
+                // the head over the riser: the face low, the hair or the cap above
+                float e = length(vec2(sx / 0.2, (rr - 0.06) / 0.22));
+                if (e < 1.0) { p = rr < 0.1 ? skin : hair; on = 1.0; }
+              } else {
+                float t = (rr - 0.3) / 0.7;
+                if (t < 0.42) { if (sx > 0.07 && sx < 0.3) { p = legs; on = 1.0; } }        // the two thighs
+                else if (sx < 0.4 - 0.12 * smoothstep(0.8, 1.0, t)) { p = shirt; on = 1.0; }   // lap and shoulders
+                if (t > 0.5 && t < 0.86 && length(vec2(sx / 0.19, (t - 0.68) / 0.18)) < 1.0) p = hair;   // the head from above
+              }
+              // (far off the figures run together: the shirt's colour over most of the seat)
+              c = mix(mix(c, shirt, 0.8), mix(c, p, on), near);
             }
           }
           // the GT switch: Georgia Tech's stands, their frame in old gold
@@ -199,14 +227,17 @@ export const seatsMaterial = () => {
           diffuseColor.rgb *= pow(c, vec3(2.2)) * 1.6;
         }`);
   };
-  m.customProgramCacheKey = () => 'gt-seats11';
+  m.customProgramCacheKey = () => 'gt-seats12';
   return m;
 };
 
 // a raked stand along a straight edge: profile in (out, up) extruded along
 // (mitre: the ends run out at 45 degrees, so that a side and an end stand meet in a corner)
 // (the stands since 2003, as the lidar survey measured them, and the ballparks' stands)
-export function stand(len, rows, { tread = 0.86, riser = 0.42, y0 = 0, out0 = 0, back = 2.0, mitre = 0 } = {}) {
+// (foot: how far below y0 the back wall goes down. 2 m was every stand's, so an upper deck's back
+// stopped 2 m under its front row, in the air, and a lower stand's wherever the ground behind was
+// more than 2 m under the field: one saw under them; found 9 December 2026)
+export function stand(len, rows, { tread = 0.86, riser = 0.42, y0 = 0, out0 = 0, back = 2.0, mitre = 0, foot = 2 } = {}) {
   const pos = [], row = [], idx = [], along = [];
   const P = [];
   // profile points from the front, stepped
@@ -215,7 +246,7 @@ export function stand(len, rows, { tread = 0.86, riser = 0.42, y0 = 0, out0 = 0,
   P.push([o, y + 1.1, 0]);
   for (let i = 0; i < rows; i++) { P.push([o, y + 1.1 + riser, 0]); y += riser; P.push([o + tread, y + 1.1, i + 1]); o += tread; }
   P.push([o + back, y + 1.1, -1]);
-  P.push([o + back, y0 - 2, -1]);
+  P.push([o + back, y0 - foot, -1]);
   // extrude: top surface (steps) and the back wall
   const L = (oo) => len / 2 + mitre * Math.max(0, oo - out0);
   for (let i = 0; i < P.length - 1; i++) {
@@ -224,7 +255,7 @@ export function stand(len, rows, { tread = 0.86, riser = 0.42, y0 = 0, out0 = 0,
     const base = pos.length / 3;
     const isTread = Math.abs(y1 - y2) < 1e-3 && r2 > 0;
     const isRiser = !isTread && Math.abs(o1 - o2) < 1e-3 && i > 0 && i < P.length - 2;
-    for (const [oo, yy] of [[o1, y1], [o2, y2]]) for (const sg of [-1, 1]) { pos.push(sg * L(oo), yy, oo); along.push(sg * L(oo)); row.push(isTread ? (r2 - 1) + (oo - o1) / tread : isRiser ? (yy - Math.min(y1, y2)) / Math.abs(y2 - y1) : 0, isTread ? 1 : isRiser ? 0.3 : 0); }
+    for (const [oo, yy] of [[o1, y1], [o2, y2]]) for (const sg of [-1, 1]) { pos.push(sg * L(oo), yy, oo); along.push(sg * L(oo)); row.push(isTread ? (r2 - 1) + (oo - o1) / tread : isRiser ? (i - 1) / 2 + (yy - Math.min(y1, y2)) / Math.abs(y2 - y1) : 0, isTread ? 1 : isRiser ? 0.3 : 0); }
     idx.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
   }
   // the two ends (planar, slanted when mitred)
@@ -302,7 +333,7 @@ function profile({ rows, tread = 0.76, riser = 0.4, y0 = 0, front = 1.1, walks =
   for (let i = 0; i < rows; i++) {
     const w = walks.find((q) => q.after === i);
     if (w) { P.push({ o: o + w.w, y, kind: 'walk' }); o += w.w; }
-    y += steeper && i >= steeper.from ? steeper.riser : riser; P.push({ o, y, kind: 'riser' });
+    y += steeper && i >= steeper.from ? steeper.riser : riser; P.push({ o, y, kind: 'riser', row: r });
     o += tread; r += 1; P.push({ o, y, kind: 'tread', row: r });
   }
   if (topWalk) { o += topWalk; P.push({ o, y, kind: 'walk' }); }
@@ -375,7 +406,12 @@ export function sweepStand(pts, centre, groundAt, spec) {
   const quad = (A, B, C, D) => { for (const v of [A, C, B, B, C, D]) push(...v); };
   const deck = !!spec.deck;
   const yFascia = (spec.y0 ?? 0) + (spec.front ?? 1.1) - (spec.fascia ?? 1.5);
-  const gFront = pts.map((p) => deck ? yFascia : Math.min(0, groundAt(p[0], p[1])) - 0.6);
+  const gFront = pts.map((p, i) => {
+    if (deck) return yFascia;
+    let lo = Math.min(0, groundAt(p[0], p[1]));
+    for (const q of [pts[i - 1], pts[i + 1]]) if (q) { const m = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 4); for (let k = 1; k < m; k++) lo = Math.min(lo, groundAt(p[0] + (q[0] - p[0]) * k / m, p[1] + (q[1] - p[1]) * k / m)); }
+    return lo - 0.6;
+  });
   const ySoffit = full.top - (spec.soffit ?? 2.6);
   const profs = new Map();
   const profOf = (rows) => { if (!profs.has(rows)) profs.set(rows, rows === spec.rows ? full : profile({ ...spec, rows })); return profs.get(rows); };
@@ -385,7 +421,15 @@ export function sweepStand(pts, centre, groundAt, spec) {
   for (let i = 0; i < n - 1; i++) {
     const rows = Math.min(rowsAt[i], rowsAt[i + 1]);
     const pr = profOf(rows);
-    const gB = [i, i + 1].map((j) => { const b = at(j, pr.depth + 0.2); return groundAt(b[0], b[1]) - 0.5; });
+    // the back's foot: the lowest ground along the span's back line, read every 4 m (a straight
+    // stand is one span: read at its two ends only, its wall hung in the air wherever the ground
+    // between them dipped, and people walked under it; found 9 December 2026)
+    const gB = (() => {
+      const p0 = at(i, pr.depth + 0.2), p1 = at(i + 1, pr.depth + 0.2), m = Math.max(1, Math.ceil(Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / 4));
+      let lo = Infinity;
+      for (let k = 0; k <= m; k++) lo = Math.min(lo, groundAt(p0[0] + (p1[0] - p0[0]) * k / m, p0[1] + (p1[1] - p0[1]) * k / m));
+      return [lo - 0.5, lo - 0.5];
+    })();
     const b0 = at(i, pr.depth), b1 = at(i + 1, pr.depth);
     if (prevBack) sbRun += Math.hypot(b0[0] - prevBack[0], b0[1] - prevBack[1]);
     const sb0 = sbRun; sbRun += Math.hypot(b1[0] - b0[0], b1[1] - b0[1]); prevBack = b1;
@@ -404,7 +448,7 @@ export function sweepStand(pts, centre, groundAt, spec) {
         let r0 = 0, r1 = 0, al = sf[j], lk = [0, 0, 0];
         if (b.kind === 'tread') { r0 = (b.row - 1) + (q === b ? 1 : 0); r1 = 1; }
         else if (b.kind === 'walk') { r0 = 0; r1 = 0.45; }
-        else if (b.kind === 'riser') { r0 = q === b ? 1 : 0; r1 = 0.3; }
+        else if (b.kind === 'riser') { r0 = b.row + (q === b ? 1 : 0); r1 = 0.3; }
         else if (b.kind === 'riserPlain' || isFoot) { r0 = y - (isFoot ? gFront[j] : a.y); r1 = 0; lk = [BACK.wall, 3, pr.rim]; }
         else if (isBack) {
           // the back: height above its own foot, the wall's whole height, the distance along it

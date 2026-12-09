@@ -438,6 +438,11 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 83. Anything shown by eras (people's styles, cars, lamps): count it on the instances' years on
     both sides of every era's first year (a probe summing `aYr`), not only inside an era. The
     styles each started from nobody, so 1946 and 1970 were empty (guidebook 5.28).
+84. A wall drawn down to the ground must read the ground all along it, not at its ends, and a
+    fixed depth below a level (2 m under the field) is not the ground: look at every stand from
+    outside and from below, in each era (guidebook 5.29).
+85. A tour's text is a claim like a card's: check each stop's years against the evidence table
+    and against what the model shows at that stop (the north stand, 1995 against 2001; 5.29).
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest

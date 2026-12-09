@@ -348,7 +348,9 @@ export class Wreck {
     if (!car) return;
     car.visible = this.app.clock.year >= WRECK_FROM;
     if (!car.visible) return;
-    this.s += SPEED * dt; this.t += dt;
+    // (hold: someone is riding it, and scooter.js says how far round it is)
+    if (!this.hold) this.s += SPEED * dt;
+    this.t += dt;
     const f = this._f || (this._f = new THREE.Vector3()), b = this._b || (this._b = new THREE.Vector3());
     this.at(this.s + AX, f); this.at(this.s - AX, b);
     car.position.set((f.x + b.x) / 2, (f.y + b.y) / 2 + 0.03 + Math.sin(this.t * 9) * 0.004, (f.z + b.z) / 2);
@@ -367,7 +369,7 @@ export class Wreck {
   }
   // a tap within the car's picture on the screen (generous: it moves)
   pickAt(x, y) {
-    if (!this.shown) return false;
+    if (!this.shown || this.hold) return false;
     const app = this.app, r = app.renderer.domElement.getBoundingClientRect();
     const p = (this._p || (this._p = new THREE.Vector3())).copy(this.car.position); p.y += 0.9;
     const d = p.distanceTo(app.camera.position);

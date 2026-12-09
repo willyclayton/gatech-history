@@ -10,6 +10,7 @@
 // vehicles drive on and come round again.
 import * as THREE from 'three';
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
+import { inRing } from './catalog.js';
 import { mulberry32 } from '../../shared/engine/util.js';
 import { BUILD } from './buildings.js';
 import { inCore } from './ground.js';
@@ -385,7 +386,7 @@ function attrs(g, n, list) {
 // time, one or two on it); from 1970 riders on bicycles on the walks, not on steps. How many of
 // each is a rule, like the walkers' number: no count has been read.
 const WALK = { W: 64, step: 2.5 };   // routes of up to 157 m, to and fro
-export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, records = [], benches = [] }) {
+export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, records = [], benches = [], stands = [] }) {
   const S = osm.scale, rnd = mulberry32(1888);
   const scale = quality === 'low' ? 0.45 : quality === 'medium' ? 0.75 : 1;
   // the campus walks as a graph; each piece exists from the year of the buildings it serves
@@ -396,7 +397,11 @@ export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, reco
     for (let i = 0; i < p.length - 1; i++) {
       const a = p[i], b = p[i + 1], mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
       if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.2 || !inCore(mx, mz)) continue;
-      edges.push({ a, b, mx, mz, year: Math.max(nearYear(mx, mz, 40), r.from || 0), cross: r.fw === 'crossing', steps: r.c === 'steps' });
+      // (a walk under one of Grant Field's stands, landmarks.js: nobody on it in the stand's years.
+      // Today's walks run through where the stands are and were; people walked through the seats
+      // and under the decks until 9 December 2026)
+      const under = stands.filter((o) => [a, b, [mx, mz]].some(([x, z]) => inRing(o.ring, x, z))).map((o) => [o.from, o.to]);
+      edges.push({ a, b, mx, mz, under, year: Math.max(nearYear(mx, mz, 40), r.from || 0), cross: r.fw === 'crossing', steps: r.c === 'steps' });
     }
   }
   graph(edges);
@@ -460,11 +465,12 @@ export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, reco
     const way = (grow) => {
       const pool = campus.filter((r) => r.built <= grow && r.gone > grow);
       const r = pool.length ? pool[Math.floor(rnd() * pool.length)] : campus[Math.floor(rnd() * campus.length)];
-      const cand = near(r.cx, r.cz, grow).filter((e) => !st.ride || !e.steps);
+      const clear = (q) => !q.under.some(([f, t]) => f < st.to && t > grow);
+      const cand = near(r.cx, r.cz, grow).filter((e) => (!st.ride || !e.steps) && clear(e));
       let pts;
       if (cand.length) {
         const e = cand[Math.floor(rnd() * cand.length)];
-        const maxL = WALK.step * (WALK.W - 1), ok = (q) => q.year <= grow && !(st.ride && q.steps), [f, b] = rnd() < 0.5 ? [e.fwd, e.back] : [e.back, e.fwd];
+        const maxL = WALK.step * (WALK.W - 1), ok = (q) => q.year <= grow && !(st.ride && q.steps) && clear(q), [f, b] = rnd() < 0.5 ? [e.fwd, e.back] : [e.back, e.fwd];
         pts = route(f, maxL, rnd, ok, st.ride ? 3 : 1.5);
         // (a walk that ends soon: go on the other way from the start as well)
         const got = pts.reduce((s, p, k) => k ? s + Math.hypot(p[0] - pts[k - 1][0], p[1] - pts[k - 1][1]) : 0, 0);
