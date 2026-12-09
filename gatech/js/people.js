@@ -450,7 +450,11 @@ export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, reco
     };
     // more of them as the school grows: each appears from a year in its era, weighted early
     // for the later eras (enrolment rose most after the war and again from the 1990s)
-    const when = () => st.from + Math.pow(rnd(), 1.6) * Math.min(60, (Math.min(st.to, 2026) - st.from)) * 0.8;
+    // (a style that follows another takes over its people: as many of the new style's stand from its
+    // first year as the old styles had in their last. Until 9 December 2026 every style began at
+    // nobody, so the campus emptied in 1946 and in 1970 and filled again over decades.)
+    const carry = st.ride ? 0 : styles.reduce((q, o) => q + (!o.ride && o.to === st.from ? o.n : 0), 0) / styles.reduce((q, o) => q + (!o.ride && o.from === st.from ? o.n : 0), 0);
+    const when = () => rnd() < carry ? st.from : st.from + Math.pow(rnd(), 1.6) * Math.min(60, (Math.min(st.to, 2026) - st.from)) * 0.8;
     // a route for one who appears in `grow`: from a building standing then, a walk near it that
     // exists then (else along its front), on through the walks of that year
     const way = (grow) => {

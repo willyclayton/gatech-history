@@ -4235,6 +4235,17 @@ twice as tall), lean and shade, all from its fixed seed. Twice the clumps at ful
 within 26 m); phone heap unchanged, 206.7 MB. The Connector's banks, striped and over-bright in the
 survey, were looked at again and are not so since 5.20 and 5.24.
 
+### 5.28 The campus emptied at 1946 and 1970 (9 December 2026)
+
+The owner saw people in 1925 and nobody in 1970. Each clothing style (`people.js` `STYLES`) let its
+people appear over the decades after its first year, starting from none; the styles before it end
+that same year. So 1946 and 1970 had almost nobody, and the campus refilled slowly. Now a style
+that follows others takes over their number in its first year (`carry`), and only the rest appear
+with the years. Counted on the instances' years (a probe summing `aYr`): 569 people in 1969, 572 in
+1970, 671 in 1971 (medium quality). The same count for the parked cars and the traffic found no
+such gap at any era's change. Pitfall: a thing shown by eras needs its number checked across each
+boundary, not only inside an era.
+
 ## 6. Navigation and UX
 
 ### 6.1 Modes
@@ -6616,3 +6627,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-09**: the Ramblin' Wreck drives a round of the old campus from 1974, an Easter egg with a card (5.25; `wreck.js`, `evidence/ramblin-wreck/`). Phone heap 206.0 MB.
 - **2026-12-09**: buses (1972), lorries on the Connector, vans (1985) and taller cars (2000) among the traffic (5.26; `KINDS`). Phone heap 206.7 MB.
 - **2026-12-09**: grass clumps finer and varied (5.27).
+- **2026-12-09**: people no longer vanish at 1946 and 1970: a style takes over the number of the styles it follows (5.28).

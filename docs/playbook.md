@@ -435,6 +435,9 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 82. When a street looks wrong, read the ground along it before looking at pictures
     (`terrain.heightAt` every 4 m in a probe): a levelled pad's blend reaching a street showed at
     once as 6 m in 20 m, where four rounds of pictures had not (guidebook 5.24).
+83. Anything shown by eras (people's styles, cars, lamps): count it on the instances' years on
+    both sides of every era's first year (a probe summing `aYr`), not only inside an era. The
+    styles each started from nobody, so 1946 and 1970 were empty (guidebook 5.28).
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest
