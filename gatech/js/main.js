@@ -63,7 +63,7 @@ const CONFIG = {
   eras: { today: { short: 'Today', long: 'Today' }, built: { short: 'Today', long: 'Today' } },
   walkFallback: [-40, 60],
   walkHint: { mouse: 'Drag to look round · click the ground to walk there · click a building for its story · W A S D to move · Esc for the map',
-    touch: 'Drag to look · tap the ground to walk there · joystick to move · Buzz to go back' },
+    touch: 'Drag to look · tap the ground to walk there · joystick to move · × to go back' },
   reserved: ['yearBar', 'viewChips', 'zoomCtl'],
   // touch: drag the ground with one finger, pinch, twist and tilt with two (shared/engine/touchmap.js)
   touchMap: true,

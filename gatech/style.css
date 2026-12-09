@@ -373,7 +373,7 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; background: #
 .ride-cap .yr { color: #b9b5ac; font-size: 13px; }
 body.riding #walkHint { opacity: 0; }
 @media (max-width: 700px) { .ride-cap { top: 150px; font-size: 14px; } }
-body.riding .yearbar, body.riding #toolbar, body.riding .view-chips { opacity: 0; pointer-events: none; transform: translateY(12px); transition: opacity .3s, transform .3s; }
+body.riding #toolbar, body.riding .view-chips { opacity: 0; pointer-events: none; transform: translateY(12px); transition: opacity .3s, transform .3s; }
 /* the ride's controls, at the foot of the screen (the dock is hidden while riding) */
 .ride-bar { position: fixed; left: 50%; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 6px); transform: translateX(-50%); z-index: 31; display: none; align-items: center; gap: 6px;
   padding: 6px; border-radius: 14px; border: 1px solid rgba(255,255,255,.12); background: rgba(14,17,22,.82); box-shadow: 0 8px 24px rgba(0,0,0,.35);
@@ -433,6 +433,17 @@ body.riding .joystick, body.riding #walkHud .climb { display: none !important; }
   .tool, .seg button { padding: 6px 2px; min-width: 0; }
   .tool span, .seg button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+/* in street view the corner button is the way back to the map (a plain ×), and the car to call
+   sits above it (placed from it in streetview.js) */
+.buzz-btn.exit svg { display: none; }
+.buzz-btn.exit .buzz-x { position: static; width: 100%; height: 100%; border: 0; background: transparent; color: #1b1b1b; font-size: 30px; }
+.buzz-btn.exit .buzz-label { display: none; }
+.hail-btn { display: none; cursor: pointer; touch-action: manipulation; }
+body.street-view:not(.riding):not(.touring) .hail-btn { display: block; }
+.ride-menu .rm-q { display: none; font-size: 15px; color: var(--text, #f3efe6); text-transform: none; letter-spacing: 0; }
+.ride-menu.hailed .rm-q { display: block; }
+.ride-bar .rb-out { background: var(--accent, #b3a369); color: var(--accent-ink, #1b1b1b); white-space: nowrap; }
+@media (max-width: 440px) { .ride-bar { gap: 4px; padding: 5px; } .ride-bar .rb-left { min-width: 50px; font-size: 12px; } .ride-bar button { padding: 0 8px; min-width: 34px; } .ride-bar .rb-speed button { min-width: 32px; padding: 0 4px; } }
 /* during a tour Buzz stays out of the way (the tour card is where he sits) */
 body.touring .buzz-btn { display: none; }
 .dir-btn i, #modeSeg i { font-style: normal; }

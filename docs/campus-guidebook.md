@@ -4312,6 +4312,32 @@ block of spectators on the pitch, no west stand.
   has not come: an empty field. It is now "1913-1915" and runs to 1915.5; the first stop's text
   names the wooden stands one sees there.
 
+### 5.32 Request pickup: the Wreck as a cab, the year and Get out on the ride (9 December 2026)
+
+The owner's wish: the year in sight on the ride and changeable, a way out of the car to walk on,
+and the Wreck hailed like a cab from the corner button, which had been Buzz.
+
+- **The corner button** (`#buzzBtn`, `streetview.js`) carries a side view of the Wreck (`WRECK_SVG`,
+  a drawing of the model in `wreck.js`) and the label "Request pickup". A drag still stands one
+  where it is dropped (street view, as before; `buzz_test.js` unchanged). A press stands one where
+  one is looking and calls the car (`scooter.hail(true)`): one is stood at the kerb where it will
+  stop. In street view the corner button is the way back (a plain ×) and a second button above it
+  (`#hailBtn`, placed from the first each frame) calls the car to where one stands.
+- **The car** (`wreck.js`): `call(x, z)` routes from where it is to the place along the streets and
+  shows the last 150 m of the way; `waiting` when it is there; `release()` lets it drive on, and it
+  is back on its round once out of sight (260 m from the camera, or the line's end). Within 25 m
+  it stops where it is (a route between two points on one node has no length: NaN, pitfall 87).
+- **The question**: when it waits, the ride menu opens in the middle as "Where to?": the rounds
+  (from here, round, and back here: the stops of `RIDES`, or `CORNERS`, after the place) and the
+  places. Closed without a choice, the car waits half a minute (the button asks again), then goes.
+  Away from a street the car waits on the nearest one and the toast says so.
+- **On the ride**: the year bar stays (it was hidden); a year before 1974 is put back to 1974 on
+  the Wreck, which is not drawn earlier (5.25). The ride bar has **Get out** (scooter: Get off):
+  the ride ends, one stays in street view a step to the kerb side, the car drives off. "End" is
+  now "Map". The bar fits 390 px (`ride_test.js` checks).
+- Not done: the Wreck does not mind the traffic or the signals, on a pickup either; the route's
+  heights are today's in every year.
+
 ## 6. Navigation and UX
 
 ### 6.1 Modes
@@ -6697,3 +6723,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-09**: Grant Field's stands down to the ground, no walkers under them, the crowd as seated figures, the rebuilt stands from 2002 and the tour's text by the chronology; Ride the Ramblin' Wreck in the Tour menu (5.29).
 - **2026-12-09**: the Wreck's ride: a choice of three rounds and six places, a higher seat and a view that tips with the road (5.30).
 - **2026-12-09**: Grant Field's stands of 1911 on the ground of 1911 (they were under the hillside); the stadium tour's second stop runs to 1915 (5.31).
+- **2026-12-09**: Request pickup: the corner button is the Wreck, a press calls it to the kerb and it asks where to; the year bar and Get out on the ride (5.32).

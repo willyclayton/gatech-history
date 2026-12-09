@@ -446,6 +446,10 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 86. The ground changes with the years (the field's grading of 1913, the Connector's cut): a piece
     older than a change stands on the ground of its own year (`heightAt(x, z, 0, year)`), or it is
     buried or floats (guidebook 5.31).
+87. A route between two points that snap to one street node has no length, and a position on it
+    is NaN (the Wreck called from beside itself): test the distance before routing. And a check
+    that steps many frames in one `evaluate` sees no layout in between: wait, then step again,
+    before measuring a button placed from another (guidebook 5.32).
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest

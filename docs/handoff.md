@@ -14,6 +14,9 @@ waits for its lines and years (Opus).
 Then the owner's report on Grant Field (guidebook 5.29): floating stands, walkers under them,
 the crowd, the tour's years, and Ride the Ramblin' Wreck in place of the scooter loop.
 
+Then Request pickup (guidebook 5.32): the corner button is the Wreck (it was Buzz), a press calls
+it to the kerb and it asks where to; the year bar and Get out on the ride.
+
 Working down `docs/improvement-survey.md` (the Fable items). Done (guidebook 5.16): traffic in
 lanes, five times as many vehicles, the freeway one way, fuller with the years and at rush hour
 (the Connector crawls at a quarter past five today), head and tail lamps after dusk; the wavy

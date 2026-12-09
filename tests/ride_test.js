@@ -1,4 +1,4 @@
-// The scooter ride on a phone: the ride bar (pause, 1x/2x/4x, time left, End), no joystick, keys
+// The scooter ride on a phone: the ride bar (pause, 1x/2x/4x, time left, Get out, Map), no joystick, keys
 // do not take over; the speed changes the pace; the menu opens it; a screenshot of the view.
 const { chromium, devices } = require('playwright');
 const fs = require('fs'), pathm = require('path');
@@ -46,6 +46,30 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   ok('the speed is remembered', await page.evaluate(() => localStorage.getItem('ride-speed') === '4'));
   await page.tap('.rb-end'); await page.waitForTimeout(200);
   ok('End returns to the map', await page.evaluate(() => window.__app.state.mode === 'orbit' && !window.__app.scooter.active));
+  // request a pickup: a press on the car in the corner stands one at the kerb, the Wreck comes
+  // and asks where to; on the way the year bar is there, and Get out leaves one on foot
+  const st = () => page.evaluate(() => { const a = window.__app, K = a.wreck, c = K.car.position, f = a.walk.feet, sh = (q) => { const e = document.querySelector(q), r = e.getBoundingClientRect(), cs = getComputedStyle(e); return cs.display !== 'none' && +cs.opacity > 0.5 && r.width > 30 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; };
+    return { mode: a.state.mode, riding: a.scooter.active, offer: !!a.scooter.offer, waiting: !!K.waiting, d: Math.hypot(c.x - f.x, c.z - f.z), year: a.clock.year, menu: !!a.scooter.rm && !a.scooter.rm.classList.contains('hidden'), yearbar: sh('.yearbar'), out: sh('.rb-out'), hail: sh('#hailBtn'), exit: sh('#buzzBtn') }; });
+  await page.tap('#buzzBtn'); await page.waitForTimeout(250);
+  await run(500);
+  let s = await st();
+  ok('a press on the car calls the Wreck to the kerb where one stands', s.mode === 'walk' && s.waiting && s.offer && s.d < 12, JSON.stringify(s));
+  ok('it asks where to, the pickup and the way back both in reach', s.menu && s.hail && s.exit);
+  await page.tap('#rideMenu button[data-g="1"]'); await page.waitForTimeout(250);
+  await run(40); s = await st();
+  ok('the ride starts from there, the year bar and Get out on the screen', s.riding && s.d < 3 && s.yearbar && s.out, JSON.stringify(s));
+  await page.evaluate(() => window.__app.clock.set(1990)); await run(10);
+  await page.evaluate(() => window.__app.clock.set(1950)); await run(3); s = await st();
+  ok('the year changes on the way, not to before the car is drawn', s.riding && s.year === 1974, 'year ' + s.year);
+  await page.tap('.rb-out'); await page.waitForTimeout(400);
+  await run(10); await page.waitForTimeout(200); await run(2); s = await st();
+  ok('Get out leaves one on foot in street view', s.mode === 'walk' && !s.riding && s.hail && s.exit, JSON.stringify(s));
+  const over = await page.evaluate(() => { const a = document.getElementById('hailBtn').getBoundingClientRect(), b = document.getElementById('buzzBtn').getBoundingClientRect(); return a.bottom <= b.top + 1; });
+  ok('the pickup button sits above the way back', over);
+  await page.evaluate(() => { const a = window.__app; a.onFrame(0.016); a.step(); });
+  await page.screenshot({ path: 'ride_out.png', timeout: 180000 });
+  await page.tap('#buzzBtn'); await page.waitForTimeout(200);
+  ok('the × returns to the map', await page.evaluate(() => window.__app.state.mode === 'orbit'));
   console.log(out.join('\n'));
   console.log(logs.join('\n') || 'no errors');
   await browser.close();

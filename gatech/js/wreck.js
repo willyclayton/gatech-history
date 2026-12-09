@@ -275,7 +275,7 @@ export function wreckModel() {
 }
 
 // ---- the round: the shortest way along the streets through the four corners, in the right-hand lane
-const CORNERS = [[-68, 146], [251, 148], [257, -141], [-66, -142]];
+export const CORNERS = [[-68, 146], [251, 148], [257, -141], [-66, -142]];
 const DRIVE = /^(trunk|primary|secondary|tertiary|residential|unclassified)$/;
 // (stops: the places the line passes, in order, and back to the first: the round's four corners,
 // or a ride's own, scooter.js)
@@ -353,11 +353,31 @@ export class Wreck {
   }
   // for a ride: another line through `stops` (null: the round again); the car starts at its head
   take(stops) {
+    this.until = null; this.away = false;
     if (!stops) { if (this.path !== this.home) { this.path = this.home; this.s = this.home.L * 0.02; } return this.path; }
     const P = roundPath(this.app.osm, this.app.terrain, stops);
     if (!P) return null;
     this.path = P; this.s = 0;
     return P;
+  }
+  // hailed: along the streets to (x, z) from where it is, the last `lead` metres of the way in
+  // sight, and wait there (`waiting`) until it is taken or let go
+  call(x, z, lead = 150) {
+    const c = this.car.position;
+    // (it is here already: it stops where it is)
+    if (Math.hypot(c.x - x, c.z - z) < 25) { this.away = false; this.until = this.s; return true; }
+    const P = this.take([[c.x, c.z], [x, z]]);
+    if (!P || !(P.L > 1)) return false;
+    const end = Math.max(6, P.marks[1] - 4);
+    this.s = Math.max(0, end - lead); this.until = end;
+    return true;
+  }
+  get waiting() { return this.until != null && this.s >= this.until; }
+  // let go (the rider got out, or nobody got in): it drives on, and is back on its round once
+  // it is out of sight
+  release() {
+    this.hold = false; this.until = null;
+    if (this.path !== this.home) this.away = true;
   }
   get shown() { return !!this.car && this.app.clock.year >= WRECK_FROM && !this.app.cityHidden; }
   update(dt) {
@@ -366,7 +386,8 @@ export class Wreck {
     car.visible = this.app.clock.year >= WRECK_FROM;
     if (!car.visible) return;
     // (hold: someone is riding it, and scooter.js says how far round it is)
-    if (!this.hold) this.s += SPEED * dt;
+    if (!this.hold && !this.waiting) this.s += SPEED * dt;
+    if (this.away && (this.s > this.path.L || car.position.distanceTo(this.app.camera.position) > 260)) this.take(null);
     this.t += dt;
     const f = this._f || (this._f = new THREE.Vector3()), b = this._b || (this._b = new THREE.Vector3());
     this.at(this.s + AX, f); this.at(this.s - AX, b);
@@ -386,7 +407,7 @@ export class Wreck {
   }
   // a tap within the car's picture on the screen (generous: it moves)
   pickAt(x, y) {
-    if (!this.shown || this.hold) return false;
+    if (!this.shown || this.hold || this.until != null) return false;
     const app = this.app, r = app.renderer.domElement.getBoundingClientRect();
     const p = (this._p || (this._p = new THREE.Vector3())).copy(this.car.position); p.y += 0.9;
     const d = p.distanceTo(app.camera.position);

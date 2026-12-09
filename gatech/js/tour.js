@@ -255,7 +255,7 @@ export function gtTour(app, { view }, { quick = false } = {}) {
     { title: 'Clough Commons and today', dur: 7, run: span(2005, 2026, { secs: 6, minR: 120, pick: is('Clough Commons', 'Price Gilbert Library', 'Crosland Tower', /Kendeda/) }),
       text: 'Clough Commons (2011) and the renewed library at the heart of the campus; the Kendeda Building, one of the greenest buildings in the South, follows in 2019.' },
     { title: 'Georgia Tech today', dur: 0, run: async () => { app.tourOrbit = null; unstagger(app); app.clock.animateTo(2026, 2); await view('default')(); },
-      text: 'That was the quick tour. The full tour (Tour menu) goes era by era. Or drag the year, drag Buzz onto the campus for street view, or click any building for its story.' },
+      text: 'That was the quick tour. The full tour (Tour menu) goes era by era. Or drag the year, drag the car in the corner onto the campus for street view, or click any building for its story.' },
   ];
 
   // each stop starts where the one before it ended: the clock never runs back
@@ -290,9 +290,9 @@ export function gtTour(app, { view }, { quick = false } = {}) {
     { title: 'The 2000s to today, 2006–2026', dur: 9, run: span(2005, 2026, { secs: 10 }),
       text: 'The newest buildings.' },
     { title: 'Today', dur: 8, run: async () => { app.tourOrbit = null; unstagger(app); app.clock.animateTo(2026, 3); await view('default')(); },
-      text: 'The campus today: about 400 acres in the middle of Atlanta. Drag Buzz onto it to stand there.' },
+      text: 'The campus today: about 400 acres in the middle of Atlanta. Drag the car in the corner onto it to stand there, or press it and the Ramblin’ Wreck picks you up.' },
     { title: 'Your turn', dur: 0, run: async () => { app.tourOrbit = null; app.clock.pause(); },
-      text: 'Drag the year, type one, press play, click any building, or drag Buzz onto the campus.' },
+      text: 'Drag the year, type one, press play, click any building, or drag the car in the corner onto the campus.' },
   ];
 }
 

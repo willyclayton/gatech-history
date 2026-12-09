@@ -7,6 +7,25 @@ import * as THREE from 'three';
 import { standing } from './catalog.js';
 import { ROADU } from './roads.js';
 
+const MAP_TITLE = 'Request pickup: press, and the Ramblin’ Wreck comes to where you are looking · or drag onto the campus to stand there';
+
+// the corner button's picture: the Ramblin' Wreck from the side (a drawing of the model in
+// wreck.js: gold body, white top and wings, whitewall tyres), as a cab to be called
+export const WRECK_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true">
+  <ellipse cx="32" cy="50" rx="25" ry="2.6" fill="#000" fill-opacity=".28"/>
+  <path d="M5 41c0-6 4-9.5 9.5-9.5S24 35 24.5 41M38 41c0-6 4-9.5 9.5-9.5S57 35 57.5 41" fill="none" stroke="#f4f1e8" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M24 42h14" stroke="#f4f1e8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M9 38V30.5c0-1.2.8-2 2-2h15l2.5-1h9.5c1 0 1.5.5 1.5 1.5V30l11 1.5c1.2.2 2 1 2 2.2V38z" fill="#c9a227" stroke="#6b5210" stroke-width="1"/>
+  <path d="M27 27.5V17.5c0-1.400 1-2.5 2.5-2.5H43c1.6 0 2.6 1 2.8 2.6L47.5 30H27z" fill="#f4f1e8" stroke="#77736a" stroke-width="1"/>
+  <path d="M31 19h10.5l1.400 8.5H31z" fill="#27313d"/>
+  <path d="M7.5 26.5h3.5v6H7.5z" fill="#d8d8d8" stroke="#666" stroke-width=".8"/>
+  <circle cx="8.5" cy="24.5" r="2.3" fill="#fff6c9" stroke="#666" stroke-width=".8"/>
+  <path d="M45.5 16.5L55 9l-1.5 6.5z" fill="#c9a227" stroke="#6b5210" stroke-width=".7"/><path d="M45.5 12v19" stroke="#555" stroke-width="1"/>
+  <g fill="#1c1c1c"><circle cx="14.5" cy="42.5" r="7.5"/><circle cx="47.5" cy="42.5" r="7.5"/></g>
+  <g fill="none" stroke="#f4f1e8" stroke-width="2.2"><circle cx="14.5" cy="42.5" r="4.8"/><circle cx="47.5" cy="42.5" r="4.8"/></g>
+  <g fill="#c9a227"><circle cx="14.5" cy="42.5" r="2.6"/><circle cx="47.5" cy="42.5" r="2.6"/></g>
+</svg>`;
+
 // Buzz: a cheerful yellow jacket (an original drawing, not the university's mark)
 export const BUZZ_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true">
   <ellipse cx="44" cy="40" rx="11" ry="7.5" transform="rotate(28 44 40)" fill="#f2b81f" stroke="#111" stroke-width="1.6"/>
@@ -50,13 +69,20 @@ export class StreetView {
   buildUI() {
     const b = document.createElement('button');
     b.id = 'buzzBtn'; b.className = 'buzz-btn'; b.type = 'button';
-    b.title = 'Drag Buzz onto the campus to stand there (street view)';
-    b.setAttribute('aria-label', 'Street view: drag Buzz onto the map, or press to stand where you are looking');
-    b.innerHTML = BUZZ_SVG + '<span class="buzz-x" aria-hidden="true">×</span><span class="buzz-label">Street view</span>';
+    b.title = MAP_TITLE;
+    b.setAttribute('aria-label', 'Request a pickup: press to stand where you are looking and call the Ramblin’ Wreck, or drag onto the map to stand there');
+    b.innerHTML = WRECK_SVG + '<span class="buzz-x" aria-hidden="true">×</span><span class="buzz-label">Request pickup</span>';
     document.body.appendChild(b);
     this.btn = b;
     const ghost = document.createElement('div');
-    ghost.className = 'buzz-ghost hidden'; ghost.innerHTML = BUZZ_SVG;
+    ghost.className = 'buzz-ghost hidden'; ghost.innerHTML = WRECK_SVG;
+    // in street view the corner button is the way back to the map: the pickup has its own, above
+    const h = document.createElement('button');
+    h.id = 'hailBtn'; h.className = 'buzz-btn hail-btn'; h.type = 'button'; h.title = 'Request a pickup: the Ramblin’ Wreck comes to you';
+    h.setAttribute('aria-label', 'Request a pickup by the Ramblin’ Wreck');
+    h.innerHTML = WRECK_SVG + '<span class="buzz-label">Request pickup</span>';
+    h.addEventListener('click', () => this.app.scooter?.hail());
+    document.body.appendChild(h); this.hailBtn = h;
     document.body.appendChild(ghost);
     this.ghost = ghost;
     let drag = null;
@@ -78,7 +104,8 @@ export class StreetView {
       if (!drag || e.pointerId !== drag.id) return;
       const was = drag; drag = null;
       if (was.moved) this.drop(e.clientX, e.clientY);
-      else this.app.state.mode === 'walk' ? null : this.dropAtCentre();
+      // a press: stand where one is looking, and the Wreck is on its way (scooter.js, hail)
+      else if (this.app.state.mode !== 'walk') { this.dropAtCentre(); if (this.app.state.mode === 'walk') this.app.scooter?.hail(true); }
     };
     b.addEventListener('pointerup', end);
     b.addEventListener('pointercancel', (e) => { if (drag) { drag = null; this.endDrag(); } });
@@ -158,14 +185,14 @@ export class StreetView {
   drop(cx, cy) {
     const t = this.pick(cx, cy);
     this.endDrag();
-    if (!t) { this.app.ui.toast?.('Drop Buzz on the campus to stand there'); return; }
+    if (!t) { this.app.ui.toast?.('Drop the car on the campus to stand there'); return; }
     this.enter(t.x, t.z);
   }
   dropAtCentre() {
     this.app.camera.updateMatrixWorld();      // (the view may have moved since the last frame)
     const r = this.app.renderer.domElement.getBoundingClientRect();
     const t = this.pick(r.left + r.width / 2, r.top + r.height / 2);
-    if (!t) { this.app.ui.toast?.('Drag Buzz onto the campus to stand there'); return; }
+    if (!t) { this.app.ui.toast?.('Drag the car onto the campus to stand there'); return; }
     // a press, not a drop, names no spot: stand on the nearest walk (within 45 m) and face the
     // nearest named building of the year, not the grass bank the middle of the screen was on
     const app = this.app, D = app.directions;
@@ -215,7 +242,7 @@ export class StreetView {
     app.walk.pitch = 0.02; app.walk.apply();
     document.body.classList.add('street-view');
     app.ui.toast?.(matchMedia('(pointer: coarse)').matches
-      ? 'Street view: drag to look round · tap the ground to walk there · tap a building to read about it · Buzz to go back'
+      ? 'Street view: drag to look round · tap the ground to walk there · tap a building to read about it · the car calls the Wreck · × to go back'
       : 'Street view: drag to look round · click the ground to walk there · click a building to read about it · Esc to go back');
   }
 
@@ -273,7 +300,8 @@ export class StreetView {
     const app = this.app;
     const sv = app.state.mode === 'walk';
     if (this.btn) this.btn.classList.toggle('exit', sv);
-    if (this.btn) this.btn.title = sv ? 'Back to the map (Esc)' : 'Drag Buzz onto the campus to stand there (street view)';
+    if (sv && this.hailBtn) { const r = this.btn.getBoundingClientRect(); if (r.width) { this.hailBtn.style.bottom = (innerHeight - r.top + 10) + 'px'; this.hailBtn.style.right = (innerWidth - r.right) + 'px'; } }
+    if (this.btn) this.btn.title = sv ? 'Back to the map (Esc)' : MAP_TITLE;
     if (!sv && document.body.classList.contains('street-view')) document.body.classList.remove('street-view');
     if (sv && !document.body.classList.contains('street-view')) document.body.classList.add('street-view');
     this.minimap.update(dt, sv);

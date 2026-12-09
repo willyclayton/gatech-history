@@ -6,6 +6,7 @@
 // named building its name and year come up, with the side it is on.
 import * as THREE from 'three';
 import { standing } from './catalog.js';
+import { WRECK_FROM, CORNERS } from './wreck.js';
 
 const SPEED = 7;          // m/s
 const EYE = 1.85;         // standing on the deck
@@ -90,7 +91,8 @@ export class Scooter {
     bar.innerHTML = `<button class="rb-pause" type="button" aria-label="Pause the ride">❚❚</button>
       <div class="rb-speed" role="radiogroup" aria-label="Speed">${[1, 2, 4].map((k) => `<button type="button" role="radio" data-k="${k}">${k}×</button>`).join('')}</div>
       <span class="rb-left" aria-live="off"></span>
-      <button class="rb-end" type="button">End</button>`;
+      <button class="rb-out" type="button" title="Leave the ride and walk on from here">Get out</button>
+      <button class="rb-end" type="button" title="Back to the map">Map</button>`;
     document.body.appendChild(bar);
     const sync = () => bar.querySelectorAll('.rb-speed button').forEach((b) => { const on = +b.dataset.k === this.k; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
     sync();
@@ -106,6 +108,7 @@ export class Scooter {
       e.currentTarget.setAttribute('aria-label', W.paused ? 'Go on' : 'Pause the ride');
     });
     bar.querySelector('.rb-end').addEventListener('click', () => { this.stop(); app.streetView?.exit(); });
+    bar.querySelector('.rb-out').addEventListener('click', () => this.getOut());
     this.buildMenu();
   }
 
@@ -165,13 +168,15 @@ export class Scooter {
   // the rider and goes at the ride's speed. (It took the scooter loop's place in the Tour menu on
   // 9 December 2026, the owner's wish; the scooter still rides a route from Directions.)
   // which: one of RIDES (a round) or of GOES (from Tech Tower to a place); nothing: the classic round
-  wreckRide(which = RIDES[0]) {
+  // from: where the hailed car waits ([x, z]); then the ride starts there, not at Tech Tower
+  wreckRide(which = RIDES[0], from = null) {
     const app = this.app, K = app.wreck;
     if (!K?.path) { app.ui.toast?.('No round for the Wreck here'); return; }
-    if (app.clock.year < 1974) { app.clock.pause(); app.clock.set(1974); app.ui.toast?.('The Wreck is shown from 1974, the year of its gold and white'); }
-    this.stop();
-    const to = which.to ? [START, which.to] : null;
-    const P = K.take(to || which.stops || null);
+    this.since();
+    this.stop(); this.hailed = false; this.offer = false;
+    const to = which.to ? [from || START, which.to] : null;
+    // (a round from where one was picked up: there, round, and back there)
+    const P = K.take(to || (from ? [from, ...(which.stops || CORNERS)] : which.stops) || null);
     if (!P) { K.take(null); app.ui.toast?.('No way there along the streets'); return; }
     // (a round: all of it, from where the car is; to a place: from the start to where the line passes it)
     const v = new THREE.Vector3(), pts = [], s0 = K.s, L = to ? Math.max(40, P.marks[1] - 6) : P.L;
@@ -179,23 +184,82 @@ export class Scooter {
     this.ride({ pts }, `${which.name} · drag to look round`, { s0 });
   }
 
+  // the Wreck is not drawn before 1974: a ride is in a year it is in
+  since() {
+    const app = this.app;
+    if (app.clock.year >= WRECK_FROM) return;
+    app.clock.pause(); app.clock.set(WRECK_FROM); app.ui.toast?.('The Wreck is shown from 1974, the year of its gold and white');
+  }
+
+  // Request a pickup (the corner button, streetview.js): the Wreck comes along the streets to
+  // where one stands, waits, and asks where to
+  // (kerb: a press on the map named no exact spot, so one is stood at the kerb where it will stop)
+  hail(kerb = false) {
+    const app = this.app, K = app.wreck, W = app.walk;
+    if (!K?.path || app.state.mode !== 'walk' || this.active) return;
+    this.since();
+    if (this.offer && K.waiting) { this.rideMenu(null, this.from); return; }
+    if (this.hailed) { app.ui.toast?.('The Wreck is on its way'); return; }
+    const f = W.feet;
+    if (!K.call(f.x, f.z)) { K.take(null); app.ui.toast?.('No street near here for the Wreck'); return; }
+    this.hailed = true; this.offer = false;
+    const v = new THREE.Vector3(), u = new THREE.Vector3();
+    K.at(K.until + 1, v); K.at(K.until - 3, u);
+    if (kerb && Math.hypot(v.x - f.x, v.z - f.z) > 9) {
+      const dx = v.x - u.x, dz = v.z - u.z, l = Math.hypot(dx, dz) || 1;
+      app.streetView.enter(v.x - dz / l * 3.4, v.z + dx / l * 3.4);
+    }
+    // look the way it comes
+    K.at(K.until - 30, v);
+    if (Math.hypot(v.x - f.x, v.z - f.z) > 4) { W.yaw = Math.atan2(-(v.x - f.x), -(v.z - f.z)); W.pitch = 0; W.apply(); }
+    app.ui.toast?.('The Ramblin’ Wreck is on its way');
+  }
+  // while it comes, and while it waits with the question open
+  hailTick() {
+    const app = this.app, K = app.wreck;
+    if (app.state.mode !== 'walk' || app.clock.year < WRECK_FROM) { this.hailed = this.offer = false; K.release(); this.rm?.classList.add('hidden'); return; }
+    if (this.hailed && K.waiting) {
+      this.hailed = false; this.offer = true;
+      const c = K.car.position; this.from = [c.x, c.z];
+      const f = app.walk.feet, far = Math.hypot(c.x - f.x, c.z - f.z) > 30;
+      app.ui.toast?.(far ? 'The Wreck is waiting on the nearest street' : 'Your ride is here');
+      this.rideMenu(null, this.from);
+      this.offerT = performance.now();
+    } else if (this.offer && !this.rm?.classList.contains('hidden')) this.offerT = performance.now();
+    // (the question closed and nobody got in: it waits half a minute, the car button asks again)
+    else if (this.offer && performance.now() - this.offerT > 30000) { this.offer = false; K.release(); }
+  }
+  // leave the ride where it is and walk on: a step to the kerb side, and the car drives off
+  getOut() {
+    if (!this.active) return;
+    const W = this.app.walk, h = this.heading, was = this.onWreck;
+    this.stop();
+    if (was) { W.feet.x += Math.cos(h) * 2.2; W.feet.z -= Math.sin(h) * 2.2; W.feet.y = this.app.terrain.heightAt(W.feet.x, W.feet.z); W.viewY = undefined; W.apply(); }
+    this.app.ui.toast?.('On foot: tap the ground to walk · the car button calls the Wreck again');
+  }
+
   // the choice of rides, in the Tour menu's place: the rounds, then the places to be taken to
-  rideMenu(anchor) {
+  // (from: the hailed car waits there, and the menu is its question, in the middle of the screen)
+  rideMenu(anchor, from = null) {
+    this.menuFrom = from;
     let m = this.rm;
     if (!m) {
       m = this.rm = document.createElement('div'); m.id = 'rideMenu'; m.className = 'panel tour-menu ride-menu hidden'; m.setAttribute('role', 'menu');
-      m.innerHTML = RIDES.map((r, i) => `<button role="menuitem" data-r="${i}"><b>${r.name}</b><span>${r.note}</span></button>`).join('')
-        + '<div class="rm-head">Or take me from Tech Tower to</div><div class="rm-go">' + GOES.map((g, i) => `<button role="menuitem" data-g="${i}">${g.name}</button>`).join('') + '</div>';
+      m.innerHTML = '<div class="rm-head rm-q">Where to?</div>' + RIDES.map((r, i) => `<button role="menuitem" data-r="${i}"><b>${r.name}</b><span>${r.note}</span></button>`).join('')
+        + '<div class="rm-head rm-to"></div><div class="rm-go">' + GOES.map((g, i) => `<button role="menuitem" data-g="${i}">${g.name}</button>`).join('') + '</div>';
       document.body.appendChild(m);
       addEventListener('pointerdown', (e) => { if (!m.contains(e.target)) m.classList.add('hidden'); });
       m.addEventListener('click', (e) => {
         const b = e.target.closest('button'); if (!b) return;
         m.classList.add('hidden');
-        this.wreckRide(b.dataset.r !== undefined ? RIDES[+b.dataset.r] : GOES[+b.dataset.g]);
+        this.wreckRide(b.dataset.r !== undefined ? RIDES[+b.dataset.r] : GOES[+b.dataset.g], this.menuFrom);
       });
     }
-    m.style.left = anchor.style.left; m.style.bottom = anchor.style.bottom;
+    m.classList.toggle('hailed', !!from);
+    m.querySelector('.rm-to').textContent = from ? 'Or take me to' : 'Or take me from Tech Tower to';
     m.classList.remove('hidden');
+    if (from) { m.style.left = Math.max(8, (innerWidth - m.offsetWidth) / 2) + 'px'; m.style.bottom = 'calc(max(14px, env(safe-area-inset-bottom)) + 84px)'; }
+    else { m.style.left = anchor.style.left; m.style.bottom = anchor.style.bottom; }
   }
 
   // ride a route ({ pts: [[x, z], ...] }); wreck: on the Ramblin' Wreck ({ s0: where on its round })
@@ -221,6 +285,7 @@ export class Scooter {
     for (let i = pts.length - 2; i >= 0; i--) this.rest[i] = this.rest[i + 1] + Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].z - pts[i].z);
     this.pts = pts; this.rest0 = this.rest[0] + Math.hypot(pts[0].x - x, pts[0].z - z);
     W.paused = false;
+    this.bar.querySelector('.rb-out').textContent = wreck ? 'Get out' : 'Get off';
     const pb = this.bar.querySelector('.rb-pause'); pb.textContent = '❚❚'; pb.setAttribute('aria-label', 'Pause the ride');
     W.autoWalk(pts, { speed: SPEED * this.k }).then((done) => { this.stop(); if (done) { app.ui.toast?.('End of the ride'); app.directions?.clear(); } });
     app.ui.toast?.(hint);
@@ -230,7 +295,7 @@ export class Scooter {
     if (!this.active) return;
     const W = this.app.walk;
     this.active = false; this.mesh.visible = false;
-    if (this.onWreck) { this.app.wreck.hold = false; this.app.wreck.take(null); this.onWreck = null; }
+    if (this.onWreck) { this.app.wreck.release(); this.onWreck = null; }
     W.eye = 1.62; W.ride = false; W.ridePitch = 0; W.paused = false;
     if (this.fov) { this.app.camera.fov = this.fov; this.app.camera.updateProjectionMatrix(); this.fov = 0; }
     if (W.auto) W.cancelAuto(false);
@@ -239,8 +304,11 @@ export class Scooter {
   }
 
   update(dt) {
+    if (this.hailed || this.offer) this.hailTick();
     if (!this.active) return;
     const app = this.app, W = app.walk;
+    // (the year can be changed on the way; not to before the car is drawn)
+    if (this.onWreck && app.clock.year < WRECK_FROM) this.since();
     if (app.state.mode !== 'walk') { this.stop(); return; }
     // the scooter under the rider, turned the way it rolls
     const f = W.feet, dx = f.x - this.last.x, dz = f.z - this.last.z;
