@@ -311,9 +311,9 @@ export function stadiumTour(app) {
   };
   return [
     { title: 'Before the stands, 1912', dur: 6, run: async () => { app.tourOrbit = null; app.clock.pause(); app.clock.set(1912); const c = at(-2.2, 240, 110); await app.flyTo(c.pos, c.target, 1600); },
-      text: 'A field on the slope east of the Hill, where the school had played since the 1890s.' },
-    { title: 'The west stands, 1913', dur: 8, run: step(1913.2, 4, at(1.2, 230, 90)),
-      text: 'John W. Grant pays for concrete stands on the west side; students help build them. The field is named for his son, Hugh Inman Grant.' },
+      text: 'A field on the slope east of the Hill, where the school had played since the 1890s, with the wooden stands the students built from 1905, as the map of 1911 draws them.' },
+    { title: 'The west stands, 1913–1915', dur: 9, run: step(1915.5, 5, at(1.2, 230, 90)),
+      text: 'In 1913 John W. Grant pays for concrete stands on the west side and the field is graded level; students help build them. Half is ready for 1914 and the whole by 1915, with a wooden stand across the field. The field is named for his son, Hugh Inman Grant.' },
     { title: 'East and south, 1924–1925', dur: 9, run: step(1925.2, 5, at(-0.6, 260, 110)),
       text: 'East stands finished in 1924, south stands in 1925: a horseshoe holding 30,000.' },
     { title: 'Steel north stands, 1958', dur: 8, run: step(1958.3, 5, at(-2.6, 270, 120)),

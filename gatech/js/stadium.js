@@ -588,7 +588,18 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
   const groundAt = (x, z) => terrain.heightAt(x + ox, z + oz) - gy;
   const outlines = [];
   const stands = {};
-  const hold = (obj, p, grow = 0.85) => { const g = new THREE.Group(); g.add(obj); frame.add(g); add(g, p.y, p.g ?? 99999, grow); return g; };
+  // A piece from before the field was graded (1913, the first of data.fields) stands on the
+  // hillside as it then was, not on the level of the field since: the highest ground along its
+  // line in its own year (its feet go down to the rest). Until 9 December 2026 the stands of the
+  // map of 1911 were set on today's level, and three of the four were under the slope, a roof
+  // showing above it.
+  const graded = data.fields?.[0]?.y ?? 1913;
+  const liftOf = (p) => {
+    const q = p.on ? data.pieces.find((o) => o.id === p.on) || p : p;
+    if (!(q.y < graded) || !q.line) return 0;
+    return Math.max(...linePoints(q.line).map(([x, z]) => terrain.heightAt(x, z, 0, q.y))) - gy;
+  };
+  const hold = (obj, p, grow = 0.85) => { const g = new THREE.Group(); g.add(obj); g.position.y = liftOf(p); frame.add(g); add(g, p.y, p.g ?? 99999, grow); return g; };
   // (a piece of an earlier year costs a phone nothing until that year is shown: its geometry is
   // made when the year bar first reaches it (landmarks.js calls userData.wake on showing it).
   // All the stands of 1911-1967 together are 2 MB of vertices, and there will be many such pieces)
@@ -615,10 +626,11 @@ export function buildGrantField({ data, terrain, frame, origin, add, seats }) {
     if (p.kind === 'stand') {
       const pts = linePoints(p.line).map(rel);
       const spec = { ...p, rim: p.rim ? linePoints(p.rim).map(rel) : null, mark: p.mark ? rel(p.mark) : null };
-      const st = sweepStand(pts, c, groundAt, spec);
+      const up = liftOf(p), gAt = up ? (x, z) => terrain.heightAt(x + ox, z + oz, 0, p.y) - gy - up : groundAt;
+      const st = sweepStand(pts, c, gAt, spec);
       st.geo.dispose(); st.geo = null;
       stands[p.id] = { ...st, p };
-      asleep(() => sweepStand(pts, c, groundAt, spec).geo, seats, p);
+      asleep(() => sweepStand(pts, c, gAt, spec).geo, seats, p);
       note(st.outline, p, p.deck ? 'deck' : 'stand');
       const S = stands[p.id];
       const tread = p.tread ?? 0.76, riser = p.riser ?? 0.4;

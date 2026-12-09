@@ -443,6 +443,9 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     outside and from below, in each era (guidebook 5.29).
 85. A tour's text is a claim like a card's: check each stop's years against the evidence table
     and against what the model shows at that stop (the north stand, 1995 against 2001; 5.29).
+86. The ground changes with the years (the field's grading of 1913, the Connector's cut): a piece
+    older than a change stands on the ground of its own year (`heightAt(x, z, 0, year)`), or it is
+    buried or floats (guidebook 5.31).
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest

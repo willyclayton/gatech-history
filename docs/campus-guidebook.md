@@ -4296,6 +4296,22 @@ one way round, simply.
 - The stops are street corners read off the map; the ways between them are the shortest, not a
   record of any drive. `tests/ride_test.js` checks the menu's buttons are all on a phone's screen.
 
+### 5.31 The stands of 1911 on the hillside of 1911; the tour's 1913 stop (9 December 2026)
+
+The owner's picture of the stadium tour's second stop: a roof on posts with nothing under it, a
+block of spectators on the pitch, no west stand.
+
+- The pieces of the map of 1911 (`grand11`, `court11`, `north11`, `east11`, `grandroof11`) were set
+  on the level of the field as graded in 1913. Before the grading the hillside is up to several
+  metres higher there (`terrain.heightAt(x, z, 0, year)`), so three stands were under the ground and
+  the grandstand's roof showed above it. `buildGrantField` now lifts a piece older than the first
+  of `data.fields` to the highest ground along its line in its own year (`liftOf`), and sweeps it
+  against that year's ground; a roof follows its stand.
+- The stop was "The west stands, 1913" and ran the clock to 1913.2, when the stands of 1911 have
+  just gone and the concrete stand (`west13`, from 1914: half ready for 1914, whole by 1915, hsr)
+  has not come: an empty field. It is now "1913-1915" and runs to 1915.5; the first stop's text
+  names the wooden stands one sees there.
+
 ## 6. Navigation and UX
 
 ### 6.1 Modes
@@ -6680,3 +6696,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-09**: people no longer vanish at 1946 and 1970: a style takes over the number of the styles it follows (5.28).
 - **2026-12-09**: Grant Field's stands down to the ground, no walkers under them, the crowd as seated figures, the rebuilt stands from 2002 and the tour's text by the chronology; Ride the Ramblin' Wreck in the Tour menu (5.29).
 - **2026-12-09**: the Wreck's ride: a choice of three rounds and six places, a higher seat and a view that tips with the road (5.30).
+- **2026-12-09**: Grant Field's stands of 1911 on the ground of 1911 (they were under the hillside); the stadium tour's second stop runs to 1915 (5.31).
