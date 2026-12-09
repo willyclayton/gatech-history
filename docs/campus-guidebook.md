@@ -4104,6 +4104,16 @@ Survey item 1.3 (`main.js`: `groundedAt`, `configureWorld`, `keepOutOfStone`, `s
   inside a pitched roof), and beside a wall it steps back by 1.6 near planes (1.2 to 2.5 m).
 - `standingAt` and `groundedAt` now rank parts by eaves plus rise.
 
+### 5.20 The land beyond the map, darker and uneven (9 December 2026)
+
+Survey item 1.4, in part (`ground.js`, the canopy beyond `MAPPED`). From a low view near the rim
+the canopy read as a lawn over bare hills: flat ground in full sun beside trees that shade
+themselves, its tree-scale grain averaged away at a distance. It is now 0.7 as bright and uneven
+at 430 m and 140 m, with greyer patches where more roof and yard would show. A tone, no shapes.
+Looked for and not found: the survey's "pale blue patch that reads as a lake"; the blue in the
+north-west is the waterworks reservoirs, which are real. Still open: no trees or houses stand past
+the rim (the edge is a line from high up), and a far ring of terrain from the USGS elevation.
+
 ## 6. Navigation and UX
 
 ### 6.1 Modes
@@ -6478,3 +6488,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-09**: 5.17 people: rounder figures with knees and elbows, pairs standing, people on the benches, riders on bicycles; one style drawn a frame; route textures uploaded at once.
 - **2026-12-09**: 5.18 flat roofs lose the cloud-like ponding; lit rooms by the kind of building and the hour (`uLate`), whole floors dark, towers thin out after midnight.
 - **2026-12-09**: 5.19 the eye kept out of walls: stacked parts no longer walked into (`groundedAt`), 0.6 m from walls on foot, walks begin on open ground facing it, the orbit camera over the ridge and back from walls.
+- **2026-12-09**: 5.20 the canopy beyond the mapped area darker and uneven at neighbourhood scale (it read as a lawn over bare hills).

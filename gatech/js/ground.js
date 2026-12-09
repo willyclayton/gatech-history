@@ -446,6 +446,12 @@ const ALBEDO = /* glsl */`
   vec3 canopy = mix(vec3(0.07, 0.1, 0.05), vec3(0.2, 0.27, 0.11), crowns) * mix(0.75, 1.2, nzc.g);
   canopy = mix(canopy, vec3(0.26, 0.27, 0.14), smoothstep(0.62, 0.8, nzc.b) * 0.5);                 // pines and lawns
   canopy = mix(canopy, vec3(0.46, 0.45, 0.43), smoothstep(0.66, 0.72, nzd.g) * 0.6);                 // roofs through the trees
+  // (from a low view the canopy read as a lawn over bare hills: it is flat ground in full sun
+  // beside trees that shade themselves. Darker, and uneven at the scale of a neighbourhood: woods,
+  // and streets of houses where more roof and yard shows; 9 December 2026)
+  vec4 nzL = texture2D(uNoise, wp / 430.0 + 0.13);
+  canopy *= 0.7 * mix(0.6, 1.25, nzL.r) * mix(0.8, 1.18, texture2D(uNoise, wp / 140.0 + 0.61).g);
+  canopy = mix(canopy, vec3(0.3, 0.3, 0.26), smoothstep(0.5, 0.75, nzL.b) * 0.45);
   col = mix(col, canopy, beyond);
   wGrass = mix(wGrass, 0.0, beyond); wRoad = mix(wRoad, 0.0, beyond); wPave = mix(wPave, 0.0, beyond);
   col *= mix(0.9, 1.06, nz.b) * 1.12;
