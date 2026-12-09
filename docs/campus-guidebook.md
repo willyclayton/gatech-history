@@ -4133,7 +4133,8 @@ Survey item 3.6 (`people.js`: `PLACE`, `buildTraffic`, `CYCLE`; `tests/signal_qu
   vehicle is gone until the next, so such routes carry more vehicles (and before 1955 a share
   of them is hidden).
 - **Checked** in a port of the arithmetic (`tests/signal_queue.js`, at 1.6 times the real
-  density): no pass on red; 0.3% of neighbours within 6 m (queues longer than four).
+  density): no pass on red; 0.3% of neighbours within 6 m (queues longer than four); 25 jumps
+  forward in 12 million half-second steps (a vehicle ahead leaving the reckoning).
 - Not done: stopping and starting are instant; the signal heads show no changing lamps; stop
   signs are not obeyed; turning vehicles do not yield. Phone heap 204.9 MB.
 
