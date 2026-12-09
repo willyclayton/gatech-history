@@ -34,7 +34,7 @@ people and cars), then 4 and 5 (buildings, ground), then 6 (the long evidence li
 
 | # | What | Why | Model |
 |---|---|---|---|
-| 1.1 | **Empty stands at Grant Field** (seen, 1955 and 2026): no crowd on any day, no goalposts, no scoreboard. The accuracy plan lists goalposts and scoreboard as missing (11.1). | The stadium is the first place people fly to. A game-day switch (a crowd as instanced dots in the stands of that year, in the colours the Blue Prints show) would be the single most striking addition. | Fable (crowd on the GPU, heap budget); Opus (goalposts and scoreboard by year, from the photographs in `evidence/grant-field/`) |
+| 1.1 | **Game day is hidden.** (Corrected 9 December: the stands can be filled already, "Game day: fans in the stands" in the menu and on Grant Field's card, with the floodlights at night; the survey's renders had it off.) A first visit never finds it: offer it where the stadium is looked at (the Grant Field view, the stadium's tour). Still missing: goalposts and a scoreboard (11.1). | The stadium is the first place people fly to. | Sonnet (the switch where it is seen); Opus (goalposts and scoreboard by year, from the photographs in `evidence/grant-field/`) |
 | 1.2 | **Notices hidden behind the view chips** (seen, 1895 and 1955: "Before 1905: the schematic West Hemphill…" is drawn under the chips, half faded and unreadable while it fades). | Looks like a bug on the first screen. | Sonnet (CSS: `z-index` or a lower place; `phone_ui.js` after) |
 | 1.3 | **The camera can stand inside a wall** (seen twice: a walk started beside Tech Tower shows only fog; an orbit view put inside a brick wall). | A first click on the ground near a building can land a visitor in grey. | Fable (push the eye out of outlines in `streetview.js`/orbit clamp) |
 | 1.4 | **The edge of the world** (seen, West Campus looking out): the ground ends in a pale blue patch that reads as a lake, and a bare green hill; beyond the 3.9 × 5.1 km there is nothing. | The horizon is in every low view. | Fable (fog and ground colour at the rim; a far ring of terrain from the USGS elevation, no buildings) |
@@ -72,20 +72,20 @@ Today: 2,081 pictures in 118 years (`gatech/data/yearbook.json`). 24 years have 
 | 3.2 | **Nobody stops** (11.1): walkers pass through each other, nobody stands, sits or talks. Standing pairs and groups at doors and on the lawns, people sitting on steps and benches (benches are in `furniture.js`), queues at The Varsity. | Fable |
 | 3.3 | **No bicycles, no skateboards, no scooters but the visitor's own**; today's campus is full of them. Riders on the walks from the years the photographs show them. | Fable (the model and motion); Opus (the years, from the Yearbook's own pictures) |
 | 3.4 | **Dress by the Yearbook.** The eras' clothes are set by rule in `people.js`; the site holds 2,081 dated photographs of the same students. Read hats, RAT caps (worn by freshmen from 1915), uniforms in 1917–18 and 1942–45 (the Navy V-12), skirts from 1952, by decade from the pictures, and cite them. | Opus (the reading, a table of shares by decade); Fable (RAT caps and uniforms as figures) |
-| 3.5 | **Streets are nearly empty** (seen: North Avenue, a four-lane road, with one car in view in 2026 and none in 1955; the Connector with four or five). Density by street class and by year; the Connector thick by the 1960s. | Fable (the route texture's counts within the heap budget) |
-| 3.6 | **Traffic ignores signals, crossings and the car ahead** (11.1), and comes round again at a route's end. The signals and stop signs are now in the model (`signals.json`): make cars wait at red, keep a gap, and fade in and out at the map's edge. | Fable |
-| 3.7 | **No head lamps at night** (seen at dusk: the lamps glow, the one car is dark), no lamp light on walls or cars (handoff). | Fable |
+| 3.5 | (**Done 9 December, guidebook 5.16**, with the rule by year and hour; counts from a source still open, Opus.) **Streets are nearly empty** (seen: North Avenue, a four-lane road, with one car in view in 2026 and none in 1955; the Connector with four or five). Density by street class and by year; the Connector thick by the 1960s. | Fable (the route texture's counts within the heap budget) |
+| 3.6 | (Part done 9 December, 5.16: lanes, a gap to the car ahead in a lane, the freeway one way. Signals still open.) **Traffic ignores signals, crossings and the car ahead** (11.1), and comes round again at a route's end. The signals and stop signs are now in the model (`signals.json`): make cars wait at red, keep a gap, and fade in and out at the map's edge. | Fable |
+| 3.7 | (**Done 9 December, 5.16**: beams and glows; light on walls and cars still open.) **No head lamps at night** (seen at dusk: the lamps glow, the one car is dark), no lamp light on walls or cars (handoff). | Fable |
 | 3.8 | **More kinds of vehicle** (handoff): buses (the Stinger, MARTA from 1972), delivery vans, lorries on the Connector, today's taller cars; **the streetcar**: Atlanta's trolleys ran on North Avenue and Luckie Street until 1949 and trolleybuses to 1963, and the Sanborn sheets draw the tracks. A streetcar passing Tech Tower in 1920 would be the most telling moving thing on the map. | Opus (which lines and years, from the Sanborn sheets and the USGS maps); Fable (the vehicles, rails and wires) |
 | 3.9 | **The Ramblin' Wreck** (a 1930 Ford Model A, the school's since 1961) leading the team onto the field or parked at the stadium: one hand-made car with a card. | Fable (the model); Sonnet (the card's text and sources) |
 | 3.10 | **Parked cars**: the lots hold cars (seen) in a few colours; fill by the lot's size and year, none before the lot's own year (`GROUND_FROM`), and a 1949 car park full of the cars the photograph counts. | Opus |
 | 3.11 | **The dotted band at the kerbs and the stippled road markings** (seen in every street view at grazing angles; the handoff has it as seen on the software GPU only). Check on a real phone first; if it is there too, fix the markings' alpha and the gutter. | Fable |
-| 3.12 | **Road markings in old years** (seen: 1955's North Avenue carries today's double yellow line and lane dashes). When Atlanta's streets were marked, and how, needs a source (the 1949 photograph shows which streets had a centre line); until one is read, plain asphalt is the honest state for the years before it. | Opus (read 1949 and the Yearbook's street pictures); Fable (markings by year in `roads.js`) |
+| 3.12 | **Road markings by year.** (Corrected 9 December: the paint is dated by rule already, none before about 1950, `roads.js`.) The rule has no source: the 1949 photograph shows which streets had a centre line then. | Opus (read 1949 and the Yearbook's street pictures) |
 
 ## 4. Buildings
 
 | # | What | Model |
 |---|---|---|
-| 4.1 | **Brick too large close up** (seen: beside a wall a brick is some 40 cm long). Scale the close-up brick to a real one (about 20 × 6.5 cm) and blend to the far texture with distance. | Fable (the wall shader) |
+| 4.1 | (**Withdrawn 9 December.** The brick is at its true size: a course is 67 mm, `buildings.js`. The render that read as 40 cm bricks was taken with the camera against the wall, and the pale blocks at the corner were quoins.) | — |
 | 4.2 | **Flat roofs read as blotches** (seen from the air on every large roof: a cloud-like grey mottling). Gravel and membrane with parapets, drains and the plant the lidar measured; the roof colours are already the orthophoto's. | Fable |
 | 4.3 | **Night windows** (seen): every building lit in the same gold chequer, towers and dormitories alike. Offices mostly dark late, dormitories lit, lecture halls dark; warmer and dimmer light before the 1950s, none before the campus had electric light (a sourced year). | Fable (shader); Opus (the year of electric light, from the histories) |
 | 4.4 | **Level 2 facade features** (playbook): porticos, loggias, bay windows, dormers, chimneys, entrance steps. Start with the twelve buildings a visitor walks past on the Hill; each from a photograph in `evidence/facades/`. | Fable (the mechanism, once); Opus (one building at a time after) |
@@ -156,14 +156,14 @@ These do not change the first impression but are what the entry's claim rests on
 
 ## The first ten, if there is time for only ten
 
-1. Game day at Grant Field: the crowd, goalposts, scoreboard (1.1). Fable, then Opus.
+1. Game day at Grant Field where a visitor finds it; goalposts, scoreboard (1.1). Sonnet, Opus.
 2. The Yearbook's caps raised and the Technique's inside pages (2.1, 2.2). Sonnet, then Opus.
 3. The title pages of 1933–1955 looked at for a notice (2.13). Sonnet, before sharing.
 4. The letter to the Archives and the readers' photographs form (2.5, 2.6). Opus; the owner.
-5. Streets with traffic in them, that stops at signals, with head lamps (3.5–3.7). Fable.
+5. Streets with traffic in them, with head lamps (done 9 December, guidebook 5.16); stopping at signals (3.6). Fable.
 6. People who stand, sit and ride; a finer figure up close (3.1–3.3). Fable.
 7. The streetcar (3.8). Opus for the lines and years, Fable for the car.
-8. Brick at its true size, roofs that are not blotches, night windows by use (4.1–4.3). Fable.
+8. Roofs that are not blotches, night windows by use (4.2, 4.3). Fable.
 9. The old ground: clay and rough grass before the lawns (5.1). Opus, then Fable.
 10. The notices behind the chips, the camera inside walls, the horizon (1.2–1.4). Sonnet; Fable.
 

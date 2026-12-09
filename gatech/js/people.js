@@ -15,7 +15,30 @@ import { BUILD } from './buildings.js';
 import { inCore } from './ground.js';
 import { MODELS, ERAS, carSurfaces } from './cars.js';
 
-export const MOVE = { uTime: { value: 0 } };
+// uDrive: how far the traffic has come, in seconds at full speed (streets, freeway): it runs slower
+// when the roads are full. uDens: the share of the vehicles on the road (streets, freeway).
+export const MOVE = { uTime: { value: 0 }, uDrive: { value: new THREE.Vector2() }, uDens: { value: new THREE.Vector2(1, 1) } };
+
+// How full the roads are, by rule (no traffic counts have been read: a look, like the number of
+// walkers): more vehicles with the years, the freeway fuller sooner than the streets; over the
+// day a morning peak, a higher one about a quarter past five, little at night. A freeway near
+// full crawls. `advance` is called every frame (main.js).
+const ramp = (pts, x) => { if (x <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [a, b] = [pts[i - 1], pts[i]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); } return pts[pts.length - 1][1]; };
+const BY_YEAR = { street: [[1900, 0.1], [1925, 0.22], [1950, 0.4], [1975, 0.62], [2000, 0.85], [2026, 1]], motor: [[1952, 0.14], [1965, 0.3], [1980, 0.5], [1995, 0.72], [2010, 0.9], [2026, 1]] };
+const BY_HOUR = [[0, 0.22], [4, 0.16], [6, 0.4], [8, 0.86], [10, 0.62], [15, 0.7], [16.3, 0.9], [17.25, 1], [18.5, 0.85], [20, 0.55], [24, 0.22]];
+export function trafficAt(year, hour) {
+  const h = ((hour % 24) + 24) % 24, load = ramp(BY_HOUR, h);
+  const street = ramp(BY_YEAR.street, year) * load, motor = ramp(BY_YEAR.motor, year) * load;
+  // (full speed until six tenths full; at full, the freeway moves at a sixth of it, a street at half)
+  const jam = (d) => Math.pow(Math.min(1, Math.max(0, (d - 0.6) / 0.4)), 1.4);
+  return { street, motor, vStreet: 1 - 0.5 * jam(street), vMotor: 1 - 0.84 * jam(motor) };
+}
+export function advanceTraffic(dt, year, hour) {
+  const t = trafficAt(year, hour);
+  MOVE.uDens.value.set(t.street, t.motor);
+  MOVE.uDrive.value.x += dt * t.vStreet; MOVE.uDrive.value.y += dt * t.vMotor;
+  return t;
+}
 
 // ------------------------------------------------------------------ the figure
 // parts: 0 body, 1 left leg, 2 right leg, 3 left arm, 4 right arm; colour slots: 0 top, 1 bottom,
@@ -94,8 +117,9 @@ function graph(edges) {
 }
 // a route from a directed edge on, through junctions, up to maxL metres; `ok(edge)` says which
 // edges it may take; `straight` how strongly it keeps its heading (cars more than walkers)
-function route(first, maxL, rnd, ok, straight) {
+function route(first, maxL, rnd, ok, straight, used = null) {
   const pts = [first.from.p, first.to.p];
+  used?.push(first);
   let len = first.e.L, cur = first;
   const seen = new Set([first.e]);
   while (len < maxL) {
@@ -111,7 +135,7 @@ function route(first, maxL, rnd, ok, straight) {
     if (!opts.length) break;
     let t = rnd() * opts.reduce((s, o) => s + o[1], 0), pick = opts[0][0];
     for (const [o, w] of opts) if ((t -= w) <= 0) { pick = o; break; }
-    seen.add(pick.e); pts.push(pick.to.p); len += pick.e.L; cur = pick;
+    seen.add(pick.e); pts.push(pick.to.p); len += pick.e.L; cur = pick; used?.push(pick);
   }
   return pts;
 }
@@ -146,7 +170,9 @@ function routeTexture(n, W) {
 // its route (walkers to and fro, vehicles on and round again), the samples about it, the heading
 const PLACE = /* glsl */`
   float L = max(0.5, aRoute.y);
-  float u = fract(uTime * aMove.x / L + aMove.y);
+  // (a vehicle's aKind: its rank among the vehicles, 0 to 0.45, below zero on the freeway)
+  float tt = aKind > 0.5 ? uTime : aKind < 0.0 ? uDrive.y : uDrive.x;
+  float u = fract(tt * aMove.x / L + aMove.y);
   float dir = 1.0;
   if (aKind > 0.5) { if (u > 0.5) { u = 1.0 - u; dir = -1.0; } u *= 2.0; }
   int id = int(aRoute.x + 0.5);
@@ -169,16 +195,16 @@ const PLACE = /* glsl */`
   float cy = cos(yaw), sy = sin(yaw);
   // (vehicles come and go at a route's ends: grown and shrunk over the first and last metres)
   float grow = aKind > 0.5 ? 1.0 : clamp(min(u * L, (1.0 - u) * L) / 4.0, 0.0, 1.0);
-  bool hide = uYear < aYr.x || uYear >= aYr.y;
+  bool hide = uYear < aYr.x || uYear >= aYr.y || (aKind < 0.5 && abs(aKind) > 0.45 * (aKind < 0.0 ? uDens.y : uDens.x));
 `;
 
 function moverMaterial(kind, body, routes, paint = [0.3, 0.15]) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: kind === 'walk' ? 0.85 : 0.35, metalness: kind === 'walk' ? 0 : 0.45, vertexColors: kind !== 'walk' });
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uYear: BUILD.uYear, uTime: MOVE.uTime, uRoutes: routes.uRoutes, uStep: routes.uStep });
+    Object.assign(sh.uniforms, { uYear: BUILD.uYear, uTime: MOVE.uTime, uDrive: MOVE.uDrive, uDens: MOVE.uDens, uRoutes: routes.uRoutes, uStep: routes.uStep });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
-        uniform float uYear, uTime, uStep; uniform highp sampler2D uRoutes; const int uW = ${routes.W};
+        uniform float uYear, uTime, uStep; uniform vec2 uDrive, uDens; uniform highp sampler2D uRoutes; const int uW = ${routes.W};
         attribute vec2 aRoute, aMove, aYr; attribute float aOff, aKind;
         ${kind === 'walk' ? 'attribute float aPart, aSlot; attribute vec3 aTop, aBot, aSkin; varying vec3 vPC;' : 'attribute vec3 aPaint; varying vec3 vPaint;'}`)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
@@ -195,7 +221,10 @@ function moverMaterial(kind, body, routes, paint = [0.3, 0.15]) {
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPC;')
         .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = vPC;');
     } else {
-      sh.fragmentShader = carSurfaces(sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPaint;'), 'vColor.r', 'vPaint', paint);
+      // (the head and tail lamps are lit after dusk; a buggy's lanterns too)
+      sh.uniforms.uNight = BUILD.uNight;
+      sh.fragmentShader = carSurfaces(sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPaint; uniform float uNight;'), 'vColor.r', 'vPaint', paint)
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (pk > 0.9 && pk <= 0.975) totalEmissiveRadiance += vec3(1.0, 0.92, 0.72) * 4.0 * uNight; else if (pk > 0.2 && pk <= 0.45) totalEmissiveRadiance += vec3(1.0, 0.05, 0.03) * 2.0 * uNight;');
     }
   };
   m.customProgramCacheKey = () => 'gt-mover-' + kind + '-' + routes.W + '-' + paint.join('/');
@@ -318,65 +347,159 @@ export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, reco
 }
 
 // ------------------------------------------------------------------ traffic
-const LANE = { motorway: 6.5, trunk: 4.2, primary: 3.6, secondary: 3.2, tertiary: 2.8 };
+// Vehicles keep to the lanes the street is drawn with (roads.js: the same widths and lane lines),
+// several to a route: those of one lane on one route share a speed and are spread along it, so
+// they keep their distance. The freeway's carriageways are driven one way (OpenStreetMap draws a
+// motorway's carriageway in the direction of travel); its lanes lie on both sides of the line.
+const WIDTH = { motorway: 23, trunk: 15, primary: 14, secondary: 12.5, tertiary: 10.5 };
+const GAP = { motorway: 30, trunk: 90, primary: 90, secondary: 170, tertiary: 260 };   // m between a lane's vehicles, at today's evening peak
 const DRIVE = { W: 256, step: 4 };   // routes of up to 1 km
 export function buildTraffic({ osm, terrain, quality, until = () => 0 }) {
   const S = osm.scale, rnd = mulberry32(1913);
-  const per = quality === 'low' ? 260 : quality === 'medium' ? 170 : 120;   // m of street per vehicle
+  const thin = quality === 'low' ? 2.2 : quality === 'medium' ? 1.5 : 1;
+  const per = 260 * thin;   // m of street per route
   const edges = [];
   for (const r of osm.roads) {
-    const lane = LANE[r.c];
-    if (!lane || r.tunnel && !(r.c === 'motorway' && terrain.inCut?.(r.p[0][0] / S, r.p[0][1] / S))) continue;
+    const w0 = WIDTH[r.c];
+    if (!w0 || r.tunnel && !(r.c === 'motorway' && terrain.inCut?.(r.p[0][0] / S, r.p[0][1] / S))) continue;
+    const motor = r.c === 'motorway';
+    // the lanes as roads.js draws them: lines every lw from the middle, the kerb 0.6 m in
+    const w = r.lanes && !motor ? Math.max(w0 * 0.7, Math.min(w0 * 1.7, r.lanes * 3.4 + 1.2)) : w0;
+    const side = Math.max(1, Math.floor((r.lanes || (motor ? 4 : 2)) / 2 + 0.01)), lw = (w / 2 - 0.6) / side;
+    const offs = [];
+    for (let k = 0; k < Math.min(side, 4); k++) { offs.push(-lw * (k + 0.5)); if (motor) offs.push(lw * (k + 0.5)); }
     const p = r.p.map(([x, z]) => [x / S, z / S]);
     for (let i = 0; i < p.length - 1; i++) {
       const a = p[i], b = p[i + 1];
       if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.2) continue;
       // a street through houses of the Sanborn maps came after them
-      const y0 = Math.max(until(a[0], a[1], r.name), until(b[0], b[1], r.name), until((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, r.name), r.c === 'motorway' ? 1952 : 0);
-      edges.push({ a, b, lane, y0, motor: r.c === 'motorway', oneway: !!r.oneway });
+      const y0 = Math.max(until(a[0], a[1], r.name), until(b[0], b[1], r.name), until((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, r.name), motor ? 1952 : 0);
+      edges.push({ a, b, offs, gap: GAP[r.c] * thin, y0, motor, oneway: motor || !!r.oneway });
     }
   }
   const nodes = graph(edges);
   const steps = []; for (const nd of nodes.values()) steps.push(...nd.out);
   const total = edges.reduce((s, q) => s + q.L, 0);
-  const n = Math.round(total / per);
+  const nR = Math.round(total / per);
   const group = new THREE.Group(); group.name = 'traffic';
-  if (!n) return group;
-  // start on a street piece picked by length, in either direction it may be driven; drive on
+  if (!nR) return group;
+  // start on a street piece picked by length, in a direction it may be driven; drive on
   // through the junctions on streets of the same kind that were there as early
   const cum = []; let acc = 0; for (const o of steps) { acc += o.e.L; cum.push(acc); }
   const pickStep = () => { const t = rnd() * acc; let lo = 0, hi = cum.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < t) lo = m + 1; else hi = m; } return steps[lo]; };
-  const RT = routeTexture(n, DRIVE.W);
+  const RT = routeTexture(nR, DRIVE.W);
   const routes = { W: DRIVE.W, uRoutes: { value: RT.tex }, uStep: { value: DRIVE.step } };
-  const chosen = Array.from({ length: n }, (_, i) => {
-    const o = pickStep(), s = o.e;
-    const pts = route(o, DRIVE.step * (DRIVE.W - 1), rnd, (q) => q.motor === s.motor && q.y0 <= s.y0, 6);
+  const chosen = [], made = [];
+  for (let i = 0; i < nR; i++) {
+    // (of a dozen pieces picked, the one fewest routes pass yet: the traffic is spread over the
+    // streets, not bunched where routes happen to overlap)
+    let o = pickStep();
+    for (let k = 0; k < 11; k++) { const c = pickStep(); if ((c.cov || 0) < (o.cov || 0)) o = c; }
+    const s = o.e, used = [];
+    const pts = route(o, DRIVE.step * (DRIVE.W - 1), rnd, (q) => q.motor === s.motor && q.y0 <= s.y0, 6, used);
+    for (const q of used) q.cov = (q.cov || 0) + 1;
     // (the freeway's cars keep to its floor under the bridges; the streets' cars cross on them)
     const L = resample(pts, DRIVE.step, DRIVE.W, s.motor && terrain.groundAt ? terrain.groundAt.bind(terrain) : terrain.heightAt.bind(terrain), 0.08, RT.data, RT.offset(i));
-    return { s, L, ph: rnd(), r: rnd() };
+    made.push({ s, used, L });
+  }
+  // a route through pieces that other routes pass too carries fewer vehicles, so that every
+  // street is as full as its kind: a lane's vehicles `gap` metres apart whatever passes it
+  made.forEach(({ s, used, L }, i) => {
+    let c = 0, l = 0; for (const q of used) { c += q.cov * q.e.L; l += q.e.L; }
+    const share = 1 / Math.max(1, c / Math.max(1, l));
+    for (const off of s.offs) {
+      const m = Math.floor(L / s.gap * share + rnd()), ph = rnd();
+      // (one speed to a lane, the freeway's left lanes the faster: no vehicle drives through the one ahead)
+      const pace = s.motor ? Math.min(1, Math.max(0, 0.5 + off / 20)) : 0.5;
+      for (let k = 0; k < m; k++) chosen.push({ s, L, id: i, off, pace, ph: (ph + (k + (rnd() - 0.5) * 0.5) / m) % 1, r: rnd() });
+    }
   });
   RT.tex.needsUpdate = true;
+  const n = chosen.length;
+  // what every era's vehicles share: the route, the lane (one copy of each for the four eras)
+  const shared = {
+    aRoute: new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2),
+    aOff: new THREE.InstancedBufferAttribute(new Float32Array(n), 1),
+    aKind: new THREE.InstancedBufferAttribute(new Float32Array(n), 1),
+  };
+  chosen.forEach(({ s, L, id, off }, i) => { shared.aRoute.array.set([id, L], i * 2); shared.aOff.array[i] = off; shared.aKind.array[i] = (0.002 + rnd() * 0.446) * (s.motor ? -1 : 1); });
   for (const era of ERAS) {
     const geo = MODELS[era.model]();
     const mesh = instanced(geo, n, moverMaterial('car-' + era.model, 'vPaint = aPaint;', routes, era.paint));
     const g = mesh.geometry;
-    attrs(g, n, [['aRoute', 2], ['aMove', 2], ['aYr', 2], ['aOff', 1], ['aKind', 1], ['aPaint', 3]]);
+    for (const k in shared) g.setAttribute(k, shared[k]);
+    attrs(g, n, [['aMove', 2], ['aYr', 2], ['aPaint', 3]]);
     const A = (k) => g.attributes[k].array;
     const totalW = era.palette.reduce((s, c) => s + c[3], 0);
-    chosen.forEach(({ s, L, ph, r }, i) => {
-      A('aRoute').set([i, L], i * 2);
+    chosen.forEach(({ s, ph, pace, r }, i) => {
       const v = era.model === 'buggy' ? 3 : s.motor ? 22 : era.model === 'old' ? 9 : 11;
-      A('aMove').set([v * (0.85 + r * 0.3), ph], i * 2);
+      A('aMove').set([v * (0.85 + pace * 0.3), ph], i * 2);
       // the buggies were fewer than the cars that followed; not on the motorway
       const off = (era.share && r > era.share) || (s.motor && era.model === 'buggy');
       A('aYr').set(off ? [99999, 0] : [Math.max(era.from, s.y0), era.to], i * 2);
-      A('aOff')[i] = -s.lane * (s.oneway ? (r < 0.5 ? 0.4 : 1.1) : 1);
       let t = rnd() * totalW, c = era.palette[0];
       for (const p of era.palette) { if ((t -= p[3]) <= 0) { c = p; break; } }
       const col = new THREE.Color().setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace);
       A('aPaint').set([col.r, col.g, col.b], i * 3);
     });
+    // (main.js draws only the year's own era)
+    mesh.userData.era = [era.from, era.to];
     group.add(mesh);
+    if (era.model !== 'buggy') group.add(carLights(g, n, routes, era));
   }
   return group;
+}
+
+// A vehicle's lights after dusk: the head lamps' beam on the road ahead, a glow at the head lamps
+// and a red one at the tail lamps (they face the camera and keep a least size on the screen, so a
+// street's traffic reads from the air as white and red points). The same instances as the era's
+// vehicles (their attributes, no copies); nothing is drawn by day.
+const FRONT = { old: [2.0, 1.0, 0.5, 1.8], mid: [2.7, 0.68, 0.68, 2.7], now: [2.3, 0.7, 0.58, 2.33] };   // head lamps: x, y, z; tail x
+function carLights(src, n, routes, era) {
+  const [fx, fy, fz, tx] = FRONT[era.model];
+  const pos = [], which = [], uv = [], idx = [];
+  const quad = (w, at) => { const b = pos.length / 3; for (const [a, c] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { pos.push(...at); uv.push(a, c); which.push(w); } idx.push(b, b + 1, b + 2, b, b + 2, b + 3); };
+  quad(0, [fx, 0.04, 0]);
+  quad(1, [fx + 0.06, fy, fz]); quad(1, [fx + 0.06, fy, -fz]);
+  quad(2, [-tx - 0.06, fy + 0.05, fz]); quad(2, [-tx - 0.06, fy + 0.05, -fz]);
+  const g = new THREE.InstancedBufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('aQ', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('aWhich', new THREE.Float32BufferAttribute(which, 1));
+  g.setIndex(idx);
+  for (const k of ['aRoute', 'aMove', 'aYr', 'aOff', 'aKind']) g.setAttribute(k, src.attributes[k]);
+  g.instanceCount = n;
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uYear: BUILD.uYear, uNight: BUILD.uNight, uTime: MOVE.uTime, uDrive: MOVE.uDrive, uDens: MOVE.uDens, uRoutes: routes.uRoutes, uStep: routes.uStep },
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: /* glsl */`
+      uniform float uYear, uNight, uTime, uStep; uniform vec2 uDrive, uDens; uniform highp sampler2D uRoutes; const int uW = ${routes.W};
+      attribute vec2 aRoute, aMove, aYr, aQ; attribute float aOff, aKind, aWhich;
+      varying vec2 vQ; varying float vWhich;
+      void main() {
+        vQ = aQ; vWhich = aWhich;
+        if (uNight < 0.01) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); return; }
+        ${PLACE}
+        if (hide) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); return; }
+        vec3 t = position;
+        // the beam: a fan on the road, 2 m wide at the lamps and 7 m wide 15 m on
+        if (aWhich < 0.5) { float along = (aQ.y + 1.0) * 0.5; t.x += along * 15.0; t.z = aQ.x * mix(1.0, 3.5, along); }
+        t = vec3(t.x * cy + t.z * sy, t.y, -t.x * sy + t.z * cy) * grow + vec3(p2.x, gy, p2.y);
+        vec4 mv = viewMatrix * vec4(t, 1.0);
+        if (aWhich > 0.5) mv.xy += aQ * max(0.42, -mv.z * 0.0032) * (aWhich > 1.5 ? 0.8 : 1.0);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: /* glsl */`
+      uniform float uNight; varying vec2 vQ; varying float vWhich;
+      void main() {
+        float a; vec3 c;
+        if (vWhich < 0.5) { float along = (vQ.y + 1.0) * 0.5; a = (1.0 - along) * (1.0 - along) * smoothstep(1.0, 0.3, abs(vQ.x)) * smoothstep(0.0, 0.06, along) * 0.42; c = vec3(1.0, 0.9, 0.68); }
+        else { float d = length(vQ); a = pow(max(0.0, 1.0 - d), 2.2); c = vWhich > 1.5 ? vec3(1.0, 0.07, 0.04) : vec3(1.0, 0.93, 0.76); a *= vWhich > 1.5 ? 0.85 : 1.3; }
+        gl_FragColor = vec4(c * a * uNight, 1.0);
+      }`,
+  });
+  const mesh = new THREE.Mesh(g, mat);
+  mesh.frustumCulled = false; mesh.renderOrder = 4; mesh.name = 'car-lights';
+  mesh.userData.era = [era.from, era.to];
+  return mesh;
 }

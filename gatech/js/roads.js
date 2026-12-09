@@ -445,7 +445,7 @@ function roadMaterial(cutYear) {
               float lw = (hw - 0.6) / per, dash = step(fract(u / 12.0), 0.25);
               float ln = 0.0;
               for (int k = 1; k < 4; k++) { if (float(k) < per) ln += band(abs(v), lw * float(k), 0.06) * dash; }
-              if (code > 0.5 && code < 1.5) ln += band(abs(v), 0.0, 0.06) * dash * 0.0;
+              if (code > 0.5 && code < 1.5) ln += band(abs(v), 0.0, 0.06) * dash;
               col = mix(col, S2Lr(vec3(0.93, 0.92, 0.88)), clamp(edge + ln, 0.0, 1.0) * paint * away * 0.9);
               col = mix(col, S2Lr(vec3(0.95, 0.75, 0.2)), clamp(yl, 0.0, 1.0) * paint * away * 0.9);
             }

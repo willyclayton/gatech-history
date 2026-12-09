@@ -3987,6 +3987,58 @@ against 7.1 M before the new models (10.2). The lamp light is two instanced quad
 put pixels on the screen only at dusk (by day the vertex shader sends them off it). The phone's
 heap with all of it: 201.0 MB on `perf_phone.js`'s exact line (200.4 before; budget 250).
 
+### 5.16 Traffic that fills the streets, and the ground under them (9 December 2026)
+
+At the owner's request ("streets nearly empty"; "traffic should increase over the years ... the
+Connector gets horrible, especially around 5 p.m."; "fix the wavy roads"). `people.js`
+`buildTraffic`, `trafficAt`, `advanceTraffic`, `carLights`; `ground.js` `setCut`.
+
+- **Lanes.** A vehicle keeps to a lane as `roads.js` draws it (the same width and lane lines:
+  `WIDTH`, the lanes of OpenStreetMap), not to one line 4 m from the middle.
+- **The freeway is driven one way.** `osm.json` carries no `oneway`; a motorway's carriageway is
+  drawn in OpenStreetMap in the direction of travel, so its ways are one-way here, the lanes on
+  both sides of the line. Until this day half the Connector's cars drove against the traffic.
+  The dashed line down the middle of a carriageway is drawn now (it was switched off).
+- **Several vehicles to a route.** A route (up to 1 km, a row of the route texture) carries all
+  its lanes' vehicles: those of one lane share a speed and are spread along it, so they keep
+  their distance; the freeway's left lanes are the faster. Fewer routes than before (one per
+  260 m of street, was one per 120 m), so the texture is smaller though the vehicles are five
+  times as many (about 5,400 at high quality). A route starts on the piece fewest routes pass
+  yet (of twelve picked), and carries fewer vehicles where others overlap it: every street is
+  as full as its kind (`GAP`: a lane's vehicles 30 m apart on the freeway, 90 m on a trunk or
+  primary street, 170 and 260 m on the lesser ones, at today's evening peak).
+- **By year and by hour, by rule** (`BY_YEAR`, `BY_HOUR`; no traffic counts have been read: a
+  look, like the number of walkers, and nothing on a card comes from it). The share of the
+  vehicles on the road rises with the years (the freeway 0.14 in 1952 to 1 today, the streets
+  0.1 in 1900 to 1) and over the day (a morning peak, the highest at a quarter past five, little
+  at night). Above six tenths full the traffic slows: at today's evening peak the freeway moves
+  at a sixth of its speed, a street at half. The distance driven is summed frame by frame
+  (`MOVE.uDrive`), so a change of speed does not move a vehicle. A vehicle's rank is in `aKind`
+  (0 to 0.45; below zero on the freeway; a walker's is 1).
+  **Open (Opus):** counts from the Georgia DOT or the city's traffic reports would replace the
+  rule (survey 3.5).
+- **Lights after dusk** (`carLights`): the head lamps' beam on the road, a glow at the head lamps
+  and a red one at the tail lamps, facing the camera with a least size on the screen (a street
+  reads from the air as white and red points); the lamps themselves glow. The same instances as
+  the vehicles (shared attributes); nothing is drawn by day. Not on the buggies.
+- **One era a frame.** The traffic's meshes carry `userData.era` like the parked cars': `onYear`
+  hides the other three (all four were drawn every frame before, collapsed in the shader), so
+  a frame has no more triangles than before. The route and lane attributes are shared by the
+  four eras.
+- **The wavy roads: the lidar ground's 10 cm steps.** `cut.json` holds whole decimetres on a 2 m
+  grid. A street laid on it was a flight of terraces 2 to 20 m long, each step a 5% ramp, and
+  waved in the light all along the Connector. `setCut` smooths the steps at load (each node the
+  mean of those within 4 m that lie within 4 dm of it, three passes, kept in centimetres): a
+  slope is even, a wall's edge stays. No new download; `gen_cut.py` could write centimetres
+  when the lidar cache is next at hand.
+  **Left:** the scalloped bank beside the car park east of the freeway at North Avenue (humps
+  every 20 m: in the survey's ground itself, to be looked at with the lidar cache); a ragged
+  patch of paving between Williams Street and the freeway (the ground mask).
+- **Left of the survey's traffic items:** vehicles do not stop at the signals (3.6: the routes are
+  closed forms on the GPU; a stop needs a phase per junction); no buses, lorries or streetcars
+  (3.8); the cars of 1985 on are one saloon (today's taller cars).
+- Tests: tour, phone controls; phone heap 204.4 MB (was 203.8).
+
 ## 6. Navigation and UX
 
 ### 6.1 Modes
@@ -6357,3 +6409,4 @@ Append newest last, one line per change, with the date.
   lawn on top and the freeway through the tunnel under it, the narrower bridge before it (placed),
   the centre wall pier; the cut's grid at 2 m; ways along a retaining wall laid level; 10th
   Street's road back on its deck.
+- **2026-12-09**: 5.16 traffic in lanes, several to a route, the freeway one way, by year and hour (rush hour at a quarter past five), lights after dusk; the lidar ground's 10 cm steps smoothed at load (the wavy roads). `docs/improvement-survey.md` (8 December) corrected: game day and dated road markings existed.

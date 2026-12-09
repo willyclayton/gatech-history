@@ -25,7 +25,7 @@ import { buildRoads, streetIndex } from './roads.js';
 import { StreetNames } from './streetnames.js';
 import { TechYears } from './years.js';
 import { Yearbook } from './yearbook.js';
-import { buildPeople, buildTraffic, MOVE } from './people.js';
+import { buildPeople, buildTraffic, MOVE, advanceTraffic } from './people.js';
 import { buildCars, buildLamps } from './cars.js';
 import { buildLandmarks, CROWD } from './landmarks.js';
 import { buildTrees } from './trees.js';
@@ -545,7 +545,7 @@ class GaTech extends SpotApp {
   onYear(year) {
     this.landmarks?.update(year);
     // the cars and lamp posts of other eras are not drawn at all (cars.js: userData.era)
-    for (const g of [this.cars, this.lampPosts]) for (const m of g?.children || []) if (m.userData.era) m.visible = year >= m.userData.era[0] && year < m.userData.era[1];
+    for (const g of [this.cars, this.lampPosts, this.traffic]) for (const m of g?.children || []) if (m.userData.era) m.visible = year >= m.userData.era[0] && year < m.userData.era[1];
     this.yearbook?.follow(year);
     if (this.blueprint?.active) this.blueprint.draw();
     // labels follow the clock
@@ -1061,6 +1061,7 @@ class GaTech extends SpotApp {
 
   onFrame(dt) {
     MOVE.uTime.value += dt;
+    advanceTraffic(dt, this.clock?.year ?? 2026, this.sky?.hours ?? 15.5);
     this.streetNames?.update(dt);
     if (this.years && !this.years.label) this.years.ensureLabel();
     this.time += dt;

@@ -414,6 +414,14 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     has (`roads.js` `lev`), and fill small holes in a lidar ground with the nearest level, not a
     smooth slope (`gen_cut.py` `fill_diffuse`).
 
+76. A grid of heights kept in whole decimetres makes terraces: a street laid on it waves in the
+    light (each 10 cm step a 5% ramp). Keep centimetres, or smooth the steps at load without
+    crossing walls (`ground.js` `setCut`, guidebook 5.16).
+77. `osm.json` has no `oneway`. A motorway's carriageway is drawn in its direction of travel:
+    treat it as one-way (`people.js`), or half its traffic drives against the rest.
+78. A survey of what is missing must look for the switch first: game day and the dated road
+    markings were both in the model when the survey of 8 December called them missing.
+
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest
   building beside it: the two diagonals on the lawn south of Tech Tower stood from the 1880s,
@@ -520,6 +528,8 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
   darker bark, limbs that bend, the green band along the streets; each year draws only its own
   era's cars and lamp posts (`onYear`). Left, Fable: traffic's head
   lamps at night, lamp light on walls, finer crowns near the camera (`docs/handoff.md`).
+  (9 December, guidebook 5.16: traffic in lanes, by year and hour, head lamps; the lidar ground's
+  10 cm steps smoothed. The rest of Fable's list is in `docs/improvement-survey.md`.)
 - (done 3 December, guidebook 4.16) Pitched roofs the photographs show where lidar/OSM give
   flat: fifteen buildings fitted to the lidar survey (`gen_roofs.py`, `pitched.json`); a table
   `roof` does not override the lidar, a measured roof replaces it, and the fraternity houses

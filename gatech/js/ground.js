@@ -38,12 +38,39 @@ export class Terrain {
   async load(url) { await this.hf.load(url); return this; }
   // The Downtown Connector's cut along the campus, measured on the lidar survey
   // (data/cut.json, tools/gen_cut.py; guidebook 4.27): two grids of differences to the
-  // elevation model, in decimetres (today's ground, and the ground before the freeway), and
+  // elevation model (today's ground, and the ground before the freeway; centimetres here), and
   // the bridge decks. The elevation model alone smears the banks down to the freeway's
   // floor, and the streets that cross on bridges dipped to it.
   setCut(c) {
     if (!c?.now) return;
-    const grid = (b64) => { const s = atob(b64), a = new Int8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = (s.charCodeAt(i) << 24) >> 24; return a; };
+    // (the file holds whole decimetres: laid on them a street is a flight of 10 cm terraces 2 m to
+    // 20 m long, and waves in the light. The steps are smoothed away here, to centimetres: each
+    // node the mean of those within 4 m that lie within a few decimetres of it, three times over,
+    // so a slope becomes even and a wall's edge, a metre or more high, stays where it is.)
+    const grid = (b64) => {
+      const s = atob(b64), n = s.length, raw = new Int8Array(n), nx = c.nx, nz = c.nz;
+      for (let i = 0; i < n; i++) raw[i] = (s.charCodeAt(i) << 24) >> 24;
+      let cur = Float32Array.from(raw), nxt = new Float32Array(n);
+      const K = [1, 4, 6, 4, 1];
+      for (let pass = 0; pass < 3; pass++) {
+        for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+          const k = j * nx + i, v = raw[k];
+          let sum = 0, wt = 0;
+          for (let b = -2; b <= 2; b++) { const jj = j + b; if (jj < 0 || jj >= nz) continue;
+            for (let a = -2; a <= 2; a++) { const ii = i + a; if (ii < 0 || ii >= nx) continue;
+              const q = jj * nx + ii, d = raw[q] - v;
+              if (d > 4 || d < -4) continue;
+              const w = K[a + 2] * K[b + 2] * (1 - d * d / 25);
+              sum += cur[q] * w; wt += w;
+            } }
+          nxt[k] = sum / wt;
+        }
+        [cur, nxt] = [nxt, cur];
+      }
+      const out = new Int16Array(n);
+      for (let i = 0; i < n; i++) out[i] = Math.round(cur[i] * 10);
+      return out;
+    };
     this.cut = { x0: c.x0, z0: c.z0, step: c.step, nx: c.nx, nz: c.nz, year: c.year, now: grid(c.now), before: grid(c.before), decks: c.decks || [],
       x1: c.x0 + (c.nx - 1) * c.step, z1: c.z0 + (c.nz - 1) * c.step };
   }
@@ -52,7 +79,7 @@ export class Terrain {
     if (!c || x <= c.x0 || x >= c.x1 || z <= c.z0 || z >= c.z1) return 0;
     const fx = (x - c.x0) / c.step, fz = (z - c.z0) / c.step, i = Math.floor(fx), j = Math.floor(fz), a = fx - i, b = fz - j;
     const d = year < c.year ? c.before : c.now, k = j * c.nx + i;
-    return ((d[k] * (1 - a) + d[k + 1] * a) * (1 - b) + (d[k + c.nx] * (1 - a) + d[k + c.nx + 1] * a) * b) / 10;
+    return ((d[k] * (1 - a) + d[k + 1] * a) * (1 - b) + (d[k + c.nx] * (1 - a) + d[k + c.nx + 1] * a) * b) / 100;
   }
   // a bridge deck's top at a point (a slab over the freeway, from its year), or null
   deckAt(x, z, pad = 0, year = Infinity) {
