@@ -4114,6 +4114,29 @@ Looked for and not found: the survey's "pale blue patch that reads as a lake"; t
 north-west is the waterworks reservoirs, which are real. Still open: no trees or houses stand past
 the rim (the edge is a line from high up), and a far ring of terrain from the USGS elevation.
 
+### 5.21 Vehicles wait at the signals (9 December 2026)
+
+Survey item 3.6 (`people.js`: `PLACE`, `buildTraffic`, `CYCLE`; `tests/signal_queue.js`).
+
+- **Where**: `buildTraffic` finds the signals of `data/signals.json` each street route passes
+  (within 6 m of its line), puts the stop line before the junction's widest arm, takes two nodes
+  of one junction as one light, and writes up to four in the fourth number of the route's first
+  samples (decimetres along, plus 16384 times the phase in 64ths). Not on the freeway.
+- **When**: a cycle of 40 s, half green each way; north-south and east-west are opposite, each
+  junction with its own offset. A rule: no timings are recorded. From 1955, the year the model's
+  signals stand (furniture, 5.9); before it nothing stops.
+- **How, in the shader**: a lap of a route lasts a whole number of cycles, so every lap meets the
+  lights alike. The vehicle and the three ahead of it in its lane (evenly spaced, `aLane` to a
+  lap, ranked by a golden-ratio sequence so the shader knows which of them the hour's density
+  draws) are taken through the lights in turn: one waits for green, 7.5 m behind the one ahead
+  that has not crossed, and moves off 1.6 s after it. A lap done before its longest time, the
+  vehicle is gone until the next, so such routes carry more vehicles (and before 1955 a share
+  of them is hidden).
+- **Checked** in a port of the arithmetic (`tests/signal_queue.js`, at 1.6 times the real
+  density): no pass on red; 0.3% of neighbours within 6 m (queues longer than four).
+- Not done: stopping and starting are instant; the signal heads show no changing lamps; stop
+  signs are not obeyed; turning vehicles do not yield. Phone heap 204.9 MB.
+
 ## 6. Navigation and UX
 
 ### 6.1 Modes
@@ -6489,3 +6512,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-09**: 5.18 flat roofs lose the cloud-like ponding; lit rooms by the kind of building and the hour (`uLate`), whole floors dark, towers thin out after midnight.
 - **2026-12-09**: 5.19 the eye kept out of walls: stacked parts no longer walked into (`groundedAt`), 0.6 m from walls on foot, walks begin on open ground facing it, the orbit camera over the ridge and back from walls.
 - **2026-12-09**: 5.20 the canopy beyond the mapped area darker and uneven at neighbourhood scale (it read as a lawn over bare hills).
+- **2026-12-09**: 5.21 street vehicles wait at the mapped signals and queue behind one another (worked out in the shader; `tests/signal_queue.js`).

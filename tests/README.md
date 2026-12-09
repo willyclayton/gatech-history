@@ -33,3 +33,4 @@ writes its screenshots to the current folder, so run them from a scratch folder:
 
 `perf_*` need `--js-flags=--expose-gc` (set in the scripts). See
 `docs/campus-guidebook.md`, section 7.
+- `signal_queue.js`: the arithmetic of vehicles queueing at signals (a port of `people.js` `PLACE`; no browser). Guidebook 5.21.

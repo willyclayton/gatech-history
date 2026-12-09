@@ -330,7 +330,7 @@ class GaTech extends SpotApp {
     const furniture = buildFurniture({ osm, terrain, nearYear: (x, z, r) => Math.max(nearYear(x, z, r), walkBox(x, z)), signals, streetYear: (x, z) => sbUntil(x, z) });
     scene.add(furniture);
     this.people = buildPeople({ osm, terrain, quality, nearYear, records, benches: furniture.userData.benches.filter((b) => inCore(b.x, b.z)) });
-    this.traffic = buildTraffic({ osm, terrain, quality, until: sbUntil });
+    this.traffic = buildTraffic({ osm, terrain, quality, until: sbUntil, signals });
     scene.add(this.people, this.traffic);
     for (const g of [this.people, this.traffic]) if (g.userData.routes) this.renderer.initTexture(g.userData.routes);
     // grass blades round the viewer at street level

@@ -182,6 +182,7 @@ function resample(pts, step, W, heightAt, lift, out, o) {
   return (n - 1) * step;
 }
 const R = 4;   // routes a texture row
+const CYCLE = 40;   // s: a signal's cycle, half of it green each way (a rule; the lights' timings are not recorded)
 function routeTexture(n, W) {
   const rows = Math.max(1, Math.ceil(n / R));
   const data = new Float32Array(W * R * rows * 4);
@@ -204,10 +205,66 @@ const PLACE = /* glsl */`
   if (aKind > 0.5) { if (u > 0.5) { u = 1.0 - u; dir = -1.0; } u *= 2.0; }
   int id = int(aRoute.x + 0.5);
   int last = max(1, int(L / uStep + 0.5));
+  int col = (id - (id / ${R}) * ${R}) * uW, row = id / ${R};
+  bool done = false, thin = false;
+  // A street's vehicles wait at its signals (the lights' places are in the first samples' fourth
+  // number: decimetres along the route, and 16384 times the light's phase in 64ths). A lap of the
+  // route lasts a whole number of cycles, so every lap meets the lights alike; the vehicle and
+  // the three ahead of it in its lane (their laps began aLane-ths of a lap sooner) are taken
+  // through the lights in turn: one waits for green, and behind the one ahead still waiting, a
+  // car's length back, moving off 1.6 s after it (checked in a port of this: no light run on red). A lap done sooner than the longest it
+  // may take, the vehicle is gone until the next.
+  if (aKind >= 0.0 && aKind < 0.5) {
+    float sg[4], fz[4]; int nS = 0;
+    for (int k = 0; k < 4; k++) {
+      float a = texelFetch(uRoutes, ivec2(col + k, row), 0).a;
+      if (a < 0.5) break;
+      sg[k] = mod(a, 16384.0) * 0.1; fz[k] = floor(a / 16384.0) / 64.0; nS++;
+    }
+    if (nS > 0) {
+      const float C = ${CYCLE.toFixed(1)}, CAR = 7.5;
+      float v = aMove.x, T0 = L / v;
+      float P = ceil((T0 + float(nS) * C * 0.5 + 2.0) / C) * C;
+      float r01 = (aKind - 0.002) / 0.446;
+      if (uYear < 1955.0) thin = fract(r01 * 13.37) > T0 / (T0 + float(nS) * C * 0.2);   // (before the lights: no laps to wait out, so fewer vehicles for the same street)
+      else {
+        float lapF = fract(tt / P + aMove.y), tau = lapF * P, H = P / max(1.0, aLane);
+        float g0 = fract(-aMove.y * P / C);
+        float pass[4], go[4]; bool on[4]; int sl[4];
+        for (int i = 0; i < 4; i++) {
+          pass[i] = -float(i) * H; go[i] = pass[i]; sl[i] = 0;
+          on[i] = i == 0 || (tau + float(i) * H < P && 0.002 + fract(r01 + float(i) * 0.618034) * 0.446 <= 0.45 * uDens.x);
+        }
+        float d = -1.0, prevS = 0.0;
+        for (int k = 0; k < 4; k++) {
+          if (k >= nS) break;
+          float run = (sg[k] - prevS) / v;
+          for (int i = 3; i >= 0; i--) {
+            if (!on[i]) continue;
+            float was = pass[i], arr = was + run;
+            // (behind the nearest one ahead that has not crossed, or crossed within 2.5 s)
+            int q = 0; float ahead = -1e9;
+            for (int j = i + 1; j < 4; j++) if (on[j] && pass[j] > arr - 2.5) { q = sl[j] + 1; ahead = go[j]; break; }
+            float ph = fract(arr / C + g0 + fz[k]);
+            float slot = float(q) * CAR;
+            float st = max(ph < 0.5 ? arr : arr + (1.0 - ph) * C, ahead + 1.6);
+            // (held past the end of green: the next one)
+            float p2 = fract((st + slot / v) / C + g0 + fz[k]);
+            if (p2 >= 0.5 && p2 < 0.9999) st = max(st + (1.0 - p2) * C, ahead + 1.6);
+            sl[i] = q; go[i] = st; pass[i] = st + slot / v;
+            if (i == 0 && d < 0.0 && tau < pass[0]) d = tau < st ? min(prevS + (tau - was) * v, sg[k] - slot) : sg[k] - slot + (tau - st) * v;
+          }
+          prevS = sg[k];
+        }
+        if (d < 0.0) d = prevS + (tau - pass[0]) * v;
+        if (d >= L) { done = true; d = L; }
+        u = clamp(d / L, 0.0, 1.0);
+      }
+    }
+  }
   float s = u * L / uStep;
   int i0 = min(int(floor(s)), last - 1);
   float f = s - float(i0);
-  int col = (id - (id / ${R}) * ${R}) * uW, row = id / ${R};
   vec4 P0 = texelFetch(uRoutes, ivec2(col + i0, row), 0);
   vec4 P1 = texelFetch(uRoutes, ivec2(col + i0 + 1, row), 0);
   vec4 Pm = texelFetch(uRoutes, ivec2(col + max(i0 - 1, 0), row), 0);
@@ -222,7 +279,7 @@ const PLACE = /* glsl */`
   float cy = cos(yaw), sy = sin(yaw);
   // (vehicles come and go at a route's ends: grown and shrunk over the first and last metres)
   float grow = aKind > 0.5 ? 1.0 : clamp(min(u * L, (1.0 - u) * L) / 4.0, 0.0, 1.0);
-  bool hide = uYear < aYr.x || uYear >= aYr.y || (aKind < 0.5 && abs(aKind) > 0.45 * (aKind < 0.0 ? uDens.y : uDens.x));
+  bool hide = done || thin || uYear < aYr.x || uYear >= aYr.y || (aKind < 0.5 && abs(aKind) > 0.45 * (aKind < 0.0 ? uDens.y : uDens.x));
 `;
 
 function moverMaterial(kind, body, routes, paint = [0.3, 0.15]) {
@@ -232,7 +289,7 @@ function moverMaterial(kind, body, routes, paint = [0.3, 0.15]) {
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         uniform float uYear, uTime, uStep; uniform vec2 uDrive, uDens; uniform highp sampler2D uRoutes; const int uW = ${routes.W};
-        attribute vec2 aRoute, aMove, aYr; attribute float aOff, aKind;
+        attribute vec2 aRoute, aMove, aYr; attribute float aOff, aKind, aLane;
         ${kind === 'walk' ? 'attribute float aPart, aSlot; attribute vec3 aTop, aBot, aSkin; varying vec3 vPC;' + ROT : 'attribute vec3 aPaint; varying vec3 vPaint;'}`)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
         ${PLACE}
@@ -457,7 +514,7 @@ export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, reco
 const WIDTH = { motorway: 23, trunk: 15, primary: 14, secondary: 12.5, tertiary: 10.5 };
 const GAP = { motorway: 30, trunk: 90, primary: 90, secondary: 170, tertiary: 260 };   // m between a lane's vehicles, at today's evening peak
 const DRIVE = { W: 256, step: 4 };   // routes of up to 1 km
-export function buildTraffic({ osm, terrain, quality, until = () => 0 }) {
+export function buildTraffic({ osm, terrain, quality, until = () => 0, signals = null }) {
   const S = osm.scale, rnd = mulberry32(1913);
   const thin = quality === 'low' ? 2.2 : quality === 'medium' ? 1.5 : 1;
   const per = 260 * thin;   // m of street per route
@@ -503,18 +560,48 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0 }) {
     for (const q of used) q.cov = (q.cov || 0) + 1;
     // (the freeway's cars keep to its floor under the bridges; the streets' cars cross on them)
     const L = resample(pts, DRIVE.step, DRIVE.W, s.motor && terrain.groundAt ? terrain.groundAt.bind(terrain) : terrain.heightAt.bind(terrain), 0.08, RT.data, RT.offset(i));
-    made.push({ s, used, L });
+    // the signals this route passes (data/signals.json), in order: the stop line before the
+    // junction's widest arm; two nodes of one junction are one light; four to a route
+    const lights = [];
+    if (!s.motor && signals?.signals) {
+      let acc = 0;
+      for (let k = 0; k < pts.length - 1; k++) {
+        const [ax, az] = pts[k], [bx, bz] = pts[k + 1], dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz);
+        if (l > 0.01) for (let j = 0; j < signals.signals.length; j++) {
+          const [sx, sz, arms] = signals.signals[j];
+          if (Math.min(ax, bx) - 8 > sx || Math.max(ax, bx) + 8 < sx || Math.min(az, bz) - 8 > sz || Math.max(az, bz) + 8 < sz) continue;
+          const t = ((sx - ax) * dx + (sz - az) * dz) / (l * l);
+          if (t < 0 || t >= 1 || Math.abs((sx - ax) * dz - (sz - az) * dx) / l > 6) continue;
+          const hw = Math.max(...arms.map((q) => q[1])), at = acc + t * l - hw - 3;
+          // which way has green in the cycle's first half: north-south, or east-west
+          const ew = Math.abs(dx) > Math.abs(dz) ? 1 : 0;
+          lights.push({ at, ph: (Math.floor(((j * 0.618034) % 1) * 32) + ew * 32) % 64 });
+        }
+        acc += l;
+      }
+      lights.sort((p, q) => p.at - q.at);
+      for (let k = lights.length - 1; k > 0; k--) if (lights[k].at - lights[k - 1].at < 45) lights.splice(k, 1);
+      while (lights.length && lights[0].at < 20) lights.shift();
+      while (lights.length && lights[lights.length - 1].at > L - 6) lights.pop();
+      lights.length = Math.min(lights.length, 4);
+      lights.forEach((q, k) => { RT.data[(RT.offset(i) + k) * 4 + 3] = Math.round(q.at * 10) + 16384 * q.ph; });
+    }
+    made.push({ s, used, L, nS: lights.length });
   }
   // a route through pieces that other routes pass too carries fewer vehicles, so that every
   // street is as full as its kind: a lane's vehicles `gap` metres apart whatever passes it
-  made.forEach(({ s, used, L }, i) => {
+  made.forEach(({ s, used, L, nS }, i) => {
     let c = 0, l = 0; for (const q of used) { c += q.cov * q.e.L; l += q.e.L; }
     const share = 1 / Math.max(1, c / Math.max(1, l));
     for (const off of s.offs) {
-      const m = Math.floor(L / s.gap * share + rnd()), ph = rnd();
+      // (a route with lights: its vehicles are gone for the rest of a lap done early, so more of them)
+      const T0 = L / 11, lap = nS ? Math.ceil((T0 + nS * CYCLE * 0.5 + 2) / CYCLE) * CYCLE / (T0 + nS * CYCLE * 0.2) : 1;
+      const m = Math.floor(L / s.gap * share * lap + rnd()), ph = rnd(), seed = rnd();
       // (one speed to a lane, the freeway's left lanes the faster: no vehicle drives through the one ahead)
       const pace = s.motor ? Math.min(1, Math.max(0, 0.5 + off / 20)) : 0.5;
-      for (let k = 0; k < m; k++) chosen.push({ s, L, id: i, off, pace, ph: (ph + (k + (rnd() - 0.5) * 0.5) / m) % 1, r: rnd() });
+      // (with lights the lane's vehicles are evenly spaced and ranked in a known order: the shader
+      // works out the ones ahead from the one it draws)
+      for (let k = 0; k < m; k++) chosen.push({ s, L, id: i, off, pace, m, ph: (ph + (k + (nS ? 0 : (rnd() - 0.5) * 0.5)) / m) % 1, rank: nS ? (seed + k * 0.618034) % 1 : rnd(), r: rnd() });
     }
   });
   RT.tex.needsUpdate = true; group.userData.routes = RT.tex;
@@ -524,8 +611,9 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0 }) {
     aRoute: new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2),
     aOff: new THREE.InstancedBufferAttribute(new Float32Array(n), 1),
     aKind: new THREE.InstancedBufferAttribute(new Float32Array(n), 1),
+    aLane: new THREE.InstancedBufferAttribute(new Float32Array(n), 1),
   };
-  chosen.forEach(({ s, L, id, off }, i) => { shared.aRoute.array.set([id, L], i * 2); shared.aOff.array[i] = off; shared.aKind.array[i] = (0.002 + rnd() * 0.446) * (s.motor ? -1 : 1); });
+  chosen.forEach(({ s, L, id, off, m, rank }, i) => { shared.aRoute.array.set([id, L], i * 2); shared.aOff.array[i] = off; shared.aLane.array[i] = m; shared.aKind.array[i] = (0.002 + rank * 0.446) * (s.motor ? -1 : 1); });
   for (const era of ERAS) {
     const geo = MODELS[era.model]();
     const mesh = instanced(geo, n, moverMaterial('car-' + era.model, 'vPaint = aPaint;', routes, era.paint));
@@ -570,14 +658,14 @@ function carLights(src, n, routes, era) {
   g.setAttribute('aQ', new THREE.Float32BufferAttribute(uv, 2));
   g.setAttribute('aWhich', new THREE.Float32BufferAttribute(which, 1));
   g.setIndex(idx);
-  for (const k of ['aRoute', 'aMove', 'aYr', 'aOff', 'aKind']) g.setAttribute(k, src.attributes[k]);
+  for (const k of ['aRoute', 'aMove', 'aYr', 'aOff', 'aKind', 'aLane']) g.setAttribute(k, src.attributes[k]);
   g.instanceCount = n;
   const mat = new THREE.ShaderMaterial({
     uniforms: { uYear: BUILD.uYear, uNight: BUILD.uNight, uTime: MOVE.uTime, uDrive: MOVE.uDrive, uDens: MOVE.uDens, uRoutes: routes.uRoutes, uStep: routes.uStep },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: /* glsl */`
       uniform float uYear, uNight, uTime, uStep; uniform vec2 uDrive, uDens; uniform highp sampler2D uRoutes; const int uW = ${routes.W};
-      attribute vec2 aRoute, aMove, aYr, aQ; attribute float aOff, aKind, aWhich;
+      attribute vec2 aRoute, aMove, aYr, aQ; attribute float aOff, aKind, aWhich, aLane;
       varying vec2 vQ; varying float vWhich;
       void main() {
         vQ = aQ; vWhich = aWhich;

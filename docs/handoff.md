@@ -15,7 +15,8 @@ riders on bicycles from 1970 (a rule). Then flat roofs and night windows (5.18):
 ponding gone, lit rooms by the kind of building and the hour (left for Opus: the year of electric
 light). Then the eye kept out of walls (5.19; the cause was stacked building parts). Next, in the
 survey's order (the horizon's tone done, 5.20; trees to the rim and a far ring of terrain open):
-vehicles that stop at
+(done, 5.21: vehicles wait and queue at the signals) more
+kinds of vehicle; before this list read: vehicles that stop at
 signals, more kinds of vehicle (3.6, 3.8); RAT caps and uniforms once Opus has read the
 Yearbook's dress by decade (3.4).
 
