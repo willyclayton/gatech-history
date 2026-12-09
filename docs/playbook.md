@@ -422,6 +422,10 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 78. A survey of what is missing must look for the switch first: game day and the dated road
     markings were both in the model when the survey of 8 December called them missing.
 
+79. A mesh hidden by year never sends its textures: a data texture that frees its array "once
+    uploaded" keeps it for good if the page opens in a year that draws none of its meshes.
+    Upload it at build (`renderer.initTexture`; `main.js`, the route textures).
+
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest
   building beside it: the two diagonals on the lawn south of Tech Tower stood from the 1880s,

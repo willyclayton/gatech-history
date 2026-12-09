@@ -97,7 +97,7 @@ export function buildFurniture({ osm, terrain, nearYear = () => 1960, signals = 
     return best;
   };
   const KINDS = { bench: bench(), bin: bin(), bike: bikes(), fountain: fountain(), water: drink(), flag: flag() };
-  const group = new THREE.Group(); group.name = 'furniture';
+  const group = new THREE.Group(); group.name = 'furniture'; group.userData.benches = [];
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.65, metalness: 0.25 });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uYear = BUILD.uYear;
@@ -121,6 +121,8 @@ export function buildFurniture({ osm, terrain, nearYear = () => 1960, signals = 
       m4.compose(new THREE.Vector3(x, terrain.heightAt(x, z) + (kind === 'fountain' ? -0.1 : 0.02), z), q, one);
       im.setMatrixAt(i, m4);
       years[i] = Math.max(1925, nearYear(x, z, 40));
+      // (where people may sit: people.js)
+      if (kind === 'bench') group.userData.benches.push({ x, z, fx: Math.sin(yaw), fz: Math.cos(yaw), year: years[i] });
     });
     im.geometry.setAttribute('aYear', new THREE.InstancedBufferAttribute(years, 1));
     im.castShadow = kind !== 'fountain'; im.receiveShadow = true; im.frustumCulled = false;

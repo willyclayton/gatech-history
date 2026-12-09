@@ -4039,6 +4039,35 @@ Connector gets horrible, especially around 5 p.m."; "fix the wavy roads"). `peop
   (3.8); the cars of 1985 on are one saloon (today's taller cars).
 - Tests: tour, phone controls; phone heap 204.4 MB (was 203.8).
 
+### 5.17 People: rounder figures, standing, sitting, riding (9 December 2026)
+
+Survey items 3.1 to 3.3 (`people.js`: `figure`, `WALK_BODY`, `buildPeople`).
+
+- **The figure** is round where it was boxes: six-sided limbs, an eight-sided trunk and hips,
+  sloped shoulders. Thigh and shin, upper arm and forearm are separate parts (`aPart` 1-8), so
+  the shader bends the knee as a leg comes forward and keeps the forearm a little bent.
+- **Kinds** (`aKind`): 1 walking; 2 and 3 standing, turned to one side of the walk or the other;
+  4 sitting; 5 riding. A standing pair shares a route and a phase, 0.8 m apart, facing each
+  other; one of two moves a forearm as if talking. One walker in ten (as pairs) stands.
+- **Sitting**: on the benches OpenStreetMap maps (`furniture.js` hands their places and fronts
+  on: `userData.benches`), from the bench's year, about one bench in three in a style's years,
+  one or two on it. A bench has a route of its own in the route texture (one step, from the
+  seat towards its front). Not the skirted figure (its skirt does not bend).
+- **Riders**: a ninth mesh, the figure of today on a bicycle (wheels, a diamond frame, bars, a
+  saddle: part 9, which the pose leaves alone), 110 at high quality, 4 to 6 m/s on the walks,
+  not on steps. From 1970, **by rule**: bicycles were on the campus long before, and no source
+  has been read for how many or when. **Open (Opus):** the Yearbook's own pictures by decade
+  (survey 3.3, 3.4).
+- **One style a frame**: the meshes carry `userData.era` (as the cars'); `onYear` hides the
+  styles of other years. The triangles a frame are about what they were, though a figure has
+  half as many again.
+- **A texture nobody draws is never sent.** With the styles hidden by year, a page that opens
+  in 1885 drew no walker, the route texture was never uploaded, and its samples (2.4 MB) stayed
+  in memory. `main.js` uploads both route textures at once (`renderer.initTexture`).
+- How many stand, sit and ride is a rule, like the walkers' number. Walkers still pass through
+  each other.
+- Tests: tour, phone controls; phone heap 204.7 MB (204.4 before).
+
 ## 6. Navigation and UX
 
 ### 6.1 Modes
@@ -6410,3 +6439,4 @@ Append newest last, one line per change, with the date.
   the centre wall pier; the cut's grid at 2 m; ways along a retaining wall laid level; 10th
   Street's road back on its deck.
 - **2026-12-09**: 5.16 traffic in lanes, several to a route, the freeway one way, by year and hour (rush hour at a quarter past five), lights after dusk; the lidar ground's 10 cm steps smoothed at load (the wavy roads). `docs/improvement-survey.md` (8 December) corrected: game day and dated road markings existed.
+- **2026-12-09**: 5.17 people: rounder figures with knees and elbows, pairs standing, people on the benches, riders on bicycles; one style drawn a frame; route textures uploaded at once.

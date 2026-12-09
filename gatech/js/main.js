@@ -11,7 +11,7 @@ import { GROUPS, makePlaces, placeFor, yearText } from './data/places.js';
 import { Blueprint } from './blueprint.js';
 import { buildGrounds, groundAt, groundPlace } from './grounds.js';
 import { buildCatalog, inPolys, inRing, standing } from './catalog.js';
-import { Terrain, LAND } from './ground.js';
+import { Terrain, LAND, inCore } from './ground.js';
 import { Grass } from './grass.js';
 import { buildFurniture } from './furniture.js';
 import { habsFor } from './data/habs.js';
@@ -324,11 +324,13 @@ class GaTech extends SpotApp {
     this.lampPosts = buildLamps({ osm, terrain, streets, blocked: (x, z) => this.anyFootprint(x, z), nearYear });
     scene.add(this.lampPosts);
     // people on the walks, dressed for their years, and traffic on the main streets (moved on the GPU)
-    this.people = buildPeople({ osm, terrain, quality, nearYear, records });
+    // benches, bins, bicycle racks, fountains where they are mapped
+    const furniture = buildFurniture({ osm, terrain, nearYear: (x, z, r) => Math.max(nearYear(x, z, r), walkBox(x, z)), signals, streetYear: (x, z) => sbUntil(x, z) });
+    scene.add(furniture);
+    this.people = buildPeople({ osm, terrain, quality, nearYear, records, benches: furniture.userData.benches.filter((b) => inCore(b.x, b.z)) });
     this.traffic = buildTraffic({ osm, terrain, quality, until: sbUntil });
     scene.add(this.people, this.traffic);
-    // benches, bins, bicycle racks, fountains where they are mapped
-    scene.add(buildFurniture({ osm, terrain, nearYear: (x, z, r) => Math.max(nearYear(x, z, r), walkBox(x, z)), signals, streetYear: (x, z) => sbUntil(x, z) }));
+    for (const g of [this.people, this.traffic]) if (g.userData.routes) this.renderer.initTexture(g.userData.routes);
     // grass blades round the viewer at street level
     this.grass = new Grass({ terrain, land: terrain.land1, walks: terrain.land3, landFrame: new THREE.Vector3(LAND.x0, LAND.z0, LAND.size), quality });
     scene.add(this.grass.mesh);
@@ -545,7 +547,7 @@ class GaTech extends SpotApp {
   onYear(year) {
     this.landmarks?.update(year);
     // the cars and lamp posts of other eras are not drawn at all (cars.js: userData.era)
-    for (const g of [this.cars, this.lampPosts, this.traffic]) for (const m of g?.children || []) if (m.userData.era) m.visible = year >= m.userData.era[0] && year < m.userData.era[1];
+    for (const g of [this.cars, this.lampPosts, this.traffic, this.people]) for (const m of g?.children || []) if (m.userData.era) m.visible = year >= m.userData.era[0] && year < m.userData.era[1];
     this.yearbook?.follow(year);
     if (this.blueprint?.active) this.blueprint.draw();
     // labels follow the clock

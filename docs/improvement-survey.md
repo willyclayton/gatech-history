@@ -68,9 +68,9 @@ Today: 2,081 pictures in 118 years (`gatech/data/yearbook.json`). 24 years have 
 
 | # | What | Model |
 |---|---|---|
-| 3.1 | **Figures are boxes** (seen close: a box torso, box limbs, a ball for a head; they read well from 30 m and poorly from 5). Rounder limbs and shoulders at the same triangle count near the camera (a second, finer figure within about 25 m), a walk with bent knees and elbows, a turn of the head. | Fable (shader animation, level of detail) |
-| 3.2 | **Nobody stops** (11.1): walkers pass through each other, nobody stands, sits or talks. Standing pairs and groups at doors and on the lawns, people sitting on steps and benches (benches are in `furniture.js`), queues at The Varsity. | Fable |
-| 3.3 | **No bicycles, no skateboards, no scooters but the visitor's own**; today's campus is full of them. Riders on the walks from the years the photographs show them. | Fable (the model and motion); Opus (the years, from the Yearbook's own pictures) |
+| 3.1 | (**Done 9 December, guidebook 5.17**; no finer figure near the camera yet.) **Figures are boxes** (seen close: a box torso, box limbs, a ball for a head; they read well from 30 m and poorly from 5). Rounder limbs and shoulders at the same triangle count near the camera (a second, finer figure within about 25 m), a walk with bent knees and elbows, a turn of the head. | Fable (shader animation, level of detail) |
+| 3.2 | (**Done 9 December, 5.17**: pairs standing, people on the benches. Walkers still pass through each other; no queue at The Varsity.) **Nobody stops** (11.1): walkers pass through each other, nobody stands, sits or talks. Standing pairs and groups at doors and on the lawns, people sitting on steps and benches (benches are in `furniture.js`), queues at The Varsity. | Fable |
+| 3.3 | (**Part done 9 December, 5.17**: riders on bicycles from 1970, by rule. The years from the Yearbook, skateboards and scooters still open.) **No bicycles, no skateboards, no scooters but the visitor's own**; today's campus is full of them. Riders on the walks from the years the photographs show them. | Fable (the model and motion); Opus (the years, from the Yearbook's own pictures) |
 | 3.4 | **Dress by the Yearbook.** The eras' clothes are set by rule in `people.js`; the site holds 2,081 dated photographs of the same students. Read hats, RAT caps (worn by freshmen from 1915), uniforms in 1917–18 and 1942–45 (the Navy V-12), skirts from 1952, by decade from the pictures, and cite them. | Opus (the reading, a table of shares by decade); Fable (RAT caps and uniforms as figures) |
 | 3.5 | (**Done 9 December, guidebook 5.16**, with the rule by year and hour; counts from a source still open, Opus.) **Streets are nearly empty** (seen: North Avenue, a four-lane road, with one car in view in 2026 and none in 1955; the Connector with four or five). Density by street class and by year; the Connector thick by the 1960s. | Fable (the route texture's counts within the heap budget) |
 | 3.6 | (Part done 9 December, 5.16: lanes, a gap to the car ahead in a lane, the freeway one way. Signals still open.) **Traffic ignores signals, crossings and the car ahead** (11.1), and comes round again at a route's end. The signals and stop signs are now in the model (`signals.json`): make cars wait at red, keep a gap, and fade in and out at the map's edge. | Fable |
@@ -161,7 +161,7 @@ These do not change the first impression but are what the entry's claim rests on
 3. The title pages of 1933–1955 looked at for a notice (2.13). Sonnet, before sharing.
 4. The letter to the Archives and the readers' photographs form (2.5, 2.6). Opus; the owner.
 5. Streets with traffic in them, with head lamps (done 9 December, guidebook 5.16); stopping at signals (3.6). Fable.
-6. People who stand, sit and ride; a finer figure up close (3.1–3.3). Fable.
+6. People who stand, sit and ride (done 9 December, guidebook 5.17). Fable.
 7. The streetcar (3.8). Opus for the lines and years, Fable for the car.
 8. Roofs that are not blotches, night windows by use (4.2, 4.3). Fable.
 9. The old ground: clay and rough grass before the lawns (5.1). Opus, then Fable.

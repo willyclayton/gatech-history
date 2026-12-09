@@ -41,9 +41,13 @@ export function advanceTraffic(dt, year, hour) {
 }
 
 // ------------------------------------------------------------------ the figure
-// parts: 0 body, 1 left leg, 2 right leg, 3 left arm, 4 right arm; colour slots: 0 top, 1 bottom,
-// 2 skin, 3 shoes, 4 bag, 5 shirt front, 6 tie, 7 hat, 8 hair (5-8 vary by walker in the shader)
-function figure({ hat = false, dress = false, bag = false, tie = false }) {
+// parts: 0 body, 1 left thigh, 2 right thigh, 3 left upper arm, 4 right upper arm, 5 left shin and
+// shoe, 6 right, 7 left forearm and hand, 8 right, 9 what does not move with the body (a bicycle);
+// colour slots: 0 top, 1 bottom, 2 skin, 3 shoes, 4 bag, 5 shirt front, 6 tie, 7 hat, 8 hair
+// (5-8 vary by walker in the shader), 9 a bicycle's frame, 10 its tyres and saddle.
+// Joints (the shader bends them): hip 0.87, knee 0.46, shoulder 1.41, elbow 1.11.
+// Limbs and trunk are round (six- and eight-sided), as they were boxes until 9 December 2026.
+function figure({ hat = false, dress = false, bag = false, tie = false, bike = false }) {
   const parts = [];
   const add = (g, part, slot) => {
     g = g.index ? g.toNonIndexed() : g;
@@ -53,28 +57,51 @@ function figure({ hat = false, dress = false, bag = false, tie = false }) {
     parts.push(g);
   };
   const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
-  if (dress) {
-    add(new THREE.CylinderGeometry(0.17, 0.33, 0.78, 8).translate(0, 0.52, 0), 0, 1);
-    add(box(0.1, 0.14, 0.12, 0.08, 0.07, 0.02), 1, 3); add(box(0.1, 0.14, 0.12, -0.08, 0.07, 0.02), 2, 3);
-  } else {
-    add(box(0.15, 0.84, 0.17, 0.095, 0.42, 0), 1, 1); add(box(0.15, 0.84, 0.17, -0.095, 0.42, 0), 2, 1);
-    add(box(0.15, 0.08, 0.24, 0.095, 0.04, 0.04), 1, 3); add(box(0.15, 0.08, 0.24, -0.095, 0.04, 0.04), 2, 3);
+  const cyl = (rt, rb, h, x, y, z = 0, seg = 6) => new THREE.CylinderGeometry(rt, rb, h, seg).translate(x, y, z);
+  for (const [sx, thigh, shin] of [[1, 1, 5], [-1, 2, 6]]) {
+    const x = sx * 0.09;
+    if (dress) {
+      add(cyl(0.046, 0.038, 0.34, x, 0.24), thigh, 2);                       // calves below the hem
+      add(box(0.09, 0.07, 0.22, x, 0.035, 0.04), thigh, 3);
+    } else {
+      add(cyl(0.078, 0.064, 0.43, x, 0.665), thigh, 1);
+      add(cyl(0.06, 0.046, 0.4, x, 0.27), shin, 1);
+      add(box(0.1, 0.075, 0.25, x, 0.038, 0.045), shin, 3);
+    }
   }
-  add(box(0.4, 0.6, 0.23, 0, 1.15, 0), 0, 0);                               // torso
+  if (dress) add(new THREE.CylinderGeometry(0.16, 0.32, 0.62, 10).translate(0, 0.66, 0), 0, 1);
+  else add(new THREE.CylinderGeometry(0.165, 0.16, 0.14, 8).scale(1, 1, 0.66).translate(0, 0.9, 0), 0, 1);   // hips
+  add(new THREE.CylinderGeometry(0.2, 0.16, 0.5, 8).scale(1, 1, 0.6).translate(0, 1.2, 0), 0, 0);             // trunk
+  add(new THREE.CylinderGeometry(0.07, 0.2, 0.06, 8).scale(1, 1, 0.6).translate(0, 1.48, 0), 0, 0);           // shoulders
   if (tie) {                                                                 // shirt front and tie (the figure faces +z)
-    add(box(0.14, 0.27, 0.012, 0, 1.31, 0.118), 0, 5);
+    add(box(0.13, 0.27, 0.012, 0, 1.31, 0.118), 0, 5);
     add(box(0.045, 0.25, 0.012, 0, 1.29, 0.126), 0, 6);
-  } else if (!dress) add(box(0.16, 0.05, 0.012, 0, 1.43, 0.118), 0, 5);     // a collar
-  add(box(0.1, 0.58, 0.12, 0.26, 1.13, 0), 3, 0); add(box(0.1, 0.58, 0.12, -0.26, 1.13, 0), 4, 0);
-  add(box(0.08, 0.1, 0.1, 0.26, 0.8, 0), 3, 2); add(box(0.08, 0.1, 0.1, -0.26, 0.8, 0), 4, 2);  // hands
-  add(box(0.09, 0.07, 0.09, 0, 1.48, 0), 0, 2);                             // neck
-  add(new THREE.IcosahedronGeometry(0.118, 1).scale(0.92, 1.08, 1).translate(0, 1.6, 0), 0, 2);   // head
-  add(new THREE.IcosahedronGeometry(0.124, 1).scale(0.94, 0.62, 1.02).translate(0, 1.665, -0.012), 0, 8);   // hair
-  if (hat) {                                                                 // a fedora or a boater: brim and a low crown
-    add(new THREE.CylinderGeometry(0.17, 0.17, 0.014, 12).translate(0, 1.695, 0), 0, 7);
-    add(new THREE.CylinderGeometry(0.105, 0.115, 0.085, 12).translate(0, 1.745, 0), 0, 7);
+  } else if (!dress) add(box(0.15, 0.05, 0.012, 0, 1.44, 0.112), 0, 5);     // a collar
+  for (const [sx, upper, fore] of [[1, 3, 7], [-1, 4, 8]]) {
+    const x = sx * 0.245;
+    add(cyl(0.055, 0.046, 0.32, x, 1.26), upper, 0);
+    add(cyl(0.043, 0.036, 0.27, x, 0.985), fore, 0);
+    add(box(0.06, 0.1, 0.085, x, 0.81, 0), fore, 2);                          // hands
   }
-  if (bag) add(box(0.32, 0.4, 0.14, 0, 1.15, -0.19), 0, 4);
+  add(cyl(0.05, 0.055, 0.08, 0, 1.5, 0), 0, 2);                             // neck
+  add(new THREE.IcosahedronGeometry(0.118, 1).scale(0.92, 1.08, 1).translate(0, 1.61, 0), 0, 2);   // head
+  add(new THREE.IcosahedronGeometry(0.124, 1).scale(0.94, 0.62, 1.02).translate(0, 1.675, -0.012), 0, 8);   // hair
+  if (hat) {                                                                 // a fedora or a boater: brim and a low crown
+    add(new THREE.CylinderGeometry(0.17, 0.17, 0.014, 12).translate(0, 1.705, 0), 0, 7);
+    add(new THREE.CylinderGeometry(0.105, 0.115, 0.085, 12).translate(0, 1.755, 0), 0, 7);
+  }
+  if (bag) add(box(0.3, 0.38, 0.13, 0, 1.2, -0.185), 0, 4);
+  if (bike) {
+    // a bicycle under the rider (forward is +z; the rider's hips are 0.2 m behind its middle):
+    // two wheels, a diamond frame, a fork, handlebars, a saddle
+    const wheel = (z) => new THREE.TorusGeometry(0.33, 0.022, 5, 14).rotateY(Math.PI / 2).translate(0, 0.35, z);
+    const tube = (y0, z0, y1, z1, r = 0.018) => { const L = Math.hypot(y1 - y0, z1 - z0); return new THREE.CylinderGeometry(r, r, L, 5).rotateX(Math.atan2(z1 - z0, y1 - y0)).translate(0, (y0 + y1) / 2, (z0 + z1) / 2); };
+    add(wheel(0.72), 9, 10); add(wheel(-0.32), 9, 10);
+    add(tube(0.35, -0.32, 0.9, -0.05), 9, 9); add(tube(0.9, -0.05, 0.32, 0.18), 9, 9);       // seat stays, seat tube
+    add(tube(0.35, -0.32, 0.32, 0.18), 9, 9); add(tube(0.32, 0.18, 0.86, 0.58), 9, 9);       // chain stays, down tube
+    add(tube(0.88, -0.03, 0.9, 0.56), 9, 9); add(tube(1.0, 0.54, 0.35, 0.72), 9, 9);         // top tube, fork
+    add(box(0.46, 0.03, 0.03, 0, 1.01, 0.54), 9, 10); add(box(0.13, 0.04, 0.24, 0, 0.94, -0.08), 9, 10);   // bars, saddle
+  }
   return BufferGeometryUtils.mergeGeometries(parts);
 }
 
@@ -206,10 +233,10 @@ function moverMaterial(kind, body, routes, paint = [0.3, 0.15]) {
       .replace('#include <common>', `#include <common>
         uniform float uYear, uTime, uStep; uniform vec2 uDrive, uDens; uniform highp sampler2D uRoutes; const int uW = ${routes.W};
         attribute vec2 aRoute, aMove, aYr; attribute float aOff, aKind;
-        ${kind === 'walk' ? 'attribute float aPart, aSlot; attribute vec3 aTop, aBot, aSkin; varying vec3 vPC;' : 'attribute vec3 aPaint; varying vec3 vPaint;'}`)
+        ${kind === 'walk' ? 'attribute float aPart, aSlot; attribute vec3 aTop, aBot, aSkin; varying vec3 vPC;' + ROT : 'attribute vec3 aPaint; varying vec3 vPaint;'}`)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
         ${PLACE}
-        ${kind === 'walk' ? 'objectNormal = vec3(objectNormal.z, objectNormal.y, -objectNormal.x);' : ''}
+        ${kind === 'walk' ? 'if (aKind < 1.5 || aKind > 3.5) objectNormal = vec3(objectNormal.z, objectNormal.y, -objectNormal.x); else if (aKind > 2.5) objectNormal = vec3(-objectNormal.x, objectNormal.y, -objectNormal.z);' : ''}
         objectNormal = vec3(objectNormal.x * cy + objectNormal.z * sy, objectNormal.y, -objectNormal.x * sy + objectNormal.z * cy);`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         ${body}
@@ -231,23 +258,56 @@ function moverMaterial(kind, body, routes, paint = [0.3, 0.15]) {
   return m;
 }
 
-// walkers' bodies: legs and arms swing about the hip and shoulder with the stride; the figure is
-// built facing +z: turn it to face +x (the shader's heading)
+// Bodies. The figure is built facing +z and posed here by its kind (aKind): 1 walking (thighs
+// swing from the hip, the knee bends as the leg comes forward, the forearm a little bent);
+// 2 and 3 standing, turned to the walk's one side or the other (a pair faces each other; one of
+// two moves a forearm as he talks); 4 sitting (a bench: thighs level, shins down); 5 riding (a
+// bicycle: the legs turn the pedals, the trunk leans to the bars). Then it is turned to its
+// heading (+x; a stander keeps +z or turns about).
+const ROT = /* glsl */`
+  vec3 rotJ(vec3 p, float a, float y0, float z0) { vec2 q = vec2(p.z - z0, p.y - y0); float c = cos(a), s = sin(a); return vec3(p.x, y0 + q.x * s + q.y * c, z0 + q.x * c - q.y * s); }`;
 const WALK_BODY = /* glsl */`
+  float hs = aMove.y + aOff * 0.37;
+  float h1 = fract(hs * 91.7), h2 = fract(hs * 53.3), h3 = fract(hs * 17.1);
   float ph = uTime * aMove.x * 2.6 + aMove.y * 40.0;
-  float sw = sin(ph) * 0.45;
-  if (aPart > 0.5 && aPart < 2.5) { float a = (aPart < 1.5 ? sw : -sw); float y0 = 0.86; vec2 q = vec2(transformed.z, transformed.y - y0); transformed.z = q.x * cos(a) - q.y * sin(a); transformed.y = y0 + q.x * sin(a) + q.y * cos(a); }
-  if (aPart > 2.5) { float a = (aPart < 3.5 ? -sw : sw) * 0.8; float y0 = 1.4; vec2 q = vec2(transformed.z, transformed.y - y0); transformed.z = q.x * cos(a) - q.y * sin(a); transformed.y = y0 + q.x * sin(a) + q.y * cos(a); }
-  transformed.y += abs(cos(ph)) * 0.03;
-  transformed = vec3(transformed.z, transformed.y, -transformed.x);
+  bool leftLeg = aPart == 1.0 || aPart == 5.0, leg = leftLeg || aPart == 2.0 || aPart == 6.0;
+  bool leftArm = aPart == 3.0 || aPart == 7.0, arm = leftArm || aPart == 4.0 || aPart == 8.0;
+  float sgn = leftLeg || (arm && !leftArm) ? 1.0 : -1.0;       // (an arm swings with the other leg)
+  float hip = 0.0, knee = 0.0, sh = 0.0, el = 0.0, lean = 0.0, rise = 0.0;
+  if (aKind < 1.5) {
+    float sw = sin(ph) * sgn, cw = cos(ph) * sgn;
+    hip = sw * 0.45; knee = -0.85 * max(0.0, cw) * step(0.5, aMove.x);
+    sh = sw * 0.36; el = 0.22 + 0.25 * max(0.0, sw);
+    rise = abs(cos(ph)) * 0.03;
+  } else if (aKind < 3.5) {
+    float talk = step(0.5, h1) * step(0.0, sgn);
+    el = 0.15 + talk * (0.9 + 0.35 * sin(uTime * 2.3 + h2 * 40.0)); sh = talk * 0.25;
+    hip = (h3 - 0.5) * 0.06 * sgn;
+  } else if (aKind < 4.5) {
+    hip = 1.5; knee = -1.5; sh = 0.35; el = 0.75; lean = 0.07; rise = -0.35;
+  } else {
+    float pp = uTime * 5.5 + aMove.y * 40.0 + (sgn > 0.0 ? 0.0 : 3.1416);
+    hip = 1.05 + 0.38 * sin(pp); knee = -(0.95 + 0.42 * sin(pp + 0.9));
+    sh = 1.05; el = 0.12; lean = -0.5; rise = 0.1;
+  }
+  if (aPart < 8.5) {
+    if (aPart == 5.0 || aPart == 6.0) transformed = rotJ(transformed, knee, 0.46, 0.0);
+    if (leg) transformed = rotJ(transformed, hip, 0.87, 0.0);
+    if (aPart == 7.0 || aPart == 8.0) transformed = rotJ(transformed, el, 1.11, 0.0);
+    if (arm) transformed = rotJ(transformed, sh, 1.41, 0.0);
+    if (!leg) transformed = rotJ(transformed, lean, 0.87, 0.0);
+    transformed.y += rise;
+  }
+  if (aKind < 1.5 || aKind > 3.5) transformed = vec3(transformed.z, transformed.y, -transformed.x);
+  else if (aKind > 2.5) transformed = vec3(-transformed.x, transformed.y, -transformed.z);
   // (shirt, tie, hat and hair vary by walker: a hash of the walker's phase; linear colours)
-  float h1 = fract(aMove.y * 91.7), h2 = fract(aMove.y * 53.3), h3 = fract(aMove.y * 17.1);
   vec3 tie = h1 < 0.33 ? vec3(0.30, 0.03, 0.04) : h1 < 0.66 ? vec3(0.04, 0.07, 0.20) : vec3(0.42, 0.30, 0.09);
   vec3 hat = h2 < 0.35 ? vec3(0.58, 0.45, 0.22) : h2 < 0.6 ? vec3(0.20, 0.20, 0.21) : h2 < 0.85 ? vec3(0.14, 0.08, 0.045) : vec3(0.05, 0.05, 0.055);
   vec3 hair = h3 < 0.4 ? vec3(0.045, 0.028, 0.016) : h3 < 0.65 ? vec3(0.012, 0.011, 0.01) : h3 < 0.85 ? vec3(0.16, 0.09, 0.04) : vec3(0.42, 0.30, 0.13);
   vec3 shirt = h2 < 0.8 ? vec3(0.78, 0.78, 0.76) : vec3(0.55, 0.63, 0.74);
+  vec3 frame = h1 < 0.3 ? vec3(0.25, 0.03, 0.03) : h1 < 0.6 ? vec3(0.03, 0.08, 0.2) : h1 < 0.8 ? vec3(0.5, 0.5, 0.48) : vec3(0.03, 0.03, 0.035);
   vPC = aSlot < 0.5 ? aTop : aSlot < 1.5 ? aBot : aSlot < 2.5 ? aSkin : aSlot < 3.5 ? vec3(0.05, 0.04, 0.035)
-      : aSlot < 4.5 ? aBot * 0.6 : aSlot < 5.5 ? shirt : aSlot < 6.5 ? tie : aSlot < 7.5 ? hat : hair;
+      : aSlot < 4.5 ? aBot * 0.6 : aSlot < 5.5 ? shirt : aSlot < 6.5 ? tie : aSlot < 7.5 ? hat : aSlot < 8.5 ? hair : aSlot < 9.5 ? frame : vec3(0.012);
 `;
 
 function instanced(geo, n, mat) {
@@ -263,8 +323,12 @@ function attrs(g, n, list) {
 }
 
 // ------------------------------------------------------------------ walkers
+// Besides those who walk: pairs standing at the edge of a walk, facing each other (one in ten);
+// people sitting on the mapped benches (from the bench's year, about one bench in three at a
+// time, one or two on it); from 1970 riders on bicycles on the walks, not on steps. How many of
+// each is a rule, like the walkers' number: no count has been read.
 const WALK = { W: 64, step: 2.5 };   // routes of up to 157 m, to and fro
-export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, records = [] }) {
+export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, records = [], benches = [] }) {
   const S = osm.scale, rnd = mulberry32(1888);
   const scale = quality === 'low' ? 0.45 : quality === 'medium' ? 0.75 : 1;
   // the campus walks as a graph; each piece exists from the year of the buildings it serves
@@ -275,7 +339,7 @@ export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, reco
     for (let i = 0; i < p.length - 1; i++) {
       const a = p[i], b = p[i + 1], mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
       if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.2 || !inCore(mx, mz)) continue;
-      edges.push({ a, b, mx, mz, year: Math.max(nearYear(mx, mz, 40), r.from || 0), cross: r.fw === 'crossing' });
+      edges.push({ a, b, mx, mz, year: Math.max(nearYear(mx, mz, 40), r.from || 0), cross: r.fw === 'crossing', steps: r.c === 'steps' });
     }
   }
   graph(edges);
@@ -296,53 +360,92 @@ export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, reco
     }
     return out;
   };
-  const total = STYLES.reduce((s, st) => s + Math.round(st.n * scale), 0);
+  const RIDERS = { from: 1970, to: 99999, fig: { bag: true, bike: true }, n: 110, ride: true, tops: ['#b3a369', '#003057', '#ffffff', '#c8102e', '#6a6f78', '#2a2b30', '#5b8fb0', '#8fa66b'], bottoms: ['#33445c', '#2b3a52', '#1f2026', '#6b6f75', '#c9b994'] };
+  const styles = [...STYLES, RIDERS];
+  // who sits where: a bench's sitters by style, each style while it lasts
+  const seats = styles.map(() => []);
+  benches.forEach((bn, k) => styles.forEach((st, si) => {
+    if (st.ride || st.fig.dress || st.to <= bn.year || rnd() > 0.34 * scale) return;
+    const two = rnd() < 0.4, o = (rnd() - 0.5) * 0.6;
+    seats[si].push({ k, bn, off: two ? -0.42 : o }); if (two) seats[si].push({ k, bn, off: 0.42 });
+  }));
+  const counts = styles.map((st, si) => { const n = Math.round(st.n * scale); const pairs = st.ride ? 0 : Math.round(n * 0.05); return { n, pairs, sit: seats[si].length }; });
+  const total = benches.length + counts.reduce((s, c) => s + c.n + c.pairs, 0);
   const RT = routeTexture(total, WALK.W);
   const routes = { W: WALK.W, uRoutes: { value: RT.tex }, uStep: { value: WALK.step } };
-  let id = 0;
-  for (const st of STYLES) {
-    const n = Math.round(st.n * scale);
+  const H = terrain.heightAt.bind(terrain);
+  // a bench's route: from the seat towards its front, one step long (the sitter's place and heading)
+  benches.forEach((bn, k) => resample([[bn.x - bn.fx * 0.04, bn.z - bn.fz * 0.04], [bn.x + bn.fx * WALK.step, bn.z + bn.fz * WALK.step]], WALK.step, WALK.W, (x, z) => H(bn.x, bn.z), 0.02, RT.data, RT.offset(k)));
+  let id = benches.length;
+  styles.forEach((st, si) => {
+    const { n, pairs, sit } = counts[si], N = n + pairs * 2 + sit;
+    if (!N) return;
     const geo = figure(st.fig);
-    const mesh = instanced(geo, n, moverMaterial('walk', WALK_BODY, routes));
+    const mesh = instanced(geo, N, moverMaterial('walk', WALK_BODY, routes));
     const g = mesh.geometry;
-    attrs(g, n, [['aRoute', 2], ['aMove', 2], ['aYr', 2], ['aOff', 1], ['aKind', 1], ['aTop', 3], ['aBot', 3], ['aSkin', 3]]);
+    attrs(g, N, [['aRoute', 2], ['aMove', 2], ['aYr', 2], ['aOff', 1], ['aKind', 1], ['aTop', 3], ['aBot', 3], ['aSkin', 3]]);
     const A = (k) => g.attributes[k].array;
-    for (let i = 0; i < n; i++, id++) {
-      // more of them as the school grows: each appears from a year in its era, weighted early
-      // for the later eras (enrolment rose most after the war and again from the 1990s)
-      const grow = st.from + Math.pow(rnd(), 1.6) * Math.min(60, (Math.min(st.to, 2026) - st.from)) * 0.8;
-      // a building standing then, and a walk near it that exists then (else along its front);
-      // from there on through the walks of that year
+    const pick = (list) => C(list[Math.floor(rnd() * list.length)]).convertSRGBToLinear();
+    const dressed = (i) => {
+      const top = pick(st.tops), bot = st.suit && rnd() < st.suit ? top : pick(st.bottoms);   // (a suit: jacket and trousers alike)
+      A('aTop').set([top.r, top.g, top.b], i * 3); A('aBot').set([bot.r, bot.g, bot.b], i * 3);
+      const sk = pick(SKIN); A('aSkin').set([sk.r, sk.g, sk.b], i * 3);
+    };
+    // more of them as the school grows: each appears from a year in its era, weighted early
+    // for the later eras (enrolment rose most after the war and again from the 1990s)
+    const when = () => st.from + Math.pow(rnd(), 1.6) * Math.min(60, (Math.min(st.to, 2026) - st.from)) * 0.8;
+    // a route for one who appears in `grow`: from a building standing then, a walk near it that
+    // exists then (else along its front), on through the walks of that year
+    const way = (grow) => {
       const pool = campus.filter((r) => r.built <= grow && r.gone > grow);
       const r = pool.length ? pool[Math.floor(rnd() * pool.length)] : campus[Math.floor(rnd() * campus.length)];
-      const cand = near(r.cx, r.cz, grow);
+      const cand = near(r.cx, r.cz, grow).filter((e) => !st.ride || !e.steps);
       let pts;
       if (cand.length) {
         const e = cand[Math.floor(rnd() * cand.length)];
-        const maxL = WALK.step * (WALK.W - 1), ok = (q) => q.year <= grow, [f, b] = rnd() < 0.5 ? [e.fwd, e.back] : [e.back, e.fwd];
-        pts = route(f, maxL, rnd, ok, 1.5);
+        const maxL = WALK.step * (WALK.W - 1), ok = (q) => q.year <= grow && !(st.ride && q.steps), [f, b] = rnd() < 0.5 ? [e.fwd, e.back] : [e.back, e.fwd];
+        pts = route(f, maxL, rnd, ok, st.ride ? 3 : 1.5);
         // (a walk that ends soon: go on the other way from the start as well)
         const got = pts.reduce((s, p, k) => k ? s + Math.hypot(p[0] - pts[k - 1][0], p[1] - pts[k - 1][1]) : 0, 0);
-        if (got < maxL - 20) pts = route(b, maxL - got, rnd, ok, 1.5).reverse().concat(pts.slice(2));
+        if (got < maxL - 20) pts = route(b, maxL - got, rnd, ok, st.ride ? 3 : 1.5).reverse().concat(pts.slice(2));
       } else {
         const d = Math.sqrt(r.area) / 2 + 6, ang = rnd() * Math.PI * 2, ca = Math.cos(ang), sa = Math.sin(ang);
         const ox = r.cx + ca * d, oz = r.cz + sa * d;
         pts = [[ox - sa * 12, oz + ca * 12], [ox + sa * 12, oz - ca * 12]];
       }
-      const L = resample(pts, WALK.step, WALK.W, terrain.heightAt.bind(terrain), 0.12, RT.data, RT.offset(id));
+      return resample(pts, WALK.step, WALK.W, H, 0.12, RT.data, RT.offset(id));
+    };
+    let i = 0;
+    for (let k = 0; k < n; k++, i++, id++) {
+      const grow = when(), L = way(grow);
       A('aRoute').set([id, L], i * 2);
-      A('aMove').set([1.1 + rnd() * 0.5, rnd()], i * 2);
+      A('aMove').set([st.ride ? 4.2 + rnd() * 1.8 : 1.1 + rnd() * 0.5, rnd()], i * 2);
       A('aYr').set([Math.max(st.from, grow), st.to], i * 2);
-      A('aOff')[i] = (rnd() - 0.5) * 1.2;
-      A('aKind')[i] = 1;
-      const pick = (list) => C(list[Math.floor(rnd() * list.length)]).convertSRGBToLinear();
-      const top = pick(st.tops), bot = st.suit && rnd() < st.suit ? top : pick(st.bottoms);   // (a suit: jacket and trousers alike)
-      A('aTop').set([top.r, top.g, top.b], i * 3); A('aBot').set([bot.r, bot.g, bot.b], i * 3);
-      const sk = pick(SKIN); A('aSkin').set([sk.r, sk.g, sk.b], i * 3);
+      A('aOff')[i] = (rnd() - 0.5) * (st.ride ? 0.8 : 1.2);
+      A('aKind')[i] = st.ride ? 5 : 1;
+      dressed(i);
     }
+    for (let k = 0; k < pairs; k++, id++) {
+      const grow = when(), L = way(grow), ph = rnd(), side = rnd() < 0.5 ? 1 : -1, o = 0.55 + rnd() * 0.5;
+      for (const [off, kind] of [[side * o, side > 0 ? 2 : 3], [side * (o + 0.8 + rnd() * 0.25), side > 0 ? 3 : 2]]) {
+        A('aRoute').set([id, L], i * 2); A('aMove').set([0, ph], i * 2);
+        A('aYr').set([Math.max(st.from, grow), st.to], i * 2);
+        A('aOff')[i] = off; A('aKind')[i] = kind; dressed(i); i++;
+      }
+    }
+    for (const { k, bn, off } of seats[si]) {
+      A('aRoute').set([k, WALK.step], i * 2); A('aMove').set([0, 0], i * 2);
+      A('aYr').set([Math.max(st.from, bn.year, when()), st.to], i * 2);
+      A('aOff')[i] = off; A('aKind')[i] = 4; dressed(i); i++;
+    }
+    // (main.js draws only the styles of the year)
+    mesh.userData.era = [st.from, st.to];
     group.add(mesh);
-  }
+  });
   RT.tex.needsUpdate = true;
+  // (main.js sends the routes to the GPU at once: in a year when none of the styles is drawn
+  // nothing else would, and the samples would stay in memory)
+  group.userData.routes = RT.tex;
   return group;
 }
 
@@ -414,7 +517,7 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0 }) {
       for (let k = 0; k < m; k++) chosen.push({ s, L, id: i, off, pace, ph: (ph + (k + (rnd() - 0.5) * 0.5) / m) % 1, r: rnd() });
     }
   });
-  RT.tex.needsUpdate = true;
+  RT.tex.needsUpdate = true; group.userData.routes = RT.tex;
   const n = chosen.length;
   // what every era's vehicles share: the route, the lane (one copy of each for the four eras)
   const shared = {
