@@ -732,6 +732,7 @@ class GaTech extends SpotApp {
       { id: 'years', el: () => this.years.el, open: () => isShown(this.years.el), close: () => this.years.close() },
       { id: 'directions', el: () => document.getElementById('dirPanel'), open: () => isShown(document.getElementById('dirPanel')), close: () => document.getElementById('dirClose')?.click() },
       { id: 'plan', open: () => !!this.blueprint?.active, close: () => this.toggleBlueprint(false) },
+      { id: 'rideMenu', el: () => document.getElementById('rideMenu'), open: () => isShown(document.getElementById('rideMenu')), close: () => document.getElementById('rideMenu')?.classList.add('hidden') },
       { id: 'ride', open: () => document.body.classList.contains('riding'), close: () => { this.scooter?.stop(); this.streetView?.exit(); } },
       { id: 'yearbook', el: () => this.yearbook.el, open: () => this.yearbook.isOpen(), close: () => this.yearbook.close() },
       ...(this.yearbook.backLayers?.() || []),

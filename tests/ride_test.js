@@ -19,8 +19,13 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   const out = [], ok = (n, p, i) => out.push(`${p ? 'PASS' : 'FAIL'} ${n}${i ? ' (' + i + ')' : ''}`);
   await page.tap('#tourBtn'); await page.waitForTimeout(250);
   await page.tap('#tourMenu button[data-t="ride"]');
+  await page.waitForTimeout(250);
+  // the choice of rides: every button on the screen, then the classic round
+  const menu = await page.evaluate(() => { const m = document.getElementById('rideMenu'); if (!m || m.classList.contains('hidden')) return null; const bs = [...m.querySelectorAll('button')].map((b) => b.getBoundingClientRect()); return { n: bs.length, inside: bs.every((r) => r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && r.height >= 32) }; });
+  await page.tap('#rideMenu button[data-r="0"]');
   const run = (n) => page.evaluate((n) => { const a = window.__app, f0 = a.walk.feet.clone(); for (let i = 0; i < n; i++) { a.walk.update(0.05); a.onFrame(0.05); } return f0.distanceTo(a.walk.feet); }, n);
   const d1 = await run(40);
+  ok('the rides are offered, every one on the screen', !!menu && menu.n >= 6 && menu.inside, JSON.stringify(menu));
   ok('the ride starts', await page.evaluate(() => window.__app.scooter.active && document.body.classList.contains('riding')));
   ok('the ride bar shows, the joystick does not', await page.evaluate(() => getComputedStyle(document.querySelector('.ride-bar')).display === 'flex' && [...document.querySelectorAll('.joystick')].every((j) => getComputedStyle(j).display === 'none')));
   const left1 = await page.textContent('.rb-left');

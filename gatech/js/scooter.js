@@ -9,7 +9,19 @@ import { standing } from './catalog.js';
 
 const SPEED = 7;          // m/s
 const EYE = 1.85;         // standing on the deck
-const EYE_WRECK = 1.9;    // sitting in the Wreck's rumble seat: over the top
+const EYE_WRECK = 2.45;   // standing in the Wreck's rumble seat, well over the top (1.9, sitting, until 9 December 2026: uphill the roof hid the road)
+// The rides on the Wreck. A round passes its stops in order by the shortest way along the streets
+// and comes back to the first (wreck.js roundPath); the first is the Wreck's own round.
+const RIDES = [
+  { name: 'The classic round', note: 'Tech Tower, North Avenue, the stadium, up Freshman Hill', stops: null },
+  { name: 'The whole campus', note: 'The classic round, then Fifth Street, Ferst Drive and the west campus', stops: [[-68, 146], [251, 148], [248, -470], [-497, -643], [-718, -270], [-600, -122], [-66, -142]] },
+  { name: 'Tech Square and The Varsity', note: 'Over the Fifth Street bridge, down Spring Street, home by North Avenue', stops: [[-66, -142], [257, -141], [248, -470], [551, -430], [549, 150], [251, 148], [-68, 146]] },
+];
+const START = [-66, 20];   // Cherry Street, in front of Tech Tower
+const GOES = [
+  { name: 'Bobby Dodd Stadium', to: [257, 10] }, { name: 'Tech Square', to: [483, -468] }, { name: 'The Varsity', to: [480, 150] },
+  { name: 'Student Center', to: [-405, -150] }, { name: 'Campus Recreation Center', to: [-718, -330] }, { name: 'McCamish Pavilion', to: [130, -890] },
+];
 const SEAT = 1.33;        // the rumble seat, behind the middle of the car (wreck.js)
 
 // the loop: Tech Tower, the Hill, Tech Green, the library, Clough Commons,
@@ -106,7 +118,7 @@ export class Scooter {
     m.innerHTML = `
       <button role="menuitem" data-t="history"><b>Quick tour: the highlights</b><span>Tech Tower to Tech Square, about a minute and a half</span></button>
       <button role="menuitem" data-t="full"><b>Full history tour</b><span>Era by era, 1885 to today, about three minutes</span></button>
-      <button role="menuitem" data-t="ride"><b>Ride the Ramblin’ Wreck</b><span>Round the old campus in the rumble seat; drag to look round</span></button>
+      <button role="menuitem" data-t="ride"><b>Ride the Ramblin’ Wreck</b><span>Choose a round, or a place to be driven to</span></button>
       <button role="menuitem" data-t="stadium"><b>Bobby Dodd Stadium</b><span>Grant Field, stand by stand</span></button>`;
     document.body.appendChild(m);
     const close = () => m.classList.add('hidden');
@@ -129,7 +141,7 @@ export class Scooter {
       if (b.dataset.t === 'history') app.tour.start();
       else if (b.dataset.t === 'full') app.startFullTour?.();
       else if (b.dataset.t === 'stadium') app.startStadiumTour?.();
-      else this.wreckRide();
+      else setTimeout(() => this.rideMenu(m), 0);   // (after this click's own pointerdown has closed nothing)
     });
   }
 
@@ -152,13 +164,38 @@ export class Scooter {
   // behind the top. The car is the one that drives the round anyway: for the ride it is held under
   // the rider and goes at the ride's speed. (It took the scooter loop's place in the Tour menu on
   // 9 December 2026, the owner's wish; the scooter still rides a route from Directions.)
-  wreckRide() {
+  // which: one of RIDES (a round) or of GOES (from Tech Tower to a place); nothing: the classic round
+  wreckRide(which = RIDES[0]) {
     const app = this.app, K = app.wreck;
     if (!K?.path) { app.ui.toast?.('No round for the Wreck here'); return; }
     if (app.clock.year < 1974) { app.clock.pause(); app.clock.set(1974); app.ui.toast?.('The Wreck is shown from 1974, the year of its gold and white'); }
-    const v = new THREE.Vector3(), pts = [], s0 = K.s, L = K.path.L;
+    this.stop();
+    const to = which.to ? [START, which.to] : null;
+    const P = K.take(to || which.stops || null);
+    if (!P) { K.take(null); app.ui.toast?.('No way there along the streets'); return; }
+    // (a round: all of it, from where the car is; to a place: from the start to where the line passes it)
+    const v = new THREE.Vector3(), pts = [], s0 = K.s, L = to ? Math.max(40, P.marks[1] - 6) : P.L;
     for (let d = 0; d <= L; d += 2) { K.at(s0 + d - SEAT, v); pts.push([v.x, v.z]); }
-    this.ride({ pts }, 'In the rumble seat of the Ramblin’ Wreck · drag to look round', { s0 });
+    this.ride({ pts }, `${which.name} · drag to look round`, { s0 });
+  }
+
+  // the choice of rides, in the Tour menu's place: the rounds, then the places to be taken to
+  rideMenu(anchor) {
+    let m = this.rm;
+    if (!m) {
+      m = this.rm = document.createElement('div'); m.id = 'rideMenu'; m.className = 'panel tour-menu ride-menu hidden'; m.setAttribute('role', 'menu');
+      m.innerHTML = RIDES.map((r, i) => `<button role="menuitem" data-r="${i}"><b>${r.name}</b><span>${r.note}</span></button>`).join('')
+        + '<div class="rm-head">Or take me from Tech Tower to</div><div class="rm-go">' + GOES.map((g, i) => `<button role="menuitem" data-g="${i}">${g.name}</button>`).join('') + '</div>';
+      document.body.appendChild(m);
+      addEventListener('pointerdown', (e) => { if (!m.contains(e.target)) m.classList.add('hidden'); });
+      m.addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return;
+        m.classList.add('hidden');
+        this.wreckRide(b.dataset.r !== undefined ? RIDES[+b.dataset.r] : GOES[+b.dataset.g]);
+      });
+    }
+    m.style.left = anchor.style.left; m.style.bottom = anchor.style.bottom;
+    m.classList.remove('hidden');
   }
 
   // ride a route ({ pts: [[x, z], ...] }); wreck: on the Ramblin' Wreck ({ s0: where on its round })
@@ -193,7 +230,7 @@ export class Scooter {
     if (!this.active) return;
     const W = this.app.walk;
     this.active = false; this.mesh.visible = false;
-    if (this.onWreck) { this.app.wreck.hold = false; this.onWreck = null; }
+    if (this.onWreck) { this.app.wreck.hold = false; this.app.wreck.take(null); this.onWreck = null; }
     W.eye = 1.62; W.ride = false; W.ridePitch = 0; W.paused = false;
     if (this.fov) { this.app.camera.fov = this.fov; this.app.camera.updateProjectionMatrix(); this.fov = 0; }
     if (W.auto) W.cancelAuto(false);
@@ -218,7 +255,13 @@ export class Scooter {
       const i = Math.min(W.auto.i, this.pts.length - 1), p = this.pts[i];
       const dist = Math.hypot(p.x - f.x, p.z - f.z) + this.rest[i], left = dist / (SPEED * this.k);
       // (the Wreck under the rider: as far round as the rider has come, its seat where the rider is)
-      if (this.onWreck) { const K = app.wreck; K.s = this.onWreck.s0 + (this.rest0 - dist); }
+      if (this.onWreck) {
+        const K = app.wreck; K.s = this.onWreck.s0 + (this.rest0 - dist);
+        // (the view tips with the road: up a hill one looks up it, not into the roof)
+        const q = this.pts[Math.min(i + 6, this.pts.length - 1)], run = Math.hypot(q.x - f.x, q.z - f.z);
+        const grade = run > 3 ? Math.max(-0.2, Math.min(0.2, (q.y - app.terrain.heightAt(f.x, f.z)) / run)) : 0;
+        W.ridePitch += ((-0.12 + grade * 0.8) - W.ridePitch) * Math.min(1, dt * 2);
+      }
       const t = Math.max(0, Math.round(left));
       const txt = W.paused ? 'Paused' : `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} left`;
       if (txt !== this.leftTxt) { this.leftTxt = txt; this.bar.querySelector('.rb-left').textContent = txt; }

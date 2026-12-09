@@ -360,6 +360,9 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; background: #
 .tour-menu button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 10px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--text, #eee); cursor: pointer; }
 .tour-menu button:hover, .tour-menu button:focus-visible { background: rgba(255,255,255,.07); outline: none; }
 .tour-menu button:active { transform: scale(.98); }
+.ride-menu .rm-head { padding: 8px 12px 4px; font-size: 12px; opacity: .7; }
+.ride-menu .rm-go { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 8px 8px; }
+.ride-menu .rm-go button { flex: 0 0 auto; flex-direction: row; padding: 8px 12px; min-height: 36px; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; font-size: 13px; }
 .tour-menu b { font-size: 14px; font-weight: 650; }
 .tour-menu span { font-size: 12px; color: var(--muted, #aaa); }
 /* riding: what is going by */

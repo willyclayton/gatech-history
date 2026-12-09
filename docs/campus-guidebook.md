@@ -4279,6 +4279,23 @@ be a ride on the Ramblin' Wreck.
   ride's speed. Before 1974 the clock is set to 1974 with a note. The scooter still rides a route
   from Directions. `tests/ride_test.js` passes unchanged.
 
+### 5.30 The Wreck's rides: a choice of rounds and places, a higher seat (9 December 2026)
+
+The owner: the ride is good, the roof hides the road uphill, and the menu should offer more than
+one way round, simply.
+
+- **The view**: the rider stands in the rumble seat (`EYE_WRECK` 2.45 m; 1.9 m sitting before), and
+  the view tips with the road's grade ahead (`ridePitch`, eased), so up a hill one looks up it.
+- **The choice** (`scooter.js` `rideMenu`, `RIDES`, `GOES`; `#rideMenu`, a Back layer): Ride the
+  Ramblin' Wreck opens three rounds (the classic one first: the Wreck's own; the whole campus by
+  Fifth Street and Ferst Drive, 3.5 km; Tech Square and The Varsity, 2.5 km) and six places to be
+  driven to from Tech Tower (Cherry Street). A round is its stops joined by the shortest way along
+  the streets (`roundPath(osm, terrain, stops)`, the graph now out to 1,300 m); a place is a line
+  there and back, ridden to where it passes the place (`marks`). `wreck.take(stops)` gives the car
+  the line for the ride; at the end it goes back to its own round.
+- The stops are street corners read off the map; the ways between them are the shortest, not a
+  record of any drive. `tests/ride_test.js` checks the menu's buttons are all on a phone's screen.
+
 ## 6. Navigation and UX
 
 ### 6.1 Modes
@@ -6662,3 +6679,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-09**: grass clumps finer and varied (5.27).
 - **2026-12-09**: people no longer vanish at 1946 and 1970: a style takes over the number of the styles it follows (5.28).
 - **2026-12-09**: Grant Field's stands down to the ground, no walkers under them, the crowd as seated figures, the rebuilt stands from 2002 and the tour's text by the chronology; Ride the Ramblin' Wreck in the Tour menu (5.29).
+- **2026-12-09**: the Wreck's ride: a choice of three rounds and six places, a higher seat and a view that tips with the road (5.30).

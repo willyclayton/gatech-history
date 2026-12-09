@@ -277,14 +277,16 @@ export function wreckModel() {
 // ---- the round: the shortest way along the streets through the four corners, in the right-hand lane
 const CORNERS = [[-68, 146], [251, 148], [257, -141], [-66, -142]];
 const DRIVE = /^(trunk|primary|secondary|tertiary|residential|unclassified)$/;
-function roundPath(osm, terrain) {
+// (stops: the places the line passes, in order, and back to the first: the round's four corners,
+// or a ride's own, scooter.js)
+export function roundPath(osm, terrain, stops = CORNERS) {
   const S = osm.scale, nodes = new Map();
   const node = (p) => { const k = p[0] + ',' + p[1]; if (!nodes.has(k)) nodes.set(k, { x: p[0] / S, z: p[1] / S, out: [] }); return nodes.get(k); };
   for (const r of osm.roads) {
     if (!DRIVE.test(r.c) || r.tunnel || r.gone) continue;
     for (let i = 0; i < r.p.length - 1; i++) {
       const a = node(r.p[i]), b = node(r.p[i + 1]);
-      if (Math.abs(a.x) > 700 || Math.abs(a.z) > 700) continue;
+      if (Math.abs(a.x) > 1300 || Math.abs(a.z) > 1300) continue;
       const l = Math.hypot(b.x - a.x, b.z - a.z); a.out.push([b, l]); b.out.push([a, l]);
     }
   }
@@ -303,7 +305,7 @@ function roundPath(osm, terrain) {
     return out[0] && out[0][0] === a.x && out[0][1] === a.z ? out : null;
   };
   if (all.length < 4) return null;
-  const c = CORNERS.map(near);
+  const c = stops.map(near);
   let pts = [];
   for (let i = 0; i < c.length; i++) { const w = way(c[i], c[(i + 1) % c.length]); if (!w) return null; pts.push(...w.slice(0, -1)); }
   // round the corners (Chaikin, three times, on the closed line), then even steps of a metre
@@ -322,13 +324,20 @@ function roundPath(osm, terrain) {
   const X = new Float32Array(N), Z = new Float32Array(N), Y = new Float32Array(N), D = new Float32Array(N + 1);
   sm.forEach(([x, z], i) => { X[i] = x; Z[i] = z; Y[i] = terrain.heightAt(x, z); });
   for (let i = 0; i < N; i++) D[i + 1] = D[i] + Math.hypot(X[(i + 1) % N] - X[i], Z[(i + 1) % N] - Z[i]);
-  return { X, Z, Y, D, N, L: D[N] };
+  // where along the line each stop is passed (the first at 0): a ride to a place ends there
+  const marks = stops.map(([x, z], k) => {
+    if (!k) return 0;
+    let bi = 0, bd = Infinity;
+    for (let i = 0; i < N; i++) { const d = Math.hypot(X[i] - x, Z[i] - z); if (d < bd - 25 || (d < bd && i < bi + 40)) { bd = d; bi = i; } }
+    return D[bi];
+  });
+  return { X, Z, Y, D, N, L: D[N], marks };
 }
 
 export class Wreck {
   constructor(app) {
     this.app = app;
-    this.path = roundPath(app.osm, app.terrain);
+    this.path = this.home = roundPath(app.osm, app.terrain);
     if (!this.path) return;
     this.car = wreckModel();
     this.s = this.path.L * 0.02; this.t = 0;
@@ -341,6 +350,14 @@ export class Wreck {
     while (hi - lo > 1) { const m = (lo + hi) >> 1; if (P.D[m] <= u) lo = m; else hi = m; }
     const j = (lo + 1) % P.N, f = (u - P.D[lo]) / Math.max(1e-6, P.D[lo + 1] - P.D[lo]);
     return out.set(P.X[lo] + (P.X[j] - P.X[lo]) * f, P.Y[lo] + (P.Y[j] - P.Y[lo]) * f, P.Z[lo] + (P.Z[j] - P.Z[lo]) * f);
+  }
+  // for a ride: another line through `stops` (null: the round again); the car starts at its head
+  take(stops) {
+    if (!stops) { if (this.path !== this.home) { this.path = this.home; this.s = this.home.L * 0.02; } return this.path; }
+    const P = roundPath(this.app.osm, this.app.terrain, stops);
+    if (!P) return null;
+    this.path = P; this.s = 0;
+    return P;
   }
   get shown() { return !!this.car && this.app.clock.year >= WRECK_FROM && !this.app.cityHidden; }
   update(dt) {
