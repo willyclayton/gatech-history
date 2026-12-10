@@ -17,7 +17,7 @@ import { mulberry32 } from '../../shared/engine/util.js';
 import { TEX } from '../../shared/engine/materials.js';
 import { BUILD } from './buildings.js';
 import { inRing } from './catalog.js';
-import { inCore } from './ground.js';
+import { inCore, MAPPED, GRID } from './ground.js';
 import { NOT_TREES } from './data/canopy.js';
 import { BALLPARKS } from './data/history.js';
 
@@ -234,6 +234,27 @@ export function buildTrees({ osm, terrain, blocked, quality, leaves, canopy = nu
   }
 
   }
+  // Past the mapped area, for 500 m: trees by rule, thinning outwards, so that the map does not end
+  // in a line from the air and a low view at the rim looks into trees. No survey of them is read
+  // (canopy.json ends at the rim): they stand for the canopy the ground is painted as out there,
+  // about as many to the hectare as the survey's crowns just inside (one to 500 m2), of usual
+  // sizes; no house or street is drawn among them, as none is known to the model.
+  {
+    const want = quality === 'low' ? 2500 : quality === 'medium' ? 5000 : 9000, B = 500;
+    const w = MAPPED.x1 - MAPPED.x0 + 2 * B, d = MAPPED.z1 - MAPPED.z0 + 2 * B;
+    for (let n = 0, tries = 0; n < want && tries < want * 12; tries++) {
+      const x = MAPPED.x0 - B + rnd() * w, z = MAPPED.z0 - B + rnd() * d;
+      const out = Math.hypot(Math.max(MAPPED.x0 - x, 0, x - MAPPED.x1), Math.max(MAPPED.z0 - z, 0, z - MAPPED.z1));
+      if (out <= 0 || out >= B || rnd() > Math.pow(1 - out / B, 1.2)) continue;
+      const sp = rnd() < 0.2 ? 'pine' : 'oak', h = sp === 'pine' ? 18 + rnd() * 10 : 11 + rnd() * 13;
+      const sv = h / TOP[sp];
+      pts.push([x, z, 1, sp, sv * (0.8 + rnd() * 0.5), sv, rnd() < 0.6 ? 1860 : 1885 + rnd() * 60]);
+      n++;
+    }
+  }
+  // (past the ground's own mesh a tree stands on the far ring, whose triangles are coarse: its
+  // foot a little in the ground)
+  const footAt = (x, z) => (x < GRID.x0 || x > GRID.x1 || z < GRID.z0 || z > GRID.z1) && terrain.landAt ? terrain.landAt(x, z) - 1.2 : terrain.heightAt(x, z) - 0.15;
   // one instanced mesh per species
   const lowQ = quality === 'low', medQ = quality === 'medium';
   const leafMat = new THREE.MeshStandardMaterial({ map: leaves.map, alphaMap: leaves.alpha, alphaTest: 0.42, alphaToCoverage: true, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85 });
@@ -285,7 +306,7 @@ export function buildTrees({ osm, terrain, blocked, quality, leaves, canopy = nu
       q.setFromAxisAngle(up, rnd() * 6.28);
       // a measured tree at its measured size; else a usual one
       if (mv) sv.set(mh, mv, mh); else sv.set(s, s * (0.85 + rnd() * 0.3), s);
-      m4.compose(new THREE.Vector3(x, terrain.heightAt(x, z) - 0.15, z), q, sv);
+      m4.compose(new THREE.Vector3(x, footAt(x, z), z), q, sv);
       im.setMatrixAt(i, m4);
       const [h0, sat, l0] = spec.tint;
       im.setColorAt(i, col.setHSL(h0 + rnd() * 0.06, sat + rnd() * 0.15, l0 + rnd() * 0.3));

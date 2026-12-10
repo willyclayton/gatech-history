@@ -197,8 +197,8 @@ export class SkySystem {
       r = lerp(0.78, 1.05, low) * day; g = lerp(0.82, 0.72, low) * day; b = lerp(0.88, 0.55, low) * day;
     }
     // the sky shader output is pre-tonemapping radiance; scale into scene units
-    const k = 0.9;
-    this.horizon = new THREE.Color(r * k, g * k, b * k);
+    const k = 0.44;
+    this.horizon = new THREE.Color(r * k * 1.08, g * k, b * k);
     this.applyFog();
   }
 

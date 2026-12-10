@@ -322,6 +322,7 @@ class GaTech extends SpotApp {
     // the streets as drawn, old ones too: no trunk or lamp post stands in one
     const streets = streetIndex(osm, { streets: oldStreets, ground: oldGround });
     this.trees = buildTrees({ osm, terrain, quality, canopy, streets, blocked: (x, z) => this.anyFootprint(x, z), leaves: await leafTex });
+    terrain.far = null;   // (the far land's samples: the ring is built and the trees past the rim stand)
     scene.add(this.trees);
     // (a stall of an old car park is free until a building goes up on it)
     const freeUntil = (x, z, y) => { let u = 99999; for (const q of this.recordsAt(x, z)) { if (q.built <= y && q.gone > y) return 0; if (q.built > y && q.built < u) u = q.built; } return u; };

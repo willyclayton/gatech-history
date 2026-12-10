@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
 import { BUILD } from './buildings.js';
+import { MOVE, CYCLE, GREEN, EASE, signalBases, signalPhase } from './people.js';
 
 const S2L = (c) => Math.pow(c, 2.2);
 function partsRGB(parts) {
@@ -135,8 +136,9 @@ export function buildFurniture({ osm, terrain, nearYear = () => 1960, signals = 
   // beside it. They are there with their streets, and not before 1955: when each junction was
   // signalled is not recorded, and this is the year the model's streets get their paint.
   const rad = Math.PI / 180, place = [[], []];
-  const put = (k, x, z, bearing) => place[k].push([x, z, Math.PI - bearing * rad, Math.max(1955, streetYear(x, z))]);
-  for (const [x, z, arms] of signals?.signals || []) {
+  const put = (k, x, z, bearing, ph = 0) => place[k].push([x, z, Math.PI - bearing * rad, Math.max(1955, streetYear(x, z)), ph]);
+  const bases = signalBases(signals);
+  (signals?.signals || []).forEach(([x, z, arms], j) => {
     for (const [b, hw, away] of arms) {
       if (away) continue;
       const ax = Math.sin(b * rad), az = -Math.cos(b * rad);           // out along the arm; traffic comes the other way
@@ -144,22 +146,44 @@ export function buildFurniture({ osm, terrain, nearYear = () => 1960, signals = 
       let far = 0;
       if (arms.length > 2) { far = hw; for (const [b2, hw2] of arms) { const d = Math.abs(((b2 - b + 540) % 360) - 180); if (d > 45 && d < 135) far = Math.max(far, hw2); } far += 1.5; }
       const side = hw + 1.5;
-      put(0, x - ax * far + az * side, z - az * far - ax * side, b);
+      put(0, x - ax * far + az * side, z - az * far - ax * side, b, signalPhase(bases[j], ax, az) / 64);
     }
-  }
+  });
   for (const [x, z, b, hw] of signals?.stops || []) {
     const ax = Math.sin(b * rad), az = -Math.cos(b * rad);
     put(1, x + az * (hw + 1.2), z - ax * (hw + 1.2), b);
   }
+  // The lamps change with the lights the traffic obeys (people.js: the same cycle and phases, on
+  // the traffic's own clock, which runs slower when the streets are full): green from the moment
+  // a waiting vehicle begins to roll, amber for the last 3.5 s, red. The lamp that is on glows,
+  // the other two are dark glass. A lens is told by its vertex colour.
+  const lit = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.65, metalness: 0.25 });
+  lit.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, { uYear: BUILD.uYear, uNight: BUILD.uNight, uDrive: MOVE.uDrive });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uYear; uniform vec2 uDrive; attribute float aYear, aPh; varying float vLamp;')
+      .replace('#include <color_vertex>', `#include <color_vertex>
+  {
+    float lens = color.g > 0.3 ? (color.r > 0.5 ? 2.0 : 3.0) : color.r > 0.5 ? 1.0 : 0.0;
+    float f = fract(uDrive.x / ${CYCLE.toFixed(1)} + aPh);
+    float now = f >= ${(1 - EASE / CYCLE).toFixed(4)} || f < ${(GREEN - 3.5 / CYCLE).toFixed(4)} ? 3.0 : f < ${GREEN.toFixed(4)} ? 2.0 : 1.0;
+    vLamp = lens < 0.5 ? 0.0 : lens == now ? 1.0 : -1.0;
+  }`)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n  if (uYear < aYear) transformed *= 0.0;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight; varying float vLamp;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\n  if (vLamp < -0.5) diffuseColor.rgb *= 0.06;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (vLamp > 0.5) totalEmissiveRadiance += vColor.rgb * (1.5 + 2.5 * uNight);');
+  };
+  lit.customProgramCacheKey = () => 'gt-signal';
   [signal, stopSign].forEach((make, k) => {
     if (!place[k].length) return;
-    const im = new THREE.InstancedMesh(make(), mat, place[k].length), years = new Float32Array(place[k].length);
-    place[k].forEach(([x, z, yaw, y], i) => {
+    const im = new THREE.InstancedMesh(make(), k ? mat : lit, place[k].length), years = new Float32Array(place[k].length), phs = new Float32Array(place[k].length);
+    place[k].forEach(([x, z, yaw, y, ph], i) => {
       q.setFromAxisAngle(up, yaw);
       m4.compose(new THREE.Vector3(x, terrain.heightAt(x, z) + 0.02, z), q, one);
-      im.setMatrixAt(i, m4); years[i] = y;
+      im.setMatrixAt(i, m4); years[i] = y; phs[i] = ph;
     });
     im.geometry.setAttribute('aYear', new THREE.InstancedBufferAttribute(years, 1));
+    if (!k) im.geometry.setAttribute('aPh', new THREE.InstancedBufferAttribute(phs, 1));
     im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false;
     im.name = k ? 'stop-signs' : 'traffic-signals';
     group.add(im);

@@ -450,6 +450,18 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     is NaN (the Wreck called from beside itself): test the distance before routing. And a check
     that steps many frames in one `evaluate` sees no layout in between: wait, then step again,
     before measuring a button placed from another (guidebook 5.32).
+88. A mesh nobody has ever seen may be wound face down. The ground's skirt to the horizon was
+    culled from above since it was written, and its normals were set to "up" by hand, which hid
+    it: check a new ground piece from the air (guidebook 5.34). And when something first stands
+    against the sky, measure the haze's colour on the screen against the sky's beside it: the
+    two are tone-mapped from different numbers and need not meet.
+89. Never write a backtick in a comment inside a shader's template string (`PLACE` in
+    `people.js`): it ends the string, `node --check` on the `.js` file may still pass, and the
+    page dies with "Unexpected identifier". Check a copy named `.mjs`.
+90. Easing a motion worked out as straight pieces: take the mean of the place over a window in
+    time. For straight pieces that is the place plus, at each corner, the change of speed times
+    (h - |t - corner|)^2 / 4h: two squares a corner, no second evaluation, and the order and
+    spacing of followers are kept (guidebook 5.33).
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest

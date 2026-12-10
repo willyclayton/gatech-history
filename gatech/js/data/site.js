@@ -13,6 +13,9 @@ export const SITE = {
 };
 
 export const HEIGHTMAP = { url: 'data/terrain.png', cx: -150, cz: 250, size: 5632, enc: { off: -200, scale: 300 } };
+// the lie of the land round the map, out to where the haze hides it (tools/gen_far.py: the same
+// source as the map's own ground, 110 m a sample)
+export const FARMAP = { url: 'data/far.png', cx: -150, cz: 250, size: 28160, enc: { off: -100, scale: 150 } };
 
 // the clock runs from the charter to today
 export const YEAR0 = 1885, YEAR1 = 2026;

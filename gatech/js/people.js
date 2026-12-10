@@ -183,7 +183,20 @@ function resample(pts, step, W, heightAt, lift, out, o) {
   return (n - 1) * step;
 }
 const R = 4;   // routes a texture row
-const CYCLE = 40;   // s: a signal's cycle, half of it green each way (a rule; the lights' timings are not recorded)
+// A signal's cycle (s), by rule: the lights' timings are not recorded. Each way may be entered for
+// GREEN of the cycle; the lamps (furniture.js) show green from EASE seconds before it, as a waiting
+// vehicle begins to roll, amber for the last 3.5 s, and both ways are red for a second between.
+export const CYCLE = 40, EASE = 1.6, GREEN = 0.5 - (EASE + 1) / CYCLE;
+// The lights' phases, in 32nds of a cycle: nodes within 45 m of each other are one junction and
+// keep one time (a route takes them as one light). North-south has the first half, east-west the
+// second: `signalPhase(base, dx, dz)` for one who travels along (dx, dz).
+export function signalBases(signals) {
+  const S = signals?.signals || [], root = S.map((_, i) => i);
+  const find = (i) => { while (root[i] !== i) i = root[i] = root[root[i]]; return i; };
+  for (let i = 0; i < S.length; i++) for (let j = 0; j < i; j++) if (Math.hypot(S[i][0] - S[j][0], S[i][1] - S[j][1]) < 45) root[find(i)] = find(j);
+  return S.map((_, i) => Math.floor(((find(i) * 0.618034) % 1) * 32));
+}
+export const signalPhase = (base, dx, dz) => (base + (Math.abs(dx) > Math.abs(dz) ? 32 : 0)) % 64;
 function routeTexture(n, W) {
   const rows = Math.max(1, Math.ceil(n / R));
   const data = new Float32Array(W * R * rows * 4);
@@ -208,13 +221,18 @@ const PLACE = /* glsl */`
   int last = max(1, int(L / uStep + 0.5));
   int col = (id - (id / ${R}) * ${R}) * uW, row = id / ${R};
   bool done = false, thin = false;
+  float brake = 0.0;
   // A street's vehicles wait at its signals (the lights' places are in the first samples' fourth
   // number: decimetres along the route, and 16384 times the light's phase in 64ths). A lap of the
   // route lasts a whole number of cycles, so every lap meets the lights alike; the vehicle and
   // the three ahead of it in its lane (their laps began aLane-ths of a lap sooner) are taken
   // through the lights in turn: one waits for green, and behind the one ahead still waiting, a
   // car's length back, moving off 1.6 s after it (checked in a port of this: no light run on red). A lap done sooner than the longest it
-  // may take, the vehicle is gone until the next.
+  // may take, the vehicle is gone until the next. A phase of 64 is a stop sign: every vehicle stops
+  // there for two seconds. Stopping and starting are eased: the place is the mean of the places
+  // EASE seconds before and after (worked out at each stop's two corners), so a vehicle brakes
+  // and pulls away at about 3.4 m/s2 and those in a queue keep their distance; brake is set while it
+  // slows or stands.
   if (aKind >= 0.0 && aKind < 0.5) {
     float sg[4], fz[4]; int nS = 0;
     for (int k = 0; k < 4; k++) {
@@ -223,9 +241,9 @@ const PLACE = /* glsl */`
       sg[k] = mod(a, 16384.0) * 0.1; fz[k] = floor(a / 16384.0) / 64.0; nS++;
     }
     if (nS > 0) {
-      const float C = ${CYCLE.toFixed(1)}, CAR = 7.5;
+      const float C = ${CYCLE.toFixed(1)}, CAR = 7.5, G = ${GREEN.toFixed(4)}, EASE = ${EASE.toFixed(2)};
       float v = aMove.x, T0 = L / v;
-      float P = ceil((T0 + float(nS) * C * 0.5 + 2.0) / C) * C;
+      float P = ceil((T0 + float(nS) * C * (1.0 - G) + 2.0) / C) * C;
       float r01 = (aKind - 0.002) / 0.446;
       if (uYear < 1955.0) thin = fract(r01 * 13.37) > T0 / (T0 + float(nS) * C * 0.2);   // (before the lights: no laps to wait out, so fewer vehicles for the same street)
       else {
@@ -236,7 +254,7 @@ const PLACE = /* glsl */`
           pass[i] = -float(i) * H; go[i] = pass[i]; sl[i] = 0;
           on[i] = i == 0 || (tau + float(i) * H < P && 0.002 + fract(r01 + float(i) * 0.618034) * 0.446 <= 0.45 * uDens.x);
         }
-        float d = -1.0, prevS = 0.0;
+        float d = -1.0, prevS = 0.0, ease = 0.0;
         for (int k = 0; k < 4; k++) {
           if (k >= nS) break;
           float run = (sg[k] - prevS) / v;
@@ -248,16 +266,24 @@ const PLACE = /* glsl */`
             for (int j = i + 1; j < 4; j++) if (on[j] && pass[j] > arr - 2.5) { q = sl[j] + 1; ahead = go[j]; break; }
             float ph = fract(arr / C + g0 + fz[k]);
             float slot = float(q) * CAR;
-            float st = max(ph < 0.5 ? arr : arr + (1.0 - ph) * C, ahead + 1.6);
+            bool sign = fz[k] > 0.999;
+            float st = sign ? max(arr + 2.0, ahead + 1.6) : max(ph < G ? arr : arr + (1.0 - ph) * C, ahead + 1.6);
             // (held past the end of green: the next one)
             float p2 = fract((st + slot / v) / C + g0 + fz[k]);
-            if (p2 >= 0.5 && p2 < 0.9999) st = max(st + (1.0 - p2) * C, ahead + 1.6);
+            if (!sign && p2 >= G && p2 < 0.9999) st = max(st + (1.0 - p2) * C, ahead + 1.6);
             sl[i] = q; go[i] = st; pass[i] = st + slot / v;
-            if (i == 0 && d < 0.0 && tau < pass[0]) d = tau < st ? min(prevS + (tau - was) * v, sg[k] - slot) : sg[k] - slot + (tau - st) * v;
+            if (i == 0) {
+              if (d < 0.0 && tau < pass[0]) d = tau < st ? min(prevS + (tau - was) * v, sg[k] - slot) : sg[k] - slot + (tau - st) * v;
+              // (the two corners of this stop: where it would halt at once, where it would leave at once)
+              float ta = arr - slot / v, e0 = max(0.0, EASE - abs(tau - ta)), e1 = max(0.0, EASE - abs(tau - st));
+              ease += (e1 * e1 - e0 * e0) * v / (4.0 * EASE);
+              if (st - ta > 0.3 && tau > ta - EASE && tau < st - EASE * 0.5) brake = 1.0;
+            }
           }
           prevS = sg[k];
         }
         if (d < 0.0) d = prevS + (tau - pass[0]) * v;
+        d += ease;
         if (d >= L) { done = true; d = L; }
         u = clamp(d / L, 0.0, 1.0);
       }
@@ -291,7 +317,7 @@ function moverMaterial(kind, body, routes, paint = [0.3, 0.15]) {
       .replace('#include <common>', `#include <common>
         uniform float uYear, uTime, uStep; uniform vec2 uDrive, uDens; uniform highp sampler2D uRoutes; const int uW = ${routes.W};
         attribute vec2 aRoute, aMove, aYr; attribute float aOff, aKind, aLane;
-        ${kind === 'walk' ? 'attribute float aPart, aSlot; attribute vec3 aTop, aBot, aSkin; varying vec3 vPC;' + ROT : 'attribute vec3 aPaint; varying vec3 vPaint;'}`)
+        ${kind === 'walk' ? 'attribute float aPart, aSlot; attribute vec3 aTop, aBot, aSkin; varying vec3 vPC;' + ROT : 'attribute vec3 aPaint; varying vec3 vPaint; varying float vBrake;'}`)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
         ${PLACE}
         ${kind === 'walk' ? 'if (aKind < 1.5 || aKind > 3.5) objectNormal = vec3(objectNormal.z, objectNormal.y, -objectNormal.x); else if (aKind > 2.5) objectNormal = vec3(-objectNormal.x, objectNormal.y, -objectNormal.z);' : ''}
@@ -301,15 +327,15 @@ function moverMaterial(kind, body, routes, paint = [0.3, 0.15]) {
         transformed *= grow;
         transformed = vec3(transformed.x * cy + transformed.z * sy, transformed.y, -transformed.x * sy + transformed.z * cy);
         transformed += vec3(p2.x, gy, p2.y);
-        if (hide) transformed = vec3(0.0, -9999.0, 0.0);`);
+        if (hide) transformed = vec3(0.0, -9999.0, 0.0);${kind === 'walk' ? '' : '\n        vBrake = brake;'}`);
     if (kind === 'walk') {
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPC;')
         .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = vPC;');
     } else {
-      // (the head and tail lamps are lit after dusk; a buggy's lanterns too)
+      // (the head and tail lamps are lit after dusk; a buggy's lanterns too; the tail lamps brighter, by day as well, while it brakes or stands at a light)
       sh.uniforms.uNight = BUILD.uNight;
-      sh.fragmentShader = carSurfaces(sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPaint; uniform float uNight;'), 'vColor.r', 'vPaint', paint)
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (pk > 0.9 && pk <= 0.975) totalEmissiveRadiance += vec3(1.0, 0.92, 0.72) * 4.0 * uNight; else if (pk > 0.2 && pk <= 0.45) totalEmissiveRadiance += vec3(1.0, 0.05, 0.03) * 2.0 * uNight;');
+      sh.fragmentShader = carSurfaces(sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPaint; varying float vBrake; uniform float uNight;'), 'vColor.r', 'vPaint', paint)
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (pk > 0.9 && pk <= 0.975) totalEmissiveRadiance += vec3(1.0, 0.92, 0.72) * 4.0 * uNight; else if (pk > 0.2 && pk <= 0.45) totalEmissiveRadiance += vec3(1.0, 0.05, 0.03) * (2.0 * uNight + 1.8 * vBrake);');
     }
   };
   m.customProgramCacheKey = () => 'gt-mover-' + kind + '-' + routes.W + '-' + paint.join('/');
@@ -572,7 +598,7 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0, signals =
   const pickStep = () => { const t = rnd() * acc; let lo = 0, hi = cum.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < t) lo = m + 1; else hi = m; } return steps[lo]; };
   const RT = routeTexture(nR, DRIVE.W);
   const routes = { W: DRIVE.W, uRoutes: { value: RT.tex }, uStep: { value: DRIVE.step } };
-  const chosen = [], made = [];
+  const chosen = [], made = [], bases = signalBases(signals);
   for (let i = 0; i < nR; i++) {
     // (of a dozen pieces picked, the one fewest routes pass yet: the traffic is spread over the
     // streets, not bunched where routes happen to overlap)
@@ -596,9 +622,15 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0, signals =
           const t = ((sx - ax) * dx + (sz - az) * dz) / (l * l);
           if (t < 0 || t >= 1 || Math.abs((sx - ax) * dz - (sz - az) * dx) / l > 6) continue;
           const hw = Math.max(...arms.map((q) => q[1])), at = acc + t * l - hw - 3;
-          // which way has green in the cycle's first half: north-south, or east-west
-          const ew = Math.abs(dx) > Math.abs(dz) ? 1 : 0;
-          lights.push({ at, ph: (Math.floor(((j * 0.618034) % 1) * 32) + ew * 32) % 64 });
+          lights.push({ at, ph: signalPhase(bases[j], dx, dz) });
+        }
+        // a stop sign on the way (its node is the stop line; it faces those who come along its arm)
+        if (l > 0.01) for (const [sx, sz, b] of signals.stops || []) {
+          if (Math.min(ax, bx) - 4 > sx || Math.max(ax, bx) + 4 < sx || Math.min(az, bz) - 4 > sz || Math.max(az, bz) + 4 < sz) continue;
+          const t = ((sx - ax) * dx + (sz - az) * dz) / (l * l);
+          if (t < 0 || t >= 1 || Math.abs((sx - ax) * dz - (sz - az) * dx) / l > 3) continue;
+          if ((Math.sin(b * Math.PI / 180) * dx - Math.cos(b * Math.PI / 180) * dz) / l > -0.5) continue;
+          lights.push({ at: acc + t * l - 1, ph: 64 });
         }
         acc += l;
       }
@@ -618,7 +650,7 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0, signals =
     const share = 1 / Math.max(1, c / Math.max(1, l));
     for (const off of s.offs) {
       // (a route with lights: its vehicles are gone for the rest of a lap done early, so more of them)
-      const T0 = L / 11, lap = nS ? Math.ceil((T0 + nS * CYCLE * 0.5 + 2) / CYCLE) * CYCLE / (T0 + nS * CYCLE * 0.2) : 1;
+      const T0 = L / 11, lap = nS ? Math.ceil((T0 + nS * CYCLE * (1 - GREEN) + 2) / CYCLE) * CYCLE / (T0 + nS * CYCLE * 0.2) : 1;
       const m = Math.floor(L / s.gap * share * lap + rnd()), ph = rnd(), seed = rnd();
       // (one speed to a lane, the freeway's left lanes the faster: no vehicle drives through the one ahead)
       const pace = s.motor ? Math.min(1, Math.max(0, 0.5 + off / 20)) : 0.5;
@@ -718,12 +750,13 @@ function carLights(src, n, routes, era) {
     vertexShader: /* glsl */`
       uniform float uYear, uNight, uTime, uStep; uniform vec2 uDrive, uDens; uniform highp sampler2D uRoutes; const int uW = ${routes.W};
       attribute vec2 aRoute, aMove, aYr, aQ; attribute float aOff, aKind, aWhich, aLane;
-      varying vec2 vQ; varying float vWhich;
+      varying vec2 vQ; varying float vWhich, vBrake;
       void main() {
-        vQ = aQ; vWhich = aWhich;
+        vQ = aQ; vWhich = aWhich; vBrake = 0.0;
         if (uNight < 0.01) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); return; }
         ${PLACE}
         if (hide) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); return; }
+        vBrake = brake;
         vec3 t = position;
         // the beam: a fan on the road, 2 m wide at the lamps and 7 m wide 15 m on
         if (aWhich < 0.5) { float along = (aQ.y + 1.0) * 0.5; t.x += along * 15.0; t.z = aQ.x * mix(1.0, 3.5, along); }
@@ -733,11 +766,11 @@ function carLights(src, n, routes, era) {
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */`
-      uniform float uNight; varying vec2 vQ; varying float vWhich;
+      uniform float uNight; varying vec2 vQ; varying float vWhich, vBrake;
       void main() {
         float a; vec3 c;
         if (vWhich < 0.5) { float along = (vQ.y + 1.0) * 0.5; a = (1.0 - along) * (1.0 - along) * smoothstep(1.0, 0.3, abs(vQ.x)) * smoothstep(0.0, 0.06, along) * 0.42; c = vec3(1.0, 0.9, 0.68); }
-        else { float d = length(vQ); a = pow(max(0.0, 1.0 - d), 2.2); c = vWhich > 1.5 ? vec3(1.0, 0.07, 0.04) : vec3(1.0, 0.93, 0.76); a *= vWhich > 1.5 ? 0.85 : 1.3; }
+        else { float d = length(vQ); a = pow(max(0.0, 1.0 - d), 2.2); c = vWhich > 1.5 ? vec3(1.0, 0.07, 0.04) : vec3(1.0, 0.93, 0.76); a *= vWhich > 1.5 ? 0.85 + 0.9 * vBrake : 1.3; }
         gl_FragColor = vec4(c * a * uNight, 1.0);
       }`,
   });

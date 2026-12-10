@@ -365,7 +365,7 @@ Run the tools with the venv's interpreter from the repository root, e.g.
 | Tool | Hosts |
 |---|---|
 | `gen_osm.py` | `api.openstreetmap.org` (`/api/0.6/map`, and `/api/0.6/ways?ways=IDv1,...` / `relations` for first mapping). Overpass was blocked from the build machine; the API was not |
-| `gen_terrain.py` | `s3.amazonaws.com` (`elevation-tiles-prod/terrarium/15/...`) |
+| `gen_terrain.py`, `gen_far.py` | `s3.amazonaws.com` (`elevation-tiles-prod/terrarium/15/...`; zoom 11 for the far land) |
 | `gen_overture.py` | the public S3 bucket `overturemaps-us-west-2` (region us-west-2, anonymous, through pyarrow's S3 client) |
 | `gen_lidar.py` | `s3-us-west-2.amazonaws.com` (`usgs-lidar-public`) |
 | `gen_aerial.py` | the county's ArcGIS server (Georgia Tech: `gismaps.fultoncountyga.gov`) |
@@ -4338,6 +4338,73 @@ and the Wreck hailed like a cab from the corner button, which had been Buzz.
 - Not done: the Wreck does not mind the traffic or the signals, on a pickup either; the route's
   heights are today's in every year.
 
+### 5.33 Signals that change, vehicles that brake and pull away, stop signs (10 December 2026)
+
+The rest of survey item 3.6 (`people.js`: `PLACE`, `CYCLE`, `GREEN`, `EASE`, `signalBases`,
+`signalPhase`; `furniture.js`: the signal material; `tests/signal_queue.js`).
+
+- **The lamps change** with the lights the traffic obeys: the same cycle and phases, on the
+  traffic's own clock (`MOVE.uDrive`, which runs slower when the streets are full, so a cycle
+  lasts longer at the evening peak). The lamp that is on glows, by day too; the other two are dark
+  glass. A lens is told by its vertex colour, a post's phase is an instanced number (`aPh`).
+- **One time to a junction**: signal nodes within 45 m of each other share a phase
+  (`signalBases`), as a route already took them for one light. North-south has the first half of
+  the cycle, east-west the second, told from the arm a post faces and from the way a route runs.
+- **The cycle** (a rule still: no timings are recorded): 40 s; a way may be entered for 0.435 of
+  it (17.4 s, `GREEN`); the lamp shows green from 1.6 s before that (`EASE`: a waiting vehicle is
+  already rolling), amber for the last 3.5 s; both ways are red for a second between.
+- **Braking and pulling away.** The place a vehicle is drawn at is the mean of the places the
+  old reckoning gave from 1.6 s before to 1.6 s after: its speed changes evenly over 3.2 s
+  (3.4 m/s2 from 11 m/s), it comes to rest 1.6 s after the old sudden stop and begins to roll
+  1.6 s before the old sudden start. In the shader this costs two squares at each light (the two
+  corners of the stop), no second pass through the queue. A mean of places keeps the order and
+  the distances of a queue.
+- **Brake lights**: the tail lamps glow, by day as well, from the moment a vehicle begins to
+  slow until it is about to move off (`brake`, a varying `vBrake`; the night glow is brighter then).
+- **Stop signs** of `signals.json` on a street that carries traffic (the sign's node on the
+  route, facing those who come along its arm) are a light with phase 64: every vehicle stops
+  there for two seconds, those behind wait their turn.
+- **Checked** in the port (300 random routes, a quarter-second step, 1.6 times the real density):
+  103,507 stop lines crossed, none while the lamp was red; no vehicle moves backwards; braking and
+  pulling away at most 3.44 m/s2; 0.3% of neighbours within 6 m and 50 jumps forward in 14
+  million steps, both as before (queues longer than four; a vehicle ahead leaving the reckoning).
+- Not done: a route obeys four lights at most, and none within 20 m of its start: a vehicle may
+  pass a fifth light on red. Turning vehicles do not yield; walkers do not wait at crossings.
+
+### 5.34 The land round the map: real ridges, trees past the rim, haze the colour of the sky (10 December 2026)
+
+The rest of survey item 1.4 (`tools/gen_far.py`, `data/far.png`, `site.js` `FARMAP`; `ground.js`
+`GRID`, `Terrain.landAt`, `ringGeometry`; `trees.js`; `shared/engine/sky.js`).
+
+- **The far ring.** `gen_far.py` reads the land's height for 28 km round the campus from the
+  source of the map's own terrain (the Terrain Tiles on `s3.amazonaws.com`, zoom 11, six tiles;
+  cache `tools/.dem-cache/far/`): 256 by 256 samples, 110 m apart, each the mean of nine points,
+  165 to 342 m above sea level (123 KB). `ringGeometry` runs a line straight out from each point
+  of the ground mesh's edge (about 480 lines) with a vertex at 17 distances to 13 km, at the
+  land's height (`landAt`: the mesh's own height at its edge, the far samples taken up over the
+  first 500 m). The samples are dropped once the trees stand (`terrain.far = null`).
+- **The old skirt was never drawn from above.** Its triangles were wound face down: from the air
+  the ground ended at the mesh's edge and the sky's lower half showed beyond it, and from the
+  ground it fell 80 m in 2.5 km. The ring's triangles face up. Past 13 km, long hidden by the
+  haze, the ring drops 2.5 km by 26 km, so that from the air it has no rim against the sky.
+- **Trees past the rim, by rule**: 9,000 at high quality (5,000, 2,500) in the 500 m beyond the
+  mapped area, thinning outwards, of usual sizes, one in five a pine; about as many to the
+  hectare as the survey's crowns just inside. They stand for the canopy the ground is painted
+  as out there; `canopy.json` ends at the rim and no survey of them is read. No house or street
+  is drawn among them: none is known to the model. Past the ground's own mesh (200 m beyond the
+  rim north and south) a tree's foot is 1.2 m in the ground, since the ring's triangles are coarse.
+- **The haze took the wrong colour.** With land now standing against the sky, the fully hazed
+  ground showed as a white band along every horizon: the fog's colour was 0.9 of the sky's
+  horizon row as read back, which tone-maps far brighter than the sky as drawn just above the
+  horizon ((255, 255, 255) against (205, 210, 211) on the screen), and a little too blue. It
+  is now 0.44 of it, the red 8% up: (206, 218, 220) at 0.47 and 1.05, a shade lower as set.
+  Everything far off fades into the sky's own grey; before, it bleached. A fit by eye on the
+  afternoon sky; at dusk the far ground is still a little lighter than the sky above it.
+- Tests: tour, phone controls; phone heap 207.5 MB (206.7 before the two changes of the day).
+- Not done: nothing stands on the far land (no towers of Buckhead, no Stone Mountain: it is
+  25 km off and the haze ends the view at about 8); the trees past the rim stand in every year
+  from their rule's years, like the canopy's tone.
+
 ## 6. Navigation and UX
 
 ### 6.1 Modes
@@ -6724,3 +6791,5 @@ Append newest last, one line per change, with the date.
 - **2026-12-09**: the Wreck's ride: a choice of three rounds and six places, a higher seat and a view that tips with the road (5.30).
 - **2026-12-09**: Grant Field's stands of 1911 on the ground of 1911 (they were under the hillside); the stadium tour's second stop runs to 1915 (5.31).
 - **2026-12-09**: Request pickup: the corner button is the Wreck, a press calls it to the kerb and it asks where to; the year bar and Get out on the ride (5.32).
+- **2026-12-10**: signal lamps change with the lights the traffic obeys; vehicles brake and pull away (the place a mean over 3.2 s), brake lights, stop signs obeyed (5.33).
+- **2026-12-10**: the land round the map from the elevation tiles as a ring to the horizon (`gen_far.py`, `data/far.png`; the old skirt was wound face down), trees by rule for 500 m past the rim, the haze's colour fitted to the sky as drawn (5.34). Phone heap 207.5 MB.

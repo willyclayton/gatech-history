@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { HeightField, gridLines, gridGeometry, skirtGeometry } from '../../shared/engine/heightfield.js';
 import { TEX } from '../../shared/engine/materials.js';
-import { HEIGHTMAP, SITE } from './data/site.js';
+import { HEIGHTMAP, FARMAP, SITE } from './data/site.js';
 import { BUILD, freeAfterUpload } from './buildings.js';
 import { obb } from './buildings.js';
 
@@ -17,6 +17,8 @@ import { obb } from './buildings.js';
 // the mapped area (OpenStreetMap's buildings and streets): the campus and the city round it,
 // Midtown, Downtown to Five Points and the Capitol, Atlantic Station, Home Park, English Avenue
 export const MAPPED = { x0: -2100, x1: 1800, z0: -2300, z1: 2800 };
+// the ground's own mesh (the elevation model reaches a little further); beyond it the far ring
+export const GRID = { x0: -2900, x1: 2600, z0: -2500, z1: 3000 };
 // the land-cover maps cover it (square)
 export const LAND = { x0: -2100, z0: -2300, size: 5100 };
 // the campus and the streets round it, where street life is drawn in full (outside it, thinner)
@@ -29,13 +31,63 @@ const ROADW = {
 };
 const ORDER = ['footway', 'path', 'cycleway', 'steps', 'pedestrian', 'track', 'service', 'living_street', 'unclassified', 'residential', 'tertiary_link', 'tertiary', 'secondary_link', 'secondary', 'primary_link', 'primary', 'trunk_link', 'trunk', 'motorway_link', 'motorway'];
 
+// The land beyond the ground's mesh, to the horizon: from each point of the mesh's edge a line
+// runs straight out from the map's middle, with a vertex at each of RING metres, at the height
+// of the land there (Terrain.landAt); past 13 km, where the haze has long hidden it, it sinks
+// far below the horizon (2.5 km down at 26 km: seen from the air, the haze's bright side towards
+// the sun then has no rim against the sky; the old skirt, which sank 160 m, was wound face down
+// and never drawn from above). About 400 lines: the triangles are 55 m wide at the
+// edge and 300 m at 10 km, as coarse as the far samples themselves. (Until 10 December 2026 the
+// ground fell away from the mesh's edge by 80 m in 2.5 km on every side: a low view at the rim
+// looked over a bare slope into the sky.)
+const RING = [0, 50, 110, 190, 300, 450, 650, 900, 1250, 1700, 2300, 3100, 4200, 5600, 7500, 10000, 13000, 26000];
+function ringGeometry(xs, zs, landAt, center) {
+  const nx = xs.length, nz = zs.length, edge = [];
+  for (let i = 0; i < nx; i++) edge.push([xs[i], zs[0]]);
+  for (let j = 1; j < nz; j++) edge.push([xs[nx - 1], zs[j]]);
+  for (let i = nx - 2; i >= 0; i--) edge.push([xs[i], zs[nz - 1]]);
+  for (let j = nz - 2; j > 0; j--) edge.push([xs[0], zs[j]]);
+  const step = Math.max(1, Math.floor(edge.length / 400));
+  const pts = edge.filter((_, i) => i % step === 0), n = pts.length, m = RING.length;
+  const pos = new Float32Array(n * m * 3), idx = [];
+  pts.forEach(([x, z], i) => {
+    const ang = Math.atan2(z - center[1], x - center[0]), cx = Math.cos(ang), cz = Math.sin(ang);
+    RING.forEach((r, k) => {
+      const px = x + cx * r, pz = z + cz * r, o = (i * m + k) * 3;
+      pos[o] = px; pos[o + 2] = pz; pos[o + 1] = k === m - 1 ? -2500 : landAt(px, pz) - (k ? 0 : 0.05);
+      if (k < m - 1) { const a = i * m + k, b = ((i + 1) % n) * m + k; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    });
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
 export class Terrain {
   constructor() {
     this.hf = new HeightField({ cx: HEIGHTMAP.cx, cz: HEIGHTMAP.cz, size: HEIGHTMAP.size, baseASL: SITE.baseASL, enc: HEIGHTMAP.enc });
     // level platforms cut into the slope (the stadium bowl): { cx, cz, ex, ez, L, W, h, blend }
     this.flats = [];
   }
-  async load(url) { await this.hf.load(url); return this; }
+  async load(url) {
+    await this.hf.load(url);
+    // (the land beyond the map: without the file the ground falls away to the horizon as it did)
+    try { this.far = await new HeightField({ cx: FARMAP.cx, cz: FARMAP.cz, size: FARMAP.size, baseASL: SITE.baseASL, enc: FARMAP.enc }).load(FARMAP.url); } catch (e) { this.far = null; }
+    return this;
+  }
+  // The ground anywhere: on the map's own mesh what one stands on; beyond its edge the lie of the
+  // land round Atlanta (data/far.png), taken up over the first 500 m from the height at the edge.
+  landAt(x, z) {
+    const ex = Math.min(GRID.x1, Math.max(GRID.x0, x)), ez = Math.min(GRID.z1, Math.max(GRID.z0, z));
+    const d = Math.hypot(x - ex, z - ez);
+    if (d <= 0) return this.heightAt(x, z);
+    const y = this.heightAt(ex, ez);
+    if (!this.far) return y;
+    const k = Math.min(1, d / 500);
+    return y + (this.far.at(x, z) - y) * k * k * (3 - 2 * k);
+  }
   // The Downtown Connector's cut along the campus, measured on the lidar survey
   // (data/cut.json, tools/gen_cut.py; guidebook 4.27): two grids of differences to the
   // elevation model (today's ground, and the ground before the freeway; centimetres here), and
@@ -270,11 +322,13 @@ export class Terrain {
 
   build(quality = 'high') {
     const fine = quality === 'low' ? 12 : quality === 'medium' ? 10 : 8;    // the elevation model is 8 m
-    const xs = gridLines(-2900, 2600, MAPPED.x0, MAPPED.x1, fine);
-    const zs = gridLines(-2500, 3000, MAPPED.z0, MAPPED.z1, fine);
+    const xs = gridLines(GRID.x0, GRID.x1, MAPPED.x0, MAPPED.x1, fine);
+    const zs = gridLines(GRID.z0, GRID.z1, MAPPED.z0, MAPPED.z1, fine);
     const h = (x, z) => this.heightAt(x, z);
     const geometry = gridGeometry(xs, zs, h);
-    const skirt = skirtGeometry(xs, zs, h, { center: [-150, 250], yFar: () => -160 });
+    const skirt = this.far ? ringGeometry(xs, zs, (x, z) => this.landAt(x, z), [-150, 250])
+      : skirtGeometry(xs, zs, h, { center: [-150, 250], yFar: () => -160 });
+    // (the far land's samples are dropped once the trees past the rim stand: main.js)
     return { geometry, skirt };
   }
 

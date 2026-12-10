@@ -4,7 +4,17 @@
 
 Read this first in a new session; it is written so the chat that produced it can be cleared.
 
-## Latest: Fable's part of the survey begun, session of 9 December 2026
+## Latest: the traffic finished, the horizon, session of 10 December 2026
+
+Two of the survey's Fable items closed. Guidebook 5.33: the signal heads' lamps change with the
+lights the traffic obeys, vehicles brake and pull away, brake lights, stop signs. Guidebook 5.34:
+the land round the map as a ring of real terrain to the horizon (`tools/gen_far.py`), trees by
+rule for 500 m past the rim, the haze's colour fitted to the sky (it was far brighter: a white
+band along the horizon once land stood there). Next in the survey's order for Fable: trees close
+up and the seasons (5.4), the moon, dusk, overcast and rain (5.6), reflections (5.7), the facade
+mechanisms (4.4, 4.5), the landmarks (4.6).
+
+## Earlier: Fable's part of the survey begun, session of 9 December 2026
 
 Also that day, asked for by the owner: the Ramblin' Wreck as an Easter egg (guidebook 5.25),
 driving North Avenue, Techwood Drive, Bobby Dodd Way and Cherry Street from 1974. It ignores the
