@@ -575,7 +575,7 @@ class GaTech extends SpotApp {
   onYear(year) {
     this.landmarks?.update(year);
     // the cars and lamp posts of other eras are not drawn at all (cars.js: userData.era)
-    for (const g of [this.cars, this.lampPosts, this.traffic, this.people]) for (const m of g?.children || []) if (m.userData.era) { m.visible = year >= m.userData.era[0] && year < m.userData.era[1]; m.userData.off = !m.visible; }
+    for (const g of [this.cars, this.lampPosts, this.traffic, this.people]) for (const m of g?.children || []) if (m.userData.era) m.visible = year >= m.userData.era[0] && year < m.userData.era[1];
     this.yearbook?.follow(year);
     if (this.blueprint?.active) this.blueprint.draw();
     // labels follow the clock
@@ -1111,7 +1111,7 @@ class GaTech extends SpotApp {
   }
 
   onFrame(dt) {
-    updateCells(this.camera);
+    updateCells(this.camera, this.clock?.year ?? 2026);
     MOVE.uTime.value += dt;
     advanceTraffic(dt, this.clock?.year ?? 2026, this.sky?.hours ?? 15.5);
     this.streetNames?.update(dt);

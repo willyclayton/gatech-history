@@ -18,7 +18,7 @@ import { TEX } from '../../shared/engine/materials.js';
 import { BUILD } from './buildings.js';
 import { inRing } from './catalog.js';
 import { inCore, MAPPED, GRID } from './ground.js';
-import { LOD, DITHER, CELL, byCell, shareGeometry, sphereOf, ranged } from './cells.js';
+import { LOD, DITHER, CELL, byCell, shareGeometry, sphereOf, cell } from './cells.js';
 import { NOT_TREES } from './data/canopy.js';
 import { BALLPARKS } from './data/history.js';
 
@@ -293,7 +293,7 @@ export function buildTrees({ osm, terrain, blocked, quality, leaves, canopy = nu
   patch(leafMat); patch(barkMat, true);
   const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leaves.map, alphaMap: leaves.alpha, alphaTest: 0.5, side: THREE.DoubleSide });
   patch(dm);
-  const meshes = [];
+  const group = new THREE.Group(); group.name = 'trees';
   // several shapes of each species (fewer on low quality): a tree takes one at random
   const VAR = lowQ ? 2 : 4;
   const bySpecies = {};
@@ -324,25 +324,25 @@ export function buildTrees({ osm, terrain, blocked, quality, leaves, canopy = nu
       far.push(t);
       return t;
     });
-    for (const cell of byCell(trees, (t) => [t.x, t.z])) {
-      const im = new THREE.InstancedMesh(shareGeometry(geo), [barkMat, leafMat], cell.length);
-      const year = new Float32Array(cell.length);
-      cell.forEach((t, i) => {
-        m4.compose(pv.set(t.x, t.y, t.z), q.setFromAxisAngle(up, t.yaw), sv.set(t.sh, t.sy, t.sh));
-        im.setMatrixAt(i, m4);
-        im.setColorAt(i, col.setRGB(t.r, t.g, t.b));
+    for (const list of byCell(trees, (t) => [t.x, t.z])) {
+      const n = list.length, mats = new Float32Array(n * 16), cols = new Float32Array(n * 3), year = new Float32Array(n);
+      list.forEach((t, i) => {
+        m4.compose(pv.set(t.x, t.y, t.z), q.setFromAxisAngle(up, t.yaw), sv.set(t.sh, t.sy, t.sh)).toArray(mats, i * 16);
+        cols.set([t.r, t.g, t.b], i * 3);
         year[i] = t.year;
       });
-      im.geometry.setAttribute('aYear', new THREE.InstancedBufferAttribute(year, 1));
-      im.castShadow = true; im.receiveShadow = true;
-      im.customDepthMaterial = dm;
-      im.name = 'trees-' + name + '-' + vi;
-      ranged(im, 0, F1 + 5);
-      meshes.push(im);
+      cell(group, sphereOf(list.map((t) => [t.x, t.y + H * t.sy * 0.5, t.z]), Math.max(W, H) * 1.6), 0, F1 + 5, () => {
+        const im = new THREE.InstancedMesh(shareGeometry(geo), [barkMat, leafMat], n);
+        im.instanceMatrix = new THREE.InstancedBufferAttribute(mats, 16);
+        im.instanceColor = new THREE.InstancedBufferAttribute(cols, 3);
+        im.geometry.setAttribute('aYear', new THREE.InstancedBufferAttribute(year, 1));
+        im.castShadow = true; im.receiveShadow = true;
+        im.customDepthMaterial = dm;
+        im.name = 'trees-' + name + '-' + vi;
+        return im;
+      });
     }
   }
-  const group = new THREE.Group(); group.name = 'trees';
-  group.add(...meshes);
   if (renderer && far.length) group.add(...standIns(renderer, shapes, far, leaves, F0, F1));
   return group;
 }
@@ -427,14 +427,14 @@ function standIns(renderer, shapes, trees, leaves, F0, F1) {
     m.customProgramCacheKey = () => `gt-tree-far-${NV}-${F0}-` + (m.isMeshDepthMaterial ? 'd' : 'c');
   }
   const out = [];
-  for (const cell of byCell(trees, (t) => [t.x, t.z], 2 * CELL)) {
-    const g = new THREE.InstancedBufferGeometry(), n = cell.length;
+  for (const list of byCell(trees, (t) => [t.x, t.z], 2 * CELL)) {
+    const g = new THREE.InstancedBufferGeometry(), n = list.length;
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
     g.setAttribute('aTop', new THREE.Float32BufferAttribute(T, 1));
     const base = new Float32Array(n * 3), dim = new Float32Array(n * 4), tint = new Float32Array(n * 3), year = new Float32Array(n);
-    cell.forEach((t, i) => {
+    list.forEach((t, i) => {
       const s = shapes[t.shape];
       base.set([t.x, t.y, t.z], i * 3); dim.set([s.W * t.sh, s.H * t.sy, s.yc * t.sy, t.shape], i * 4); tint.set([t.r, t.g, t.b], i * 3); year[i] = t.year;
     });
@@ -443,12 +443,12 @@ function standIns(renderer, shapes, trees, leaves, F0, F1) {
     g.setAttribute('aTint', new THREE.InstancedBufferAttribute(tint, 3));
     g.setAttribute('aYear', new THREE.InstancedBufferAttribute(year, 1));
     g.instanceCount = n;
-    g.boundingSphere = sphereOf(cell.map((t) => [t.x, t.y + 10, t.z]), 22);
+    g.boundingSphere = sphereOf(list.map((t) => [t.x, t.y + 10, t.z]), 22);
     const mesh = new THREE.Mesh(g, mat);
     mesh.customDepthMaterial = depth;
     mesh.castShadow = true; mesh.receiveShadow = true;
     mesh.name = 'trees-far';
-    ranged(mesh, F0 - 5, Infinity, g.boundingSphere);
+    mesh.matrixAutoUpdate = false;
     out.push(mesh);
   }
   return out;
