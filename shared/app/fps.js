@@ -87,8 +87,8 @@ const head = (app, what) => [`Georgia Tech, ${what} · ${new Date().toISOString(
 
 // ?bench=parts: what each part of the picture costs on this device. In two views (the first of
 // the site's list and its first on foot) the frame is timed whole, then with one part left out
-// at a time (the site's benchParts: shadows, trees, cars...), then whole again. What a part
-// "saves" is the whole frame's time less the time without it; the parts overlap (shadows are
+// at a time (the site's benchParts: shadows, trees, cars...), the whole frame timed afresh before
+// each. What a part "saves" is that whole frame's time less the time without it; the parts overlap (shadows are
 // cast by trees), so the savings do not add up to the frame.
 async function parts(app) {
   const all = app.cfg.bench || [], list = app.benchParts?.() || [];
@@ -100,20 +100,25 @@ async function parts(app) {
     setView(app, v);
     el.textContent = `${v.name}: settling …`;
     await wait(3000);
-    const whole = await record(app, 3000, 8, 30000);
-    lines.push(`${v.name}: ${ms(whole.median)} ms whole · ${big(whole.triangles)} triangles · ${whole.calls} calls`);
+    // (the frame whole is timed again before each part: a phone warms up and slows down over the
+    // two minutes, and against one first figure every later part seemed to cost nothing)
+    const first = await record(app, 3000, 8, 30000);
+    const at = lines.length; lines.push('');
+    let last = first;
     for (const p of list) {
       el.textContent = `${v.name}: without ${p.name} …`;
+      const whole = await record(app, 2000, 6, 20000);
       p.set(true);
-      await wait(1500);
-      const r = await record(app, 3000, 8, 30000);
+      await wait(1200);
+      const r = await record(app, 2000, 6, 20000);
       p.set(false);
-      rows.push({ view: v.name, part: p.name, ...r, saves: whole.median - r.median });
-      lines.push(`  without ${p.name.padEnd(24)} ${ms(r.median).padStart(5)} ms · saves ${ms(Math.max(0, whole.median - r.median)).padStart(5)} · ${big(r.triangles)} triangles · ${r.calls} calls`);
+      await wait(800);
+      last = whole;
+      rows.push({ view: v.name, part: p.name, ...r, whole: whole.median, saves: whole.median - r.median });
+      lines.push(`  without ${p.name.padEnd(24)} ${ms(r.median).padStart(5)} ms of ${ms(whole.median).padStart(5)} · saves ${ms(whole.median - r.median).padStart(6)} · ${big(r.triangles)} triangles · ${r.calls} calls`);
     }
-    await wait(1500);
-    const again = await record(app, 3000, 8, 30000);
-    lines.push(`  whole again                      ${ms(again.median).padStart(5)} ms`, '');
+    lines[at] = `${v.name}: ${ms(first.median)} ms whole at first, ${ms(last.median)} at the end · ${big(first.triangles)} triangles · ${first.calls} calls`;
+    lines.push('');
   }
   el.remove();
   if (all[0] && !all[0].walk) setView(app, all[0]);

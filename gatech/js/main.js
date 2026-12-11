@@ -31,6 +31,7 @@ import { buildPeople, buildTraffic, MOVE, advanceTraffic } from './people.js';
 import { buildCars, buildLamps } from './cars.js';
 import { buildLandmarks, CROWD } from './landmarks.js';
 import { buildTrees } from './trees.js';
+import { updateCells } from './cells.js';
 import { YearClock } from './clock.js';
 import { gtTour, stadiumTour, unstagger, frameRecords } from './tour.js';
 import { typing } from '../../shared/engine/util.js';
@@ -331,14 +332,14 @@ class GaTech extends SpotApp {
     progress(0.78, 'Planting the oaks'); await this.nextFrame();
     // the streets as drawn, old ones too: no trunk or lamp post stands in one
     const streets = streetIndex(osm, { streets: oldStreets, ground: oldGround });
-    this.trees = buildTrees({ osm, terrain, quality, canopy, streets, blocked: (x, z) => this.anyFootprint(x, z), leaves: await leafTex });
+    this.trees = buildTrees({ osm, terrain, quality, renderer: this.renderer, canopy, streets, blocked: (x, z) => this.anyFootprint(x, z), leaves: await leafTex });
     terrain.far = null;   // (the far land's samples: the ring is built and the trees past the rim stand)
     scene.add(this.trees);
     // (a stall of an old car park is free until a building goes up on it)
     const freeUntil = (x, z, y) => { let u = 99999; for (const q of this.recordsAt(x, z)) { if (q.built <= y && q.gone > y) return 0; if (q.built > y && q.built < u) u = q.built; } return u; };
     this.cars = buildCars({ osm, terrain, quality, blocked: (x, z) => this.anyFootprint(x, z), nearYear, oldLots: oldGround, freeUntil });
     scene.add(this.cars);
-    this.lampPosts = buildLamps({ osm, terrain, streets, blocked: (x, z) => this.anyFootprint(x, z), nearYear });
+    this.lampPosts = buildLamps({ osm, terrain, streets, quality, blocked: (x, z) => this.anyFootprint(x, z), nearYear });
     scene.add(this.lampPosts);
     // people on the walks, dressed for their years, and traffic on the main streets (moved on the GPU)
     // benches, bins, bicycle racks, fountains where they are mapped
@@ -574,7 +575,7 @@ class GaTech extends SpotApp {
   onYear(year) {
     this.landmarks?.update(year);
     // the cars and lamp posts of other eras are not drawn at all (cars.js: userData.era)
-    for (const g of [this.cars, this.lampPosts, this.traffic, this.people]) for (const m of g?.children || []) if (m.userData.era) m.visible = year >= m.userData.era[0] && year < m.userData.era[1];
+    for (const g of [this.cars, this.lampPosts, this.traffic, this.people]) for (const m of g?.children || []) if (m.userData.era) { m.visible = year >= m.userData.era[0] && year < m.userData.era[1]; m.userData.off = !m.visible; }
     this.yearbook?.follow(year);
     if (this.blueprint?.active) this.blueprint.draw();
     // labels follow the clock
@@ -1110,6 +1111,7 @@ class GaTech extends SpotApp {
   }
 
   onFrame(dt) {
+    updateCells(this.camera);
     MOVE.uTime.value += dt;
     advanceTraffic(dt, this.clock?.year ?? 2026, this.sky?.hours ?? 15.5);
     this.streetNames?.update(dt);

@@ -9,6 +9,7 @@ import { mulberry32 } from '../../shared/engine/util.js';
 import { BUILD, obb } from './buildings.js';
 import { inRing } from './catalog.js';
 import { inCore } from './ground.js';
+import { LOD, byCell, shareGeometry, ranged } from './cells.js';
 
 // vertex colour 1 = paint (instance colour), 0.86 = a bus's or trailer's white, 0.04 = black, 0.55 = chrome, 0.7 = alloy wheels, 0.08 = glass,
 // 0.95 = head lamps, 0.3 = tail lamps (carSurfaces)
@@ -205,6 +206,37 @@ export const MODELS = {
     return partsGeometry(parts);
   },
 };
+// Each parked car far from the camera (cells.js): the same car in a few dozen triangles, its side
+// profile and cabin as plain prisms at the full model's sizes, the wheels a dark block under it;
+// the horse and buggy as their main boxes. (The full models are 380 to 960 triangles each, and
+// there are thousands of them.)
+const prism = (pts, depth) => new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))), { depth, bevelEnabled: false, curveSegments: 1 }).translate(0, 0, -depth / 2);
+export const FAR_MODELS = {
+  buggy: () => partsGeometry([
+    [box(1.55, 0.62, 0.58, 2.15, 1.32, 0), 1], [box(0.14, 1.0, 0.45, 1.55, 0.5, 0), 1], [box(0.14, 1.0, 0.45, 2.75, 0.5, 0), 1],
+    [new THREE.BoxGeometry(0.9, 0.3, 0.28).rotateZ(0.7).translate(3.1, 1.7, 0), 1],
+    [box(1.2, 0.5, 1.1, -0.15, 1.04, 0), 0.04], [box(0.75, 0.62, 1.12, -0.55, 1.7, 0), 0.04],
+    [box(1.4, 1.3, 0.06, -0.2, 0.65, 0.65), 0.04], [box(1.4, 1.3, 0.06, -0.2, 0.65, -0.65), 0.04],
+  ]),
+  old: () => partsGeometry([
+    [box(2.4, 0.55, 1.42, -0.55, 0.85, 0), 1], [box(1.6, 0.65, 0.95, 1.45, 0.875, 0), 1],
+    [box(1.8, 0.7, 1.38, -0.35, 1.475, 0), 1], [box(1.94, 0.06, 1.46, -0.35, 1.85, 0), 1],
+    [box(1.6, 0.42, 1.42, -0.33, 1.5, 0), 0.08],
+    [box(3.5, 0.62, 0.3, 0.075, 0.31, 0.8), 0.04], [box(3.5, 0.62, 0.3, 0.075, 0.31, -0.8), 0.04],
+  ]),
+  mid: () => partsGeometry([
+    [prism([[-2.62, 0.3], [2.62, 0.3], [2.66, 0.52], [2.6, 0.86], [1.0, 0.9], [-1.75, 0.92], [-2.6, 0.9], [-2.66, 0.55]], 1.98), 1],
+    [prism([[0.85, 0.9], [0.3, 1.36], [-1.05, 1.38], [-1.7, 0.92]], 1.72), 0.08],
+    [box(1.45, 0.07, 1.76, -0.38, 1.405, 0), 1],
+    [box(4.0, 0.3, 1.82, 0, 0.15, 0), 0.04],
+  ]),
+  now: () => partsGeometry([
+    [prism([[-2.22, 0.34], [2.22, 0.34], [2.3, 0.6], [2.12, 0.8], [0.95, 0.94], [-1.62, 0.99], [-2.2, 0.93], [-2.3, 0.62]], 1.74), 1],
+    [prism([[0.92, 0.95], [0.26, 1.38], [-0.98, 1.4], [-1.62, 0.99]], 1.48), 0.08],
+    [box(1.3, 0.07, 1.52, -0.37, 1.405, 0), 1],
+    [box(3.5, 0.34, 1.82, 0, 0.17, 0), 0.04],
+  ]),
+};
 export const ERAS = [
   // horse-drawn, fewer: bays, chestnuts, greys and blacks (the paint colour is the horse's)
   { model: 'buggy', from: 1885, to: 1917, share: 0.35, paint: [0.78, 0], palette: [[0.32, 0.18, 0.1, 40], [0.45, 0.24, 0.1, 25], [0.08, 0.06, 0.05, 15], [0.62, 0.6, 0.56, 10], [0.2, 0.12, 0.08, 10]] },
@@ -240,13 +272,14 @@ export function carSurfaces(fs, part, col, [rough, metal]) {
 
 // (gone: the instances also carry the year they went, aGone: cars on a car park since built over;
 // paint: the parts told apart, as above)
-function eraMaterial(from, to, extra = '', gone = false, paint = null) {
+// (lod: ['near' or 'far', metres]: drawn only on that side of the distance from the camera, cells.js)
+function eraMaterial(from, to, extra = '', gone = false, paint = null, lod = null) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.5 });
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uNight = BUILD.uNight;
+    sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uNight = BUILD.uNight; sh.uniforms.uEye = LOD.uEye;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', `#include <common>\nuniform float uYear; attribute float aYear;${gone ? ' attribute float aGone;' : ''}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n  if (uYear < max(aYear, ${from.toFixed(1)}) || uYear >= ${gone ? `min(aGone, ${to.toFixed(1)})` : to.toFixed(1)}) transformed *= 0.0;`);
+      .replace('#include <common>', `#include <common>\nuniform float uYear; uniform vec3 uEye; attribute float aYear;${gone ? ' attribute float aGone;' : ''}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n  if (uYear < max(aYear, ${from.toFixed(1)}) || uYear >= ${gone ? `min(aGone, ${to.toFixed(1)})` : to.toFixed(1)}) transformed *= 0.0;${lod ? `\n  if (distance(instanceMatrix[3].xyz, uEye) ${lod[0] === 'near' ? '>' : '<='} ${lod[1].toFixed(1)}) transformed *= 0.0;` : ''}`);
     if (extra) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + extra);
     if (paint) {
       sh.vertexShader = sh.vertexShader
@@ -261,7 +294,7 @@ function eraMaterial(from, to, extra = '', gone = false, paint = null) {
       sh.fragmentShader = carSurfaces(sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vPart; varying vec3 vPaint;'), 'vPart', 'vPaint', paint);
     }
   };
-  m.customProgramCacheKey = () => `gt-era-${from}-${to}-${extra.length}-${gone}-${paint ? paint.join('/') : ''}`;
+  m.customProgramCacheKey = () => `gt-era-${from}-${to}-${extra.length}-${gone}-${paint ? paint.join('/') : ''}-${lod ? lod.join('') : ''}`;
   return m;
 }
 
@@ -333,37 +366,52 @@ export function buildCars({ osm, terrain, blocked, quality, nearYear = () => 195
   }
   const group = new THREE.Group(); group.name = 'cars';
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), sc = new THREE.Vector3(), col = new THREE.Color();
+  // a car is its full model within D metres of the camera, the far one beyond (low quality: nearer)
+  const D = quality === 'low' ? 110 : quality === 'medium' ? 170 : 250;
   for (const era of ERAS) {
-    const geo = MODELS[era.model]();
-    const im = new THREE.InstancedMesh(geo, eraMaterial(era.from, era.to, '', true, era.paint), spots.length);
-    const years = new Float32Array(spots.length), gone = new Float32Array(spots.length);
+    const geo = MODELS[era.model](), farGeo = FAR_MODELS[era.model]();
+    geo.computeBoundingSphere(); farGeo.computeBoundingSphere();
+    const near = eraMaterial(era.from, era.to, '', true, era.paint, ['near', D]), far = eraMaterial(era.from, era.to, '', true, era.paint, ['far', D]);
     const total = era.palette.reduce((s, c) => s + c[3], 0);
-    spots.forEach(([x, z, yaw, y0, y1], i) => {
-      years[i] = y0; gone[i] = y1 ?? 99999;
-      q.setFromAxisAngle(up, yaw + (rnd() - 0.5) * 0.04);
-      const s = era.share && rnd() > era.share ? 0 : 0.95 + rnd() * 0.1;
-      m4.compose(new THREE.Vector3(x, terrain.heightAt(x, z) + 0.05, z), q, sc.set(s, s ? 1 : 0, s));
-      im.setMatrixAt(i, m4);
+    // each car's place, size and colour in the list's order (the same cars whatever the cells)
+    const all = spots.map(([x, z, yaw, y0, y1]) => {
+      const a = yaw + (rnd() - 0.5) * 0.04, s = era.share && rnd() > era.share ? 0 : 0.95 + rnd() * 0.1;
       let r = rnd() * total, c = era.palette[0];
       for (const p of era.palette) { if ((r -= p[3]) <= 0) { c = p; break; } }
-      im.setColorAt(i, col.setRGB(c[0], c[1], c[2], THREE.SRGBColorSpace));
-    });
-    im.geometry.setAttribute('aYear', new THREE.InstancedBufferAttribute(years, 1));
-    im.geometry.setAttribute('aGone', new THREE.InstancedBufferAttribute(gone, 1));
-    im.castShadow = quality !== 'low'; im.receiveShadow = true;
-    im.frustumCulled = false;
-    // (the years its model is drawn in: outside them main.js hides the whole mesh, so a year draws
-    // one era's cars, not four with three collapsed in the vertex shader)
-    im.userData.era = [era.from, era.to];
-    group.add(im);
+      return { x, z, a, s, c, y0, y1: y1 ?? 99999 };
+    }).filter((t) => t.s > 0);
+    for (const cell of byCell(all, (t) => [t.x, t.z])) {
+      const im = new THREE.InstancedMesh(shareGeometry(geo), near, cell.length);
+      const years = new Float32Array(cell.length), gone = new Float32Array(cell.length);
+      cell.forEach((t, i) => {
+        years[i] = t.y0; gone[i] = t.y1;
+        m4.compose(new THREE.Vector3(t.x, terrain.heightAt(t.x, t.z) + 0.05, t.z), q.setFromAxisAngle(up, t.a), sc.set(t.s, 1, t.s));
+        im.setMatrixAt(i, m4);
+        im.setColorAt(i, col.setRGB(t.c[0], t.c[1], t.c[2], THREE.SRGBColorSpace));
+      });
+      // the far form on the same instances' buffers
+      const fm = new THREE.InstancedMesh(shareGeometry(farGeo), far, cell.length);
+      fm.instanceMatrix = im.instanceMatrix; fm.instanceColor = im.instanceColor;
+      for (const m of [im, fm]) {
+        m.geometry.setAttribute('aYear', m === im ? new THREE.InstancedBufferAttribute(years, 1) : im.geometry.attributes.aYear);
+        m.geometry.setAttribute('aGone', m === im ? new THREE.InstancedBufferAttribute(gone, 1) : im.geometry.attributes.aGone);
+        m.castShadow = quality !== 'low'; m.receiveShadow = true;
+        // (the years its model is drawn in: outside them main.js hides the whole mesh, so a year draws
+        // one era's cars, not four with three collapsed in the vertex shader)
+        m.userData.era = [era.from, era.to];
+        group.add(m);
+      }
+      ranged(im, 0, D);
+      ranged(fm, D, Infinity, im.boundingSphere);
+    }
   }
   return group;
 }
 
 // Lamp posts along the walks: cast-iron posts with a globe until the
 // mid-1960s, then lantern posts; lit at dusk.
-export function buildLamps({ osm, terrain, blocked, nearYear = () => 1900, streets = null }) {
-  const S = osm.scale, rnd = mulberry32(1910);
+export function buildLamps({ osm, terrain, blocked, nearYear = () => 1900, streets = null, quality = 'high' }) {
+  const S = osm.scale, rnd = mulberry32(1910), FAR = quality === 'low' ? 350 : quality === 'medium' ? 500 : 700;
   const pts = [];
   for (const r of osm.roads) {
     if (!['footway', 'path', 'pedestrian'].includes(r.c) || r.fw === 'crossing' || r.tunnel) continue;
@@ -396,21 +444,26 @@ export function buildLamps({ osm, terrain, blocked, nearYear = () => 1900, stree
   }`;
   const make = (parts, from, to) => {
     const geo = partsGeometry(parts);
-    const mat = eraMaterial(from, to, glow);
-    const im = new THREE.InstancedMesh(geo, mat, pts.length);
-    const years = new Float32Array(pts.length);
+    geo.computeBoundingSphere();
+    // (a post is 11 to 16 cm thick: past FAR metres it is under a pixel wide and is not drawn; its
+    // glow at dusk is, at any distance: lampLight)
+    const mat = eraMaterial(from, to, glow, false, null, ['near', FAR]);
     const m4 = new THREE.Matrix4();
-    pts.forEach(([x, z, y0], i) => { years[i] = y0; im.setMatrixAt(i, m4.makeTranslation(x, terrain.heightAt(x, z), z)); });
-    im.geometry.setAttribute('aYear', new THREE.InstancedBufferAttribute(years, 1));
-    im.castShadow = false; im.receiveShadow = true; im.frustumCulled = false;
-    im.userData.era = [from, to];
-    return im;
+    return byCell(pts, (p) => p).map((cell) => {
+      const im = new THREE.InstancedMesh(shareGeometry(geo), mat, cell.length);
+      const years = new Float32Array(cell.length);
+      cell.forEach(([x, z, y0], i) => { years[i] = y0; im.setMatrixAt(i, m4.makeTranslation(x, terrain.heightAt(x, z), z)); });
+      im.geometry.setAttribute('aYear', new THREE.InstancedBufferAttribute(years, 1));
+      im.castShadow = false; im.receiveShadow = true;
+      im.userData.era = [from, to];
+      return ranged(im, 0, FAR);
+    });
   };
   const cyl = (r0, r1, h, y) => new THREE.CylinderGeometry(r0, r1, h, 8).translate(0, y + h / 2, 0);
   const group = new THREE.Group(); group.name = 'lamps';
   // vertex colour > 0.9 glows (the globe, the lantern); the rest is painted iron
-  group.add(make([[cyl(0.16, 0.24, 0.5, 0), 0.12], [cyl(0.06, 0.08, 3.1, 0.5), 0.12], [new THREE.SphereGeometry(0.26, 12, 8).translate(0, 3.85, 0), 1]], 1905, 1966));
-  group.add(make([[cyl(0.12, 0.18, 0.4, 0), 0.12], [cyl(0.055, 0.055, 3.4, 0.4), 0.12], [cyl(0.22, 0.12, 0.45, 3.8), 1], [new THREE.ConeGeometry(0.3, 0.3, 8).translate(0, 4.4, 0), 0.12]], 1966, 99999));
+  group.add(...make([[cyl(0.16, 0.24, 0.5, 0), 0.12], [cyl(0.06, 0.08, 3.1, 0.5), 0.12], [new THREE.SphereGeometry(0.26, 12, 8).translate(0, 3.85, 0), 1]], 1905, 1966));
+  group.add(...make([[cyl(0.12, 0.18, 0.4, 0), 0.12], [cyl(0.055, 0.055, 3.4, 0.4), 0.12], [cyl(0.22, 0.12, 0.45, 3.8), 1], [new THREE.ConeGeometry(0.3, 0.3, 8).translate(0, 4.4, 0), 0.12]], 1966, 99999));
   group.add(lampLight(pts, terrain));
   return group;
 }

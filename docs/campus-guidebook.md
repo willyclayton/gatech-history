@@ -5808,6 +5808,52 @@ Step 0 of `docs/rendering-plan.md`: until this day no frame rate had been record
   cast the shadows), so the savings do not add up. About two minutes on a phone; here,
   `perf_frame.js phone parts`, a quarter of an hour. In software the order is trees, ground,
   shadows, pixels; a graphics card will order them differently, which is why it is run there.
+- **The owner's phone, part by part** (11 December, the same phone and settings). The phone
+  warmed up during the two minutes (the overview whole: 83 ms at first, 102 at the end; on foot
+  138, then 275), so only the first rows, taken before that, say anything: **without shadows 21
+  ms less of 83, without trees 19, without parked cars 9, with a third of the pixels 6**. So the
+  phone is held up by the count of triangles (each drawn twice where it casts a shadow), not by
+  the pixels; every later row read "saves 0". Since then `?bench=parts` times the whole frame
+  afresh before each part and reports each saving against that.
+
+### 8.5 Detail by distance: cells, far forms (11 December 2026)
+
+The rendering plan's step 1, items 1 and 2, for trees, parked cars and lamp posts
+(`gatech/js/cells.js`).
+
+- **Cells.** Each kind was one instanced mesh over the whole map with `frustumCulled = false`:
+  every tree and car went through the vertex shader each frame, and again for the shadows,
+  wherever the camera looked. Now `byCell` splits a list by a 200 m grid and each cell is its own
+  `InstancedMesh` (`shareGeometry`: a geometry of its own for the instanced attributes, on the
+  model's buffers), with its bounding sphere, so three.js culls it against the view and against
+  the shadow's square. The trees and cars are the same ones as before: each one's size, colour
+  and year is drawn from the random sequence in the list's order first, and only then split.
+- **Ranges.** `ranged(mesh, near, far)` keeps a mesh off while no part of its sphere is between
+  those distances from the camera (`updateCells`, once a frame from `onFrame`; `userData.off` is
+  the era's switch of `onYear`, which it respects). These meshes have `matrixAutoUpdate` off.
+- **Which form a single thing shows is decided in its vertex shader**, on the distance from the
+  camera (`LOD.uEye`, a uniform, because the shadow pass has the sun's camera) to its own foot
+  (`instanceMatrix[3].xyz`), so the change does not follow the cells' edges.
+- **Trees** (`trees.js`). Near: the full tree. Far: three cards (`standIns`), two upright and
+  crossed and one flat at the crown's height (from the air the upright ones are edge-on), with
+  the tree's picture, 6 triangles for 250 to 500. The pictures are taken once at the start from
+  the very shapes drawn (each species' variants, from the side and from above, unlit, into one
+  128 px atlas; `renderer` is passed to `buildTrees`), and the tree's own tint and the light are
+  put on when drawn, the cards' normals pointing out from the crown as the leaves' do. Between
+  F0 and F0 + 90 m (240, 320, 430 m by quality) the full tree's pixels give way to the cards' by
+  a dither (`DITHER`, complementary tests in the two shaders, also in the depth materials). The
+  far cards are one mesh a 400 m cell for all species.
+- **Parked cars** (`cars.js`). `FAR_MODELS`: each era's car in 48 to 96 triangles (its side
+  profile and cabin as prisms at the full model's sizes, the buggy as its main boxes), on the
+  same instance buffers as the full one; the change is at one distance (110, 170, 250 m by
+  quality), without a fade: same paint, same outline.
+- **Lamp posts**: not drawn past 350, 500, 700 m (a post is 11 to 16 cm thick: under a pixel);
+  the glow at dusk is still drawn at any distance.
+- **Not yet**: traffic and people (placed in the vertex shader, so not in cells: the plan's item
+  3), the streets and kerbs (1.7 million triangles, one mesh), shadow cascades.
+
+- **Figures**: the overview as a phone on `low`, 12.43 million triangles a frame before, 6.71
+  after, in 443 draw calls for 174 (headless; the full table follows the test run).
 
 ---
 
