@@ -5623,7 +5623,9 @@ Explore and Fly, Directions, street view and the Wreck, the sun and the menu, th
 
 - **When.** By itself on a first visit (`gatech-tutorial` in the browser's storage), before the
   years start playing (they play when it is closed); from the menu (Help: Show me around) and
-  the help sheet at any time. `?tutorial=1` starts it, `?tutorial=0` never. **Not in a driven
+  the help sheet at any time, and from **the ? button under the zoom buttons** (`#tutBtn`, made
+  by `tutorial.js`), which stays on the screen in street view and in flight too (hidden only in
+  the blueprint, the clean view and behind a photograph). `?tutorial=1` starts it, `?tutorial=0` never. **Not in a driven
   browser** (`navigator.webdriver`): every test opens the page as a first visit and none expects
   a layer over the controls.
 - **A stop's `at`** is a list of selectors, the first on the screen is ringed (a phone has the
@@ -6949,3 +6951,4 @@ Append newest last, one line per change, with the date.
   new tar, near black), wheel tracks; shade no longer black (sky light 0.46 to 0.8, bounce 0.55
   to 0.75, S-curve 0.18 to 0.08); bark a little lighter.
 - **2026-12-11**: 6.31 Show me around: a tutorial of 13 stops on a first visit and from the menu (`tutorial.js`).
+- **2026-12-11**: a ? button under the zoom buttons opens the tutorial at any moment (6.31).

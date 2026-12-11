@@ -1,7 +1,8 @@
 // Show me around: a first visit's walk through what the page can do, one control at a time. Each
 // stop rings a control and says in a sentence or two what it is for; Next, Back and Skip; Esc and
 // the phone's Back close it. It starts by itself on a first visit (once: `gatech-tutorial` in the
-// browser's storage), and again from the menu (Help: Show me around) or the help sheet.
+// browser's storage), and again at any moment from the ? button under the zoom buttons, the menu
+// (Help: Show me around) or the help sheet.
 // `?tutorial=1` starts it, `?tutorial=0` never. Nothing is pressed for the visitor: the page under
 // it stays as it was, behind a catcher, so a stray tap changes nothing.
 //
@@ -33,8 +34,8 @@ const STOPS = [
     text: 'Drag the car onto the map to stand there and walk the campus on foot. Or press it to request a pickup: the Ramblin’ Wreck comes and drives you round.' },
   { at: ['#timeSlider', '#settingsBtn'], title: 'Sun, night and more',
     text: 'Set the time of day and watch the shadows turn and the windows light up at dusk. The menu also has the sun’s date, game day at Grant Field, labels, picture quality, and “Your Tech years”: the campus of your own class year, to share.' },
-  { title: 'That is everything',
-    text: 'Find this again under Help in the menu: “Show me around”. Now the years will play from 1885; drag the year whenever you like.' },
+  { at: ['#tutBtn'], title: 'That is everything',
+    text: 'The ? button brings this back at any moment. On a first visit the years now play from 1885; drag the year whenever you like.' },
 ];
 
 const KEY = 'gatech-tutorial';
@@ -75,6 +76,13 @@ export class Tutorial {
       else if (e.key === 'ArrowLeft' && this.i > 0) this.go(this.i - 1);
     }, true);
     addEventListener('resize', () => { if (this.isOpen()) this.place(); });
+    // the ? at the foot of the map's column of controls: the way in at any moment, in any mode
+    const b = this.btn = document.createElement('button');
+    b.id = 'tutBtn'; b.className = 'round-btn tut-open'; b.type = 'button'; b.title = 'Show me around: what everything here does';
+    b.setAttribute('aria-label', 'Show me around: what everything here does');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18h2v-2h-2v2zm1-16a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm0-14a4 4 0 0 0-4 4h2a2 2 0 1 1 4 0c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5a4 4 0 0 0-4-4z"/></svg>';
+    b.addEventListener('click', () => this.start());
+    document.body.appendChild(b);
     // the menu's and the help sheet's ways in
     document.getElementById('tutorialBtn')?.addEventListener('click', () => { app.ui.closeMore?.(); this.start(); });
     document.getElementById('tutorialBtn2')?.addEventListener('click', () => { app.ui.showHelp?.(false); this.start(); });

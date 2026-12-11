@@ -932,4 +932,8 @@ body.riding .walk-bar { display: none; }
 .tut-next { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
 .tut-btn:focus-visible, .tut-skip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .tut-hole { transition: none; } }
-
+/* the ? under the zoom buttons: Show me around, at any moment (in street view and in flight too) */
+#tutBtn { right: 23px; top: 212px; width: 40px; height: 40px; }
+@media (max-width: 1060px) { #tutBtn { top: 240px; } }
+@media (max-width: 860px) { #tutBtn { right: 20px; top: 236px; width: 38px; height: 38px; } }
+body.clean #tutBtn, body.blueprint-on #tutBtn, body.lb-open #tutBtn { display: none !important; }
