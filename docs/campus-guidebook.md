@@ -4527,6 +4527,28 @@ neighbours; choosing a place whose building is not standing sets the clock to a 
 (Your Tech years, 6.15) with `&dorm=<record id>`. Keys: P / Space play,
 [ and ] step a year.
 
+### 6.31 Show me around: the tutorial (11 December 2026)
+
+`gatech/js/tutorial.js`. Thirteen stops, one control at a time: a ring round the control, the rest
+dimmed, a card with a title and two sentences, Back / Next / Skip. The stops: what the page is,
+the year bar, the Yearbook, moving (the compass), a building's card, Places, the views, the tour,
+Explore and Fly, Directions, street view and the Wreck, the sun and the menu, the end.
+
+- **When.** By itself on a first visit (`gatech-tutorial` in the browser's storage), before the
+  years start playing (they play when it is closed); from the menu (Help: Show me around) and
+  the help sheet at any time. `?tutorial=1` starts it, `?tutorial=0` never. **Not in a driven
+  browser** (`navigator.webdriver`): every test opens the page as a first visit and none expects
+  a layer over the controls.
+- **A stop's `at`** is a list of selectors, the first on the screen is ringed (a phone has the
+  time of day in the menu: that stop rings the menu button); with none the card is centred. The
+  card goes above or below the ring and is kept inside the screen. A new control gets a stop
+  here.
+- Nothing is pressed for the visitor; the layer catches taps. Esc, and the phone's Back
+  (`spotLayers`: `tutorial`), close it; arrow keys and Enter step.
+- Checked as a phone (390 px) and a desktop: on all 13 stops the card is inside the screen and
+  clear of the ring, Next is 40 px high, the menu's entry opens it and closes the menu, Esc
+  closes it.
+
 ---
 
 ### 6.10 Walking directions (`directions.js`)
@@ -5716,28 +5738,6 @@ of building triangles. Watch:
 - the time to `__ready` and any `pageerror`.
 
 Load times and triangle counts for the current build are not recorded in this guide yet (11.1).
-
-### 6.28 Show me around: the tutorial (11 December 2026)
-
-`gatech/js/tutorial.js`. Thirteen stops, one control at a time: a ring round the control, the rest
-dimmed, a card with a title and two sentences, Back / Next / Skip. The stops: what the page is,
-the year bar, the Yearbook, moving (the compass), a building's card, Places, the views, the tour,
-Explore and Fly, Directions, street view and the Wreck, the sun and the menu, the end.
-
-- **When.** By itself on a first visit (`gatech-tutorial` in the browser's storage), before the
-  years start playing (they play when it is closed); from the menu (Help: Show me around) and
-  the help sheet at any time. `?tutorial=1` starts it, `?tutorial=0` never. **Not in a driven
-  browser** (`navigator.webdriver`): every test opens the page as a first visit and none expects
-  a layer over the controls.
-- **A stop's `at`** is a list of selectors, the first on the screen is ringed (a phone has the
-  time of day in the menu: that stop rings the menu button); with none the card is centred. The
-  card goes above or below the ring and is kept inside the screen. A new control gets a stop
-  here.
-- Nothing is pressed for the visitor; the layer catches taps. Esc, and the phone's Back
-  (`spotLayers`: `tutorial`), close it; arrow keys and Enter step.
-- Checked as a phone (390 px) and a desktop: on all 13 stops the card is inside the screen and
-  clear of the ring, Next is 40 px high, the menu's entry opens it and closes the menu, Esc
-  closes it.
 
 ---
 
@@ -6948,4 +6948,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-11**: 8.6 the near view, first step: streets grey as asphalt in service (they were
   new tar, near black), wheel tracks; shade no longer black (sky light 0.46 to 0.8, bounce 0.55
   to 0.75, S-curve 0.18 to 0.08); bark a little lighter.
-- **2026-12-11**: 6.28 Show me around: a tutorial of 13 stops on a first visit and from the menu (`tutorial.js`).
+- **2026-12-11**: 6.31 Show me around: a tutorial of 13 stops on a first visit and from the menu (`tutorial.js`).
