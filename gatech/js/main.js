@@ -32,6 +32,7 @@ import { buildCars, buildLamps } from './cars.js';
 import { buildLandmarks, CROWD } from './landmarks.js';
 import { buildTrees } from './trees.js';
 import { updateCells, LOD } from './cells.js';
+import { Tutorial } from './tutorial.js';
 import { YearClock } from './clock.js';
 import { gtTour, stadiumTour, unstagger, frameRecords } from './tour.js';
 import { typing } from '../../shared/engine/util.js';
@@ -741,6 +742,7 @@ class GaTech extends SpotApp {
   spotLayers() {
     const isShown = (el) => !!el && !el.classList.contains('hidden');
     return [
+      { id: 'tutorial', open: () => !!this.tutorial?.isOpen(), close: () => this.tutorial.close() },
       { id: 'years', el: () => this.years.el, open: () => isShown(this.years.el), close: () => this.years.close() },
       { id: 'directions', el: () => document.getElementById('dirPanel'), open: () => isShown(document.getElementById('dirPanel')), close: () => document.getElementById('dirClose')?.click() },
       { id: 'plan', open: () => !!this.blueprint?.active, close: () => this.toggleBlueprint(false) },
@@ -1126,6 +1128,8 @@ class GaTech extends SpotApp {
     this.clouds?.update(dt, this.camera, this.sky.sunDir);
     // Buzz and street view (once the walker exists)
     if (!this.streetView && this.walk) this.streetView = new StreetView(this);
+    // (Show me around: tutorial.js; made once the corner button it points at exists)
+    if (!this.tutorial && this.streetView && this.directions) { this.tutorial = new Tutorial(this); if (!this.wantPlay && new URLSearchParams(location.search).get('tutorial') === '1') this.tutorial.start(); }
     this.streetView?.update(dt);
     if (!this.scooter && this.streetView && this.directions) this.scooter = new Scooter(this);
     this.scooter?.update(dt);
@@ -1133,10 +1137,16 @@ class GaTech extends SpotApp {
     if (!this.wreck && this.osm && this.terrain && this.clock) this.wreck = new Wreck(this);
     this.wreck?.update(dt);
     this.directions?.update(dt);
-    if (this.wantPlay && this.time > 1.0 && !this.tour.active) {
-      this.wantPlay = false; this.clock.play();
-      // (a first visit opens on the empty hillside of 1885: say what is happening)
-      this.ui.toast?.('Georgia Tech from its charter in 1885 to today. Drag the year or press pause to stop at any year.', 7000, 'wide');
+    if (this.wantPlay && this.time > 1.0 && !this.tour.active && this.tutorial) {
+      this.wantPlay = false;
+      const play = () => {
+        if (this.tour.active || this.state.mode !== 'orbit') return;
+        this.clock.play();
+        // (a first visit opens on the empty hillside of 1885: say what is happening)
+        this.ui.toast?.('Georgia Tech from its charter in 1885 to today. Drag the year or press pause to stop at any year.', 7000, 'wide');
+      };
+      // (a first visit is shown round first: tutorial.js; the years play when it is closed)
+      if (this.tutorial?.wanted(new URLSearchParams(location.search))) this.tutorial.start(play); else play();
     }
     this.clock.update(dt);
     if (this.state.selected === null && BUILD.uSel.value !== -1) BUILD.uSel.value = -1;
