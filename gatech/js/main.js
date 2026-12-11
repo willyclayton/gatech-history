@@ -1204,6 +1204,21 @@ class GaTech extends SpotApp {
   // a view of ?bench (shared/app/fps.js): the clock stopped in the view's year, today's unless it names one
   benchView(v) { this.wantPlay = false; this.follow = false; this.clock.pause(); this.clock.set(v.year ?? YEAR1, { quiet: true }); }
 
+  // the parts ?bench=parts leaves out one at a time (shared/app/fps.js), to see what each costs
+  benchParts() {
+    const R = this.renderer, sun = this.sky.sun, base = R.getPixelRatio();
+    const hide = (name, ...objs) => ({ name, set: (off) => { for (const o of objs) if (o) o.visible = !off; } });
+    return [
+      { name: 'shadows', set: (off) => { sun.castShadow = !off; } },
+      { name: 'two thirds of the pixels', set: (off) => R.setPixelRatio(off ? base * 0.58 : base) },
+      hide('trees', this.trees), hide('parked cars', this.cars), hide('lamp posts', this.lampPosts),
+      hide('traffic', this.traffic), hide('people', this.people), hide('grass', this.grass?.mesh),
+      hide('buildings', this.scene.getObjectByName('buildings')), hide('streets', this.roads),
+      hide('ground', this.ground, this.skirt),
+      { name: 'names', set: (off) => this.setLabels(!off) },
+    ];
+  }
+
   // A slow machine (a few frames a second at the chosen quality) gets a lighter picture by
   // itself, a step at a time until it moves: fewer pixels first, then no shadows, then no
   // passers-by, traffic or grass. Measured on the wall clock over three seconds of frames; never

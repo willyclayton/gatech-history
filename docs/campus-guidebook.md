@@ -5796,7 +5796,18 @@ Step 0 of `docs/rendering-plan.md`: until this day no frame rate had been record
   | Desktop (`high`), all six views | 26.10 to 26.28 million | 119 to 240 |
 
   The same work whatever the camera sees: from the air, or facing a stand from the pitch.
-  Real frame times wait for a real device (the owner's phone: `gatech/?bench`).
+- **The owner's phone** (an iPhone, Chrome, `low` quality as stored, 502 by 862 px drawn; 11
+  December): 12.4 million triangles a frame in every view; 84 and 87 ms a frame in the overview
+  and from the air (12 a second), 78 at dusk on the Connector, **166 and 174 ms on foot** on
+  North Avenue and by Tech Green (6 a second), 65 in Grant Field. The same triangles cost twice
+  as much on foot: not the triangle count alone.
+- **`?bench=parts`** (`benchParts` in `main.js`): two views (the overview, North Avenue on foot)
+  timed whole, then with one part left out at a time (shadows, two thirds of the pixels, trees,
+  parked cars, lamp posts, traffic, people, grass, buildings, streets, ground, names), then whole
+  again. What a part saves is the whole frame less the frame without it; parts overlap (trees
+  cast the shadows), so the savings do not add up. About two minutes on a phone; here,
+  `perf_frame.js phone parts`, a quarter of an hour. In software the order is trees, ground,
+  shadows, pixels; a graphics card will order them differently, which is why it is run there.
 
 ---
 

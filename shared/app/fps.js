@@ -6,6 +6,8 @@
 //   ?bench    the site's fixed views (config.bench) one after another: each settles for three
 //             seconds and is measured for five; then a table to copy. ?bench=3 measures only the
 //             third. While it runs the page does not lighten itself, so two runs compare.
+//   ?bench=parts  what each part of the picture costs: two views timed whole and with one part
+//             left out at a time (the site's benchParts).
 //
 // Frame times are the gaps between the browser's animation frames, which is what a visitor sees:
 // a frame the page or the graphics card cannot finish in time shows as a longer gap. A screen
@@ -67,6 +69,57 @@ function device(app) {
   return `${innerWidth}x${innerHeight} at ${devicePixelRatio}x, drawn ${c.width}x${c.height} · quality ${app.quality}${gpu ? ' · ' + gpu : ''}`;
 }
 
+// the table at the end, with Copy and Close
+function report(text, data) {
+  const panel = box('left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 16px;width:min(94vw,760px);max-height:86vh;overflow:auto');
+  const pre = document.createElement('pre');
+  pre.textContent = text; pre.style.cssText = 'margin:0 0 12px;white-space:pre-wrap;word-break:break-word;font:inherit;user-select:text;-webkit-user-select:text';
+  const btn = (label, fn) => { const b = document.createElement('button'); b.textContent = label; b.style.cssText = 'font:600 14px system-ui,sans-serif;padding:10px 16px;margin-right:8px;border-radius:8px;border:0;background:#b3a369;color:#111;min-height:40px'; b.onclick = fn; panel.appendChild(b); return b; };
+  panel.appendChild(pre);
+  const copy = btn('Copy', async () => {
+    try { await navigator.clipboard.writeText(text); copy.textContent = 'Copied'; }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); copy.textContent = 'Selected: copy it'; }
+  });
+  btn('Close', () => panel.remove());
+  window.__bench = { ...data, text }; window.__benchDone = true;
+}
+const head = (app, what) => [`Georgia Tech, ${what} · ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`, device(app), navigator.userAgent, ''];
+
+// ?bench=parts: what each part of the picture costs on this device. In two views (the first of
+// the site's list and its first on foot) the frame is timed whole, then with one part left out
+// at a time (the site's benchParts: shadows, trees, cars...), then whole again. What a part
+// "saves" is the whole frame's time less the time without it; the parts overlap (shadows are
+// cast by trees), so the savings do not add up to the frame.
+async function parts(app) {
+  const all = app.cfg.bench || [], list = app.benchParts?.() || [];
+  const views = [all[0], all.find((v) => v.walk)].filter(Boolean);
+  const el = box('left:50%;top:64px;transform:translateX(-50%);padding:8px 12px;max-width:92vw;pointer-events:none;text-align:center');
+  const lines = [], rows = [];
+  await wait(1500);
+  for (const v of views) {
+    setView(app, v);
+    el.textContent = `${v.name}: settling …`;
+    await wait(3000);
+    const whole = await record(app, 3000, 8, 30000);
+    lines.push(`${v.name}: ${ms(whole.median)} ms whole · ${big(whole.triangles)} triangles · ${whole.calls} calls`);
+    for (const p of list) {
+      el.textContent = `${v.name}: without ${p.name} …`;
+      p.set(true);
+      await wait(1500);
+      const r = await record(app, 3000, 8, 30000);
+      p.set(false);
+      rows.push({ view: v.name, part: p.name, ...r, saves: whole.median - r.median });
+      lines.push(`  without ${p.name.padEnd(24)} ${ms(r.median).padStart(5)} ms · saves ${ms(Math.max(0, whole.median - r.median)).padStart(5)} · ${big(r.triangles)} triangles · ${r.calls} calls`);
+    }
+    await wait(1500);
+    const again = await record(app, 3000, 8, 30000);
+    lines.push(`  whole again                      ${ms(again.median).padStart(5)} ms`, '');
+  }
+  el.remove();
+  if (all[0] && !all[0].walk) setView(app, all[0]);
+  report([...head(app, 'what each part costs'), ...lines].join('\n'), { rows });
+}
+
 async function bench(app, only) {
   const views = app.cfg.bench || [];
   const el = box('left:50%;top:64px;transform:translateX(-50%);padding:8px 12px;max-width:92vw;pointer-events:none;text-align:center');
@@ -84,19 +137,9 @@ async function bench(app, only) {
   el.remove();
   if (views[0] && !views[0].walk) setView(app, views[0]);
   const w = Math.max(...rows.map((r) => r.name.length));
-  const text = [`Georgia Tech, frame times · ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`, device(app), navigator.userAgent, '',
+  const text = [...head(app, 'frame times'),
     ...rows.map((r) => `${r.view} ${r.name.padEnd(w)}  ${ms(r.median).padStart(5)} ms (${Math.round(1000 / r.median)} a second) · worst tenth ${ms(r.worst)} ms · ${big(r.triangles)} triangles · ${r.calls} calls · ${r.n} frames`)].join('\n');
-  const panel = box('left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 16px;width:min(94vw,760px);max-height:86vh;overflow:auto');
-  const pre = document.createElement('pre');
-  pre.textContent = text; pre.style.cssText = 'margin:0 0 12px;white-space:pre-wrap;word-break:break-word;font:inherit;user-select:text;-webkit-user-select:text';
-  const btn = (label, fn) => { const b = document.createElement('button'); b.textContent = label; b.style.cssText = 'font:600 14px system-ui,sans-serif;padding:10px 16px;margin-right:8px;border-radius:8px;border:0;background:#b3a369;color:#111;min-height:40px'; b.onclick = fn; panel.appendChild(b); return b; };
-  panel.appendChild(pre);
-  const copy = btn('Copy', async () => {
-    try { await navigator.clipboard.writeText(text); copy.textContent = 'Copied'; }
-    catch (e) { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); copy.textContent = 'Selected: copy it'; }
-  });
-  btn('Close', () => panel.remove());
-  window.__bench = { rows, text }; window.__benchDone = true;
+  report(text, { rows });
 }
 
 function meter(app) {
@@ -119,6 +162,6 @@ function meter(app) {
 }
 
 export function startMeter(app, params) {
-  if (params.has('bench')) bench(app, parseInt(params.get('bench'), 10) || 0).catch((e) => { window.__error = String(e); console.error(e); });
+  if (params.has('bench')) (params.get('bench') === 'parts' ? parts(app) : bench(app, parseInt(params.get('bench'), 10) || 0)).catch((e) => { window.__error = String(e); console.error(e); });
   else meter(app);
 }

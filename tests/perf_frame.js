@@ -2,7 +2,7 @@
 // phone (an iPhone 13's screen, `medium`) and as a desktop (1440 x 900, `high`). This machine has
 // no graphics card, so its times only compare one build with another; triangles and draw calls
 // are the same on any device. A screenshot of each view goes to the current folder.
-// usage: node perf_frame.js [phone|desktop|both]
+// usage: node perf_frame.js [phone|desktop|both] [parts]   (parts: ?bench=parts, what each part costs)
 const { chromium, devices } = require('playwright');
 const fs = require('fs'), pathm = require('path');
 const ROOT = pathm.resolve(__dirname, '..');
@@ -23,7 +23,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     const logs = [];
     page.on('pageerror', (e) => logs.push('pageerror: ' + e.message));
     await page.exposeFunction('__benchShot', async (i) => { await page.screenshot({ path: `bench_${kind}_${i}.png`, timeout: 150000 }).catch((e) => logs.push('shot: ' + e.message)); });
-    await page.goto('http://localhost:8123/gatech/?bench', { waitUntil: 'load' });
+    await page.goto('http://localhost:8123/gatech/?bench' + (process.argv[3] ? '=' + process.argv[3] : ''), { waitUntil: 'load' });
     await page.waitForFunction(() => window.__benchDone || window.__error, null, { timeout: 1500000 });
     const r = await page.evaluate(() => window.__bench);
     console.log(`--- ${kind}\n${r ? r.text : 'no result'}\n${logs.join('\n') || 'no errors'}`);
