@@ -9,8 +9,12 @@ Read this first in a new session; it is written so the chat that produced it can
 Asked for by the owner: detail only where the camera is, and very real close up. The plan is
 **`docs/rendering-plan.md`** (measure first; cells, stand-ins and shadow cascades; the near ring's
 walls, ground, light, trees, cars and people; the first seconds). Built so far: step 0, the
-measuring (guidebook 8.4: `?fps=1`, `?bench`, `tests/perf_frame.js`). Waiting for the owner's
-phone figures; next is step 1, the cells and stand-ins.
+measuring (guidebook 8.4: `?fps=1`, `?bench`, `tests/perf_frame.js`). The owner's phone (8.4): 12 frames a
+second from the air, 6 on foot, on `low`; shadows and trees a quarter of the frame each. Step 1,
+items 1 and 2, built 11 December for trees, parked cars and lamp posts (guidebook 8.5,
+`gatech/js/cells.js`): 18.1 to 8.1 million triangles a frame as a phone, heap 212.5 MB. Next:
+the owner's phone again (`?bench`, `?bench=parts`); traffic and people by distance (item 3), the
+streets and kerbs in cells, shadow cascades (item 5).
 
 ## Earlier: the traffic finished, the horizon, session of 10 December 2026
 

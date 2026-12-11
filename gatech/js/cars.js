@@ -9,7 +9,7 @@ import { mulberry32 } from '../../shared/engine/util.js';
 import { BUILD, obb } from './buildings.js';
 import { inRing } from './catalog.js';
 import { inCore } from './ground.js';
-import { LOD, byCell, shareGeometry, sphereOf, cell } from './cells.js';
+import { LOD, CELL, byCell, shareGeometry, sphereOf, cell } from './cells.js';
 
 // vertex colour 1 = paint (instance colour), 0.86 = a bus's or trailer's white, 0.04 = black, 0.55 = chrome, 0.7 = alloy wheels, 0.08 = glass,
 // 0.95 = head lamps, 0.3 = tail lamps (carSurfaces)
@@ -380,30 +380,36 @@ export function buildCars({ osm, terrain, blocked, quality, nearYear = () => 195
       for (const p of era.palette) { if ((r -= p[3]) <= 0) { c = p; break; } }
       return { x, z, a, s, c, y0, y1: y1 ?? 99999 };
     }).filter((t) => t.s > 0);
-    for (const list of byCell(all, (t) => [t.x, t.z])) {
-      const n = list.length, mats = new Float32Array(n * 16), cols = new Float32Array(n * 3), years = new Float32Array(n), gone = new Float32Array(n), pts = [];
-      list.forEach((t, i) => {
-        years[i] = t.y0; gone[i] = t.y1;
-        const y = terrain.heightAt(t.x, t.z) + 0.05;
-        pts.push([t.x, y, t.z]);
-        m4.compose(new THREE.Vector3(t.x, y, t.z), q.setFromAxisAngle(up, t.a), sc.set(t.s, 1, t.s)).toArray(mats, i * 16);
-        col.setRGB(t.c[0], t.c[1], t.c[2], THREE.SRGBColorSpace).toArray(cols, i * 3);
-      });
-      // the full form and the far one on the same instances' buffers
-      let at = null;
-      const mesh = (g, mat) => () => {
-        at = at || { m: new THREE.InstancedBufferAttribute(mats, 16), c: new THREE.InstancedBufferAttribute(cols, 3), y: new THREE.InstancedBufferAttribute(years, 1), g: new THREE.InstancedBufferAttribute(gone, 1) };
-        const im = new THREE.InstancedMesh(shareGeometry(g), mat, n);
-        im.instanceMatrix = at.m; im.instanceColor = at.c;
-        im.geometry.setAttribute('aYear', at.y); im.geometry.setAttribute('aGone', at.g);
-        im.castShadow = quality !== 'low'; im.receiveShadow = true;
-        return im;
-      };
-      // (in the era's years only: a year draws one era's cars)
-      const sph = sphereOf(pts, 4);
-      cell(group, sph, 0, D, mesh(geo, near), [era.from, era.to]);
-      cell(group, sph, D, Infinity, mesh(farGeo, far), [era.from, era.to]);
-    }
+    // One array of each kind for the era and form, a cell after a cell: a cell keeps only where
+    // its part starts. The far form in cells three times as wide: from the air every far cell is
+    // drawn, and a mesh to each 200 m cell was 800 more objects on the heap at the first view.
+    const pv = new THREE.Vector3();
+    const pack = (items, size, d0, d1, g, mat) => {
+      const N = items.length, mats = new Float32Array(N * 16), cols = new Float32Array(N * 3), years = new Float32Array(N), gone = new Float32Array(N);
+      let o = 0;
+      for (const list of byCell(items, (t) => [t.x, t.z], size)) {
+        const n = list.length, o0 = o, pts = [];
+        for (const t of list) {
+          years[o] = t.y0; gone[o] = t.y1;
+          const y = terrain.heightAt(t.x, t.z) + 0.05;
+          pts.push([t.x, y, t.z]);
+          m4.compose(pv.set(t.x, y, t.z), q.setFromAxisAngle(up, t.a), sc.set(t.s, 1, t.s)).toArray(mats, o * 16);
+          col.setRGB(t.c[0], t.c[1], t.c[2], THREE.SRGBColorSpace).toArray(cols, o * 3);
+          o++;
+        }
+        // (in the era's years only: a year draws one era's cars)
+        cell(group, sphereOf(pts, 4), d0, d1, () => {
+          const A = (a, k) => new THREE.InstancedBufferAttribute(a.subarray(o0 * k, (o0 + n) * k), k);
+          const im = new THREE.InstancedMesh(shareGeometry(g), mat, n);
+          im.instanceMatrix = A(mats, 16); im.instanceColor = A(cols, 3);
+          im.geometry.setAttribute('aYear', A(years, 1)); im.geometry.setAttribute('aGone', A(gone, 1));
+          im.castShadow = quality !== 'low'; im.receiveShadow = true;
+          return im;
+        }, [era.from, era.to]);
+      }
+    };
+    pack(all, CELL, 0, D, geo, near);
+    pack(all, 3 * CELL, D, Infinity, farGeo, far);
   }
   return group;
 }
@@ -450,13 +456,15 @@ export function buildLamps({ osm, terrain, blocked, nearYear = () => 1900, stree
     // glow at dusk is, at any distance: lampLight)
     const mat = eraMaterial(from, to, glow, false, null, ['near', FAR]);
     const m4 = new THREE.Matrix4();
+    const mats = new Float32Array(pts.length * 16), years = new Float32Array(pts.length);
+    let o = 0;
     for (const list of byCell(pts, (p) => p)) {
-      const n = list.length, mats = new Float32Array(n * 16), years = new Float32Array(n), at = [];
-      list.forEach(([x, z, y0], i) => { const y = terrain.heightAt(x, z); years[i] = y0; at.push([x, y + 2, z]); m4.makeTranslation(x, y, z).toArray(mats, i * 16); });
+      const n = list.length, o0 = o, at = [];
+      for (const [x, z, y0] of list) { const y = terrain.heightAt(x, z); years[o] = y0; at.push([x, y + 2, z]); m4.makeTranslation(x, y, z).toArray(mats, o * 16); o++; }
       cell(group, sphereOf(at, 3), 0, FAR, () => {
         const im = new THREE.InstancedMesh(shareGeometry(geo), mat, n);
-        im.instanceMatrix = new THREE.InstancedBufferAttribute(mats, 16);
-        im.geometry.setAttribute('aYear', new THREE.InstancedBufferAttribute(years, 1));
+        im.instanceMatrix = new THREE.InstancedBufferAttribute(mats.subarray(o0 * 16, (o0 + n) * 16), 16);
+        im.geometry.setAttribute('aYear', new THREE.InstancedBufferAttribute(years.subarray(o0, o0 + n), 1));
         im.castShadow = false; im.receiveShadow = true;
         return im;
       }, [from, to]);

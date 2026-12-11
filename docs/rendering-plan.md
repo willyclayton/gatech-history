@@ -66,6 +66,13 @@ Nothing below can be judged without numbers.
 
 ## 4. Step 1: stop drawing what cannot be seen (about a week; Fable for the mechanism, Opus after)
 
+**Built 11 December (guidebook 8.5): items 1 and 2 for trees, parked cars and lamp posts
+(`gatech/js/cells.js`). As a phone: 18.1 to 8.1 million triangles a frame, 206 to 297 draw calls,
+heap 207.7 to 212.5 MB. The owner's phone before it (8.4): shadows a quarter of the frame, trees
+a quarter, parked cars a tenth, pixels little. Cars have two forms, not three; a cell's mesh is
+made when first wanted (memory). Open: items 3 (traffic, people), 5 (shadow cascades), the
+streets and kerbs in cells, furniture.**
+
 In order of what each should save.
 
 1. **Cells.** Parked cars, trees, lamps and furniture are split by a grid of 200 m cells, one

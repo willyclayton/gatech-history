@@ -5823,37 +5823,50 @@ The rendering plan's step 1, items 1 and 2, for trees, parked cars and lamp post
 
 - **Cells.** Each kind was one instanced mesh over the whole map with `frustumCulled = false`:
   every tree and car went through the vertex shader each frame, and again for the shadows,
-  wherever the camera looked. Now `byCell` splits a list by a 200 m grid and each cell is its own
+  wherever the camera looked. Now `byCell` splits a list by a 200 m grid and each cell has its own
   `InstancedMesh` (`shareGeometry`: a geometry of its own for the instanced attributes, on the
-  model's buffers), with its bounding sphere, so three.js culls it against the view and against
+  model's buffers), with a bounding sphere, so three.js culls it against the view and against
   the shadow's square. The trees and cars are the same ones as before: each one's size, colour
   and year is drawn from the random sequence in the list's order first, and only then split.
-- **Ranges.** `ranged(mesh, near, far)` keeps a mesh off while no part of its sphere is between
-  those distances from the camera (`updateCells`, once a frame from `onFrame`; `userData.off` is
-  the era's switch of `onYear`, which it respects). These meshes have `matrixAutoUpdate` off.
+- **A cell's mesh is made when first wanted** (`cell(parent, sphere, near, far, make, era)`;
+  `updateCells(camera, year)` once a frame from `onFrame`): it is drawn only while some of its
+  sphere is between `near` and `far` metres from the camera and the year is in its era. Until
+  then a cell is an entry with where its part starts in one typed array per kind (matrices,
+  colours, years). **Memory decided this**: all the meshes made at the start took the phone's
+  heap from 207.7 to 232.1 MB; made on demand but with arrays of its own for each cell, 220.4;
+  with one array a kind, 216.3; and 4 MB of that was the list of every tree, held for good by
+  the tree materials' shader patches (a closure keeps its whole function's variables: playbook
+  pitfall 92), emptied at the end of `buildTrees`: **212.5 MB**. Nothing is disposed when the
+  camera leaves (the shared model buffers make `geometry.dispose()` unsafe: the other cells'
+  vertex arrays would point at deleted buffers), so a visit that walks the whole map in every
+  era climbs toward the 232.
 - **Which form a single thing shows is decided in its vertex shader**, on the distance from the
   camera (`LOD.uEye`, a uniform, because the shadow pass has the sun's camera) to its own foot
   (`instanceMatrix[3].xyz`), so the change does not follow the cells' edges.
-- **Trees** (`trees.js`). Near: the full tree. Far: three cards (`standIns`), two upright and
-  crossed and one flat at the crown's height (from the air the upright ones are edge-on), with
-  the tree's picture, 6 triangles for 250 to 500. The pictures are taken once at the start from
-  the very shapes drawn (each species' variants, from the side and from above, unlit, into one
-  128 px atlas; `renderer` is passed to `buildTrees`), and the tree's own tint and the light are
-  put on when drawn, the cards' normals pointing out from the crown as the leaves' do. Between
-  F0 and F0 + 90 m (240, 320, 430 m by quality) the full tree's pixels give way to the cards' by
-  a dither (`DITHER`, complementary tests in the two shaders, also in the depth materials). The
-  far cards are one mesh a 400 m cell for all species.
+- **Trees** (`trees.js`). Near: the full tree, one entry a cell that makes a mesh for each of
+  the shapes in it. Far: three cards (`standIns`), two upright and crossed and one flat at the
+  crown's height (from the air the upright ones are edge-on), with the tree's picture, 6
+  triangles for 250 to 500. The pictures are taken once at the start from the very shapes drawn
+  (each species' variants, from the side and from above, unlit, into one 128 px atlas;
+  `renderer` is passed to `buildTrees`), and the tree's own tint and the light are put on when
+  drawn, the cards' normals pointing out from the crown as the leaves' do. Between F0 and F0 +
+  90 m (240, 320, 430 m by quality) the full tree's pixels give way to the cards' by a dither
+  (`DITHER`, complementary tests in the two shaders, also in the depth materials). The far
+  cards are one mesh a 400 m cell for all species, made at the start (about 200).
 - **Parked cars** (`cars.js`). `FAR_MODELS`: each era's car in 48 to 96 triangles (its side
-  profile and cabin as prisms at the full model's sizes, the buggy as its main boxes), on the
-  same instance buffers as the full one; the change is at one distance (110, 170, 250 m by
-  quality), without a fade: same paint, same outline.
+  profile and cabin as prisms at the full model's sizes, the buggy as its main boxes); the
+  change is at one distance (110, 170, 250 m by quality), without a fade: same paint, same
+  outline. The far form is in 600 m cells (from the air every one of them is drawn).
 - **Lamp posts**: not drawn past 350, 500, 700 m (a post is 11 to 16 cm thick: under a pixel);
   the glow at dusk is still drawn at any distance.
 - **Not yet**: traffic and people (placed in the vertex shader, so not in cells: the plan's item
   3), the streets and kerbs (1.7 million triangles, one mesh), shadow cascades.
-
-- **Figures**: the overview as a phone on `low`, 12.43 million triangles a frame before, 6.71
-  after, in 443 draw calls for 174 (headless; the full table follows the test run).
+- **Figures** (headless, as a phone on `medium`, the six views of `?bench`): 18.05 to 18.13
+  million triangles a frame before, **8.09 to 8.26 after**; draw calls 119 to 206 before, 215 to
+  269 after; this machine's frame time on foot 3.7 s before, 2.3 to 2.9 after, in the overview
+  4.2 s. On `low` (the owner's phone's setting) the overview went from 12.43 to 6.71 million.
+  What is left is the same in every view: buildings 1.4 million (twice with their shadows),
+  streets and kerbs 1.7, the ground 0.7, traffic 1.1, people 0.5.
 
 ---
 
@@ -6879,3 +6892,9 @@ Append newest last, one line per change, with the date.
 - **2026-12-10**: signal lamps change with the lights the traffic obeys; vehicles brake and pull away (the place a mean over 3.2 s), brake lights, stop signs obeyed (5.33).
 - **2026-12-10**: the land round the map from the elevation tiles as a ring to the horizon (`gen_far.py`, `data/far.png`; the old skirt was wound face down), trees by rule for 500 m past the rim, the haze's colour fitted to the sky as drawn (5.34). Phone heap 207.5 MB.
 - **2026-12-11**: frame times measured on the device: `?fps=1`, `?bench` (six fixed views, a table to copy), `tests/perf_frame.js`; the first figures, 18 million triangles a frame on a phone and 26 on a desktop in every view (8.4). The plan they serve: `docs/rendering-plan.md`.
+- **2026-12-11**: the owner's phone part by part (8.4: shadows 21 ms of 83, trees 19, parked
+  cars 9, pixels 6; the phone warmed up, so `?bench=parts` now times the whole frame before each
+  part); 8.5 detail by distance: trees, parked cars and lamp posts in 200 m cells made when first
+  wanted (`cells.js`), far trees as three cards with the tree's own picture, far cars in 48 to 96
+  triangles, far lamp posts not drawn: 18.1 to 8.1 million triangles a frame as a phone, heap
+  212.5 MB.

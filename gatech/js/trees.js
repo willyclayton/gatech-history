@@ -312,7 +312,7 @@ export function buildTrees({ osm, terrain, blocked, quality, leaves, canopy = nu
     geo.setAttribute('aBuv', geo.attributes.uv);
     geo.computeBoundingBox(); geo.computeBoundingSphere();
     const bb = geo.boundingBox, W = Math.max(-bb.min.x, bb.max.x, -bb.min.z, bb.max.z), H = bb.max.y, shape = shapes.length;
-    shapes.push({ geo, W, H, yc: spec.crown.y });
+    shapes.push({ geo, W, H, yc: spec.crown.y, name: 'trees-' + name + '-' + vi });
     // each tree's place, size, colour and year, in the list's order (the same trees whatever the cells)
     const trees = list.map(([x, z, k, , mh, mv, yr]) => {
       const s = (0.72 + rnd() * 0.5) * k, yaw = rnd() * 6.28;
@@ -324,26 +324,47 @@ export function buildTrees({ osm, terrain, blocked, quality, leaves, canopy = nu
       far.push(t);
       return t;
     });
-    for (const list of byCell(trees, (t) => [t.x, t.z])) {
-      const n = list.length, mats = new Float32Array(n * 16), cols = new Float32Array(n * 3), year = new Float32Array(n);
-      list.forEach((t, i) => {
-        m4.compose(pv.set(t.x, t.y, t.z), q.setFromAxisAngle(up, t.yaw), sv.set(t.sh, t.sy, t.sh)).toArray(mats, i * 16);
-        cols.set([t.r, t.g, t.b], i * 3);
-        year[i] = t.year;
-      });
-      cell(group, sphereOf(list.map((t) => [t.x, t.y + H * t.sy * 0.5, t.z]), Math.max(W, H) * 1.6), 0, F1 + 5, () => {
-        const im = new THREE.InstancedMesh(shareGeometry(geo), [barkMat, leafMat], n);
-        im.instanceMatrix = new THREE.InstancedBufferAttribute(mats, 16);
-        im.instanceColor = new THREE.InstancedBufferAttribute(cols, 3);
-        im.geometry.setAttribute('aYear', new THREE.InstancedBufferAttribute(year, 1));
-        im.castShadow = true; im.receiveShadow = true;
-        im.customDepthMaterial = dm;
-        im.name = 'trees-' + name + '-' + vi;
-        return im;
+  }
+  // One array of each kind for all the trees, a cell after a cell and a shape after a shape in
+  // it: a cell keeps only where each shape's part starts, and makes its meshes (one a shape) when
+  // the camera first comes near. (An array, or an entry, for each cell and shape cost the phone's
+  // heap megabytes: guidebook 8.5.)
+  {
+    const mats = new Float32Array(far.length * 16), cols = new Float32Array(far.length * 3), year = new Float32Array(far.length);
+    let o = 0;
+    for (const list of byCell(far, (t) => [t.x, t.z])) {
+      list.sort((a, b) => a.shape - b.shape);
+      const runs = [];              // shape, start, count
+      for (const t of list) {
+        if (!runs.length || runs[runs.length - 3] !== t.shape) runs.push(t.shape, o, 0);
+        runs[runs.length - 1]++;
+        m4.compose(pv.set(t.x, t.y, t.z), q.setFromAxisAngle(up, t.yaw), sv.set(t.sh, t.sy, t.sh)).toArray(mats, o * 16);
+        cols.set([t.r, t.g, t.b], o * 3);
+        year[o++] = t.year;
+      }
+      const sphere = sphereOf(list.map((t) => [t.x, t.y + 10, t.z]), 30);
+      cell(group, sphere, 0, F1 + 5, () => {
+        const g = new THREE.Group();
+        for (let k = 0; k < runs.length; k += 3) {
+          const sh = shapes[runs[k]], o0 = runs[k + 1], n = runs[k + 2];
+          const im = new THREE.InstancedMesh(shareGeometry(sh.geo), [barkMat, leafMat], n);
+          im.instanceMatrix = new THREE.InstancedBufferAttribute(mats.subarray(o0 * 16, (o0 + n) * 16), 16);
+          im.instanceColor = new THREE.InstancedBufferAttribute(cols.subarray(o0 * 3, (o0 + n) * 3), 3);
+          im.geometry.setAttribute('aYear', new THREE.InstancedBufferAttribute(year.subarray(o0, o0 + n), 1));
+          im.castShadow = true; im.receiveShadow = true;
+          im.customDepthMaterial = dm;
+          im.name = sh.name;
+          im.boundingSphere = sphere; im.matrixAutoUpdate = false;
+          g.add(im);
+        }
+        return g;
       });
     }
   }
   if (renderer && far.length) group.add(...standIns(renderer, shapes, far, leaves, F0, F1));
+  // (the materials' shader patches hold this function's variables for good: the list of every tree,
+  // some megabytes of objects, is emptied)
+  far.length = 0;
   return group;
 }
 

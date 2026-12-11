@@ -467,6 +467,20 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     (`benchView`), or it measures an empty field (guidebook 8.4). And an `async` helper started
     without `await` swallows its error: give it a `.catch` that sets `window.__error`, or the
     test waits its whole timeout for nothing.
+92. **A closure keeps its whole function's variables, and a material's `onBeforeCompile` lives as
+    long as the material.** `buildTrees` patched its materials in closures, and a list of every
+    tree (objects, 4 MB) that another closure in the same function touched stayed on the heap for
+    good. Empty such lists at the end (`far.length = 0`), or pass them as arguments. Found by
+    dropping parts in the page and reading the heap after each (`Runtime.getHeapUsage`).
+93. **Thousands of small meshes cost the heap, not the frame.** A mesh, its geometry and its
+    attributes are some kilobytes of script objects: 9,000 cells' meshes made at the start were
+    24 MB. Make them when first in range (`cells.js`), keep one typed array a kind with offsets,
+    and group what always appears together (a cell's tree shapes) under one entry.
+94. **Geometries that share attribute objects cannot be disposed one by one**: `dispose()`
+    deletes the shared buffers, and the other geometries' vertex-array objects still point at
+    them (three.js compares the attribute's identity, which has not changed).
+95. **A phone warms up during a two-minute measurement** (the same frame: 83 ms, then 102; 138,
+    then 275). Time the baseline again beside every variant, never once at the start.
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest

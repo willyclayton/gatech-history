@@ -31,7 +31,7 @@ import { buildPeople, buildTraffic, MOVE, advanceTraffic } from './people.js';
 import { buildCars, buildLamps } from './cars.js';
 import { buildLandmarks, CROWD } from './landmarks.js';
 import { buildTrees } from './trees.js';
-import { updateCells } from './cells.js';
+import { updateCells, LOD } from './cells.js';
 import { YearClock } from './clock.js';
 import { gtTour, stadiumTour, unstagger, frameRecords } from './tour.js';
 import { typing } from '../../shared/engine/util.js';
@@ -1111,6 +1111,7 @@ class GaTech extends SpotApp {
   }
 
   onFrame(dt) {
+    this.lod = LOD;
     updateCells(this.camera, this.clock?.year ?? 2026);
     MOVE.uTime.value += dt;
     advanceTraffic(dt, this.clock?.year ?? 2026, this.sky?.hours ?? 15.5);
