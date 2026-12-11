@@ -5,6 +5,8 @@
 // (Help: Show me around) or the help sheet.
 // `?tutorial=1` starts it, `?tutorial=0` never. Nothing is pressed for the visitor: the page under
 // it stays as it was, behind a catcher, so a stray tap changes nothing.
+// A first visit is shown round over today's campus (main.js sets the year: the empty hillside of
+// 1885 under a dimmed layer told a newcomer nothing), and the years play from 1885 when it closes.
 //
 // A stop's `at` is a list of selectors: the first one on the screen is ringed (a phone hides some
 // controls in the menu), and with none the card stands in the middle.
@@ -35,10 +37,18 @@ const STOPS = [
   { at: ['#timeSlider', '#settingsBtn'], title: 'Sun, night and more',
     text: 'Set the time of day and watch the shadows turn and the windows light up at dusk. The menu also has the sun’s date, game day at Grant Field, labels, picture quality, and “Your Tech years”: the campus of your own class year, to share.' },
   { at: ['#tutBtn'], title: 'That is everything',
-    text: 'The ? button brings this back at any moment. On a first visit the years now play from 1885; drag the year whenever you like.' },
+    text: 'The ? button brings this back at any moment. On a first visit the years now play from the empty hillside of 1885 to the campus you see; drag the year whenever you like.' },
 ];
 
 const KEY = 'gatech-tutorial';
+
+// a first visit, by a person (a test's browser says it is driven: none of them expects this)
+export function tutorialWanted(params) {
+  if (params.get('tutorial') === '0') return false;
+  if (params.get('tutorial') === '1') return true;
+  if (navigator.webdriver) return false;
+  try { return localStorage.getItem(KEY) !== '1'; } catch (e) { return false; }
+}
 
 export class Tutorial {
   constructor(app) {
@@ -90,13 +100,7 @@ export class Tutorial {
 
   isOpen() { return !this.el.classList.contains('hidden'); }
 
-  // a first visit, by a person (a test's browser says it is driven: none of them expects this)
-  wanted(params) {
-    if (params.get('tutorial') === '0') return false;
-    if (params.get('tutorial') === '1') return true;
-    if (navigator.webdriver) return false;
-    try { return localStorage.getItem(KEY) !== '1'; } catch (e) { return false; }
-  }
+  wanted(params) { return tutorialWanted(params); }
 
   start(onClose = null) {
     this.onClose = onClose;
@@ -129,6 +133,8 @@ export class Tutorial {
   // the ring round the stop's control, and the card clear of it, both inside the screen
   place() {
     const s = STOPS[this.i]; if (!s) return;
+    // (a stop about the map itself rings nothing: the map then shows through a lighter veil)
+    this.el.classList.toggle('tut-open-map', !s.at);
     let r = null;
     for (const sel of s.at || []) {
       const el = document.querySelector(sel);

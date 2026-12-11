@@ -919,6 +919,8 @@ body.riding .walk-bar { display: none; }
 /* Show me around (tutorial.js): a ring round one control at a time, the rest dimmed, a card beside it */
 .tut { position: fixed; inset: 0; z-index: 400; }
 .tut.hidden { display: none; }
+/* (a stop that rings nothing is about the map: a lighter veil, so that the campus is seen) */
+.tut.tut-open-map .tut-hole { box-shadow: 0 0 0 200vmax rgba(6, 10, 18, .3); }
 .tut-hole { position: fixed; border-radius: 14px; box-shadow: 0 0 0 200vmax rgba(6, 10, 18, .62); outline: 2px solid var(--accent); outline-offset: 0; pointer-events: none;
   transition: left .28s ease, top .28s ease, width .28s ease, height .28s ease; }
 .tut-card { position: fixed; width: min(360px, calc(100vw - 20px)); box-sizing: border-box; padding: 14px 16px 12px; color: #eef1f5; }

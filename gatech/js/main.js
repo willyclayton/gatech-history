@@ -32,7 +32,7 @@ import { buildCars, buildLamps } from './cars.js';
 import { buildLandmarks, CROWD } from './landmarks.js';
 import { buildTrees } from './trees.js';
 import { updateCells, LOD } from './cells.js';
-import { Tutorial } from './tutorial.js';
+import { Tutorial, tutorialWanted } from './tutorial.js';
 import { YearClock } from './clock.js';
 import { gtTour, stadiumTour, unstagger, frameRecords } from './tour.js';
 import { typing } from '../../shared/engine/util.js';
@@ -424,6 +424,9 @@ class GaTech extends SpotApp {
     const start = p.has('year') ? parseFloat(p.get('year')) : Number.isFinite(ybY) ? ybY : p.has('tour') || p.has('place') ? YEAR1 : 1885;
     this.clock.set(start);
     if (p.has('play') || !(p.has('year') || p.has('place') || p.has('tour') || p.has('still') || p.has('yearbook'))) this.wantPlay = true;
+    // a first visit is shown round before the years play (tutorial.js): over today's campus, not
+    // the empty hillside of 1885 (the years then play from 1885 when the tutorial is closed)
+    if (this.wantPlay && tutorialWanted(p)) { this.firstShow = true; if (!p.has('year')) this.clock.set(YEAR1, { quiet: true }); }
     // the camera turns slowly round the campus while the clock plays, until the visitor takes over
     this.follow = !p.has('view');
     this.clock.onPlay = () => { this.follow = true; };
@@ -1146,7 +1149,9 @@ class GaTech extends SpotApp {
         this.ui.toast?.('Georgia Tech from its charter in 1885 to today. Drag the year or press pause to stop at any year.', 7000, 'wide');
       };
       // (a first visit is shown round first: tutorial.js; the years play when it is closed)
-      if (this.tutorial?.wanted(new URLSearchParams(location.search))) this.tutorial.start(play); else play();
+      // (shown over today's campus, firstShow; if the years cannot play when it closes, in a
+      // walk or a tour, the map stays on today)
+      if (this.firstShow) this.tutorial.start(() => { this.firstShow = false; play(); }); else play();
     }
     this.clock.update(dt);
     if (this.state.selected === null && BUILD.uSel.value !== -1) BUILD.uSel.value = -1;
@@ -1198,7 +1203,7 @@ class GaTech extends SpotApp {
     this._addrT = (this._addrT || 0) + dt;
     if (this._addrT < 0.6) return;
     this._addrT = 0;
-    if (this.STILL || this.wantPlay || this.clock.playing || this.clock.anim || this.tour?.active) return;
+    if (this.STILL || this.wantPlay || this.firstShow || this.clock.playing || this.clock.anim || this.tour?.active) return;
     const Y = Math.floor(this.clock.year + 1e-6);
     const first = this._addrY === undefined;
     this._addrY = Y;

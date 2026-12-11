@@ -5628,6 +5628,16 @@ Explore and Fly, Directions, street view and the Wreck, the sun and the menu, th
   the blueprint, the clean view and behind a photograph). `?tutorial=1` starts it, `?tutorial=0` never. **Not in a driven
   browser** (`navigator.webdriver`): every test opens the page as a first visit and none expects
   a layer over the controls.
+- **What stands behind it on a first visit** (11 December, later): today's campus, not 1885.
+  The page used to open on the empty hillside of 1885 under the dimmed layer, which told a
+  newcomer nothing about what the site is. `main.js` now sets the year to today when the
+  tutorial is wanted (`tutorialWanted`, `firstShow`; a `?year` in the address is left alone), and
+  when the tutorial is closed (Done, Skip, Esc, Back) the years play from 1885 as before. While
+  `firstShow` is set the address bar is not given `?year=2026` (a reload would then not play).
+  A stop that rings nothing (the first, and "Ask any building") is about the map itself: the veil
+  is lighter there (`.tut-open-map`, 30% for 62%). Checked as a person's first visit (a browser
+  that does not say it is driven) on a desktop and as a phone: 2026 behind the first card, Skip
+  and Done both start the years at 1885, a second visit plays at once with no tutorial.
 - **A stop's `at`** is a list of selectors, the first on the screen is ringed (a phone has the
   time of day in the menu: that stop rings the menu button); with none the card is centred. The
   card goes above or below the ring and is kept inside the screen. A new control gets a stop
@@ -6952,3 +6962,4 @@ Append newest last, one line per change, with the date.
   to 0.75, S-curve 0.18 to 0.08); bark a little lighter.
 - **2026-12-11**: 6.31 Show me around: a tutorial of 13 stops on a first visit and from the menu (`tutorial.js`).
 - **2026-12-11**: a ? button under the zoom buttons opens the tutorial at any moment (6.31).
+- **2026-12-11**: a first visit is shown round over today's campus, not the empty hillside of 1885; the years play from 1885 when the tutorial closes (6.31).
