@@ -102,7 +102,7 @@ export class SkySystem {
 
     this.interior = 0;           // 0 outdoors .. 1 deep inside (eye adaptation)
     this.exposureBase = 0.62;
-    this.envDay = 0.46;
+    this.envDay = 0.8;       // (0.46 until 11 December 2026: shade under a clear sky was near black)
     this.date = new Date();
     this.hours = 15.5;
     this.updateOffset();
@@ -160,7 +160,7 @@ export class SkySystem {
     this.sun.intensity = this.sunIntensity * (1 - this.interior);
     // the sky dome itself comes from the environment map; the hemisphere light
     // only adds warm light bounced off the sand (upward-facing surfaces get none)
-    this.hemiIntensity = lerp(0.05, 0.55, day) * lerp(1, 0.75, low);
+    this.hemiIntensity = lerp(0.05, 0.75, day) * lerp(1, 0.75, low);
     this.hemi.intensity = this.hemiIntensity * (1 - this.interior * 0.97);
     this.nightIntensity = lerp(1.15, 0, smoothstep(-8, 8, altDeg)) + 0.35 * low * day;   // (and a lift at dusk)
     this.night.intensity = this.nightIntensity * (1 - this.interior * 0.97);

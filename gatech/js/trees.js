@@ -278,14 +278,15 @@ export function buildTrees({ osm, terrain, blocked, quality, leaves, canopy = nu
         .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n  if (gtDither() < smoothstep(${F0.toFixed(1)}, ${F1.toFixed(1)}, vFar)) discard;`);
       // bark: dark grey-brown, furrowed up the trunk (linear albedo about 0.03 in the furrows, 0.1
       // on the ridges, an oak's or a pine's; until 4 December 2026 twice that, and the trunks and
-      // limbs read in the sun as pale grey sticks)
+      // limbs read in the sun as pale grey sticks; a little lighter again from 11 December, 0.045 to
+      // 0.16, with the shade no longer crushed: beside a grey street the trunks were black posts)
       if (bark) {
       sh.uniforms.uNoiseB = { value: TEX.noise };
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vBark; uniform sampler2D uNoiseB;')
         .replace('#include <map_fragment>', `#include <map_fragment>
           { vec4 nb = texture2D(uNoiseB, vec2(vBark.x * 3.0, vBark.y * 0.35)); vec4 nf = texture2D(uNoiseB, vec2(vBark.x * 9.0, vBark.y * 1.2) + 0.3);
             float furrow = smoothstep(0.35, 0.65, nf.r);
-            diffuseColor.rgb = mix(vec3(0.032, 0.026, 0.021), vec3(0.115, 0.095, 0.078), furrow) * mix(0.8, 1.15, nb.g); }`);
+            diffuseColor.rgb = mix(vec3(0.045, 0.037, 0.03), vec3(0.16, 0.135, 0.11), furrow) * mix(0.8, 1.15, nb.g); }`);
       }
     };
     m.customProgramCacheKey = () => `gt-tree4-${F0}-` + (m.isMeshDepthMaterial ? 'd' : m.map ? 'leaf' : 'bark');

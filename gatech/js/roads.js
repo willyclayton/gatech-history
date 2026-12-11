@@ -433,7 +433,13 @@ function roadMaterial(cutYear) {
           if (uYear >= vGone - 0.01) discard;                                // a street of the Sanborn maps, gone (the margin: an interpolated year is not exact)
           float paved = smoothstep(1912.0, 1930.0, uYear);
           float paint = smoothstep(1948.0, 1955.0, uYear) * (1.0 - smoothstep(0.35, 0.7, fwidth(v) * 4.0));
-          vec3 asph = texture2D(tRoad, wp / 4.0).rgb * mix(0.9, 1.15, nz.r);
+          // asphalt in service: grey, not the black of the day it was laid (a reflectance about
+          // 0.12, from 0.04 new: the binder wears off the stone in a few years; until 11 December 2026
+          // every street was new tar, near black in the sun), mottled over some metres, the stone
+          // showing close up, and darker where it was patched or sealed later
+          float fine = texture2D(uNoise, wp * 3.1).r, patchy = texture2D(uNoise, wp / 23.0 + 0.37).b;
+          vec3 asph = texture2D(tRoad, wp / 4.0).rgb * 2.7 * mix(0.88, 1.12, nz.r) * mix(0.9, 1.1, fine);
+          asph *= mix(1.0, 0.74, smoothstep(0.6, 0.72, patchy));
           vec3 conc = texture2D(tConc, wp / 2.0).rgb;
           vec3 dirt = S2Lr(vec3(0.62, 0.47, 0.36)) * mix(0.85, 1.1, nz.g);
           vec3 col;
@@ -448,6 +454,14 @@ function roadMaterial(cutYear) {
             else if (sf > 4.5 && sf < 5.5) top = mix(dirt, S2Lr(vec3(0.6, 0.58, 0.54)), 0.6) * mix(0.8, 1.12, texture2D(uNoise, wp * 1.7).g);
             else if (sf > 5.5) top = dirt;
             float loose = step(4.5, sf);
+            // worn by the wheels: two darker, smoother tracks a lane (rubber and polish), and the
+            // drip of oil between them; on asphalt only, and not the motorway's shoulders
+            if (sf < 0.5 && code < 4.5) {
+              float per0 = max(1.0, floor(lanes / 2.0 + 0.01)), lw0 = (hw - 0.6) / per0;
+              float lv = mod(abs(v), lw0) - lw0 * 0.5, tr = (abs(lv) - 0.85) / 0.38, dr = lv / 0.28;
+              float inl = step(abs(v), hw - 0.6) * step(2.6, lw0);
+              top *= 1.0 - inl * (0.13 * exp(-tr * tr) + 0.07 * exp(-dr * dr)) * mix(0.6, 1.2, nz.b);
+            }
             col = mix(dirt, top, max(paved, 0.0));
             // gutter and curb at the edges
             float gut = smoothstep(hw - 0.55, hw - 0.45, abs(v)) * step(code, 4.5) * paved * (1.0 - loose);

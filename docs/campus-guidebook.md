@@ -5868,6 +5868,31 @@ The rendering plan's step 1, items 1 and 2, for trees, parked cars and lamp post
   What is left is the same in every view: buildings 1.4 million (twice with their shadows),
   streets and kerbs 1.7, the ground 0.7, traffic 1.1, people 0.5.
 
+### 8.6 The near view made real, first step: the light's balance and the streets (11 December 2026)
+
+The owner asked for realism close up (the rendering plan's step 2). Three street views on foot
+(North Avenue, by Tech Green, Fifth Street) showed what was furthest from a photograph, and it
+was not detail: the streets were near black, everything in shade was black (trunks, lawn under
+trees), and the S-curve crushed what was left.
+
+- **Asphalt** (`roads.js`). `road_albedo.jpg` is new tar (reflectance 0.04). A street in service
+  is grey, about 0.12, as the binder wears off the stone: the texture times 2.7, mottled over
+  some metres, the stone showing close up (`uNoise` at 3.1 a metre), darker where patched or
+  sealed (large noise). Two darker tracks a lane where the wheels run (0.85 m either side of the
+  lane's centre) and the oil drip between them, on asphalt streets only. These are wear by rule,
+  not surveyed marks.
+- **Shade** (`shared/engine/sky.js`, `atmosphere.js`). The sky's light (`envDay`) 0.46 to 0.8,
+  the ground's bounce (`hemiIntensity` by day) 0.55 to 0.75, the film curve's S 0.18 to 0.08.
+  The sun is unchanged (4.2), so sun to shade is now about three stops, as under a clear sky.
+- **Bark** (`trees.js`): 0.032-0.115 to 0.045-0.16; beside a grey street the trunks were black
+  posts.
+- Checked in the three street views side by side with before, the overview, the Connector at
+  dusk (unchanged: the changes are by day) and 1925 on foot (dirt streets unchanged).
+- **Next for the near view**, in the order the pictures suggest: sunlit pale walls burn out to
+  white (exposure by what is in view); the sky is one flat tone; windows are flat (the plan's
+  item 1, which needs a photograph for each building); cars' glass and paint show no
+  surroundings.
+
 ---
 
 ## 9. Verification
@@ -6898,3 +6923,6 @@ Append newest last, one line per change, with the date.
   wanted (`cells.js`), far trees as three cards with the tree's own picture, far cars in 48 to 96
   triangles, far lamp posts not drawn: 18.1 to 8.1 million triangles a frame as a phone, heap
   212.5 MB.
+- **2026-12-11**: 8.6 the near view, first step: streets grey as asphalt in service (they were
+  new tar, near black), wheel tracks; shade no longer black (sky light 0.46 to 0.8, bounce 0.55
+  to 0.75, S-curve 0.18 to 0.08); bark a little lighter.

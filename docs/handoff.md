@@ -14,7 +14,8 @@ second from the air, 6 on foot, on `low`; shadows and trees a quarter of the fra
 items 1 and 2, built 11 December for trees, parked cars and lamp posts (guidebook 8.5,
 `gatech/js/cells.js`): 18.1 to 8.1 million triangles a frame as a phone, heap 212.5 MB. Next:
 the owner's phone again (`?bench`, `?bench=parts`); traffic and people by distance (item 3), the
-streets and kerbs in cells, shadow cascades (item 5).
+streets and kerbs in cells, shadow cascades (item 5). The near view (step 2) begun the same
+day: light balance and asphalt (guidebook 8.6, with what is next).
 
 ## Earlier: the traffic finished, the horizon, session of 10 December 2026
 

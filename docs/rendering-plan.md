@@ -104,6 +104,10 @@ slow flight from the air to the pavement watched for popping.
 
 ## 5. Step 2: the near ring made real (two to three weeks; Fable for each mechanism, Opus for the buildings one by one)
 
+**Begun 11 December (guidebook 8.6): the light's balance (shade no longer black) and the
+streets' asphalt, which were further from a photograph than any missing detail. Next: exposure
+by what is in view, the sky, then the items below.**
+
 The budget freed by step 1 is spent within 60 m. In order of how much of a street view each fills.
 
 1. **Walls.** Today a wall is a flat face with a drawn pattern. Within 60 m: windows set back
