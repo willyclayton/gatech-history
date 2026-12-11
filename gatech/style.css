@@ -939,3 +939,35 @@ body.riding .walk-bar { display: none; }
 @media (max-width: 1060px) { #tutBtn { top: 240px; } }
 @media (max-width: 860px) { #tutBtn { right: 20px; top: 236px; width: 38px; height: 38px; } }
 body.clean #tutBtn, body.blueprint-on #tutBtn, body.lb-open #tutBtn { display: none !important; }
+
+/* ======================================================================
+   A phone, simpler (12 December 2026; guidebook 6.32). The year's slider has a row of its own,
+   the bar's whole width, with a thumb a finger can take; the milestones' dots are only marks
+   there (they lay over the line and took the touch meant for it). Pinching zooms and the
+   Overview chip goes home, so the + − and house buttons are left out.
+   ====================================================================== */
+@media (max-width: 600px) {
+  .yearbar { grid-template-columns: auto 1fr; row-gap: 0; padding: 6px 10px 5px 6px; }
+  body:not(.walking):not(.flying) .yb-when { width: auto; }
+  /* (how many buildings: at the right of the bar's last line, beside what is new that year) */
+  .yb-stats { position: absolute; right: 12px; bottom: 5px; line-height: 15px; max-width: none; overflow: visible; }
+  .yb-campus { display: none; }
+  .yb-book span { display: inline; }
+  .yb-book { padding: 0 9px 0 7px; height: 32px; }
+  .yb-track { grid-column: 1 / 3; height: 46px; margin: 0 6px; }
+  .yb-track input { height: 46px; touch-action: none; }
+  input#ybSlider::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; }
+  input#ybSlider::-moz-range-track { height: 6px; border-radius: 3px; }
+  input#ybSlider::-webkit-slider-thumb { width: 30px; height: 30px; margin-top: -12px; border-width: 4px; background: var(--accent); }
+  input#ybSlider::-moz-range-thumb { width: 30px; height: 30px; border-width: 4px; background: var(--accent); }
+  .yb-marks { top: 8px; }
+  .yb-mark, .yb-mark.up { pointer-events: none; width: 5px; height: 5px; margin-left: -2.5px; top: 0; border-width: 1px; }
+  .yb-mark::after { display: none; }
+  .yb-ticks { bottom: 13px; }
+  .yb-news { grid-column: 1 / 3; padding-right: 96px; }
+  .zoom-ctl, body #homeBtn { display: none !important; }
+  body:not(.walking):not(.flying) #tutBtn { top: 110px; right: 12px; }
+  /* (on foot and in flight the bar is the small one at the top: the year and the book, no more) */
+  body.walking .yb-book span, body.flying .yb-book span { display: none; }
+  body.walking .yb-book, body.flying .yb-book { padding: 0 6px; }
+}

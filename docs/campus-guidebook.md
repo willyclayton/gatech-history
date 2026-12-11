@@ -5616,10 +5616,11 @@ so over a short card the subject sat about 60 px above the middle of the free ba
 
 ### 6.31 Show me around: the tutorial (11 December 2026)
 
-`gatech/js/tutorial.js`. Thirteen stops, one control at a time: a ring round the control, the rest
-dimmed, a card with a title and two sentences, Back / Next / Skip. The stops: what the page is,
-the year bar, the Yearbook, moving (the compass), a building's card, Places, the views, the tour,
-Explore and Fly, Directions, street view and the Wreck, the sun and the menu, the end.
+`gatech/js/tutorial.js`. Eight stops (thirteen until 12 December: the owner found a phone's
+first visit "so many pop ups", and stops that sat side by side were joined), a ring round a
+control, the rest dimmed, a card with a title and two or three sentences, Back / Next / Skip. The
+stops: what the page is, the year bar with the Yearbook, moving and a building's card, Places
+and the views, the toolbar (tour, fly, directions), street view and the Wreck, the menu, the end.
 
 - **When.** By itself on a first visit (`gatech-tutorial` in the browser's storage), before the
   years start playing (they play when it is closed); from the menu (Help: Show me around) and
@@ -5644,9 +5645,34 @@ Explore and Fly, Directions, street view and the Wreck, the sun and the menu, th
   here.
 - Nothing is pressed for the visitor; the layer catches taps. Esc, and the phone's Back
   (`spotLayers`: `tutorial`), close it; arrow keys and Enter step.
-- Checked as a phone (390 px) and a desktop: on all 13 stops the card is inside the screen and
+- Checked as a phone (390 px) and a desktop: on all the stops (13 then, 8 since 12 December) the card is inside the screen and
   clear of the ring, Next is 40 px high, the menu's entry opens it and closes the menu, Esc
   closes it.
+
+### 6.32 A phone, simpler (12 December 2026)
+
+The owner, on a phone: "Very clunky. So many buttons and pop ups. Hard to drag slider." What was
+found at 390 px and what was done (the last block of `gatech/style.css`, `max-width: 600px`):
+
+- **The year's slider** was about 110 px wide for 141 years, with a 14 px thumb, and the
+  milestones' dots (each with a 19 px touch zone) lay over the line and took the touch. It now
+  has **a row of its own, the bar's whole width** (310 px at 360, 340 px at 390), a 46 px high
+  touch zone, a 30 px thumb and `touch-action: none`; the dots are 5 px marks that take no touch
+  (their stories are in the bar's news line and the Yearbook). The bar is 116 px high for 72;
+  everything above it follows by `--dock-top` (`layout.js`).
+- **The bar's top row**: play, ‹ year ›, and the Yearbook button with its word again (an icon
+  alone was one more unexplained button). The count ("84 buildings", the word "campus" left out:
+  `.yb-campus`) is at the right of the news line.
+- **Fewer buttons**: the + and − (a pinch does it) and the house (the Overview chip does it) are
+  not shown; the ? moves up under the compass. On foot and in flight the small bar at the top
+  is as before (the book as an icon, the ? where it was).
+- **Fewer notes**: the tutorial is eight stops for thirteen (6.31), and the two tips ("Your Tech
+  years", flying) do not come up on the visit that is shown round (`firstShow`).
+- Checked with real touches at 390 × 844 and 360 × 640: a drag from the right end to the middle
+  gives 1956, a drag that starts 17 px above the line (on a dot) still moves the year, a tap on
+  the line goes there; no sideways scroll; a card, the tour and street view clear of the bar.
+- Pitfall: `.yb-when` must keep its fixed width on foot and in flight (the small bar is
+  `grid: auto auto` and `width: auto`; with the block's width free the book fell outside it).
 
 ## 7. Testing
 
@@ -6963,3 +6989,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-11**: 6.31 Show me around: a tutorial of 13 stops on a first visit and from the menu (`tutorial.js`).
 - **2026-12-11**: a ? button under the zoom buttons opens the tutorial at any moment (6.31).
 - **2026-12-11**: a first visit is shown round over today's campus, not the empty hillside of 1885; the years play from 1885 when the tutorial closes (6.31).
+- **2026-12-12**: a phone, simpler (6.32): the year's slider on a row of its own with a thumb for a finger, no + − or house, the tutorial eight stops for thirteen, no tips on the first visit.

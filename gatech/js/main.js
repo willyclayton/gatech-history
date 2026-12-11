@@ -492,7 +492,8 @@ class GaTech extends SpotApp {
     const ytip = document.getElementById('yearsTip');
     let yseen = false, seen = false;
     try { yseen = localStorage.getItem('gatech-yearstip') === '1'; seen = localStorage.getItem('gatech-flytip') === '1'; } catch (e) { /* private mode */ }
-    const quiet = p.has('still') || p.has('tour') || p.has('class') || p.has('place');
+    // (none on the visit that is shown round: tutorial.js; one thing at a time)
+    const quiet = p.has('still') || p.has('tour') || p.has('class') || p.has('place') || this.firstShow;
     if (ytip && !yseen && !quiet) {
       const ydone = () => { ytip.classList.add('hidden'); try { localStorage.setItem('gatech-yearstip', '1'); } catch (e) { /* ignore */ } };
       setTimeout(() => ytip.classList.remove('hidden'), 2500);
@@ -503,7 +504,7 @@ class GaTech extends SpotApp {
     }
     // a hint, once per visitor: flying is the easiest way to explore
     const tip = document.getElementById('flyTip');
-    if (tip && !seen && !p.has('still') && !p.has('tour') && !p.has('class')) {
+    if (tip && !seen && !this.firstShow && !p.has('still') && !p.has('tour') && !p.has('class')) {
       setTimeout(() => tip.classList.remove('hidden'), 2500);
       const done = () => { tip.classList.add('hidden'); try { localStorage.setItem('gatech-flytip', '1'); } catch (e) { /* ignore */ } };
       tip.addEventListener('click', () => { done(); this.setMode('fly'); });

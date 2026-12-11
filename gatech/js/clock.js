@@ -185,7 +185,7 @@ export class YearClock {
     $('ybName').textContent = '';      // (the school's name is in the year's title, below; the bar keeps to the count)
     $('ybYear').title = `${schoolName(Y)}: type a year`;
     const n = this.count(Y);
-    $('ybCount').textContent = `${n} campus building${n === 1 ? '' : 's'}`;
+    $('ybCount').innerHTML = `${n} <span class="yb-campus">campus </span>building${n === 1 ? '' : 's'}`;   // (a phone leaves the word out: style.css)
     $('ybCount').title = `Every campus building on the map in ${Y}, the unnamed ones and those dated only by a map or a photograph included; the city’s are not counted`;
     const ev = this.events.get(Y);
     const parts = [];
