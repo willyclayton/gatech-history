@@ -462,6 +462,11 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     time. For straight pieces that is the place plus, at each corner, the change of speed times
     (h - |t - corner|)^2 / 4h: two squares a corner, no second evaluation, and the order and
     spacing of followers are kept (guidebook 5.33).
+91. A page opened without `?still` or `?year` is a first visit: the years play from 1885 and the
+    camera turns. Anything that measures or pictures the running page must stop the clock first
+    (`benchView`), or it measures an empty field (guidebook 8.4). And an `async` helper started
+    without `await` swallows its error: give it a `.catch` that sets `window.__error`, or the
+    test waits its whole timeout for nothing.
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest

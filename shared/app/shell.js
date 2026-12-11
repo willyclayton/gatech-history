@@ -49,6 +49,7 @@ import { createUI } from './ui.js';
 import { createTour } from './tour.js';
 import { Back, watchLayers, swipeToClose } from './back.js';
 import { typing } from '../engine/util.js';
+import { startMeter } from './fps.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -327,8 +328,10 @@ export class SpotApp {
     if (params.has('still')) await Promise.race([this.stillReady(), new Promise((r) => setTimeout(r, 90000))]);
     window.__ready = true;
     this.startLoop();
+    // (how smoothly it runs, on the device itself: ?fps=1 a read-out, ?bench the fixed views; fps.js)
+    if (params.has('fps') || params.has('bench')) startMeter(this, params);
     if (params.has('tour')) this.tour.start(parseInt(params.get('tour'), 10) - 1 || 0);
-    else if (cfg.welcome !== false) this.ui.maybeShowWelcome();
+    else if (cfg.welcome !== false && !params.has('bench')) this.ui.maybeShowWelcome();
   }
 
   setupWorld() { this.configureWorld(this.world, this.state.era); }

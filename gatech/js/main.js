@@ -59,6 +59,16 @@ const CONFIG = {
     downtown: [[25, 62, 35], [520, 60, 1700]],
     portrait: [[560, 820, 900], [-170, 0, -330]],
   },
+  // the views ?bench measures (shared/app/fps.js; docs/rendering-plan.md): from the air and at eye
+  // level, by day and at dusk. Keep them as they are, so that one day's figures compare with another's.
+  bench: [
+    { name: 'Overview', pos: [300, 300, 360], target: [-170, 0, -300] },
+    { name: 'From the air', pos: [-120, 1650, 520], target: [-160, 0, -360] },
+    { name: 'The Connector at dusk', pos: [455, 30, 170], target: [470, 0, -300], t: 19.6 },
+    { name: 'North Avenue, on foot', walk: [60, 155, 270] },
+    { name: 'Tech Green, on foot', walk: [-200, -230, 0] },
+    { name: 'Grant Field, on foot', walk: [180, 40, 0] },
+  ],
   places: [], groups: GROUPS,
   eras: { today: { short: 'Today', long: 'Today' }, built: { short: 'Today', long: 'Today' } },
   walkFallback: [-40, 60],
@@ -1191,13 +1201,16 @@ class GaTech extends SpotApp {
     } catch (e) { /* file:// */ }
   }
 
+  // a view of ?bench (shared/app/fps.js): the clock stopped in the view's year, today's unless it names one
+  benchView(v) { this.wantPlay = false; this.follow = false; this.clock.pause(); this.clock.set(v.year ?? YEAR1, { quiet: true }); }
+
   // A slow machine (a few frames a second at the chosen quality) gets a lighter picture by
   // itself, a step at a time until it moves: fewer pixels first, then no shadows, then no
   // passers-by, traffic or grass. Measured on the wall clock over three seconds of frames; never
   // stepped back up (it would swing to and fro); ?auto=0 turns it off. The steps taken are kept
   // for the visit, so a reload starts where this one ended.
   govern() {
-    if (this.STILL || this.params.get('auto') === '0') return;
+    if (this.STILL || this.params.get('auto') === '0' || this.params.has('bench')) return;   // (a measurement must not change what it measures)
     const G = this._gov || (this._gov = { t: 0, n: 0, last: 0, level: 0, wait: 6, base: this.renderer.getPixelRatio() });
     if (G.level === 0 && !G.read) {
       G.read = true;

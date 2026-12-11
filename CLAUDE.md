@@ -68,6 +68,8 @@ material goes in as new subsections, never renumbering.
   anything heavy `perf_phone.js` (phone JS heap: about 200 MB on its exact line, 207.5 since the far land and the trees past the rim of 10 December (206.7 after the buses and lorries of 9 December; 206.0 after the Ramblin' Wreck that day; 205.1 after the streets' bed that day; 204.9 after the signals that day; 204.7 after the people that day; 204.4 after the traffic that day; 203.8 after Fifth Street's bridge redone on 8 December; 203.4 after Bank of America Plaza's measured crown that day; 203.1 after the Connector's banks and bridges that day; 203.0 after The Varsity and the open roofs that day; 202.8 after Tech Tower's top stage that day, 202.4 after the roofs measured plane by plane that day, 202.5 after sheet 49 that day, 202.3 after the ground records of 7 December, 202.1 after that day's review, 201.9 after Grant Field's lights of 5 December, 201.6 after Russ Chandler Stadium, 201.0 after the cars, lamps and trees of 4 December, 200.2 after Tech Tower's roof, 200.4 after the work of 3 December evening, 200.0 after the aerial re-run, 199.7 before), with
   Sanborn sheet 57's buildings; the rounded line reads 199 or 212 MB, guidebook 10.2; budget 250 MB, 8.3). WebGL screenshots are
   slow: give them 150 s.
+- How smoothly it runs: `?fps=1`, `?bench` and `tests/perf_frame.js` (guidebook 8.4); the plan for
+  detail by distance from the camera is `docs/rendering-plan.md` (hold each step against its figures).
 - Phones: every control must stay tappable at 390 px; panels become compact sheets
   (`@media (max-width: 760px)`); never cover the year bar or the toolbar (one exception, the
   owner's choice: the Yearbook is a full-screen layer with Map, ×, Esc and the phone's Back to close; 6.27).

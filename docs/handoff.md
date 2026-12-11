@@ -8,7 +8,9 @@ Read this first in a new session; it is written so the chat that produced it can
 
 Asked for by the owner: detail only where the camera is, and very real close up. The plan is
 **`docs/rendering-plan.md`** (measure first; cells, stand-ins and shadow cascades; the near ring's
-walls, ground, light, trees, cars and people; the first seconds). Nothing of it is built.
+walls, ground, light, trees, cars and people; the first seconds). Built so far: step 0, the
+measuring (guidebook 8.4: `?fps=1`, `?bench`, `tests/perf_frame.js`). Waiting for the owner's
+phone figures; next is step 1, the cells and stand-ins.
 
 ## Earlier: the traffic finished, the horizon, session of 10 December 2026
 

@@ -17,7 +17,7 @@ From `tests/perf_phone.js` on 10 December (an iPhone 13's settings, `medium` qua
 | Buildings | 1.4 million | one mesh |
 | Streets, kerbs, walk edges | 1.7 million | |
 | Ground, the Connector's cut | 1.0 million | |
-| Moving traffic, people | not counted by the test | instanced on the GPU: about 5,400 vehicles and 2,800 figures at `high` |
+| Moving traffic, people | not counted by that test (`renderer.info` counts them: 8.4) | instanced on the GPU: about 5,400 vehicles and 2,800 figures at `high` |
 
 Three facts follow from the code:
 
@@ -47,6 +47,10 @@ A change of ring must not be seen. Each stand-in fades in through a dither over 
 fuller form fades out, and the stand-in keeps the fuller form's outline and average colour.
 
 ## 3. Step 0: measure first (a day; Sonnet)
+
+**Built 11 December (guidebook 8.4): `?fps=1`, `?bench`, `tests/perf_frame.js`. First figures:
+18.1 million triangles a frame on a phone and 26.2 on a desktop, the same in all six views, in
+119 to 240 draw calls. Open: the frame times from the owner's phone (`gatech/?bench`, Copy).**
 
 Nothing below can be judged without numbers.
 

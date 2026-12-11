@@ -29,6 +29,7 @@ writes its screenshots to the current folder, so run them from a scratch folder:
 | `phone_ui.js` | The controls at phone size: every view chip takes a tap (the GT switch turns on), no sideways scroll, screenshots |
 | `buzz_test.js` | Dragging the corner button (the Wreck, once Buzz) onto the map: street view, walking, the mini map |
 | `photo_match.js heights\|render\|rings <fit.json> [out]` | The model against a photograph (guidebook 4.14): control-point heights from the model; the scene through a fitted camera at the photograph's size; outlines for an overlay |
+| `perf_frame.js [phone\|desktop\|both]` | Frame times, triangles and draw calls in the six fixed views of `?bench` (guidebook 8.4), a picture of each; this machine's times only compare builds |
 | `perf_gc.js` / `perf_phone.js` | Load time, triangles by mesh, JS heap after GC (desktop / as an iPhone 13) |
 
 `perf_*` need `--js-flags=--expose-gc` (set in the scripts). See

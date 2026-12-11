@@ -5770,6 +5770,34 @@ Budget: keep the JS heap after load under about 250 MB for `medium`. Before ship
 campus, run `perf_phone.js`; above that, look first at per-vertex attributes in plain arrays,
 copies kept after upload, and ground canvases larger than 2048 px (8.2).
 
+### 8.4 Frame times: `?fps=1`, `?bench`, `tests/perf_frame.js` (11 December 2026)
+
+Step 0 of `docs/rendering-plan.md`: until this day no frame rate had been recorded on any device.
+`shared/app/fps.js`, started from the shell; the views are `bench` in the site's config (`main.js`).
+
+- **`?fps=1`**: a line at the top of the map: the time a frame takes (the median of the last two
+  seconds and the worst tenth), the triangles and draw calls of the last frame (shadow pass
+  included), and how far the page has lightened itself (`govern`).
+- **`?bench`**: six fixed views one after another, each settled for 3 s and measured for 5 s
+  (at least ten frames, at most 40 s): the overview, from the air, the Connector at dusk, and on
+  foot on North Avenue, by Tech Green and inside Grant Field. Then a table with a Copy button.
+  `?bench=3` measures the third alone. While it runs the page does not lighten itself, the
+  welcome screen stays away and the clock stands at 2026 (`benchView`): a first visit plays the
+  years from 1885, and the first run measured an empty field.
+- **`tests/perf_frame.js [phone|desktop|both]`** runs `?bench` headless and saves a picture of
+  each view. This machine draws in software, so its times (seconds a frame) only compare one
+  build with another; triangles and draw calls are the same on any device. About 10 minutes as a
+  phone, 15 as a desktop.
+- **The first figures** (before any of the plan is built):
+
+  | | Triangles a frame | Draw calls |
+  |---|---|---|
+  | Phone (`medium`), all six views | 18.05 to 18.13 million | 119 to 206 |
+  | Desktop (`high`), all six views | 26.10 to 26.28 million | 119 to 240 |
+
+  The same work whatever the camera sees: from the air, or facing a stand from the pitch.
+  Real frame times wait for a real device (the owner's phone: `gatech/?bench`).
+
 ---
 
 ## 9. Verification
@@ -6793,3 +6821,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-09**: Request pickup: the corner button is the Wreck, a press calls it to the kerb and it asks where to; the year bar and Get out on the ride (5.32).
 - **2026-12-10**: signal lamps change with the lights the traffic obeys; vehicles brake and pull away (the place a mean over 3.2 s), brake lights, stop signs obeyed (5.33).
 - **2026-12-10**: the land round the map from the elevation tiles as a ring to the horizon (`gen_far.py`, `data/far.png`; the old skirt was wound face down), trees by rule for 500 m past the rim, the haze's colour fitted to the sky as drawn (5.34). Phone heap 207.5 MB.
+- **2026-12-11**: frame times measured on the device: `?fps=1`, `?bench` (six fixed views, a table to copy), `tests/perf_frame.js`; the first figures, 18 million triangles a frame on a phone and 26 on a desktop in every view (8.4). The plan they serve: `docs/rendering-plan.md`.

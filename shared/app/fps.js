@@ -1,0 +1,124 @@
+// How smoothly the page runs, measured on the device itself (docs/rendering-plan.md, step 0).
+//
+//   ?fps=1    a small read-out at the top of the map: the time a frame takes (the median of the
+//             last two seconds and the worst tenth), the triangles and draw calls of the last
+//             frame, and how far the page has lightened itself (main.js: govern).
+//   ?bench    the site's fixed views (config.bench) one after another: each settles for three
+//             seconds and is measured for five; then a table to copy. ?bench=3 measures only the
+//             third. While it runs the page does not lighten itself, so two runs compare.
+//
+// Frame times are the gaps between the browser's animation frames, which is what a visitor sees:
+// a frame the page or the graphics card cannot finish in time shows as a longer gap. A screen
+// that refreshes 60 times a second never shows less than 16.7 ms.
+import * as THREE from 'three';
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const frame = () => new Promise((r) => requestAnimationFrame(r));
+const pct = (sorted, p) => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))];
+function stats(gaps) {
+  const s = [...gaps].sort((a, b) => a - b);
+  return { n: s.length, median: pct(s, 0.5), worst: pct(s, 0.9) };
+}
+const ms = (v) => (v >= 100 ? v.toFixed(0) : v.toFixed(1));
+const big = (n) => (n >= 1e6 ? (n / 1e6).toFixed(2) + ' M' : n >= 1e3 ? Math.round(n / 1e3) + ' k' : String(n));
+
+function box(css) {
+  const el = document.createElement('div');
+  el.style.cssText = 'position:fixed;z-index:9999;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#fff;background:rgba(10,14,20,.86);border-radius:8px;' + css;
+  document.body.appendChild(el);
+  return el;
+}
+
+// gaps between frames for `time` ms (at least `least` frames, at most `most` ms), with the
+// triangles and draw calls of each frame
+async function record(app, time, least = 10, most = 40000) {
+  const gaps = [], tris = [], calls = [];
+  const t0 = performance.now();
+  let last = await frame();
+  for (;;) {
+    const now = await frame();
+    gaps.push(now - last); last = now;
+    tris.push(app.renderer.info.render.triangles); calls.push(app.renderer.info.render.calls);
+    const el = now - t0;
+    if ((el >= time && gaps.length >= least) || el >= most) break;
+  }
+  const mid = (a) => pct([...a].sort((x, y) => x - y), 0.5);
+  return { ...stats(gaps), triangles: mid(tris), calls: mid(calls) };
+}
+
+function setView(app, v) {
+  app.benchView?.(v);   // (the site's own: its year, nothing playing)
+  app.setTime(v.t ?? 15.5);
+  if (v.walk) {
+    const [x, z, yaw] = v.walk;
+    app.walkFrom(new THREE.Vector3(x, 0, z), yaw);
+    return;
+  }
+  if (app.state.mode !== 'orbit') app.setMode('orbit');
+  app.cancelFly?.();
+  app.camera.position.set(...v.pos); app.controls.target.set(...v.target); app.controls.update();
+}
+
+function device(app) {
+  const gl = app.renderer.getContext();
+  let gpu = '';
+  try { const e = gl.getExtension('WEBGL_debug_renderer_info'); if (e) gpu = gl.getParameter(e.UNMASKED_RENDERER_WEBGL); } catch (e) { /* not told */ }
+  const c = app.renderer.domElement;
+  return `${innerWidth}x${innerHeight} at ${devicePixelRatio}x, drawn ${c.width}x${c.height} · quality ${app.quality}${gpu ? ' · ' + gpu : ''}`;
+}
+
+async function bench(app, only) {
+  const views = app.cfg.bench || [];
+  const el = box('left:50%;top:64px;transform:translateX(-50%);padding:8px 12px;max-width:92vw;pointer-events:none;text-align:center');
+  const rows = [];
+  await wait(1500);
+  for (let i = 0; i < views.length; i++) {
+    if (only && only !== i + 1) continue;
+    const v = views[i];
+    setView(app, v);
+    el.textContent = `Measuring ${i + 1} of ${views.length}: ${v.name} …`;
+    await wait(3000);
+    if (window.__benchShot) await window.__benchShot(i + 1);
+    rows.push({ view: i + 1, name: v.name, ...(await record(app, 5000)) });
+  }
+  el.remove();
+  if (views[0] && !views[0].walk) setView(app, views[0]);
+  const w = Math.max(...rows.map((r) => r.name.length));
+  const text = [`Georgia Tech, frame times · ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`, device(app), navigator.userAgent, '',
+    ...rows.map((r) => `${r.view} ${r.name.padEnd(w)}  ${ms(r.median).padStart(5)} ms (${Math.round(1000 / r.median)} a second) · worst tenth ${ms(r.worst)} ms · ${big(r.triangles)} triangles · ${r.calls} calls · ${r.n} frames`)].join('\n');
+  const panel = box('left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 16px;width:min(94vw,760px);max-height:86vh;overflow:auto');
+  const pre = document.createElement('pre');
+  pre.textContent = text; pre.style.cssText = 'margin:0 0 12px;white-space:pre-wrap;word-break:break-word;font:inherit;user-select:text;-webkit-user-select:text';
+  const btn = (label, fn) => { const b = document.createElement('button'); b.textContent = label; b.style.cssText = 'font:600 14px system-ui,sans-serif;padding:10px 16px;margin-right:8px;border-radius:8px;border:0;background:#b3a369;color:#111;min-height:40px'; b.onclick = fn; panel.appendChild(b); return b; };
+  panel.appendChild(pre);
+  const copy = btn('Copy', async () => {
+    try { await navigator.clipboard.writeText(text); copy.textContent = 'Copied'; }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); copy.textContent = 'Selected: copy it'; }
+  });
+  btn('Close', () => panel.remove());
+  window.__bench = { rows, text }; window.__benchDone = true;
+}
+
+function meter(app) {
+  const el = box('left:50%;top:64px;transform:translateX(-50%);padding:4px 10px;pointer-events:none;white-space:nowrap');
+  let gaps = [], last = 0, shown = 0;
+  const tick = (now) => {
+    if (last) gaps.push([now, now - last]);
+    last = now;
+    if (now - shown > 500) {
+      shown = now;
+      gaps = gaps.filter(([t]) => now - t < 2000);
+      if (gaps.length > 3) {
+        const s = stats(gaps.map((g) => g[1])), I = app.renderer.info.render;
+        el.textContent = `${ms(s.median)} ms (${Math.round(1000 / s.median)}/s) · worst ${ms(s.worst)} · ${big(I.triangles)} tri · ${I.calls} calls${app.govLevel ? ' · lightened ' + app.govLevel : ''}`;
+      }
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+export function startMeter(app, params) {
+  if (params.has('bench')) bench(app, parseInt(params.get('bench'), 10) || 0).catch((e) => { window.__error = String(e); console.error(e); });
+  else meter(app);
+}
