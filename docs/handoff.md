@@ -4,7 +4,13 @@
 
 Read this first in a new session; it is written so the chat that produced it can be cleared.
 
-## Latest: the traffic finished, the horizon, session of 10 December 2026
+## Latest: a rendering plan, 11 December 2026
+
+Asked for by the owner: detail only where the camera is, and very real close up. The plan is
+**`docs/rendering-plan.md`** (measure first; cells, stand-ins and shadow cascades; the near ring's
+walls, ground, light, trees, cars and people; the first seconds). Nothing of it is built.
+
+## Earlier: the traffic finished, the horizon, session of 10 December 2026
 
 Two of the survey's Fable items closed. Guidebook 5.33: the signal heads' lamps change with the
 lights the traffic obeys, vehicles brake and pull away, brake lights, stop signs. Guidebook 5.34:
