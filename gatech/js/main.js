@@ -22,7 +22,7 @@ import { StreetView } from './streetview.js';
 import { buildClouds } from './clouds.js';
 import { buildStars } from './stars.js';
 import { Directions } from './directions.js';
-import { buildBuildings, buildSkirts, quickRays, BUILD, obb, sourceYear } from './buildings.js';
+import { buildBuildings, buildSkirts, quickRays, freeAfterUpload, BUILD, obb, sourceYear } from './buildings.js';
 import { buildRoads, streetIndex } from './roads.js';
 import { StreetNames } from './streetnames.js';
 import { TechYears } from './years.js';
@@ -31,7 +31,7 @@ import { buildPeople, buildTraffic, MOVE, advanceTraffic } from './people.js';
 import { buildCars, buildLamps } from './cars.js';
 import { buildLandmarks, CROWD } from './landmarks.js';
 import { buildTrees } from './trees.js';
-import { updateCells, LOD } from './cells.js';
+import { updateCells, LOD, splitMesh } from './cells.js';
 import { Tutorial, tutorialWanted } from './tutorial.js';
 import { YearClock } from './clock.js';
 import { gtTour, stadiumTour, unstagger, frameRecords } from './tour.js';
@@ -257,17 +257,17 @@ class GaTech extends SpotApp {
     if (pit) { const m = new THREE.Mesh(pit, terrain.material(true)); m.receiveShadow = true; m.name = 'terrain-hillside'; scene.add(m); }
     for (const which of ['now', 'before']) {
       const g = terrain.cutPatch(which === 'before');
-      if (g) { const m = new THREE.Mesh(g, terrain.material(which)); m.receiveShadow = true; m.frustumCulled = false; m.name = 'terrain-cut-' + which; scene.add(m); }
+      if (g) { const m = new THREE.Mesh(g, terrain.material(which)); m.receiveShadow = true; m.frustumCulled = false; m.name = 'terrain-cut-' + which; scene.add(m); (this.cutMeshes ||= {})[which] = m; }
     }
     // Fifth Street's park deck: its lawn on the bridge (guidebook 4.27.1)
     const deckTop = terrain.deckPatch();
     if (deckTop) { const m = new THREE.Mesh(deckTop, terrain.material('deck')); m.receiveShadow = true; m.name = 'terrain-deck'; scene.add(m); }
 
     progress(0.45, 'Raising the buildings'); await this.nextFrame();
-    const { mesh, triRec } = buildBuildings(records, terrain);
-    scene.add(mesh);
+    const { mesh, triRec, shown } = buildBuildings(records, terrain);
+    scene.add(shown);   // (a mesh a cell; `mesh` answers the rays)
     this.bmesh = mesh; this.triRec = triRec;
-    scene.add(buildSkirts(records, terrain));
+    scene.add(splitMesh(buildSkirts(records, terrain), 600, 2, (cg) => { for (const k in cg.attributes) freeAfterUpload(cg.attributes[k]); freeAfterUpload(cg.index); }));
 
     progress(0.58, 'Paving North Avenue'); await this.nextFrame();
     // the streets of the Sanborn maps since gone, and today's streets kept back where they cross a
@@ -580,6 +580,9 @@ class GaTech extends SpotApp {
   }
 
   onYear(year) {
+    // (the Connector's ground before and after: the shader shows one of the two; the other is
+    // not sent to be drawn at all, 270 thousand triangles; a year's margin for the change itself)
+    if (this.cutMeshes) { const cy = this.terrain.cut?.year ?? -1e9; if (this.cutMeshes.now) this.cutMeshes.now.visible = year >= cy - 1; if (this.cutMeshes.before) this.cutMeshes.before.visible = year < cy + 1; }
     this.landmarks?.update(year);
     // the cars and lamp posts of other eras are not drawn at all (cars.js: userData.era)
     for (const g of [this.cars, this.lampPosts, this.traffic, this.people]) for (const m of g?.children || []) if (m.userData.era) m.visible = year >= m.userData.era[0] && year < m.userData.era[1];

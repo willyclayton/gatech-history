@@ -11,6 +11,12 @@ Read this first in a new session; it is written so the chat that produced it can
 each against every triangle; it tries the records' boxes first now, 0.3 ms. The owner is asked to
 run `?bench` again: the on-foot figures decide what comes next.)
 
+(And 8.9: `?bench=foot` on the owner's phone showed 32 ms on foot while cool and 105 after half
+a minute: the phone slows under load, and "slow on foot" was the bench's order. Buildings,
+contact shadows and the cut's ground are drawn by cell since: 4.4 to 2.7 million triangles on
+foot. Next for speed: far forms for buildings (the air), the ground in cells, and a lighter
+frame when nothing moves.)
+
 (Later that day, guidebook 6.33: a mouse drags the map as a finger does, right-drag or Shift-drag
 turns; the years play from 270 to 730 m off, where the building is; play keeps a view the
 visitor chose. Open, the owner's to say: whether Fly stays in the toolbar.)

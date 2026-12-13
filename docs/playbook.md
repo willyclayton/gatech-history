@@ -494,6 +494,16 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     runs every frame on a slow phone: time its cost, not its rate.
 100. **When a view is slow with the same triangles as a fast one, profile the script**: wrap
     the parts of `onFrame` with timers and step the page (8.8); the picture was not the cost.
+101. **A phone halves its speed after about half a minute of full load** (the owner's iPhone:
+    32 ms, then 105, the picture unchanged; 8.9). In a bench the later views are the slowed
+    ones, whatever they show: compare a view only with itself at the same place in the run, or
+    run it alone and cool (`?bench=4`, `?bench=foot`). Correction to 8.8 and 100: the on-foot
+    views were not slower than the air's.
+102. **Cells without copies**: put the pieces into the arrays cell by cell and give each cell a
+    geometry of the same attributes with its own `drawRange` and sphere (the buildings, 8.9).
+103. **List the scene's parts by triangles before choosing what to cull** (hide each child of
+    the scene in turn, step, read `renderer.info`): the contact shadows were 740 thousand and a
+    hidden twin of the cut's ground 270 thousand, neither on anyone's list.
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest

@@ -73,6 +73,8 @@ a quarter, parked cars a tenth, pixels little. Cars have two forms, not three; a
 made when first wanted (memory). Open: items 3 (traffic, people), 5 (shadow cascades), the
 streets and kerbs in cells, furniture.**
 
+**Built 13 December, later (guidebook 8.8, 8.9): rays by box; the buildings, the contact shadows and the cut's ground by cell (the buildings as ranges of one geometry). The owner's phone slows after half a minute of load: measure a view alone and cool.**
+
 **Built 13 December (guidebook 8.7): item 3 (walkers and traffic in cells, traffic's far forms,
 no walker past 320 to 600 m), the streets and kerbs in cells, and the shadows drawn only when
 they have changed (the cheap half of item 5). As a phone: 4.2 to 5.4 million triangles a frame,

@@ -434,6 +434,7 @@ export function buildBuildings(records, terrain = null) {
   const W = 1024, rows = Math.ceil((records.length * 4) / W);
   const data = new Float32Array(W * rows * 4);
   const facRows = Math.ceil(records.length / W), fac = new Float32Array(W * facRows * 4);
+  const todo = [], CELL = 600;
   records.forEach((r, i) => {
     const hi = r.partOf ? idxOf.get(r.partOf) ?? i : i;
     // a building's parts share its colouring (seed) and its highlight when selected
@@ -453,10 +454,19 @@ export function buildBuildings(records, terrain = null) {
     // shape): one texel, read through the host's index, so a building's parts share it
     if (r.fac && !r.partOf) fac.set(facTexel(r.fac, look[0], r.wallH || r.h, r.storey), i * 4);
     if (r.hidden) return;
-    const s = B.count;
-    addRecord(B, r, i, look);
-    ranges.push({ start: s, end: B.count, rec: i });
+    todo.push({ r, i, look, cell: (Math.floor((r.cx || 0) / CELL) + 2048) * 4096 + Math.floor((r.cz || 0) / CELL) + 2048 });
   });
+  // (cell by cell: each cell's buildings lie together in the arrays, so a cell is drawn as a
+  // range of the one geometry, and the cells out of view are not drawn at all; guidebook 8.9)
+  todo.sort((a, b) => a.cell - b.cell || a.i - b.i);
+  const cellSpans = [];
+  for (const t of todo) {
+    const s = B.count;
+    addRecord(B, t.r, t.i, t.look);
+    ranges.push({ start: s, end: B.count, rec: t.i });
+    const c = cellSpans[cellSpans.length - 1];
+    if (c && c.cell === t.cell) c.end = B.count; else cellSpans.push({ cell: t.cell, start: s, end: B.count });
+  }
   const n = B.count;
   const recA = new Float32Array(n);
   for (const rg of ranges) recA.fill(rg.rec, rg.start, rg.end);
@@ -489,10 +499,29 @@ export function buildBuildings(records, terrain = null) {
   // it passes through are tested (three's own test walks every triangle of the campus and the
   // city, 14 ms a ray on a laptop: on foot, the name under the crosshair cost more than the frame)
   quickRays(mesh, ranges.map((rg) => [rg.start, rg.end]));
+  // what is drawn: a mesh a cell, each a range of the same arrays (no copy) with its own sphere.
+  // `mesh` itself is not in the scene: it answers the rays and carries the records' texture
+  const shown = new THREE.Group(); shown.name = 'buildings';
+  {
+    const P = g.attributes.position.array, box = new THREE.Box3(), v = new THREE.Vector3();
+    for (const c of cellSpans) {
+      if (c.end === c.start) continue;
+      const cg = new THREE.BufferGeometry();
+      for (const k in g.attributes) cg.setAttribute(k, g.attributes[k]);
+      cg.setDrawRange(c.start, c.end - c.start);
+      box.makeEmpty();
+      for (let q = c.start * 3; q < c.end * 3; q += 3) box.expandByPoint(v.set(P[q], P[q + 1], P[q + 2]));
+      cg.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); cg.boundingSphere.radius += 6;
+      const m = new THREE.Mesh(cg, mat);
+      m.castShadow = true; m.receiveShadow = true; m.customDepthMaterial = mesh.customDepthMaterial;
+      m.matrixAutoUpdate = false; m.name = 'buildings-cell';
+      shown.add(m);
+    }
+  }
   // triangle -> record, for picking
   const triRec = new Int32Array(n / 3);
   for (const rg of ranges) triRec.fill(rg.rec, rg.start / 3, rg.end / 3);
-  return { mesh, triRec };
+  return { mesh, triRec, shown };
 }
 
 // drop an attribute's array once it is uploaded (it is never read again on the CPU)

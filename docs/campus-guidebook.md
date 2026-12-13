@@ -6077,6 +6077,41 @@ part, not the whole. `?bench=foot` was added for the rest: `?bench=parts` on the
 alone, on a phone still cool, a minute.
 
 
+### 8.9 A phone slows after half a minute; buildings, contact shadows and the cut drawn by cell (13 December 2026)
+
+**What `?bench=foot` showed on the owner's phone** (13 December 21:05 UTC, cool): North Avenue on
+foot **32 ms whole at first**, 39 to 41 ms through the first three parts, then within one part
+(some 25 s in) 65 and from there 100 to 110 ms to the end. Nothing in the picture changed at
+that moment: the phone itself halves its speed after about half a minute of full work (heat or
+its power governor). Read again with that, the earlier tables say the same: in each `?bench` the
+first two or three views run at 42 to 47 ms and all later ones at 86 to 133, whichever they are
+(the Connector at dusk 42 in one run, 86 in the next). **"On foot is slow" was the order of the
+views.** On foot is in truth the cheaper view (32 ms against 46). In the slowed state the rows
+still rank: without buildings 48 ms less of 109, without traffic 12, people 10, streets 10,
+shadows 8 (cool), pixels 1. So the count of triangles, and the buildings first.
+
+The cure for a phone that slows under load is less load. Three things were drawn whole in every
+frame, wherever the camera looked:
+
+- **The buildings** (1.43 million triangles, one mesh, never culled). The records are now put
+  into the arrays cell by cell (600 m, by a record's centre), so a cell is one run of vertices;
+  what is drawn is a mesh a cell, each a `drawRange` of the **same** attributes (no copy, no
+  memory) with its own sphere (`shown` from `buildBuildings`). The first mesh is no longer in the
+  scene: it answers the rays (8.8) and carries the records' texture (`app.bmesh`, as before).
+- **The contact shadows** under the buildings (740 thousand triangles, two calls): `splitMesh`,
+  600 m.
+- **The Connector's ground, twice** (270 thousand triangles each: as it is and as it was, the
+  shader discarding one whole): the one not of the year is now not sent (`cutMeshes` in
+  `onYear`, a year's margin).
+
+Triangles a frame as a phone (`q=low`, the page stepped, shadow pass included): on foot on North
+Avenue 4.40 -> about 2.7 million; the overview 4.27 -> about 3.3. Draw calls rise (a cell a
+call). Pictures compared before and after in 2026, 1950 and 1951.5, from the air and on foot.
+Still whole in every frame: the ground itself (325 thousand; it also answers the rays, so its
+cells would be a second copy), and from the air nothing is behind the camera: there the next
+step is the plan's far forms for buildings.
+
+
 ## 9. Verification
 
 Measured, not assumed (Georgia Tech, November 2026).
@@ -7116,3 +7151,5 @@ Append newest last, one line per change, with the date.
 - **2026-12-13**: 6.33 a mouse drags the map (right-drag or Shift-drag turns), the years play from close by where the building is, play keeps the visitor's own view.
 
 - **2026-12-13**: 8.8 a ray tries each record's box first: the name under the crosshair cost 66 ms a ray, every frame on a slow phone (the owner's: 8 frames a second on foot, 22 from the air); 0.3 ms now.
+
+- **2026-12-13**: 8.9 the owner's phone halves its speed after half a minute of load (on foot 32 ms cool, 105 after): 'slow on foot' was the bench's order. Buildings, contact shadows and the cut's ground drawn by cell: 4.4 to 2.7 million triangles on foot.
