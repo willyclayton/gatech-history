@@ -6,6 +6,7 @@
 //   ?bench    the site's fixed views (config.bench) one after another: each settles for three
 //             seconds and is measured for five; then a table to copy. ?bench=3 measures only the
 //             third. While it runs the page does not lighten itself, so two runs compare.
+//   ?bench=foot   the same as ?bench=parts, on foot alone
 //   ?bench=parts  what each part of the picture costs: two views timed whole and with one part
 //             left out at a time (the site's benchParts).
 //
@@ -90,9 +91,10 @@ const head = (app, what) => [`Georgia Tech, ${what} · ${new Date().toISOString(
 // at a time (the site's benchParts: shadows, trees, cars...), the whole frame timed afresh before
 // each. What a part "saves" is that whole frame's time less the time without it; the parts overlap (shadows are
 // cast by trees), so the savings do not add up to the frame.
-async function parts(app) {
+// ?bench=foot: the view on foot alone, on a phone still cool (half the time; a phone slows as it warms).
+async function parts(app, footOnly = false) {
   const all = app.cfg.bench || [], list = app.benchParts?.() || [];
-  const views = [all[0], all.find((v) => v.walk)].filter(Boolean);
+  const views = (footOnly ? [all.find((v) => v.walk)] : [all[0], all.find((v) => v.walk)]).filter(Boolean);
   const el = box('left:50%;top:64px;transform:translateX(-50%);padding:8px 12px;max-width:92vw;pointer-events:none;text-align:center');
   const lines = [], rows = [];
   await wait(1500);
@@ -167,6 +169,6 @@ function meter(app) {
 }
 
 export function startMeter(app, params) {
-  if (params.has('bench')) (params.get('bench') === 'parts' ? parts(app) : bench(app, parseInt(params.get('bench'), 10) || 0)).catch((e) => { window.__error = String(e); console.error(e); });
+  if (params.has('bench')) (params.get('bench') === 'parts' || params.get('bench') === 'foot' ? parts(app, params.get('bench') === 'foot') : bench(app, parseInt(params.get('bench'), 10) || 0)).catch((e) => { window.__error = String(e); console.error(e); });
   else meter(app);
 }

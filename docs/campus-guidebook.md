@@ -6070,6 +6070,12 @@ buildings 66 -> 0.3 ms, at the ground 14 -> 0.1 ms; the script's share of a fram
 is to be measured (`?bench` again); what is left on foot beyond the air's cost is to be found
 from that figure, not guessed.
 
+**The owner's phone after it** (13 December 20:55 UTC, the same settings): on foot 104, 109 and
+121 ms (125, 132, 133 before): a fifth less, still nine frames a second against 21 from the air
+(47 and 47 ms; the Connector at dusk 86 after 42, a warm phone, playbook 95). So the ray was a
+part, not the whole. `?bench=foot` was added for the rest: `?bench=parts` on the view on foot
+alone, on a phone still cool, a minute.
+
 
 ## 9. Verification
 
