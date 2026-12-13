@@ -78,3 +78,64 @@ export function updateCells(camera, year) {
 // GLSL: a pattern over the screen's pixels, even and without clumps (interleaved gradient noise),
 // to fade one form into another without transparency
 export const DITHER = 'float gtDither() { return fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); }';
+
+// (outside splitMesh: a function made inside it would keep the whole first geometry alive,
+// playbook pitfall 92)
+const nothing = () => {};
+function cullFromNow() { this.frustumCulled = true; this.onAfterRender = nothing; }
+
+// A merged mesh of things that stand still (the streets, the kerbs) cut by a grid into one mesh
+// a cell, each with its own bounding sphere, so the renderer skips the cells out of view: on foot
+// most of the map's streets are behind the visitor or off to the sides. A triangle goes to the
+// cell of its middle; vertices are shared within a cell as they were. `pad`: how far the shader
+// may move a vertex (a street's bed, the year's ground). The first geometry is given up; the
+// children of the mesh pass to the group that takes its place.
+export function splitMesh(mesh, size = 600, pad = 12, after = null) {
+  const g = mesh.geometry, pos = g.attributes.position.array;
+  const idx = g.index ? g.index.array : null, nT = (idx ? idx.length : pos.length / 3) / 3;
+  const cells = new Map();
+  for (let t = 0; t < nT; t++) {
+    let x = 0, z = 0;
+    for (let k = 0; k < 3; k++) { const v = idx ? idx[t * 3 + k] : t * 3 + k; x += pos[v * 3]; z += pos[v * 3 + 2]; }
+    const key = Math.floor(x / 3 / size) + ':' + Math.floor(z / 3 / size);
+    let c = cells.get(key);
+    if (!c) cells.set(key, (c = []));
+    c.push(t);
+  }
+  const group = new THREE.Group();
+  group.name = mesh.name; group.userData = mesh.userData;
+  const names = Object.keys(g.attributes), remap = new Int32Array(pos.length / 3).fill(-1);
+  for (const tris of cells.values()) {
+    const verts = [], index = new Uint32Array(tris.length * 3);
+    tris.forEach((t, j) => {
+      for (let k = 0; k < 3; k++) {
+        const v = idx ? idx[t * 3 + k] : t * 3 + k;
+        if (remap[v] < 0) { remap[v] = verts.length; verts.push(v); }
+        index[j * 3 + k] = remap[v];
+      }
+    });
+    for (const v of verts) remap[v] = -1;
+    const cg = new THREE.BufferGeometry();
+    for (const name of names) {
+      const a = g.attributes[name], n = a.itemSize, out = new a.array.constructor(verts.length * n);
+      verts.forEach((v, j) => { for (let k = 0; k < n; k++) out[j * n + k] = a.array[v * n + k]; });
+      cg.setAttribute(name, new THREE.BufferAttribute(out, n, a.normalized));
+    }
+    cg.setIndex(new THREE.BufferAttribute(verts.length > 65535 ? index : new Uint16Array(index), 1));
+    cg.computeBoundingSphere(); cg.boundingSphere.radius += pad;
+    after?.(cg);
+    const m = new THREE.Mesh(cg, mesh.material);
+    m.castShadow = mesh.castShadow; m.receiveShadow = mesh.receiveShadow; m.renderOrder = mesh.renderOrder;
+    if (mesh.customDepthMaterial) m.customDepthMaterial = mesh.customDepthMaterial;
+    m.matrixAutoUpdate = false; m.name = mesh.name + '-cell';
+    // (drawn once wherever it is, then only in view: a cell's arrays are given up when they
+    // reach the graphics card, `after`, and those of the cells never yet seen stayed in memory:
+    // 70 MB of streets on a phone)
+    m.frustumCulled = false;
+    m.onAfterRender = cullFromNow;
+    group.add(m);
+  }
+  for (const c of [...mesh.children]) group.add(c);
+  g.dispose();
+  return group;
+}

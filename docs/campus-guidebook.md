@@ -5953,6 +5953,66 @@ trees), and the S-curve crushed what was left.
   item 1, which needs a photograph for each building); cars' glass and paint show no
   surroundings.
 
+### 8.7 Shadows only when they change; streets, walkers and traffic in cells (13 December 2026)
+
+The rendering plan's step 1, items 3 and 5 in part, and the streets. Four changes; the figures
+are at the end.
+
+- **The shadows are drawn again only when they have changed** (`shadowDue` in
+  `shared/app/shell.js`; `renderer.shadowMap.autoUpdate` is off). The shadow pass draws every
+  caster a second time (a quarter of the owner's phone's frame, 8.4), and nothing that casts
+  moves by itself: buildings, trees, parked cars; walkers and traffic cast none. Drawn again
+  when the sun, the place looked at (more than 2% of the square's size), the square's size or
+  the site's key has changed (`shadowKey` in `main.js`: the year, and the Wreck's or the
+  scooter's place while it is within 250 m of the place looked at); on a phone or below `high`
+  at most every third frame then; and every half second whatever happens, for what this cannot
+  see (a cell's mesh just made, a building's mesh arriving). `fitShadow` is called only with a
+  redraw, so the picture and the matrix that reads it are always of one moment: nothing swims.
+  Turning the map round one place redraws nothing. A test's frames (`?still`) always redraw;
+  `?shadowEvery=1` redraws on every change.
+- **Streets, kerbs and walks' edges in cells** (`splitMesh` in `cells.js`, used at the end of
+  `buildRoads`): each was one mesh over the whole map, never culled (1.7 million triangles). A
+  triangle goes to the 600 m cell of its middle; a cell's mesh has its own bounding sphere
+  (12 m more than its points: the shader moves the streets' bed) and is culled by the renderer.
+  `this.roads` is now a group. **Each cell is drawn once wherever it is, then only in view**
+  (`cullFromNow`): its arrays are given up when they reach the graphics card, and the cells not
+  yet seen kept theirs (285 MB on the phone's heap for 212).
+- **Walkers in cells** (`people.js`): a walk is at most 157 m, so a style's people are put in
+  200 m cells by their route's middle, a mesh a cell made when first wanted (`cell()`), culled,
+  and **not drawn beyond 320, 420, 600 m** by quality (a figure is then three pixels high or
+  less). From the air nobody is drawn.
+- **Traffic in cells, with a far form** (`people.js`, `cars.js` `FAR_MODELS`): the vehicles are
+  put in the order of 800 m cells by their route's middle (a route is up to a kilometre, so a
+  cell's sphere holds its routes whole); each cell has the full models, drawn while some of its
+  sphere is within D of the camera (110, 170, 250 m, the parked cars' distances), and the far
+  ones (36 to 100 triangles; new for the taller car, the van, the bus and the lorry, each from
+  its full model's own main boxes), drawn while some of it is beyond. Which of the two a
+  vehicle shows is decided in its shader on where it is now. The lights after dusk are one mesh
+  a fleet as before (they read the fleet's attributes whole).
+- **Pitfall met twice here** (playbook 92 again): a function made inside a builder and kept by
+  a cell (`make`) or a mesh (`onAfterRender`) keeps all the builder's variables. Made inside
+  `buildTraffic` the cells' makers kept the routes' samples; made inside `splitMesh` the
+  once-callback kept the first geometry: 279 and 225 MB. Both are now at the module's level
+  (`moverCell`, `cullFromNow`), and the heap is **213.8 MB** (212.5 before).
+- **Figures** (headless, as a phone on `medium`, `perf_frame.js`; the median frame):
+
+  | View | Triangles before | after | Draw calls before | after | This machine's frame, before | after |
+  |---|---|---|---|---|---|---|
+  | Overview | 8.1 M | 5.35 M | 215 to 269 | 411 | 4.2 s | 3.6 s |
+  | From the air | | 4.23 M | | 334 | | 3.5 s |
+  | North Avenue, on foot | | 4.64 M | | 316 | 2.3 to 2.9 s | 1.7 s |
+  | Tech Green, on foot | 8.24 M | 4.66 M | 216 | 306 | 2.43 s | 1.67 s |
+  | Grant Field, on foot | | 4.96 M | | 359 | | 2.3 s |
+
+  (The median frame now has no shadow pass; a frame with one has the buildings' 1.4 million
+  more.) **Draw calls rose by a half**: if the owner's phone suffers from them, the cells grow
+  (the plan's own warning). Not measured on a real phone yet: `gatech/?bench` there is next.
+- Also this day: the Wreck's choice of rides ran off the top of a short phone since the taller
+  year bar of 6.32 (`ride_test.js`, not run that day): on a phone the menu is the screen's width,
+  the places two to a row.
+- **Not yet**: the buildings in cells (one mesh, 1.4 million; picking reads its triangles by
+  number, `triRec`), shadow cascades (a sharp near shadow), the furniture.
+
 ---
 
 ## 9. Verification
@@ -6990,3 +7050,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-11**: a ? button under the zoom buttons opens the tutorial at any moment (6.31).
 - **2026-12-11**: a first visit is shown round over today's campus, not the empty hillside of 1885; the years play from 1885 when the tutorial closes (6.31).
 - **2026-12-12**: a phone, simpler (6.32): the year's slider on a row of its own with a thumb for a finger, no + − or house, the tutorial eight stops for thirteen, no tips on the first visit.
+- **2026-12-13**: 8.7 shadows drawn only when they change; streets, walkers and traffic in cells, traffic's far forms: 8.1 to 4.2-5.4 million triangles a frame as a phone, heap 213.8 MB.

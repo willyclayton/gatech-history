@@ -481,6 +481,14 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     them (three.js compares the attribute's identity, which has not changed).
 95. **A phone warms up during a two-minute measurement** (the same frame: 83 ms, then 102; 138,
     then 275). Time the baseline again beside every variant, never once at the start.
+96. **A function made inside a builder and kept (a cell's `make`, a mesh's `onAfterRender`) keeps
+    all the builder's variables** (92 again, 13 December): the traffic's cells kept the routes'
+    samples, the streets' cells the first geometry, 279 MB for 213. Make such functions at the
+    module's level and hand them only what they need (`moverCell`, `cullFromNow`).
+97. **A mesh whose arrays are freed on upload must be drawn once** (`freeAfterUpload`): cut into
+    culled cells, the cells never in view keep their arrays. Draw each once, then cull.
+98. **Run `ride_test.js` after any change to the phone's dock**: the ride menu sits on it and ran
+    off a short phone's top after the year bar grew (6.32).
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest

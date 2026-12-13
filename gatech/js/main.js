@@ -1116,6 +1116,14 @@ class GaTech extends SpotApp {
     recTex.needsUpdate = true;
   }
 
+  // what casts shadows changes with the year, and with the Wreck or the scooter where it is near
+  // enough for its shadow to be seen (the shell's shadowDue; guidebook 8.7)
+  shadowKey() {
+    let k = this.clock?.year ?? 0;
+    const near = (o) => { if (!o?.visible) return; const f = this.sky.sun.target.position, d = Math.hypot(o.position.x - f.x, o.position.z - f.z); if (d < 250) k += o.position.x * 1.37 + o.position.z * 2.11; };
+    near(this.wreck?.car); near(this.scooter?.mesh);
+    return k;
+  }
   onFrame(dt) {
     this.lod = LOD;
     updateCells(this.camera, this.clock?.year ?? 2026);

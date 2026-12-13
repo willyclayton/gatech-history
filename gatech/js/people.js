@@ -9,12 +9,13 @@
 // and carries its route, speed, phase and years; the vertex shader places it: walkers go to and fro,
 // vehicles drive on and come round again.
 import * as THREE from 'three';
+import { byCell, sphereOf, cell, LOD } from './cells.js';
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
 import { inRing } from './catalog.js';
 import { mulberry32 } from '../../shared/engine/util.js';
 import { BUILD } from './buildings.js';
 import { inCore } from './ground.js';
-import { MODELS, ERAS, carSurfaces } from './cars.js';
+import { MODELS, FAR_MODELS, ERAS, carSurfaces } from './cars.js';
 
 // uDrive: how far the traffic has come, in seconds at full speed (streets, freeway): it runs slower
 // when the roads are full. uDens: the share of the vehicles on the road (streets, freeway).
@@ -309,13 +310,16 @@ const PLACE = /* glsl */`
   bool hide = done || thin || uYear < aYr.x || uYear >= aYr.y || (aKind < 0.5 && abs(aKind) > 0.45 * (aKind < 0.0 ? uDens.y : uDens.x));
 `;
 
-function moverMaterial(kind, body, routes, paint = [0.3, 0.15]) {
+// form: ['near' | 'far', D]: a vehicle's full model is drawn within D metres of the camera, its
+// far one (cars.js FAR_MODELS) beyond; which, for each vehicle, is decided here on where it is now
+function moverMaterial(kind, body, routes, paint = [0.3, 0.15], form = null) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: kind === 'walk' ? 0.85 : 0.35, metalness: kind === 'walk' ? 0 : 0.45, vertexColors: kind !== 'walk' });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uYear: BUILD.uYear, uTime: MOVE.uTime, uDrive: MOVE.uDrive, uDens: MOVE.uDens, uRoutes: routes.uRoutes, uStep: routes.uStep });
+    if (form) sh.uniforms.uEye = LOD.uEye;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
-        uniform float uYear, uTime, uStep; uniform vec2 uDrive, uDens; uniform highp sampler2D uRoutes; const int uW = ${routes.W};
+        uniform float uYear, uTime, uStep; uniform vec2 uDrive, uDens; uniform highp sampler2D uRoutes; const int uW = ${routes.W};${form ? ' uniform vec3 uEye;' : ''}
         attribute vec2 aRoute, aMove, aYr; attribute float aOff, aKind, aLane;
         ${kind === 'walk' ? 'attribute float aPart, aSlot; attribute vec3 aTop, aBot, aSkin; varying vec3 vPC;' + ROT : 'attribute vec3 aPaint; varying vec3 vPaint; varying float vBrake;'}`)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
@@ -327,7 +331,7 @@ function moverMaterial(kind, body, routes, paint = [0.3, 0.15]) {
         transformed *= grow;
         transformed = vec3(transformed.x * cy + transformed.z * sy, transformed.y, -transformed.x * sy + transformed.z * cy);
         transformed += vec3(p2.x, gy, p2.y);
-        if (hide) transformed = vec3(0.0, -9999.0, 0.0);${kind === 'walk' ? '' : '\n        vBrake = brake;'}`);
+        if (hide${form ? ` || distance(uEye, vec3(p2.x, gy, p2.y)) ${form[0] === 'near' ? '>' : '<='} ${form[1].toFixed(1)}` : ''}) transformed = vec3(0.0, -9999.0, 0.0);${kind === 'walk' ? '' : '\n        vBrake = brake;'}`);
     if (kind === 'walk') {
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPC;')
         .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = vPC;');
@@ -338,7 +342,7 @@ function moverMaterial(kind, body, routes, paint = [0.3, 0.15]) {
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (pk > 0.9 && pk <= 0.975) totalEmissiveRadiance += vec3(1.0, 0.92, 0.72) * 4.0 * uNight; else if (pk > 0.2 && pk <= 0.45) totalEmissiveRadiance += vec3(1.0, 0.05, 0.03) * (2.0 * uNight + 1.8 * vBrake);');
     }
   };
-  m.customProgramCacheKey = () => 'gt-mover-' + kind + '-' + routes.W + '-' + paint.join('/');
+  m.customProgramCacheKey = () => 'gt-mover-' + kind + '-' + routes.W + '-' + paint.join('/') + (form ? form.join('') : '');
   return m;
 }
 
@@ -394,6 +398,23 @@ const WALK_BODY = /* glsl */`
       : aSlot < 4.5 ? aBot * 0.6 : aSlot < 5.5 ? shirt : aSlot < 6.5 ? tie : aSlot < 7.5 ? hat : aSlot < 8.5 ? hair : aSlot < 9.5 ? frame : vec3(0.012);
 `;
 
+// A cell's mesh of walkers or vehicles, made when the cell is first wanted (cells.js): the form's
+// vertices (`src`), and for each instanced attribute its run [from, to) of the fleet's one array
+// (`inst`: name, array, size). At the module's level, so that what waits for a cell keeps only
+// these (made inside buildPeople or buildTraffic it kept all their variables, the routes'
+// samples among them: playbook pitfall 92).
+function moverCell(src, inst, from, to, sphere, mat) {
+  return () => {
+    const cg = new THREE.InstancedBufferGeometry();
+    for (const k in src.attributes) cg.setAttribute(k, src.attributes[k]);
+    cg.index = src.index; cg.instanceCount = to - from; cg.boundingSphere = sphere;
+    for (const [name, array, size] of inst) cg.setAttribute(name, new THREE.InstancedBufferAttribute(array.subarray(from * size, to * size), size));
+    const m = new THREE.Mesh(cg, mat);
+    m.castShadow = false; m.receiveShadow = true;
+    return m;
+  };
+}
+
 function instanced(geo, n, mat) {
   const g = new THREE.InstancedBufferGeometry().copy(geo);
   g.instanceCount = n;
@@ -415,6 +436,7 @@ const WALK = { W: 64, step: 2.5 };   // routes of up to 157 m, to and fro
 export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, records = [], benches = [], stands = [] }) {
   const S = osm.scale, rnd = mulberry32(1888);
   const scale = quality === 'low' ? 0.45 : quality === 'medium' ? 0.75 : 1;
+  const FAR = quality === 'low' ? 320 : quality === 'medium' ? 420 : 600;
   // the campus walks as a graph; each piece exists from the year of the buildings it serves
   const edges = [];
   for (const r of osm.roads) {
@@ -469,8 +491,9 @@ export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, reco
     const { n, pairs, sit } = counts[si], N = n + pairs * 2 + sit;
     if (!N) return;
     const geo = figure(st.fig);
-    const mesh = instanced(geo, N, moverMaterial('walk', WALK_BODY, routes));
-    const g = mesh.geometry;
+    const mat = moverMaterial('walk', WALK_BODY, routes);
+    // (the style's instances are filled here in one geometry, then put into cells: below)
+    const g = new THREE.InstancedBufferGeometry();
     attrs(g, N, [['aRoute', 2], ['aMove', 2], ['aYr', 2], ['aOff', 1], ['aKind', 1], ['aTop', 3], ['aBot', 3], ['aSkin', 3]]);
     const A = (k) => g.attributes[k].array;
     const pick = (list) => C(list[Math.floor(rnd() * list.length)]).convertSRGBToLinear();
@@ -531,9 +554,36 @@ export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, reco
       A('aYr').set([Math.max(st.from, bn.year, when()), st.to], i * 2);
       A('aOff')[i] = off; A('aKind')[i] = 4; dressed(i); i++;
     }
-    // (main.js draws only the styles of the year)
-    mesh.userData.era = [st.from, st.to];
-    group.add(mesh);
+    // In cells by where each one's route lies (cells.js; guidebook 8.7): a walk is at most 157 m
+    // long, so a cell's people stay about it, the renderer skips the cells out of view, and
+    // none is drawn beyond FAR metres (a figure is then three pixels high or less). One array an
+    // attribute for the whole style, in the cells' order; a cell's mesh is made when first wanted
+    // and reads its part of each. Drawn only in the style's years (the cell's era).
+    const mid = [], ext = [];
+    for (let k = 0; k < N; k++) {
+      const o = RT.offset(A('aRoute')[k * 2]), m = Math.max(1, Math.round(A('aRoute')[k * 2 + 1] / WALK.step));
+      let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, y0 = 1e9, y1 = -1e9;
+      for (let q = 0; q <= m; q++) {
+        const x = RT.data[(o + q) * 4], z = RT.data[(o + q) * 4 + 1], y = RT.data[(o + q) * 4 + 2];
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      }
+      mid.push([(x0 + x1) / 2, (z0 + z1) / 2]); ext.push([[x0, y0, z0], [x1, y1 + 2, z1]]);
+    }
+    const order = byCell([...Array(N).keys()], (k) => mid[k]);
+    const big = [];
+    for (const name in g.attributes) {
+      const a = g.attributes[name], sz = a.itemSize, out = new Float32Array(N * sz);
+      let j = 0;
+      for (const list of order) for (const k of list) { for (let c = 0; c < sz; c++) out[j * sz + c] = a.array[k * sz + c]; j++; }
+      big.push([name, out, sz]);
+    }
+    const src = { index: geo.index, attributes: geo.attributes };
+    let at = 0;
+    for (const list of order) {
+      const from = at, to = (at += list.length);
+      const sphere = sphereOf(list.flatMap((k) => ext[k]), 3);
+      cell(group, sphere, 0, FAR, moverCell(src, big, from, to, sphere, mat), [st.from, st.to]);
+    }
   });
   RT.tex.needsUpdate = true;
   // (main.js sends the routes to the GPU at once: in a year when none of the styles is drawn
@@ -659,6 +709,45 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0, signals =
       for (let k = 0; k < m; k++) chosen.push({ s, L, id: i, off, pace, m, ph: (ph + (k + (nS ? 0 : (rnd() - 0.5) * 0.5)) / m) % 1, rank: nS ? (seed + k * 0.618034) % 1 : rnd(), r: rnd() });
     }
   });
+  // In cells by where each one's route lies (cells.js; guidebook 8.7). A route is up to a
+  // kilometre long, so the cells are wide (800 m, by the route's middle) and a cell's sphere
+  // holds its routes whole. Each cell has two meshes, made when first wanted: the full models,
+  // drawn while some of the sphere is within D metres of the camera, and the far ones (a few
+  // dozen triangles), drawn while some of it is beyond. From the air only the far ones are
+  // drawn; on foot the full ones of the cells about the visitor. The vehicles are put in the
+  // cells' order here, so a cell is a run of each attribute's one array.
+  const D = quality === 'low' ? 110 : quality === 'medium' ? 170 : 250;
+  const span = made.map(({ L }, i) => {
+    const o = RT.offset(i), m = Math.max(1, Math.round(L / DRIVE.step));
+    let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (let q = 0; q <= m; q++) {
+      const x = RT.data[(o + q) * 4], z = RT.data[(o + q) * 4 + 1], y = RT.data[(o + q) * 4 + 2];
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+    return { mid: [(x0 + x1) / 2, (z0 + z1) / 2], ext: [[x0, y0, z0], [x1, y1 + 4, z1]] };
+  });
+  const runs = [];
+  {
+    const lists = byCell(chosen, (c) => span[c.id].mid, 800);
+    chosen.length = 0;
+    for (const list of lists) {
+      const from = chosen.length;
+      chosen.push(...list);
+      runs.push({ from, to: chosen.length, sphere: sphereOf([...new Set(list.map((c) => c.id))].flatMap((id) => span[id].ext), 20) });
+    }
+  }
+  // a fleet's cells: `g` holds the fleet's attributes whole (and the full model's vertices), `rs`
+  // the cells as runs of its instances
+  const inCells = (g, rs, farGeo, near, far, era) => {
+    const all = Object.entries(g.attributes), inst = all.filter(([, a]) => a.isInstancedBufferAttribute).map(([k, a]) => [k, a.array, a.itemSize]);
+    const full = { index: g.index, attributes: Object.fromEntries(all.filter(([, a]) => !a.isInstancedBufferAttribute)) };
+    const simple = { index: farGeo.index, attributes: farGeo.attributes };
+    for (const { from, to, sphere } of rs) {
+      if (to <= from) continue;
+      cell(group, sphere, 0, D, moverCell(full, inst, from, to, sphere, near), era);
+      cell(group, sphere, D, Infinity, moverCell(simple, inst, from, to, sphere, far), era);
+    }
+  };
   RT.tex.needsUpdate = true; group.userData.routes = RT.tex;
   const n = chosen.length;
   // what every era's vehicles share: the route, the lane (one copy of each for the four eras)
@@ -684,7 +773,8 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0, signals =
   };
   for (const era of ERAS) {
     const geo = MODELS[era.model]();
-    const mesh = instanced(geo, n, moverMaterial('car-' + era.model, 'vPaint = aPaint;', routes, era.paint));
+    // (this mesh is not drawn: its geometry holds the era's attributes for the cells and the lights)
+    const mesh = instanced(geo, n, null);
     const g = mesh.geometry;
     for (const k in shared) g.setAttribute(k, shared[k]);
     attrs(g, n, [['aMove', 2], ['aYr', 2], ['aPaint', 3]]);
@@ -697,9 +787,9 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0, signals =
       A('aYr').set(off ? [99999, 0] : [from, to], i * 2);
       A('aPaint').set(paintOf(era.palette), i * 3);
     });
-    // (main.js draws only the year's own era)
-    mesh.userData.era = [era.from, era.to];
-    group.add(mesh);
+    // (only in the era's own years: the cells' era)
+    const mat = (form) => moverMaterial('car-' + era.model, 'vPaint = aPaint;', routes, era.paint, [form, D]);
+    inCells(g, runs, FAR_MODELS[era.model](), mat('near'), mat('far'), [era.from, era.to]);
     if (era.model !== 'buggy') group.add(carLights(g, n, routes, era));
   }
   // the other kinds: each a small fleet of its own, with its slots' routes and lanes (so a slot's
@@ -707,7 +797,7 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0, signals =
   KINDS.forEach((K, ki) => {
     const idx = []; kindOf.forEach((k, i) => { if (k === ki) idx.push(i); });
     const m = idx.length; if (!m) return;
-    const mesh = instanced(MODELS[K.model](), m, moverMaterial('car-' + K.model, 'vPaint = aPaint;', routes, K.paint));
+    const mesh = instanced(MODELS[K.model](), m, null);
     const g = mesh.geometry;
     attrs(g, m, [['aRoute', 2], ['aOff', 1], ['aKind', 1], ['aLane', 1], ['aMove', 2], ['aYr', 2], ['aPaint', 3]]);
     const A = (k) => g.attributes[k].array;
@@ -718,8 +808,12 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0, signals =
       A('aYr').set([Math.max(K.from, s.y0), 99999], j * 2);
       A('aPaint').set(paintOf(K.palette), j * 3);
     });
-    mesh.userData.era = [K.from, 99999];
-    group.add(mesh, carLights(g, m, routes, { model: K.model, from: K.from, to: 99999 }));
+    // (the fleet's cells: its vehicles are in the slots' order, so in the cells')
+    let j = 0;
+    const rs = runs.map(({ from, to, sphere }) => { const j0 = j; while (j < m && idx[j] < to) j++; return { from: j0, to: j, sphere }; });
+    const mat = (form) => moverMaterial('car-' + K.model, 'vPaint = aPaint;', routes, K.paint, [form, D]);
+    inCells(g, rs, FAR_MODELS[K.model](), mat('near'), mat('far'), [K.from, 99999]);
+    group.add(carLights(g, m, routes, { model: K.model, from: K.from, to: 99999 }));
   });
   return group;
 }

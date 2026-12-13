@@ -4,7 +4,17 @@
 
 Read this first in a new session; it is written so the chat that produced it can be cleared.
 
-## Latest: a rendering plan, 11 December 2026
+## Latest: the rendering plan's step 1 nearly done, 13 December 2026
+
+Guidebook 8.7: the shadows are drawn again only when they have changed; the streets, kerbs,
+walkers and traffic are in cells; the traffic has far forms. As a phone 8.1 to 4.2-5.4 million
+triangles a frame, heap 213.8 MB; draw calls up by a half (306 to 411). **Next: the owner's phone
+with `gatech/?bench` and `?bench=parts`** (nothing here has been timed on a real graphics card;
+if draw calls hurt, the cells grow); then the buildings in cells (picking reads `triRec`), the
+shadow cascades, and the near view (8.6's list). Before that, 12 December: a phone made simpler
+(6.32) and a first visit over today's campus (6.31), both on `main`.
+
+## Earlier: a rendering plan, 11 December 2026
 
 Asked for by the owner: detail only where the camera is, and very real close up. The plan is
 **`docs/rendering-plan.md`** (measure first; cells, stand-ins and shadow cascades; the near ring's

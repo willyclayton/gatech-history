@@ -80,6 +80,7 @@ export class SpotApp {
     renderer.toneMappingExposure = 0.62;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.autoUpdate = false;   // (drawn when they have changed: shadowDue)
     renderer.localClippingEnabled = true;
     container.appendChild(renderer.domElement);
     this.renderer = renderer;
@@ -170,6 +171,27 @@ export class SpotApp {
   interiorDepth(inside) { return 1; }                              // eslint-disable-line no-unused-vars
   labelVisible(p) { return true; }                                 // eslint-disable-line no-unused-vars
   labelClass(p) { return ''; }                                     // eslint-disable-line no-unused-vars
+  // a number that changes when what casts shadows has changed (the year, a moving car): shadowDue
+  shadowKey() { return 0; }
+  // The sun's shadows are drawn again only when they have changed: the shadow pass draws every
+  // caster a second time (a quarter of a phone's frame), and with the camera at rest, or turning
+  // round one place, nothing in it has moved. Drawn again when the sun, the place looked at, its
+  // size or the site's own key has changed; on a phone at most every third frame then (the
+  // shadows stay right meanwhile: the picture and the matrix that reads it are of one moment);
+  // and every half second whatever happens, for what this cannot see (a mesh that has just been
+  // made). A test's frames (?still) always draw them.
+  shadowDue(focus, radius, dt) {
+    const S = this._shadow || (this._shadow = { f: new THREE.Vector3(), sun: new THREE.Vector3(), r: 0, key: NaN, n: 99, t: 9, cast: null });
+    S.n++; S.t += dt;
+    const sky = this.sky, cast = sky.sun.castShadow;
+    const key = this.shadowKey();
+    const changed = cast !== S.cast || key !== S.key || sky.sunDir.dot(S.sun) < 1 - 1e-7
+      || Math.abs(radius - S.r) > 0.02 * S.r || focus.distanceToSquared(S.f) > (0.02 * radius) ** 2;
+    const every = this.params.has('shadowEvery') ? parseInt(this.params.get('shadowEvery'), 10) || 1 : this.coarse || this.quality !== 'high' ? 3 : 1;
+    if (!(this.STILL || (changed && S.n >= every) || S.t > 0.5)) return false;
+    S.f.copy(focus); S.sun.copy(sky.sunDir); S.r = radius; S.key = key; S.cast = cast; S.n = 0; S.t = 0;
+    return true;
+  }
   onFrame(dt) {}                                                   // eslint-disable-line no-unused-vars
   // the guided tour: return a list of stops (see shared/app/tour.js)
   tourStops(h) { return []; }                                      // eslint-disable-line no-unused-vars
@@ -943,7 +965,7 @@ export class SpotApp {
         camera.updateProjectionMatrix();
         focus = controls.target; radius = Math.max(40, dist * 0.85);
       }
-      this.sky.fitShadow(focus, radius);
+      if (this.shadowDue(focus, radius, dt)) { this.sky.fitShadow(focus, radius); renderer.shadowMap.needsUpdate = true; }
       this.tour.tick(dt);
       this.onFrame(dt);
       this.applyViewOffset(this.STILL ? 1 : dt);

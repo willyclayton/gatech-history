@@ -73,6 +73,12 @@ a quarter, parked cars a tenth, pixels little. Cars have two forms, not three; a
 made when first wanted (memory). Open: items 3 (traffic, people), 5 (shadow cascades), the
 streets and kerbs in cells, furniture.**
 
+**Built 13 December (guidebook 8.7): item 3 (walkers and traffic in cells, traffic's far forms,
+no walker past 320 to 600 m), the streets and kerbs in cells, and the shadows drawn only when
+they have changed (the cheap half of item 5). As a phone: 4.2 to 5.4 million triangles a frame,
+306 to 411 draw calls, heap 213.8 MB. Open: the owner's phone (`?bench`), the buildings in cells,
+the cascades, furniture.**
+
 In order of what each should save.
 
 1. **Cells.** Parked cars, trees, lamps and furniture are split by a grid of 200 m cells, one

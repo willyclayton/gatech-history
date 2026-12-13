@@ -13,6 +13,7 @@ import { TEX } from '../../shared/engine/materials.js';
 import { BUILD, freeAfterUpload } from './buildings.js';
 import { inCore } from './ground.js';
 import { inRing } from './catalog.js';
+import { splitMesh } from './cells.js';
 
 // class: [width m, code, major (centre line), lift m]
 // codes: 0 street, 1 motorway, 2 walk, 3 crosswalk, 4 steps, 5 service
@@ -264,7 +265,6 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   km.customProgramCacheKey = () => 'gt-kerb-2';
   const kerbs = new THREE.Mesh(kg, km);
   kerbs.receiveShadow = true; kerbs.castShadow = false; kerbs.frustumCulled = false; kerbs.name = 'kerbs';
-  mesh.add(kerbs);
   // the walks' edges, with their walks' dates
   const eg = new THREE.BufferGeometry();
   eg.setAttribute('position', new THREE.Float32BufferAttribute(ePos, 3));
@@ -283,11 +283,15 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   em.customProgramCacheKey = () => 'gt-walkedge-2';
   const edges = new THREE.Mesh(eg, em);
   edges.receiveShadow = true; edges.frustumCulled = false; edges.name = 'walk-edges';
-  mesh.add(edges);
   const br = buildBridges(terrain);
-  if (br) mesh.add(br);
-  mesh.userData.names = names;
-  return mesh;
+  // (the streets, the kerbs and the walks' edges each in cells the renderer can skip when they
+  // are out of view: cells.js, guidebook 8.7. Each was one mesh over the whole map)
+  const free = (cg) => { for (const k in cg.attributes) freeAfterUpload(cg.attributes[k], cg); freeAfterUpload(cg.index); };
+  const group = splitMesh(mesh, 600, 12, free);
+  group.add(splitMesh(kerbs, 600, 12, free), splitMesh(edges, 600, 12, free));
+  if (br) group.add(br);
+  group.userData.names = names;
+  return group;
 }
 
 // The bridges over the freeway (terrain.cut.decks, tools/gen_cut.py): each a slab on the rectangle
