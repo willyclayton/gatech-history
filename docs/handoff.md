@@ -6,6 +6,11 @@ Read this first in a new session; it is written so the chat that produced it can
 
 ## Latest: the rendering plan's step 1 nearly done, 13 December 2026
 
+(Later still, guidebook 8.8: the owner's phone after 8.7 draws 22 frames a second from the air
+(12 before) but 8 on foot; the cause found was the ray for the name under the crosshair, 66 ms
+each against every triangle; it tries the records' boxes first now, 0.3 ms. The owner is asked to
+run `?bench` again: the on-foot figures decide what comes next.)
+
 (Later that day, guidebook 6.33: a mouse drags the map as a finger does, right-drag or Shift-drag
 turns; the years play from 270 to 730 m off, where the building is; play keeps a view the
 visitor chose. Open, the owner's to say: whether Fly stays in the toolbar.)

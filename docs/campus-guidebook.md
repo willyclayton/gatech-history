@@ -6045,6 +6045,32 @@ are at the end.
 
 ---
 
+### 8.8 A ray tries the boxes first: the name under the crosshair, the taps (13 December 2026)
+
+**The owner's phone after 8.7** (`?bench`, an iPhone, Chrome, quality low, drawn 502x862,
+13 December 19:19 UTC): Overview 46 ms, From the air 47, The Connector at dusk 42 (11 December:
+84, 87, 78), but on foot 125, 132 and 133 ms, eight frames a second, with the same four million
+triangles as from the air. So on foot the cost was not what is drawn.
+
+A profile of the script's share of a frame (the page as a phone, each part of `onFrame` timed):
+from the air 7 ms; on foot 18 ms, 14 of them in `updateAim`, the name of the building under the
+crosshair. It casts a ray at the buildings' mesh and at the ground, and three's own test walks
+every triangle of a mesh that has no index of space: 1.4 million of buildings (66 ms a ray on a
+laptop) and 325 thousand of ground (14 ms). The ray is cast when 0.12 s have passed; at eight
+frames a second that is every frame, so the slower the phone the more it paid. A tap casts
+several (the ring of points round a finger), so every tap waited too.
+
+`quickRays(mesh, spans)` in `gatech/js/buildings.js` gives a mesh its own `raycast`: a box for
+each piece (a record's run of triangles in the buildings' mesh; runs of 128 triangles in the
+ground's, whose rows lie together), the ray tried against the boxes, and only the triangles of
+the boxes it passes through tested, with three's own `intersectTriangle`. On 40 rays from the
+air and from eye height the hits are the same to the millimetre, face for face. A ray at the
+buildings 66 -> 0.3 ms, at the ground 14 -> 0.1 ms; the script's share of a frame on foot
+18 -> 6.5 ms on the laptop. The boxes are 24 bytes a record. What the owner's phone makes of it
+is to be measured (`?bench` again); what is left on foot beyond the air's cost is to be found
+from that figure, not guessed.
+
+
 ## 9. Verification
 
 Measured, not assumed (Georgia Tech, November 2026).
@@ -7082,3 +7108,5 @@ Append newest last, one line per change, with the date.
 - **2026-12-12**: a phone, simpler (6.32): the year's slider on a row of its own with a thumb for a finger, no + − or house, the tutorial eight stops for thirteen, no tips on the first visit.
 - **2026-12-13**: 8.7 shadows drawn only when they change; streets, walkers and traffic in cells, traffic's far forms: 8.1 to 4.2-5.4 million triangles a frame as a phone, heap 213.8 MB.
 - **2026-12-13**: 6.33 a mouse drags the map (right-drag or Shift-drag turns), the years play from close by where the building is, play keeps the visitor's own view.
+
+- **2026-12-13**: 8.8 a ray tries each record's box first: the name under the crosshair cost 66 ms a ray, every frame on a slow phone (the owner's: 8 frames a second on foot, 22 from the air); 0.3 ms now.

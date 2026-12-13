@@ -489,6 +489,11 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     culled cells, the cells never in view keep their arrays. Draw each once, then cull.
 98. **Run `ride_test.js` after any change to the phone's dock**: the ride menu sits on it and ran
     off a short phone's top after the year bar grew (6.32).
+99. **Never cast a ray at a big mesh with three's own test** (it walks every triangle: 66 ms a
+    ray at the buildings): give the mesh `quickRays` (guidebook 8.8). And a job "every 0.12 s"
+    runs every frame on a slow phone: time its cost, not its rate.
+100. **When a view is slow with the same triangles as a fast one, profile the script**: wrap
+    the parts of `onFrame` with timers and step the page (8.8); the picture was not the cost.
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest

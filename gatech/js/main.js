@@ -22,7 +22,7 @@ import { StreetView } from './streetview.js';
 import { buildClouds } from './clouds.js';
 import { buildStars } from './stars.js';
 import { Directions } from './directions.js';
-import { buildBuildings, buildSkirts, BUILD, obb, sourceYear } from './buildings.js';
+import { buildBuildings, buildSkirts, quickRays, BUILD, obb, sourceYear } from './buildings.js';
 import { buildRoads, streetIndex } from './roads.js';
 import { StreetNames } from './streetnames.js';
 import { TechYears } from './years.js';
@@ -250,7 +250,7 @@ class GaTech extends SpotApp {
     this.grounds = buildGrounds(osm);
     const t = terrain.build(quality);
     const gmat = terrain.material();
-    const ground = new THREE.Mesh(t.geometry, gmat); ground.receiveShadow = true; ground.name = 'terrain';
+    const ground = new THREE.Mesh(t.geometry, gmat); ground.receiveShadow = true; ground.name = 'terrain'; quickRays(ground);
     const skirt = new THREE.Mesh(t.skirt, gmat); skirt.name = 'terrain-skirt';
     scene.add(ground, skirt);
     const pit = terrain.pitPatch();

@@ -485,6 +485,10 @@ export function buildBuildings(records, terrain = null) {
   mesh.frustumCulled = false;
   mesh.name = 'buildings';
   mesh.userData.recData = data; mesh.userData.recTex = tex;
+  // picking: a ray is tried against each record's box, and only the triangles of the records
+  // it passes through are tested (three's own test walks every triangle of the campus and the
+  // city, 14 ms a ray on a laptop: on foot, the name under the crosshair cost more than the frame)
+  quickRays(mesh, ranges.map((rg) => [rg.start, rg.end]));
   // triangle -> record, for picking
   const triRec = new Int32Array(n / 3);
   for (const rg of ranges) triRec.fill(rg.rec, rg.start / 3, rg.end / 3);
@@ -1013,4 +1017,41 @@ export function buildSkirts(records, terrain) {
   mesh.frustumCulled = false;
   mesh.name = 'contact-shadows';
   return mesh;
+}
+
+// `spans`: [first vertex, end) of each piece (a record; a run of the ground's triangles); with
+// none given, runs of `run` triangles in the geometry's own order (a grid's rows lie together)
+export function quickRays(mesh, spans = null, run = 128) {
+  const g = mesh.geometry, P = g.attributes.position.array, I = g.index ? g.index.array : null;
+  const count = I ? I.length : P.length / 3;
+  if (!spans) { spans = []; for (let v = 0; v < count; v += run * 3) spans.push([v, Math.min(count, v + run * 3)]); }
+  const boxes = new Float32Array(spans.length * 6), sp = new Uint32Array(spans.length * 2);
+  spans.forEach(([from, to], k) => {
+    let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+    for (let v = from; v < to; v++) {
+      const q = (I ? I[v] : v) * 3, x = P[q], y = P[q + 1], z = P[q + 2];
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z;
+    }
+    boxes.set([x0, y0, z0, x1, y1, z1], k * 6); sp[k * 2] = from; sp[k * 2 + 1] = to;
+  });
+  mesh.raycast = (raycaster, hits) => rayPieces(mesh, P, I, boxes, sp, raycaster, hits);
+}
+
+const _box = new THREE.Box3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _p = new THREE.Vector3();
+// (at the module's level: a function made inside a builder would keep all it built)
+function rayPieces(mesh, P, I, boxes, spans, raycaster, hits) {
+  const ray = raycaster.ray, cull = mesh.material.side === THREE.FrontSide;
+  for (let k = 0, n = spans.length / 2; k < n; k++) {
+    const o = k * 6;
+    _box.min.set(boxes[o], boxes[o + 1], boxes[o + 2]); _box.max.set(boxes[o + 3], boxes[o + 4], boxes[o + 5]);
+    if (!ray.intersectsBox(_box)) continue;
+    for (let v = spans[k * 2], e = spans[k * 2 + 1]; v < e; v += 3) {
+      const i = (I ? I[v] : v) * 3, j = (I ? I[v + 1] : v + 1) * 3, l = (I ? I[v + 2] : v + 2) * 3;
+      _a.set(P[i], P[i + 1], P[i + 2]); _b.set(P[j], P[j + 1], P[j + 2]); _c.set(P[l], P[l + 1], P[l + 2]);
+      if (!ray.intersectTriangle(_a, _b, _c, cull, _p)) continue;
+      const distance = ray.origin.distanceTo(_p);
+      if (distance < raycaster.near || distance > raycaster.far) continue;
+      hits.push({ distance, point: _p.clone(), faceIndex: v / 3, object: mesh });
+    }
+  }
 }
