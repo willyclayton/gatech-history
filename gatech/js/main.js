@@ -429,7 +429,9 @@ class GaTech extends SpotApp {
     if (this.wantPlay && tutorialWanted(p)) { this.firstShow = true; if (!p.has('year')) this.clock.set(YEAR1, { quiet: true }); }
     // the camera turns slowly round the campus while the clock plays, until the visitor takes over
     this.follow = !p.has('view');
-    this.clock.onPlay = () => { this.follow = true; };
+    // (pressing play no longer takes the camera away from a view the visitor chose: it follows
+    // the building only from the Overview, or where it was following already)
+    this.clock.onPlay = () => { if (this._view?.v === 'default') this.follow = true; };
     const takeOver = () => { this.follow = false; this.markView(null); };
     for (const ev of ['pointerdown', 'wheel']) renderer.domElement.addEventListener(ev, takeOver, { passive: true });
     addEventListener('keydown', (e) => { if (/^(Key[WASDQE]|Arrow)/.test(e.code) && !typing(e)) takeOver(); });
@@ -1024,6 +1026,29 @@ class GaTech extends SpotApp {
     if (f) f.pos.lerp(f.target, 0.35);
     return f;
   }
+  // While the years play: the part of the campus that is being built, close. (Until 13 December
+  // 2026 the camera kept the whole campus of the year in view: by the 1960s that is a kilometre
+  // and more across, on a phone's upright screen seen from 2.7 km, and a new building was a
+  // speck; the owner: "zooms out way too much, very hard to tell".) The buildings of the last
+  // ten years, without the few far from the rest; never wider than `cap` metres round their
+  // middle, so the camera stays within about 700 m.
+  playFrame() {
+    const y = this.clock.year;
+    let recs = this.records.filter((r) => r.campus && !r.partOf && !r.hidden && !r.techwood && !r.clarkhowell && !r.schematic && r.built > y - 10 && r.built <= y + 1.5 && r.gone > y);
+    if (!recs.length) return null;
+    if (recs.length > 3) {
+      const xs = recs.map((r) => r.cx).sort((a, b) => a - b), zs = recs.map((r) => r.cz).sort((a, b) => a - b);
+      const mx = xs[xs.length >> 1], mz = zs[zs.length >> 1];
+      const ds = recs.map((r) => Math.hypot(r.cx - mx, r.cz - mz)).sort((a, b) => a - b);
+      const lim = Math.max(180, ds[Math.floor(ds.length * 0.7)] * 1.1);
+      recs = recs.filter((r) => Math.hypot(r.cx - mx, r.cz - mz) <= lim);
+    }
+    const f = frameRecords(this, recs, { elev: 0.62, minR: 110, pad: 30 });
+    if (!f) return null;
+    const cap = this.camera.aspect < 0.8 ? 170 : 300;
+    f.pos.lerp(f.target, 1 - Math.min(1, cap / f.R) * 0.75);
+    return f;
+  }
   // once the page is ready: a link to the Yearbook opens it
   async init() {
     await super.init();
@@ -1189,12 +1214,12 @@ class GaTech extends SpotApp {
       const off = cam.clone().sub(t).applyAxisAngle(new THREE.Vector3(0, 1, 0), dt * this.tourOrbit.rate);
       cam.copy(t).add(off);
     }
-    // while the clock plays, the camera turns slowly round the campus, and eases out (or in) to
-    // keep the campus of the year in view as it grows
+    // while the clock plays, the camera turns slowly and goes to where the campus is being built
+    // in those years (playFrame), near enough to see each building come up
     if (this.follow && this.clock.playing && this.state.mode === 'orbit' && !this.fly && !this.tour.active) {
       const t = this.controls.target, cam = this.camera.position;
       this._frameT = (this._frameT || 0) - dt;
-      if (this._frameT <= 0) { this._frameT = 1; this._frame = this.campusFrame(); }
+      if (this._frameT <= 0) { this._frameT = 1; this._frame = this.playFrame() || this._frame || this.campusFrame(); }
       const off = cam.clone().sub(t).applyAxisAngle(new THREE.Vector3(0, 1, 0), dt * 0.035);
       const f = this._frame;
       if (f) {

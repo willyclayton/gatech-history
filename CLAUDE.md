@@ -75,6 +75,8 @@ material goes in as new subsections, never renumbering.
   owner's choice: the Yearbook is a full-screen layer with Map, ×, Esc and the phone's Back to close; 6.27).
   The phone's Back closes what is open, the last opened first (`shared/app/back.js`, guidebook 6.26):
   a new layer goes in `backLayers` (shell) or `spotLayers` (`main.js`).
+- The map is moved by a drag, finger or mouse (`shared/engine/touchmap.js`, guidebook 6.33; a right-drag or
+  Shift-drag turns it); `tests/mouse_nav.js`, `touch_test.js`, `touch_nav.js` after any change to it.
 - The tutorial (`gatech/js/tutorial.js`, guidebook 6.31) shows a first visitor every control: a new
   control gets a stop there. It does not start in a driven browser (the tests); `?tutorial=1` does.
 

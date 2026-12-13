@@ -6,6 +6,10 @@ Read this first in a new session; it is written so the chat that produced it can
 
 ## Latest: the rendering plan's step 1 nearly done, 13 December 2026
 
+(Later that day, guidebook 6.33: a mouse drags the map as a finger does, right-drag or Shift-drag
+turns; the years play from 270 to 730 m off, where the building is; play keeps a view the
+visitor chose. Open, the owner's to say: whether Fly stays in the toolbar.)
+
 Guidebook 8.7: the shadows are drawn again only when they have changed; the streets, kerbs,
 walkers and traffic are in cells; the traffic has far forms. As a phone 8.1 to 4.2-5.4 million
 triangles a frame, heap 213.8 MB; draw calls up by a half (306 to 411). **Next: the owner's phone

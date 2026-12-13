@@ -16,7 +16,7 @@ const STOPS = [
   { at: ['#yearBar'], title: 'Change the year',
     text: 'Drag the year, step with ‹ and ›, or type one. ▶ plays the years so you can watch the campus grow. Yearbook opens the photographs of the year you are in.' },
   { title: 'Move around, ask any building',
-    text: 'Drag to turn the map, pinch or scroll to zoom, two fingers or a right-drag to slide it. Tap a building, a field or a pool for its name, its years, its story, and how each date is known.' },
+    text: 'Drag to move the map, pinch or scroll to zoom; twist two fingers, or right-drag, to turn it. Tap a building, a field or a pool for its name, its years, its story, and how each date is known.' },
   { at: ['#placesBtn'], title: 'Places and views',
     text: 'Places lists every building by name: pick one and the map takes you to it. The row beside it holds ready-made views; “Blueprint” draws the year as a plan.' },
   { at: ['#toolbar'], title: 'Tour, fly, directions',

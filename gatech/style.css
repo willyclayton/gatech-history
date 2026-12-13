@@ -974,3 +974,8 @@ body.clean #tutBtn, body.blueprint-on #tutBtn, body.lb-open #tutBtn { display: n
   body.walking .yb-book span, body.flying .yb-book span { display: none; }
   body.walking .yb-book, body.flying .yb-book { padding: 0 6px; }
 }
+
+/* the map is dragged by the ground with a mouse too (touchmap.js): a hand that says so */
+#app canvas:not(.blueprint) { cursor: grab; }
+body.walking #app canvas, body.flying #app canvas { cursor: default; }
+body.map-dragging, body.map-dragging * { cursor: grabbing !important; }

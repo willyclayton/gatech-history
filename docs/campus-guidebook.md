@@ -5674,6 +5674,36 @@ found at 390 px and what was done (the last block of `gatech/style.css`, `max-wi
 - Pitfall: `.yb-when` must keep its fixed width on foot and in flight (the small bar is
   `grid: auto auto` and `width: auto`; with the block's width free the book fell outside it).
 
+### 6.33 The map moved by a drag with a mouse too; the years played from close by (13 December 2026)
+
+The owner: "hard to move around on the phone and the laptop. Clicking and dragging [should] just
+make it easier to see different areas of the campus. Also, campus zooms out way too much when
+you click play."
+
+- **A mouse drags the ground**, as a finger has since 6.26 (`shared/engine/touchmap.js`, now for
+  both): the spot under the pointer stays under it, and a flick glides on. Until this day a
+  drag turned the map about its middle (OrbitControls) and moving to another part of the campus
+  took a right-drag. **Turning and tilting**: a right-drag, or a drag with Shift, Ctrl or Alt
+  held; across turns about what is looked at, up and down tilts. OrbitControls keeps only the
+  wheel while the map is in this mode (`enableRotate`, `enablePan` off, set at each mouse
+  press; a cutaway view gives them back). The pointer is a hand (`grab`, `grabbing` while
+  dragging: `body.map-dragging`). Said once to a mouse's visitor who is not being shown round
+  (a note; `mousemap-hint`), in the help sheet and in the tutorial's third stop.
+- **While a finger moves the map on a phone the shadows wait** for the half-second redraw
+  (`touchMap.busy` in `shadowDue`, 8.7): the frames go to the movement.
+- **Playing the years** (`playFrame` in `main.js`): the camera goes to the buildings of the last
+  ten years (without the few far from the rest), never framing more than 170 m (an upright
+  screen) or 300 m round their middle. It stands 270 to 730 m off where it stood 2.5 km off by
+  today's campus (2.7 km on a phone), and a new building is seen coming up. It pans from one
+  part of the campus to the next as the building moves (time constant 2 s).
+- **Play no longer takes the camera from a view the visitor chose**: it follows only from the
+  Overview (the chip lit) or where it was following already (`clock.onPlay`).
+- `tests/mouse_nav.js`: a drag keeps the ground under the pointer (0 m off after 780 m),
+  without turning or zooming and without a card; a right-drag turns, a Shift-drag tilts, the
+  wheel zooms, a click opens a building's card.
+- Not changed: Fly (W A S D or the joystick, drag to look). With the map dragged about it is
+  needed less; whether it stays in the toolbar is the owner's to say.
+
 ## 7. Testing
 
 The scripts are in `tests/` (see its README): run them from a scratch folder.
@@ -7051,3 +7081,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-11**: a first visit is shown round over today's campus, not the empty hillside of 1885; the years play from 1885 when the tutorial closes (6.31).
 - **2026-12-12**: a phone, simpler (6.32): the year's slider on a row of its own with a thumb for a finger, no + − or house, the tutorial eight stops for thirteen, no tips on the first visit.
 - **2026-12-13**: 8.7 shadows drawn only when they change; streets, walkers and traffic in cells, traffic's far forms: 8.1 to 4.2-5.4 million triangles a frame as a phone, heap 213.8 MB.
+- **2026-12-13**: 6.33 a mouse drags the map (right-drag or Shift-drag turns), the years play from close by where the building is, play keeps the visitor's own view.

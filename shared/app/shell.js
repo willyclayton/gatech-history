@@ -188,7 +188,10 @@ export class SpotApp {
     const changed = cast !== S.cast || key !== S.key || sky.sunDir.dot(S.sun) < 1 - 1e-7
       || Math.abs(radius - S.r) > 0.02 * S.r || focus.distanceToSquared(S.f) > (0.02 * radius) ** 2;
     const every = this.params.has('shadowEvery') ? parseInt(this.params.get('shadowEvery'), 10) || 1 : this.coarse || this.quality !== 'high' ? 3 : 1;
-    if (!(this.STILL || (changed && S.n >= every) || S.t > 0.5)) return false;
+    // (a finger moving the map on a phone: the frames go to the map's own movement, and the
+    // shadows follow at the half second)
+    const busy = this.coarse && this.touchMap?.busy;
+    if (!(this.STILL || (changed && S.n >= every && !busy) || S.t > 0.5)) return false;
     S.f.copy(focus); S.sun.copy(sky.sunDir); S.r = radius; S.key = key; S.cast = cast; S.n = 0; S.t = 0;
     return true;
   }

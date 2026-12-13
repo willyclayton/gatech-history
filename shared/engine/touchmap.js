@@ -6,7 +6,12 @@
 //     move it along with them; dragged up or down together they tilt it;
 //   - a two-finger tap zooms out (a double tap, handled by the shell, zooms in).
 // Taps are left to the page (picking a building, a label): only movement is
-// taken. The mouse keeps OrbitControls. Used in map (orbit) mode only.
+// taken. Used in map (orbit) mode only.
+// A mouse drags the ground the same way (since 13 December 2026: a drag used to turn the map
+// about its middle, OrbitControls' way, and going to another part of the campus took a
+// right-drag nobody found). Turning and tilting are a right-drag, or a drag with Shift, Ctrl
+// or Alt held: across turns the map about what is looked at, up and down tilts it.
+// OrbitControls keeps the wheel (zoom toward the pointer).
 import * as THREE from 'three';
 
 const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -39,14 +44,27 @@ export class TouchMap {
     addEventListener('pointercancel', (e) => this.up(e));
     // a mouse gets the controls back
     // (in map mode only: walking and flying keep the controls off)
-    dom.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && app.state.mode === 'orbit') app.controls.enabled = true; }, true);
+    // (and while the map is ours its drags are too: the controls keep only the wheel)
+    dom.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') return;
+      if (app.state.mode === 'orbit') app.controls.enabled = true;
+      app.controls.enableRotate = app.controls.enablePan = !this.on;
+    }, true);
+    dom.addEventListener('contextmenu', (e) => { if (this.on) e.preventDefault(); });
     // the first time on a touch screen: how to move about (once; remembered in this browser)
     if (matchMedia('(pointer: coarse)').matches) {
       let seen = false;
       try { seen = localStorage.getItem('touchmap-hint') === '1'; localStorage.setItem('touchmap-hint', '1'); } catch (e) { /* private mode */ }
       if (!seen) setTimeout(() => app.ui?.toast?.('Drag to move · pinch to zoom · twist to turn · two fingers up to tilt', 6000), 1500);
+    } else if (!app.STILL && !navigator.webdriver) {
+      // (a mouse: the drag changed on 13 December 2026, said once)
+      let seen = false;
+      try { seen = localStorage.getItem('mousemap-hint') === '1'; localStorage.setItem('mousemap-hint', '1'); } catch (e) { /* private mode */ }
+      if (!seen) setTimeout(() => { if (!document.querySelector('#tutorial:not(.hidden)')) app.ui?.toast?.('Drag to move the map · scroll to zoom · right-drag or Shift-drag to turn and tilt', 7000, 'wide'); }, 1500);
     }
   }
+  // a finger (or the mouse) is moving the map, or it is gliding after a flick
+  get busy() { return this.pts.size > 0 || this.vel.lengthSq() >= 0.25; }
   get on() { return this.app.state.mode === 'orbit' && !this.app.state.section; }
   // a drag has just ended (a name under the finger then is not tapped)
   justDragged() { return this.pts.size > 0 && this.moved >= 6 || performance.now() - (this.dragT || 0) < 400; }
@@ -68,12 +86,17 @@ export class TouchMap {
   shift(d) { const { camera, controls } = this.app; camera.position.add(d); controls.target.add(d); }
 
   down(e, onName = false) {
-    if (e.pointerType !== 'touch' || !this.on || this.pts.has(e.pointerId)) return;
+    if (!this.on || this.pts.has(e.pointerId)) return;
+    const touch = e.pointerType === 'touch';
+    // a mouse: the left button drags the ground; the right one, or the left with a key held, turns
+    if (!touch && e.button !== 0 && e.button !== 2) return;
+    if (!touch && this.pts.size) return;
     if (!onName) this.dom.setPointerCapture?.(e.pointerId);
     this.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     this.vel.set(0, 0, 0);
     this.app.cancelFly?.();
     this.start(e.timeStamp);
+    if (!touch && (e.button === 2 || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey)) this.g = { n: 'turn', last: { x: e.clientX, y: e.clientY } };
   }
   // (re)start the gesture from the fingers now down
   start(t) {
@@ -91,16 +114,32 @@ export class TouchMap {
     }
   }
   move(e) {
-    if (e.pointerType !== 'touch' || !this.pts.has(e.pointerId) || !this.on || !this.g) return;
+    if (!this.pts.has(e.pointerId) || !this.on || !this.g) return;
     this.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const { camera, controls } = this.app;
     const P = [...this.pts.values()], g = this.g;
+    if (g.n === 'turn') {
+      const dx = e.clientX - g.last.x, dy = e.clientY - g.last.y;
+      this.moved += Math.hypot(dx, dy);
+      if (this.moved < 4) return;
+      this.dragT = performance.now();
+      this.app.tour?.userInterrupt?.();
+      document.body.classList.add('map-dragging');
+      const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+      s.theta -= dx * 0.0055;
+      s.phi = THREE.MathUtils.clamp(s.phi - dy * 0.0045, 0.08, controls.maxPolarAngle);
+      camera.position.setFromSpherical(s).add(controls.target);
+      camera.lookAt(controls.target);
+      g.last = { x: e.clientX, y: e.clientY };
+      return;
+    }
     if (g.n === 1 && P.length === 1) {
       const p = P[0];
       this.moved += Math.hypot(p.x - g.last.x, p.y - g.last.y);
       if (this.moved < 6) return;            // (a tap, not a drag, so far)
       this.dragT = performance.now();
       this.app.tour?.userInterrupt?.();
+      if (e.pointerType !== 'touch') document.body.classList.add('map-dragging');
       const now = this.ground(p.x, p.y, new THREE.Vector3());
       if (g.grip && now) {
         const d = g.grip.clone().sub(now); d.y = 0;
@@ -160,7 +199,8 @@ export class TouchMap {
     }
   }
   up(e) {
-    if (e.pointerType !== 'touch' || !this.pts.has(e.pointerId)) return;
+    if (!this.pts.has(e.pointerId)) return;
+    document.body.classList.remove('map-dragging');
     const g = this.g;
     // a flick: glide on
     if (g?.n === 1 && this.pts.size === 1 && g.track.length > 1 && e.timeStamp - g.track[g.track.length - 1].t < 60) {

@@ -63,7 +63,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 
   // 5 two fingers up tilt toward the horizon
   s0 = await state();
-  await gesture([[145, 500], [245, 500]], [[145, 400], [245, 400]]);
+  await gesture([[145, 420], [245, 420]], [[145, 320], [245, 320]]);   // (above the year bar, taller on a phone since guidebook 6.32)
   s1 = await state();
   ok('two fingers up tilt the view', s1.pol - s0.pol > 0.2, `${(s0.pol * 57.3).toFixed(0)} -> ${(s1.pol * 57.3).toFixed(0)} deg from straight down`);
 
