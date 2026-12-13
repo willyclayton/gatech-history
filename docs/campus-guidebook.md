@@ -6111,6 +6111,9 @@ Still whole in every frame: the ground itself (325 thousand; it also answers the
 cells would be a second copy), and from the air nothing is behind the camera: there the next
 step is the plan's far forms for buildings.
 
+The phone's heap (`perf_phone.js`): 213.8 -> **185.6 MB** on the exact line: the contact
+shadows' arrays (28 MB) are given up once on the graphics card, as each cell's are.
+
 
 ## 9. Verification
 
