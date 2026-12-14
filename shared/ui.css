@@ -313,3 +313,10 @@ button, .tool, .chip, #toolbar, .yearbar, .topbar, .view-chips { touch-action: m
   #info:not(.full) #infoDesc { -webkit-line-clamp: 2; cursor: pointer; }
   #info.full .read-more, #info.full .act-photos { display: none !important; }
 }
+/* The browser's own pinch must not magnify the page: the controls would be off the screen's edges
+   and the map, which takes every touch, could not bring them back (the owner's phone, 14 December
+   2026). Only the photograph viewer is magnified by a pinch. If the page is magnified all the
+   same (the viewer closed while magnified), ui.js puts it back; until then the map lets the
+   browser's pinch and pan through, so the visitor can do it by hand. */
+body > *:not(#lightbox):not(#app) { touch-action: pan-x pan-y; }
+body.page-zoomed #app, body.page-zoomed #app canvas { touch-action: pan-x pan-y pinch-zoom; }

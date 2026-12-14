@@ -6,6 +6,21 @@ import { typing } from '../engine/util.js';
 
 const $ = (id) => document.getElementById(id);
 
+// The page magnified by the browser's pinch (left so by the photograph viewer, or by a browser that
+// ignores touch-action) is put back to its own size: a largest scale of 1 in the viewport's line
+// makes the browser do it, and the line is then given back so the viewer can be magnified again.
+function unzoomPage() {
+  const vv = window.visualViewport, b = document.body;
+  if (!vv || vv.scale <= 1.01 || b.classList.contains('lb-open')) { b.classList.remove('page-zoomed'); return; }
+  b.classList.add('page-zoomed');
+  const m = document.querySelector('meta[name=viewport]');
+  if (!m || m.dataset.own) return;
+  m.dataset.own = m.content; m.content = m.dataset.own + ', maximum-scale=1';
+  setTimeout(() => { m.content = m.dataset.own; delete m.dataset.own; if (vv.scale <= 1.01) b.classList.remove('page-zoomed'); }, 400);
+}
+let unzoomT = 0;
+window.visualViewport?.addEventListener('resize', () => { clearTimeout(unzoomT); unzoomT = setTimeout(unzoomPage, 250); });
+
 export function createUI(app, act) {
   const { state, cfg } = app;
   const PLACES = app.places, GROUPS = app.groups;
@@ -573,7 +588,7 @@ export function createUI(app, act) {
       const close = () => {
         if (!lb.classList.contains('on')) return;
         const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
-        lb.classList.remove('on'); document.body.classList.remove('lb-open');
+        lb.classList.remove('on'); document.body.classList.remove('lb-open'); unzoomPage();
         const f = lb._onClose; lb._onClose = null;
         try { f?.(i); } catch (e) { console.error(e); }
       };
