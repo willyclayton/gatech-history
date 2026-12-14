@@ -22,7 +22,7 @@ const STOPS = [
   { at: ['#toolbar'], title: 'Tour and fly',
     text: 'Tour is a guided history in a few minutes. Fly lets go of the ground to steer freely over the map; Explore brings you back to it.' },
   { at: ['#buzzBtn'], title: 'Go somewhere, or stand on the map',
-    text: 'Press the car to go somewhere: say from where to where, then see the route, walk it, take a scooter or be driven in the Ramblin’ Wreck, or ride one of the Wreck’s rounds. Drag the car onto the map to stand there and walk the campus on foot.' },
+    text: 'Press the car to be driven round in the Ramblin’ Wreck, in any year: one of its rounds, or from one place to another (or walk it, take a scooter, or just see the route). Drag the car onto the map to stand there and walk the campus on foot.' },
   { at: ['#settingsBtn'], title: 'The menu',
     text: 'The time of day and night, game day at Grant Field, labels, picture quality, and “Your Tech years”: the campus of your own class year, to share.' },
   { at: ['#tutBtn'], title: 'That is everything',

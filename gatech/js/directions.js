@@ -231,10 +231,10 @@ export class Directions {
         <div class="go-quick" role="group" aria-label="Places often asked for">${GOES.map((g) => `<button type="button" data-to="${q(g.name)}">${q(g.name)}</button>`).join('')}</div>
         <div class="dir-out" id="dirOut"></div>
         <div class="dir-acts" role="group" aria-label="How">
-          <button class="btn" id="dirShow" type="button" title="Draw the route on the map">Show route</button>
-          <button class="btn primary" id="dirGo" type="button" title="Walk it in street view, briskly">Walk</button>
+          <button class="btn primary" id="dirWreck" type="button" title="Be driven there in the Ramblin’ Wreck, along the streets of the year">The Wreck</button>
+          <button class="btn" id="dirGo" type="button" title="Walk it in street view, briskly">Walk</button>
           <button class="btn" id="dirRide" type="button" title="Ride it on a scooter, quickly">Scooter</button>
-          <button class="btn" id="dirWreck" type="button" title="Be driven there in the Ramblin’ Wreck, along the streets (from 1974)">The Wreck</button></div>
+          <button class="btn" id="dirShow" type="button" title="Draw the route on the map">Show route</button></div>
       </div>
       <div class="go-round" id="goRound">
         ${RIDES.map((r, i) => `<button type="button" data-r="${i}"><b>${q(r.name)}</b><span>${q(r.note)}</span></button>`).join('')}
@@ -266,10 +266,9 @@ export class Directions {
       if (!sv && from.value === HERE) from.value = '';
       if (to) $('dirTo').value = to;
       $('goTitle').textContent = ask ? 'Where to? The Wreck is waiting' : 'Go somewhere';
-      $('dirGo').classList.toggle('primary', !ask); $('dirWreck').classList.toggle('primary', ask);
       $('goFoot').classList.toggle('hidden', sv);
-      $('goRoundNote').textContent = sv ? 'The Wreck comes to where you stand, drives the round and brings you back there. Shown from 1974.'
-        : 'In its rumble seat, free to look round; the year can be changed on the way. Shown from 1974.';
+      $('goRoundNote').textContent = sv ? 'The Wreck comes to where you stand, drives the round and brings you back there. In any year.'
+        : 'In its rumble seat, free to look round; the year can be changed on the way, to any year.';
       tab(t);
       p.classList.remove('hidden');
       if (!sv && t === 'ab' && matchMedia('(pointer: fine)').matches) setTimeout(() => (from.value && !$('dirTo').value ? $('dirTo') : from).focus(), 50);

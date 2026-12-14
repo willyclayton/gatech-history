@@ -554,7 +554,9 @@ body.blueprint-on #streetNames, body.walking #streetNames { display: none; }
   border: 1px solid rgba(201,176,107,.55); background: rgba(201,176,107,.12); color: var(--accent); font: 600 12px var(--sans); cursor: pointer; white-space: nowrap; }
 .yb-book svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
 .yb-book:hover, .yb-book[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
-body.blueprint-on .yearbook, body.touring .yearbook { display: none; }
+body.blueprint-on .yearbook { display: none; }
+/* (a tour no longer hides the Yearbook: with every other control hidden under the open Yearbook, the
+   visitor was left with no button at all; the tour is held while it is open, yearbook.js) */
 @media (max-width: 860px) {
   .yb-when { width: 160px; }
   .yb-book { padding: 0 6px; margin-left: 4px; }

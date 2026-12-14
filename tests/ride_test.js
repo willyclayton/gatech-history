@@ -65,7 +65,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   ok('the ride starts from there, the year bar and Get out on the screen', s.riding && s.d < 3 && s.yearbar && s.out, JSON.stringify(s));
   await page.evaluate(() => window.__app.clock.set(1990)); await run(10);
   await page.evaluate(() => window.__app.clock.set(1950)); await run(3); s = await st();
-  ok('the year changes on the way, not to before the car is drawn', s.riding && s.year === 1974, 'year ' + s.year);
+  ok('the year changes on the way, to before the car’s own years too (the owner, 14 December 2026), the car still there', s.riding && s.year === 1950 && await page.evaluate(() => window.__app.wreck.car.visible), 'year ' + s.year);
   await page.tap('.rb-out'); await page.waitForTimeout(400);
   await run(10); await page.waitForTimeout(200); await run(2); s = await st();
   ok('Get out leaves one on foot in street view', s.mode === 'walk' && !s.riding && s.hail && s.exit, JSON.stringify(s));

@@ -94,6 +94,9 @@ export class Yearbook {
   // `at`: the year to open at (a shared link); else the year the map shows
   // `src`: a picture to bring into view and mark there (from a card's photograph)
   async open(at, { src } = {}) {
+    // a tour under way is held, and the years with it: it went on under the Yearbook, the grid
+    // jumping after its years (`follow`) and the tour ending out of sight (the owner, 14 December)
+    if (this.app.tour?.active) { if (this.app.tour.playing) this.app.tour.pause(); this.app.clock.pause(); this.app.finishFly?.(); }
     this.app.ui.hideInfo?.();
     this.app.ui.closeMore?.();          // (the menu, whichever way the yearbook was opened)
     this.app.closePlacesSheet?.();

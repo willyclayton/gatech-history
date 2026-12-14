@@ -5814,6 +5814,16 @@ The owner: Directions and the Ramblin' Wreck do the same thing; one of them, and
 - **The tabs' order** (the owner, 14 December, after a day's use): *A round in the Wreck* first and
   shown when the panel opens; *From A to B* second, and shown at once when a place is already
   named (a card's Directions) or the hailed Wreck asks where to.
+- **The Wreck first, and in any year** (the owner, 14 December: "I don't care if there was no
+  Reck beforehand. I just want that to be the primary way that people get around"): The Wreck is
+  the first and the marked way under *From A to B*. Called or ridden, the car is shown in every
+  year (`wreck.inYear`: its own years, or `called`); on its own round it stays from 1974, as
+  part of the picture of a year. This is a known exception to "never show what no source
+  shows", the owner's: the ride says once that the car is out of its time (`scooter.since`:
+  before 1961 not Tech's, before 1974 in other paint), and its card says the same.
+- **The Yearbook opened during a tour** left no button at all: `body.touring .yearbook` hid the
+  Yearbook while the open Yearbook hides everything else. The rule is gone; opening the Yearbook
+  holds the tour and the years (`yearbook.open`); `tests/yearbook_tour_test.js`.
 - **The panel**: tab *From A to B* (From, To, swap, the six places of `GOES` as chips, the result
   and its steps, then Show route, Walk, Scooter, The Wreck); tab *A round in the Wreck* (`RIDES`).
   On the map, under both: Stand here on foot (`dropAtCentre`) and Call the Wreck here
@@ -7413,3 +7423,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-14**: 8.10 the owner's phone after 8.9: 37 ms from the air (47), 64-84 on foot once slowed (104-121); the ground and the Connector's cut drawn by cell, 2.7 to 2.2 million triangles on foot.
 
 - **2026-12-14**: seven agents, one area each (record: `docs/agents/README.md`): 6.34 the page opens on the main campus and a tap brings the map to the building; 6.35 Go somewhere (Directions and the Wreck's rides in one panel); 6.36 the menu a drawer; 6.37 the Yearbook joined to the map; 6.38 the tours closer and quicker; 5.25.1 the Wreck from photographs; 6.23.14 the Yearbook's pictures 2,081 to 2,098, the Technique's pages of 1972-77 out.
+- **2026-12-14**: the Wreck is the first way round and rides in any year (the owner's exception, said once on the ride); the Yearbook opened during a tour no longer leaves the screen without a button (6.35).

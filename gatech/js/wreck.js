@@ -448,11 +448,17 @@ export class Wreck {
     this.hold = false; this.until = null;
     if (this.path !== this.home) this.away = true;
   }
-  get shown() { return !!this.car && this.app.clock.year >= WRECK_FROM && !this.app.cityHidden; }
+  // On its own round the car is part of the picture of a year, so from 1974 only. Called or ridden
+  // it is the visitor's way round, in any year (the owner, 14 December 2026: "I don't care if there
+  // was no Reck beforehand. I just want that to be the primary way that people get around"); the
+  // ride says once that the car is out of its time (scooter.js `since`), and the card says so too.
+  get called() { return this.hold || this.until != null; }
+  get inYear() { return this.app.clock.year >= WRECK_FROM || this.called; }
+  get shown() { return !!this.car && this.inYear && !this.app.cityHidden; }
   update(dt) {
     const car = this.car;
     if (!car) return;
-    car.visible = this.app.clock.year >= WRECK_FROM;
+    car.visible = this.inYear;
     if (!car.visible) return;
     // (hold: someone is riding it, and scooter.js says how far round it is)
     if (!this.hold && !this.waiting) this.s += SPEED * dt;
@@ -492,7 +498,7 @@ export class Wreck {
       id: 'ramblin-wreck', name: 'The Ramblin’ Wreck', group: '', kind: 'feature', prio: 3, world: [c.x, c.y + 3, c.z],
       view: { dist: 30, yaw: 200, pitch: 18 }, year: WRECK_FROM, photos: [], ground: true,
       desc: 'You found it. Georgia Tech’s mechanical mascot: a 1930 Ford Model A Sport Coupe, kept running by the students of the Ramblin’ Reck Club. It first led the football team onto Grant Field on 30 September 1961, against Rice, and has at every home game since. Its old gold body and white soft top are the colours Bobby Dodd chose in 1974, so the model shows it from that year: its paint of 1961–73 is not recorded here. The round it drives here, past Tech Tower and round the stadium, is the model’s own.',
-      facts: [['What', '1930 Ford Model A Sport Coupe'], ['Tech’s since', '1961'], ['Shown from', '1974, the year of today’s colours'],
+      facts: [['What', '1930 Ford Model A Sport Coupe'], ['Tech’s since', '1961'], ['Shown from', '1974 on its own round, the year of today’s colours; called for a ride, in any year, out of its time before 1961'],
         ['Modelled from', 'photographs of 2005–09 (Wikimedia Commons, “Ramblinwreck.jpg”, “WramblinWreck.jpg” and “RamblinWrecktag.jpg”; Flickr, by WarEagleD50, disavian and hectorir) and the Model A’s published size; its back is as it was in 2005'],
         ['Source', 'Wikipedia, “Ramblin’ Wreck”']],
     };

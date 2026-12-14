@@ -82,7 +82,9 @@ material goes in as new subsections, never renumbering.
   6.34): a new card or panel that covers the map must be seen by `freeRect()`. The page opens on the
   main campus (`MAIN_VIEW`); the toolbar is Tour, Explore, Fly; the car button opens Go somewhere
   (Directions and the Wreck's rides in one panel, `#dirPanel`, 6.35); the menu is a full-height
-  drawer (6.36, the second exception to "never cover the year bar"). What seven agents did on 14
+  drawer (6.36, the second exception to "never cover the year bar"). The Wreck, called or ridden, is
+  shown in every year (the owner's exception to "never show what no source shows", 6.35); on its
+  own round only from 1974. What seven agents did on 14
   December, and what failed: `docs/agents/README.md`.
 - The tutorial (`gatech/js/tutorial.js`, guidebook 6.31) shows a first visitor every control: a new
   control gets a stop there. It does not start in a driven browser (the tests); `?tutorial=1` does.

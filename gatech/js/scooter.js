@@ -185,11 +185,14 @@ export class Scooter {
     return true;
   }
 
-  // the Wreck is not drawn before 1974: a ride is in a year it is in
+  // a ride in a year before the car's own (wreck.js `inYear`): it goes all the same, and says once
+  // that it is out of its time
   since() {
-    const app = this.app;
-    if (app.clock.year >= WRECK_FROM) return;
-    app.clock.pause(); app.clock.set(WRECK_FROM); app.ui.toast?.('The Wreck is shown from 1974, the year of its gold and white');
+    const app = this.app, y = app.clock.year;
+    if (y >= WRECK_FROM || this.toldEarly) return;
+    this.toldEarly = true;
+    app.ui.toast?.(y < 1961 ? 'The Ramblin’ Wreck is Tech’s since 1961: before that it is here only as your ride'
+      : 'The Wreck wore other paint until 1974: it is shown in today’s gold and white');
   }
 
   // Request a pickup (Call the Wreck here in Go somewhere, directions.js): the Wreck comes along
@@ -229,7 +232,7 @@ export class Scooter {
   // while it comes, and while it waits with the question open
   hailTick() {
     const app = this.app, K = app.wreck;
-    if (app.state.mode !== 'walk' || app.clock.year < WRECK_FROM) { this.hailed = this.offer = false; this.pending = null; K.release(); return; }
+    if (app.state.mode !== 'walk') { this.hailed = this.offer = false; this.pending = null; K.release(); return; }
     if (this.hailed && K.waiting) {
       this.hailed = false; this.offer = true;
       const c = K.car.position; this.from = [c.x, c.z];
@@ -297,7 +300,7 @@ export class Scooter {
     if (this.hailed || this.offer) this.hailTick();
     if (!this.active) return;
     const app = this.app, W = app.walk;
-    // (the year can be changed on the way; not to before the car is drawn)
+    // (the year can be changed on the way, to any year)
     if (this.onWreck && app.clock.year < WRECK_FROM) this.since();
     if (app.state.mode !== 'walk') { this.stop(); return; }
     // the scooter under the rider, turned the way it rolls
