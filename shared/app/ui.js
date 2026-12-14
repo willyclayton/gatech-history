@@ -705,7 +705,8 @@ export function createUI(app, act) {
   });
   // stop camera fly when the user grabs the view
   app.renderer.domElement.addEventListener('pointerdown', () => {
-    app.cancelFly?.();
+    // (in a tour the move is not left half way: the camera is at the stop at once, and held there)
+    if (app.tour?.active && state.mode === 'orbit') app.finishFly?.(); else app.cancelFly?.();
     if (state.mode !== 'walk') app.tour?.userInterrupt();
   });
   app.renderer.domElement.addEventListener('wheel', () => app.cancelFly?.(), { passive: true });

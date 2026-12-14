@@ -1287,7 +1287,7 @@ class GaTech extends SpotApp {
       this.landmarks.signs.emissiveIntensity = lit;
     }
     // in the tour, the camera turns slowly round what is being built
-    if (this.tourOrbit && this.tour.active && this.state.mode === 'orbit' && !this.fly && this.tour.index >= 0) {
+    if (this.tourOrbit && this.tour.active && this.tour.playing && this.state.mode === 'orbit' && !this.fly && this.tour.index >= 0) {
       const t = this.controls.target, cam = this.camera.position;
       const off = cam.clone().sub(t).applyAxisAngle(new THREE.Vector3(0, 1, 0), dt * this.tourOrbit.rate);
       cam.copy(t).add(off);

@@ -261,9 +261,10 @@ body.touring #info, body.touring #sectionBar, body.touring #places, body.touring
 .tour-bar { display: flex; gap: 3px; margin: -4px 0 4px; }
 /* (one piece a stop; each takes a click: 3 px to look at, 18 px to hit) */
 .tour-seg { flex: 1 1 0; min-width: 0; height: 18px; padding: 0; border: 0; background: none; position: relative; cursor: pointer; }
-.tour-seg::before { content: ''; position: absolute; left: 0; right: 0; top: 7px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.14); }
+.tour-seg::before { content: ''; position: absolute; left: 0; right: 0; top: 6px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.16); }
+.tour-seg.cur::before { background: rgba(255,255,255,.34); }
 .tour-seg:hover::before { background: rgba(255,255,255,.3); }
-.tour-seg i { position: absolute; left: 0; top: 7px; height: 4px; width: 0; border-radius: 2px; background: var(--accent); transition: width .2s linear; }
+.tour-seg i { position: absolute; left: 0; top: 6px; height: 6px; width: 0; border-radius: 3px; background: var(--accent); transition: width .2s linear; }
 .tour-seg:active { transform: none !important; }
 .tour-ctl { display: flex; gap: 8px; }
 /* (min-width 0: with big text the buttons must shrink, not push the card off the screen) */
