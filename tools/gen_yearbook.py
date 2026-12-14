@@ -13,12 +13,19 @@ resumes from its cache, then `merge`):
             portraits are skipped.
   alumnus   The Georgia Tech Alumnus (SMARTech) 1923-1977, issues without a notice: covers, and
             photographs cut out the same way.
-  technique The Technique (SMARTech) 1911-1977, issues without a notice: the top of the front
-            page (masthead and headlines), three issues a year.
+  technique The Technique (SMARTech) 1911 to summer 1972, issues without a notice: the top of the
+            front page (masthead and headlines), three issues a year. From autumn 1972 the paper
+            prints "(c) The TECHNIQUE" in its staff box (TECH_NOTICE_FROM): nothing is taken.
+  techphoto The Technique's own photographs from inside its issues, for a thin year before the
+            notice (run it with the years: `techphoto 1963`): cut out in newsprint mode, each
+            with its surroundings kept for the review (tools/.yb-cache/context/), and shown only
+            when a review row keeps it (most are advertisements and dates' portraits).
   archive   Georgia Tech Archives photographs dated 1905 or earlier (unpublished, author unknown,
             more than 120 years old).
   usg       The University System's System Summary (Digital Library of Georgia, a state
-            publication), pages naming Georgia Tech that carry a photograph, 1965-1987.
+            publication marked No Copyright - United States), 1965-1988: every photograph on a
+            page naming Georgia Tech, and those cut by hand (USG_BY_HAND); shown only when a
+            review row keeps it (most of the paper is the other campuses' news).
   clean     Drop cut-outs that are grids of class portraits (periodicity test) and every picture
             listed in tools/data/yearbook_reject.txt (files deleted, items removed).
   shrink    Bring every image to the size rules (680 px / 260 px, light blur, grayscale scans);
@@ -67,10 +74,23 @@ REPO = 'https://repository.gatech.edu/server/api'
 BP_NOTICE = {1931, 1932, 1935, 1940, 1941, 1942, 1943, 1947, 1948, 1963, 1973, 1974, 1975, 1976, 1977}
 
 
+# The Technique prints a notice from the autumn of 1972 to 1977: "©1972 The TECHNIQUE" in the staff
+# box of 31 October 1972 (none in the box of 21 July 1972), "©1973, The TECHNIQUE" under the
+# masthead, "©THE TECHNIQUE" in the staff box in 1975, "©Technique" with the date in the letters
+# box in 1976 and 1977. It is small type on another page each year and the scans' OCR misses it in
+# about half the issues (the staff box of 16 May 1975 was read by eye: the text has no "©"), so the
+# text test alone let fifteen front pages through until 14 December 2026 (guidebook 6.23.14). No
+# issue from September 1972 on is used, whatever its text says.
+TECH_NOTICE_FROM = '1972-09'
+
+
 def notice_volume(src):
-    """A cut-out of a Blue Print that prints a copyright notice (img/yb/<year>/bp<year>_...)."""
+    """A cut-out of a Blue Print that prints a copyright notice (img/yb/<year>/bp<year>_...), or
+    of a Technique issue of the years it prints one (tech_<date>, tq<date>)."""
     m = re.match(r'img/yb/\d{4}/bp(\d{4})_', src)
-    return bool(m) and int(m.group(1)) in BP_NOTICE
+    if m: return int(m.group(1)) in BP_NOTICE
+    m = re.match(r'img/yb/\d{4}/(?:tech_|tq)(\d{4}-\d\d)', src)
+    return bool(m) and m.group(1) >= TECH_NOTICE_FROM
 
 
 BP_SKIP =re.compile(r'advert|index|\bads\b|senior|underclass|classes|graduates|juniors|sophomores|freshm|roster', re.I)
@@ -108,23 +128,28 @@ def category(section, cap=''):
 
 
 # ------------------------------------------------------------------ finding photographs on a page
-def find_photos(gray):
+def find_photos(gray, news=False):
     """Boxes (x0, y0, x1, y1) of photographs on a page image (numpy, 0-255): halftones are
-    mid-tone over large areas, type is black on white."""
+    mid-tone over large areas, type is black on white. `news`: a newspaper page (the Technique),
+    whose paper is grey and whose columns of small type blur to a mid-tone at 45 dpi, so that
+    whole columns were taken for photographs: a photograph there is what is well darker than the
+    paper (75 levels, not 28) over a denser window, and a broadsheet's photographs are smaller
+    parts of the page."""
     h, w = gray.shape
     paper = min(235.0, float(np.percentile(gray, 90)))      # the page's own paper (old paper is beige)
-    mid = ((gray > 35) & (gray < paper - 28)).astype(np.float32)
+    mid = ((gray > (20 if news else 35)) & (gray < paper - (75 if news else 28))).astype(np.float32)
     k = max(9, w // 60)
     frac = ndimage.uniform_filter(mid, size=k)
-    mask = frac > 0.42
+    mask = frac > (0.6 if news else 0.42)
     mask = ndimage.binary_closing(mask, structure=np.ones((k, k)))
-    mask = ndimage.binary_opening(mask, structure=np.ones((k // 2, k // 2)))
+    mask = ndimage.binary_opening(mask, structure=np.ones((k, k) if news else (k // 2, k // 2)))
     lab, n = ndimage.label(mask)
     boxes = []
     for sl in ndimage.find_objects(lab):
         y0, y1, x0, x1 = sl[0].start, sl[0].stop, sl[1].start, sl[1].stop
         bw, bh = x1 - x0, y1 - y0
-        if bw * bh < 0.04 * w * h or bw < 0.15 * w or bh < 0.1 * h: continue
+        if news and (bw * bh < 0.02 * w * h or bw < 0.12 * w or bh < 0.07 * h or (bw > 0.9 * w and bh > 0.9 * h)): continue
+        if not news and (bw * bh < 0.04 * w * h or bw < 0.15 * w or bh < 0.1 * h): continue
         if bh > 1.9 * bw or bw > 4.5 * bh: continue      # a strip of class portraits; a rule
         fill = mask[y0:y1, x0:x1].mean()
         if fill < 0.6: continue
@@ -248,7 +273,20 @@ def save_crop(img, box, year, ident, pad=4):
     return f'img/yb/{year}/{ident}.jpg', f'img/yb/{year}/{ident}_s.jpg'
 
 
-def photos_from_pdf(pdf, year, prefix, section, maxn, dpi=110, pages=None, cover=False, BACK=1.0):
+CONTEXT = False      # a stage sets it: keep each cut-out's surroundings for the review (usg, techphoto)
+
+
+def context(img, bb, ident):
+    """The cut-out with the printed words around it (tools/.yb-cache/context/<id>.jpg, never
+    published): what the reviewer reads to tell whose photograph it is and to write its caption."""
+    x0, y0, x1, y1 = bb; w, h = x1 - x0, y1 - y0
+    c = img.crop((max(0, x0 - w // 3), max(0, y0 - h // 3 - 60), min(img.width, x1 + w // 3), min(img.height, y1 + h // 2 + 120))).convert('L')
+    c.thumbnail((900, 900))
+    d = os.path.join(CACHE, 'context'); os.makedirs(d, exist_ok=True)
+    c.save(os.path.join(d, ident + '.jpg'), quality=70)
+
+
+def photos_from_pdf(pdf, year, prefix, section, maxn, dpi=110, pages=None, cover=False, BACK=1.0, news=False):
     """Cut the photographs out of a PDF; returns [(src, thumb, cap, pageno, pagetext)], spread
     through the document (the pages in six runs, the largest photographs of each run first)."""
     try: n = int(re.search(r'Pages:\s+(\d+)', sh('pdfinfo', pdf).stdout).group(1))
@@ -264,7 +302,7 @@ def photos_from_pdf(pdf, year, prefix, section, maxn, dpi=110, pages=None, cover
         gray = np.asarray(img.convert("L")).astype(np.float32)
         if cover and p == 1:
             found.append((10 ** 9, p, (0, 0, img.width, img.height), img.size)); continue
-        boxes = find_photos(gray)
+        boxes = find_photos(gray, news)
         if len(boxes) >= 5: continue          # a page of class portraits
         for b in boxes[:PER_PAGE]:
             found.append(((b[2] - b[0]) * (b[3] - b[1]), p, b, img.size))
@@ -288,6 +326,7 @@ def photos_from_pdf(pdf, year, prefix, section, maxn, dpi=110, pages=None, cover
         if periodic(os.path.join(ROOT, 'gatech', src)):
             for f in (src, th): os.remove(os.path.join(ROOT, 'gatech', f))
             continue
+        if CONTEXT: context(img, bb, ident)
         out.append((src, th, cap, p, ptext))
     return out
 
@@ -442,6 +481,7 @@ def tech_year(y):
     its = [i for i in search(f'dc.title:Technique AND dc.date.issued:[{y} TO {y}]', 100)
            if re.match(r'Technique \[', i['metadata']['dc.title'][0]['value'])]
     its.sort(key=lambda i: i['metadata'].get('dc.date.issued', [{'value': ''}])[0]['value'])
+    its = [i for i in its if i['metadata'].get('dc.date.issued', [{'value': ''}])[0]['value'][:7] < TECH_NOTICE_FROM]
     if not its: json.dump([], open(out_fn, 'w')); return f'{y}: none'
     # three issues spread through the year (autumn, winter, spring), each without a notice
     want = [its[int(len(its) * f)] for f in (0.15, 0.5, 0.85)] if len(its) >= 3 else its
@@ -454,7 +494,7 @@ def tech_year(y):
         pdf = os.path.join(CACHE, f'tech_{it["uuid"][:8]}.pdf')
         if not download(f'{REPO}/core/bitstreams/{pdfs[0]["uuid"]}/content', pdf): continue
         t = sh('pdftotext', pdf, '-').stdout
-        if re.search(r'copyright\s*(©\s*)?(\d{4}\s*)?(by\s+)?(the\s+)?(technique|board of student publications)', t, re.I):
+        if TECH_NOTICE.search(t):
             os.remove(pdf); continue
         sh('pdftoppm', '-r', '110', '-f', '1', '-l', '1', '-singlefile', '-jpeg', pdf, pdf)
         if not os.path.exists(pdf + '.jpg'): os.remove(pdf); continue
@@ -471,6 +511,54 @@ def tech_year(y):
         os.remove(pdf)
     json.dump(items, open(out_fn, 'w'), indent=0)
     return f'{y}: {len(items)}'
+
+
+TECH_NOTICE = re.compile(r'(copyright|©|\(c\))\s*(©\s*)?(\d{4}\s*)?[,.]?\s*(by\s+)?(the\s+)?(technique|board of student publications)', re.I)   # "©THE TECHNIQUE" (11 July 1975), "©1974, The TECHNIQUE" (12 April 1974)
+TQ_ISSUES, TQ_PER_ISSUE = 10, 5
+
+
+def stage_techphoto(years):
+    """The photographs inside the Technique (news, events, games), for the years the Blue Print
+    cannot give (it prints a notice: 1940-1943, 1947, 1948, 1963; from the autumn of 1972 the
+    paper prints one itself, TECH_NOTICE_FROM): ten issues spread through the year, each
+    without a notice in its own text, up to five photographs an issue (find_photos' `news` rules).
+    Name the years: `techphoto 1963-1963` (the 1930s paper prints portraits and advertisements,
+    not worth the cut). A newspaper also prints advertisements, cartoons and pictures supplied by
+    others, so every cut-out waits for its review, like the System Summary's (merge), and the
+    reviewer keeps only the paper's own photographs of Georgia Tech, captioned from the page."""
+    global CONTEXT
+    CONTEXT = True
+    for y in range(max(1931, years[0]), min(1977, years[1]) + 1):
+        out_fn = os.path.join(CACHE, 'items', f'tq{y}.json')
+        if os.path.exists(out_fn): print(y, 'cached'); continue
+        its = [i for i in search(f'dc.title:Technique AND dc.date.issued:[{y} TO {y}]', 100)
+               if re.match(r'Technique \[', i['metadata']['dc.title'][0]['value'])]
+        its.sort(key=lambda i: i['metadata'].get('dc.date.issued', [{'value': ''}])[0]['value'])
+        its = [i for i in its if i['metadata'].get('dc.date.issued', [{'value': ''}])[0]['value'][:7] < TECH_NOTICE_FROM]
+        want = [its[int(len(its) * (k + 0.5) / TQ_ISSUES)] for k in range(TQ_ISSUES)] if len(its) > TQ_ISSUES else its
+        items = []
+        for it in want:
+            date = it['metadata']['dc.date.issued'][0]['value']
+            if len(date) < 10: continue
+            d = get_json(f'{REPO}/core/items/{it["uuid"]}/bundles?embed=bitstreams')
+            pdfs = [s for B in d['_embedded']['bundles'] if B['name'] == 'ORIGINAL' for s in B['_embedded']['bitstreams']['_embedded']['bitstreams'] if s['name'].lower().endswith('.pdf')]
+            if not pdfs: continue
+            pdf = os.path.join(CACHE, f'tq_{it["uuid"][:8]}.pdf')
+            if not download(f'{REPO}/core/bitstreams/{pdfs[0]["uuid"]}/content', pdf): continue
+            time.sleep(2)
+            text = sh('pdftotext', pdf, '-').stdout
+            if TECH_NOTICE.search(text): os.remove(pdf); print(date, 'notice, skipped'); continue
+            for l in re.findall(r'[^\n]*(?:copyright|©)[^\n]*', text, re.I)[:6]: print('   says:', l.strip()[:150])    # read these (a syndicate's notice is not the paper's)
+            nice = time.strftime('%-d %B %Y', time.strptime(date[:10], '%Y-%m-%d'))
+            for src, th, cap, p, ptext in photos_from_pdf(pdf, y, f'tq{date[:10]}', '', TQ_PER_ISSUE, news=True):
+                items.append({'y': y, 'cat': category(ptext[:400], cap), 'src': src, 'thumb': th, 'cap': cap or f'From the Technique, {nice}',
+                              'credit': f'The Technique, {nice}, p. {p} (Georgia Tech Library, SMARTech)',
+                              'lic': f'Public domain (published {y} without a copyright notice)',
+                              'page': f'https://repository.gatech.edu/handle/{it["handle"]}', 'p': p})
+            os.remove(pdf)
+            print(date, len(items), flush=True)
+        json.dump(items, open(out_fn, 'w'), indent=0)
+        print(y, len(items), flush=True)
 
 
 def headline(pdf):
@@ -534,44 +622,85 @@ def stage_archive(years):
 
 
 # ------------------------------------------------------------------ the University System's System Summary
-def usg_fetch(base):
-    """The System Summary volumes as PDFs (dlg.usg.edu search, dlg.galileo.usg.edu files)."""
-    os.makedirs(os.path.join(base, 'pdf'), exist_ok=True)
-    ids = set()
-    for p in (1, 2, 3):
-        q = urllib.parse.urlencode({'q': '"System Summary"', 'f[collection_titles_sms][]': 'Georgia Government Publications', 'per_page': 100, 'page': p})
-        for x in get_json(f'https://dlg.usg.edu/records.json?{q}')['response']['docs']:
-            if 'System Summary' in x['title'] and 'NoC-US' in str(x.get('dc_right')): ids.add(x['id'])
-    for i in sorted(ids):
-        f = os.path.join(base, 'pdf', i + '.pdf')
-        if not os.path.exists(f): download(f'https://dlg.galileo.usg.edu/do:{i}', f)
+USG_RIGHT = 'http://rightsstatements.org/vocab/NoC-US/1.0/'    # the only statement accepted (guidebook 6.23.4)
+USG_PER_VOLUME = 60
+# Photographs of Georgia Tech the cutter did not find (dark, or run into a neighbour), found by
+# looking at every page that names Georgia Tech, 1984-1988: year -> (PDF page, x0, y0, x1, y1
+# in hundredths of the page). Ids end in "h": usg1985_p179_h9_3.
+USG_BY_HAND = {
+    1985: [(179, 9.3, 2.8, 59.6, 38.8)],          # "Fireworks outline the Tech tower"
+    1987: [(21, 36.8, 29.0, 89.6, 89.3),          # the vice president for development in a Yellow Jackets shirt
+           (118, 59.8, 10.8, 91.8, 42.9),         # "Carnegie-Mellon's Crecine will take over September 1"
+           (124, 12.4, 27.8, 44.9, 44.5)],        # "Georgia Tech President John Patrick Crecine speaks to Regents"
+    1988: [(86, 51.0, 10.4, 91.5, 40.8)],         # "Former Vice Chancellor John Hooper - now emeritus" ("Tech Legend")
+}
+
+
+def usg_volumes(base):
+    """The System Summary's volumes on the Digital Library of Georgia, 1965-1988 (the last, of
+    1988, is titled "System"): id, title and rights statement as DLG gives them, cached in
+    volumes.json. Only a volume DLG marks No Copyright - United States is listed (the later
+    "System Supplement" is marked In Copyright and is left out)."""
+    fn = os.path.join(base, 'volumes.json')
+    if not os.path.exists(fn):
+        os.makedirs(base, exist_ok=True)
+        vols = {}
+        for q in ('"System Summary"', 'dlg_ggpd_y-ga-bu500-pr4-bp1-bs9'):
+            for p in (1, 2):
+                a = urllib.parse.urlencode({'q': q, 'f[collection_titles_sms][]': 'Georgia Government Publications', 'per_page': 100, 'page': p})
+                for x in get_json(f'https://dlg.usg.edu/records.json?{a}')['response']['docs']:
+                    if re.match(r'dlg_ggpd_y-ga-bu500-pr4-bp1-bs9-b\d{4}', x['id']) and x.get('dc_right') == [USG_RIGHT]:
+                        vols[x['id']] = {'id': x['id'], 'title': x['title'], 'right': USG_RIGHT, 'date': (x.get('dc_date') or [''])[0]}
+                time.sleep(2)
+        json.dump(sorted(vols.values(), key=lambda v: v['id']), open(fn, 'w'), indent=0)
+    return json.load(open(fn))
 
 
 def stage_usg(years):
+    """Every photograph on a page that names Georgia Tech, one volume at a time (it resumes from
+    tools/.yb-cache/items/usg_<year>.json). Most of the System Summary is the other campuses'
+    news, and the caption the OCR finds is often a neighbour's: so every cut-out waits for its
+    review (merge shows a usg picture only when a review row keeps it), and the reviewer, reading
+    the printed page, keeps only a photograph whose own caption or article names Georgia Tech and
+    writes the caption from the printed words (yb_review.py; guidebook 6.23)."""
+    global CONTEXT
+    CONTEXT = True
     base = os.path.join(ROOT, 'tools', '.dlg-cache', 'usg')
-    if not os.path.isdir(os.path.join(base, 'pdf')) or not os.listdir(os.path.join(base, 'pdf')): usg_fetch(base)
-    out_fn = os.path.join(CACHE, 'items', 'usg.json')
-    items = []
-    GT = re.compile(r'Georgia Tech|Georgia Institute of Technology|\bTech\b')
-    for f in sorted(os.listdir(os.path.join(base, 'pdf'))):
-        if 'bs9' not in f: continue
-        pdf = os.path.join(base, 'pdf', f); ident = f[:-4]
-        m = re.search(r'-b(\d{4})', ident); y = int(m.group(1)) if m else None
-        if not y: continue
-        if re.search(r'-h(\d\d)$', ident): y += 1               # "b1965-h66": the 1966 volume
-        try: n = int(re.search(r'Pages:\s+(\d+)', sh('pdfinfo', pdf).stdout).group(1))
-        except Exception: continue
-        pages = [p for p in range(1, n + 1) if re.search(r'Georgia Tech|Georgia Institute of Technology', sh('pdftotext', '-f', str(p), '-l', str(p), pdf, '-').stdout)]
-        for src, th, cap, p, ptext in photos_from_pdf(pdf, y, 'usg' + str(y), '', 12, pages=pages):
-            if not GT.search(cap):          # a photograph of another institution's news
-                for k in (src, th): os.remove(os.path.join(ROOT, 'gatech', k))
-                continue
-            items.append({'y': y, 'cat': 'news', 'src': src, 'thumb': th, 'cap': cap,
-                          'credit': f'The System Summary, University System of Georgia, {y}, PDF p. {p} (Digital Library of Georgia)',
+    os.makedirs(os.path.join(base, 'pdf'), exist_ok=True)
+    GT = re.compile(r'Georgia Tech|Georgia Institute of Technology')
+    for v in usg_volumes(base):
+        ident = v['id']
+        y = int(re.search(r'-b(\d{4})', ident).group(1))
+        if re.search(r'-h(\d\d)$', ident): y += 1               # "b1964-h65": the volume of 1965
+        if not years[0] <= y <= years[1]: continue
+        out_fn = os.path.join(CACHE, 'items', f'usg_{y}.json')
+        pdf = os.path.join(base, 'pdf', ident + '.pdf')
+        name = 'System' if y >= 1988 else 'The System Summary'
+        item = lambda src, th, cap, p, n: {'y': y, 'cat': 'news', 'src': src, 'thumb': th, 'cap': cap or f'From {name}, University System of Georgia, {y}',
+                          'credit': f'{name}, University System of Georgia, {y}, PDF p. {p} (Digital Library of Georgia)',
                           'lic': 'Public domain (a Georgia government publication; No Copyright – United States, as the Digital Library of Georgia marks it)',
-                          'page': f'https://dlg.usg.edu/record/{ident}'})
-        print(y, len(items), flush=True)
-    json.dump(items, open(out_fn, 'w'), indent=0)
+                          'page': f'https://dlg.usg.edu/record/{ident}', 'p': p, 'n': n}
+        if os.path.exists(out_fn):
+            items = json.load(open(out_fn)); have = {i['src'] for i in items}; m = len(items)
+            for p, *box in USG_BY_HAND.get(y, []) if os.path.exists(pdf) else []:
+                hid = f'usg{y}_p{p}_h{int(box[0])}_{int(box[1])}'
+                if f'img/yb/{y}/{hid}.jpg' in have: continue
+                sh('pdftoppm', '-r', '110', '-f', str(p), '-l', str(p), '-singlefile', '-jpeg', '-jpegopt', 'quality=92', pdf, pdf)
+                im = Image.open(pdf + '.jpg'); im.load(); os.remove(pdf + '.jpg')
+                bb = (int(box[0] * im.width / 100), int(box[1] * im.height / 100), int(box[2] * im.width / 100), int(box[3] * im.height / 100))
+                src, th = save_crop(im, bb, y, hid, pad=0); context(im, bb, hid)
+                items.append(item(src, th, caption_under(pdf, p, bb, 1, im.width, im.height), p, items[0]['n'] if items else 0))
+            if len(items) > m: json.dump(items, open(out_fn, 'w'), indent=0)
+            print(y, 'cached' + (f', {len(items) - m} cut by hand' if len(items) > m else '')); continue
+        if not os.path.exists(pdf):
+            if not download(f'https://dlg.galileo.usg.edu/do:{ident}', pdf): print(y, 'download failed'); continue
+            time.sleep(3)
+        try: n = int(re.search(r'Pages:\s+(\d+)', sh('pdfinfo', pdf).stdout).group(1))
+        except Exception: print(y, 'not a PDF'); continue
+        pages = [p for p in range(1, n + 1) if GT.search(sh('pdftotext', '-f', str(p), '-l', str(p), pdf, '-').stdout)]
+        items = [item(src, th, cap, p, n) for src, th, cap, p, ptext in photos_from_pdf(pdf, y, 'usg' + str(y), '', USG_PER_VOLUME, pages=pages)]
+        json.dump(items, open(out_fn, 'w'), indent=0)
+        print(y, len(items), 'of', len(pages), 'pages naming Georgia Tech; run the stage again for the cuts by hand', flush=True)
 
 
 # ------------------------------------------------------------------ commons: 1978 on, openly licensed
@@ -646,6 +775,10 @@ def rejected():
         d = os.path.join(IMG, str(y))
         if os.path.isdir(d):
             out |= {f'img/yb/{y}/{f}' for f in os.listdir(d) if f.endswith('.jpg') and not f.endswith('_s.jpg') and notice_volume(f'img/yb/{y}/{f}')}
+    for y in range(int(TECH_NOTICE_FROM[:4]), 1978):       # and of a Technique issue of its notice years
+        d = os.path.join(IMG, str(y))
+        if os.path.isdir(d):
+            out |= {f'img/yb/{y}/{f}' for f in os.listdir(d) if f.endswith('.jpg') and not f.endswith('_s.jpg') and notice_volume(f'img/yb/{y}/{f}')}
     return out
 
 
@@ -709,10 +842,11 @@ def merge():
                     have.add(src)
     bad = rejected()
     # a downloaded openly licensed photograph (commons stage) waits for its review: until then it is
-    # in no list (its file is not committed either)
+    # in no list (its file is not committed either). So does a System Summary cut-out (usg stage):
+    # most of that paper is the other campuses' news
     seen_review = reviews()
     for y in list(years): years[y] = [it for it in years[y] if it['src'] not in bad and not notice_volume(it['src'])
-                                      and not ('/cm_' in it['src'] and it['src'] not in seen_review)]
+                                      and not (re.search(r'/(cm_|usg|tq)', it['src']) and it['src'] not in seen_review)]
     seen = set(it['src'] for v in years.values() for it in v)
     for fn in ('histphotos.json', 'photos.json', 'commons.json', 'openverse.json'):
         p = os.path.join(ROOT, 'gatech', 'data', fn)
@@ -901,7 +1035,7 @@ def report(out):
     """tools/data/yearbook_report.md: per year, pictures by tab and by source; the thin years."""
     def source(row):
         s = row[1]
-        for k, v in (('/bp', 'Blue Print'), ('/tech_', 'Technique'), ('/alum', 'Alumnus'), ('/arch_', 'archives'), ('/usg', 'System Summary'), ('/cm_', 'Commons/Flickr')):
+        for k, v in (('/bp', 'Blue Print'), ('/tech_', 'Technique'), ('/tq', 'Technique'), ('/alum', 'Alumnus'), ('/arch_', 'archives'), ('/usg', 'System Summary'), ('/cm_', 'Commons/Flickr')):
             if k in s: return v
         return 'building photos'
     lines = ['# Yearbook coverage (gen_yearbook.py merge)', '',
@@ -931,7 +1065,7 @@ def main():
     yr = sys.argv[2] if len(sys.argv) > 2 and not sys.argv[2].endswith('.json') else '1885-2026'
     a, _, b = yr.partition('-'); years = (int(a), int(b or a))
     os.makedirs(os.path.join(CACHE, 'items'), exist_ok=True)
-    {'bp': stage_bp, 'alumnus': stage_alumnus, 'technique': stage_technique, 'archive': stage_archive,
+    {'bp': stage_bp, 'alumnus': stage_alumnus, 'technique': stage_technique, 'techphoto': stage_techphoto, 'archive': stage_archive,
      'usg': stage_usg, 'commons': stage_commons, 'clean': clean, 'shrink': shrink, 'turn': turn, 'merge': lambda _: merge(), 'all': run_all}[stage](years)
 
 
