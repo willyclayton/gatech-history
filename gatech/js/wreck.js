@@ -453,7 +453,9 @@ export class Wreck {
   // was no Reck beforehand. I just want that to be the primary way that people get around"); the
   // ride says once that the car is out of its time (scooter.js `since`), and the card says so too.
   get called() { return this.hold || this.until != null; }
-  get inYear() { return this.app.clock.year >= WRECK_FROM || this.called; }
+  // (the same day, the owner again: "Have the Wreck drive around in every year too": so it is
+  // in every year, on its own round as well; its card says from when it is Tech's and in these colours)
+  get inYear() { return true; }
   get shown() { return !!this.car && this.inYear && !this.app.cityHidden; }
   update(dt) {
     const car = this.car;
@@ -496,9 +498,9 @@ export class Wreck {
     const c = this.car.position;
     return {
       id: 'ramblin-wreck', name: 'The Ramblin’ Wreck', group: '', kind: 'feature', prio: 3, world: [c.x, c.y + 3, c.z],
-      view: { dist: 30, yaw: 200, pitch: 18 }, year: WRECK_FROM, photos: [], ground: true,
-      desc: 'You found it. Georgia Tech’s mechanical mascot: a 1930 Ford Model A Sport Coupe, kept running by the students of the Ramblin’ Reck Club. It first led the football team onto Grant Field on 30 September 1961, against Rice, and has at every home game since. Its old gold body and white soft top are the colours Bobby Dodd chose in 1974, so the model shows it from that year: its paint of 1961–73 is not recorded here. The round it drives here, past Tech Tower and round the stadium, is the model’s own.',
-      facts: [['What', '1930 Ford Model A Sport Coupe'], ['Tech’s since', '1961'], ['Shown from', '1974 on its own round, the year of today’s colours; called for a ride, in any year, out of its time before 1961'],
+      view: { dist: 30, yaw: 200, pitch: 18 }, year: 1885, photos: [], ground: true,
+      desc: 'You found it. Georgia Tech’s mechanical mascot: a 1930 Ford Model A Sport Coupe, kept running by the students of the Ramblin’ Reck Club. It first led the football team onto Grant Field on 30 September 1961, against Rice, and has at every home game since. Its old gold body and white soft top are the colours Bobby Dodd chose in 1974; its paint of 1961–73 is not recorded here. The model lets it drive in every year all the same, as the way to get around: before 1961 it is out of its time. The round it drives here, past Tech Tower and round the stadium, is the model’s own.',
+      facts: [['What', '1930 Ford Model A Sport Coupe'], ['Tech’s since', '1961'], ['In the model', 'in every year, by the owner’s choice: out of its time before 1961, and in other paint until 1974'],
         ['Modelled from', 'photographs of 2005–09 (Wikimedia Commons, “Ramblinwreck.jpg”, “WramblinWreck.jpg” and “RamblinWrecktag.jpg”; Flickr, by WarEagleD50, disavian and hectorir) and the Model A’s published size; its back is as it was in 2005'],
         ['Source', 'Wikipedia, “Ramblin’ Wreck”']],
     };

@@ -5819,7 +5819,8 @@ The owner: Directions and the Ramblin' Wreck do the same thing; one of them, and
   the first and the marked way under *From A to B*. Called or ridden, the car is shown in every
   year (`wreck.inYear`: its own years, or `called`); on its own round it stays from 1974, as
   part of the picture of a year. This is a known exception to "never show what no source
-  shows", the owner's: the ride says once that the car is out of its time (`scooter.since`:
+  shows", the owner's (and later that day: "Have the Wreck drive around in every year too": so
+  `inYear` is true in every year, on its own round as well): the ride says once that the car is out of its time (`scooter.since`:
   before 1961 not Tech's, before 1974 in other paint), and its card says the same.
 - **The Yearbook opened during a tour** left no button at all: `body.touring .yearbook` hid the
   Yearbook while the open Yearbook hides everything else. The rule is gone; opening the Yearbook
