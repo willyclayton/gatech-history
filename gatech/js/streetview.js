@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { standing } from './catalog.js';
 import { ROADU } from './roads.js';
 
-const MAP_TITLE = 'Request pickup: press, and the Ramblin’ Wreck comes to where you are looking · or drag onto the campus to stand there';
+const MAP_TITLE = 'Go somewhere: press to choose where and how (a route, a walk, a scooter, the Ramblin’ Wreck) · or drag onto the campus to stand there';
 
 // the corner button's picture: the Ramblin' Wreck from the side (a drawing of the model in
 // wreck.js: gold body, white top and wings, whitewall tyres), as a cab to be called
@@ -70,18 +70,19 @@ export class StreetView {
     const b = document.createElement('button');
     b.id = 'buzzBtn'; b.className = 'buzz-btn'; b.type = 'button';
     b.title = MAP_TITLE;
-    b.setAttribute('aria-label', 'Request a pickup: press to stand where you are looking and call the Ramblin’ Wreck, or drag onto the map to stand there');
-    b.innerHTML = WRECK_SVG + '<span class="buzz-x" aria-hidden="true">×</span><span class="buzz-label">Request pickup</span>';
+    b.setAttribute('aria-label', 'Go somewhere: press to choose where and how, or drag onto the map to stand there');
+    b.innerHTML = WRECK_SVG + '<span class="buzz-x" aria-hidden="true">×</span><span class="buzz-label">Go somewhere</span>';
     document.body.appendChild(b);
     this.btn = b;
     const ghost = document.createElement('div');
     ghost.className = 'buzz-ghost hidden'; ghost.innerHTML = WRECK_SVG;
-    // in street view the corner button is the way back to the map: the pickup has its own, above
+    // in street view the corner button is the way back to the map: Go somewhere has its own, above
+    // (the same panel, from where one stands: directions.js)
     const h = document.createElement('button');
-    h.id = 'hailBtn'; h.className = 'buzz-btn hail-btn'; h.type = 'button'; h.title = 'Request a pickup: the Ramblin’ Wreck comes to you';
-    h.setAttribute('aria-label', 'Request a pickup by the Ramblin’ Wreck');
-    h.innerHTML = WRECK_SVG + '<span class="buzz-label">Request pickup</span>';
-    h.addEventListener('click', () => this.app.scooter?.hail());
+    h.id = 'hailBtn'; h.className = 'buzz-btn hail-btn'; h.type = 'button'; h.title = 'Go somewhere from here: a walk, a scooter, or the Ramblin’ Wreck comes to you';
+    h.setAttribute('aria-label', 'Go somewhere from where you stand');
+    h.innerHTML = WRECK_SVG + '<span class="buzz-label">Go somewhere</span>';
+    h.addEventListener('click', () => { const D = this.app.directions, S = this.app.scooter; if (!D) S?.hail(); else if (S?.offer && this.app.wreck?.waiting && !D.isOpen()) D.open({ ask: true }); else D.toggle(); });
     document.body.appendChild(h); this.hailBtn = h;
     document.body.appendChild(ghost);
     this.ghost = ghost;
@@ -104,8 +105,12 @@ export class StreetView {
       if (!drag || e.pointerId !== drag.id) return;
       const was = drag; drag = null;
       if (was.moved) this.drop(e.clientX, e.clientY);
-      // a press: stand where one is looking, and the Wreck is on its way (scooter.js, hail)
-      else if (this.app.state.mode !== 'walk') { this.dropAtCentre(); if (this.app.state.mode === 'walk') this.app.scooter?.hail(true); }
+      // a press: the one panel for going anywhere (directions.js; standing where one is looking
+      // and calling the Wreck there, which a press did until 14 December 2026, are in it)
+      else if (this.app.state.mode !== 'walk') {
+        if (this.app.directions?.toggle) this.app.directions.toggle();
+        else { this.dropAtCentre(); if (this.app.state.mode === 'walk') this.app.scooter?.hail(true); }
+      }
     };
     b.addEventListener('pointerup', end);
     b.addEventListener('pointercancel', (e) => { if (drag) { drag = null; this.endDrag(); } });
@@ -242,7 +247,7 @@ export class StreetView {
     app.walk.pitch = 0.02; app.walk.apply();
     document.body.classList.add('street-view');
     app.ui.toast?.(matchMedia('(pointer: coarse)').matches
-      ? 'Street view: drag to look round · tap the ground to walk there · tap a building to read about it · the car calls the Wreck · × to go back'
+      ? 'Street view: drag to look round · tap the ground to walk there · tap a building to read about it · the car takes you somewhere · × to go back'
       : 'Street view: drag to look round · click the ground to walk there · click a building to read about it · Esc to go back');
   }
 

@@ -20,12 +20,16 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   await page.tap('#tourBtn'); await page.waitForTimeout(250);
   await page.tap('#tourMenu button[data-t="ride"]');
   await page.waitForTimeout(250);
-  // the choice of rides: every button on the screen, then the classic round
-  const menu = await page.evaluate(() => { const m = document.getElementById('rideMenu'); if (!m || m.classList.contains('hidden')) return null; const bs = [...m.querySelectorAll('button')].map((b) => b.getBoundingClientRect()); return { n: bs.length, inside: bs.every((r) => r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && r.height >= 32) }; });
-  await page.tap('#rideMenu button[data-r="0"]');
+  // the choice of rides, in the one panel (Go somewhere, guidebook 6.34): the rounds every one on the
+  // screen and clear of the year bar, the six places and the four ways under From A to B; then the classic round
+  const menu = await page.evaluate(() => { const m = document.getElementById('dirPanel'); if (!m || m.classList.contains('hidden')) return null;
+    const yb = document.querySelector('.yearbar').getBoundingClientRect(), pr = m.getBoundingClientRect();
+    const bs = [...m.querySelectorAll('#goRound button')].map((b) => b.getBoundingClientRect());
+    return { n: bs.length, places: m.querySelectorAll('.go-quick button').length, ways: m.querySelectorAll('.dir-acts button').length, clear: pr.bottom <= yb.top + 1, inside: bs.every((r) => r.left >= 0 && r.right <= innerWidth && r.top >= pr.top && r.bottom <= pr.bottom && r.height >= 32) }; });
+  await page.tap('#goRound button[data-r="0"]');
   const run = (n) => page.evaluate((n) => { const a = window.__app, f0 = a.walk.feet.clone(); for (let i = 0; i < n; i++) { a.walk.update(0.05); a.onFrame(0.05); } return f0.distanceTo(a.walk.feet); }, n);
   const d1 = await run(40);
-  ok('the rides are offered, every one on the screen', !!menu && menu.n >= 6 && menu.inside, JSON.stringify(menu));
+  ok('the rides are offered, every one on the screen', !!menu && menu.n === 3 && menu.places === 6 && menu.ways === 4 && menu.inside && menu.clear, JSON.stringify(menu));
   ok('the ride starts', await page.evaluate(() => window.__app.scooter.active && document.body.classList.contains('riding')));
   ok('the ride bar shows, the joystick does not', await page.evaluate(() => getComputedStyle(document.querySelector('.ride-bar')).display === 'flex' && [...document.querySelectorAll('.joystick')].every((j) => getComputedStyle(j).display === 'none')));
   const left1 = await page.textContent('.rb-left');
@@ -46,16 +50,17 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   ok('the speed is remembered', await page.evaluate(() => localStorage.getItem('ride-speed') === '4'));
   await page.tap('.rb-end'); await page.waitForTimeout(200);
   ok('End returns to the map', await page.evaluate(() => window.__app.state.mode === 'orbit' && !window.__app.scooter.active));
-  // request a pickup: a press on the car in the corner stands one at the kerb, the Wreck comes
-  // and asks where to; on the way the year bar is there, and Get out leaves one on foot
+  // request a pickup: a press on the car in the corner opens Go somewhere; Call the Wreck here stands
+  // one at the kerb, the Wreck comes and asks where to (the same panel); on the way the year bar is there, and Get out leaves one on foot
   const st = () => page.evaluate(() => { const a = window.__app, K = a.wreck, c = K.car.position, f = a.walk.feet, sh = (q) => { const e = document.querySelector(q), r = e.getBoundingClientRect(), cs = getComputedStyle(e); return cs.display !== 'none' && +cs.opacity > 0.5 && r.width > 30 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; };
-    return { mode: a.state.mode, riding: a.scooter.active, offer: !!a.scooter.offer, waiting: !!K.waiting, d: Math.hypot(c.x - f.x, c.z - f.z), year: a.clock.year, menu: !!a.scooter.rm && !a.scooter.rm.classList.contains('hidden'), yearbar: sh('.yearbar'), out: sh('.rb-out'), hail: sh('#hailBtn'), exit: sh('#buzzBtn') }; });
+    return { mode: a.state.mode, riding: a.scooter.active, offer: !!a.scooter.offer, waiting: !!K.waiting, d: Math.hypot(c.x - f.x, c.z - f.z), year: a.clock.year, menu: a.directions.isOpen() && /Where to/.test(document.getElementById('goTitle').textContent), yearbar: sh('.yearbar'), out: sh('.rb-out'), hail: sh('#hailBtn'), exit: sh('#buzzBtn') }; });
   await page.tap('#buzzBtn'); await page.waitForTimeout(250);
+  await page.tap('#goHail'); await page.waitForTimeout(250);
   await run(500);
   let s = await st();
-  ok('a press on the car calls the Wreck to the kerb where one stands', s.mode === 'walk' && s.waiting && s.offer && s.d < 12, JSON.stringify(s));
+  ok('the car button, then Call the Wreck here, calls the Wreck to the kerb where one stands', s.mode === 'walk' && s.waiting && s.offer && s.d < 12, JSON.stringify(s));
   ok('it asks where to, the pickup and the way back both in reach', s.menu && s.hail && s.exit);
-  await page.tap('#rideMenu button[data-g="1"]'); await page.waitForTimeout(250);
+  await page.tap('.go-quick button[data-to="Tech Square"]'); await page.tap('#dirWreck'); await page.waitForTimeout(250);
   await run(40); s = await st();
   ok('the ride starts from there, the year bar and Get out on the screen', s.riding && s.d < 3 && s.yearbar && s.out, JSON.stringify(s));
   await page.evaluate(() => window.__app.clock.set(1990)); await run(10);

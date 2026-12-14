@@ -290,7 +290,7 @@ export function gtTour(app, { view }, { quick = false } = {}) {
     { title: 'The 2000s to today, 2006–2026', dur: 9, run: span(2005, 2026, { secs: 10 }),
       text: 'The newest buildings.' },
     { title: 'Today', dur: 8, run: async () => { app.tourOrbit = null; unstagger(app); app.clock.animateTo(2026, 3); await view('default')(); },
-      text: 'The campus today: about 400 acres in the middle of Atlanta. Drag the car in the corner onto it to stand there, or press it and the Ramblin’ Wreck picks you up.' },
+      text: 'The campus today: about 400 acres in the middle of Atlanta. Drag the car in the corner onto it to stand there, or press it to go somewhere: on foot, on a scooter, or in the Ramblin’ Wreck.' },
     { title: 'Your turn', dur: 0, run: async () => { app.tourOrbit = null; app.clock.pause(); },
       text: 'Drag the year, type one, press play, click any building, or drag the car in the corner onto the campus.' },
   ];
