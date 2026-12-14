@@ -280,8 +280,7 @@ export class StreetView {
       if (moved > 6 || dt > 600) return;        // that was a look round
       const t = this.pick(e.clientX, e.clientY);
       if (!t) return;
-      if (t.rec && !t.moved) { app.showRecord(t.rec); return; }
-      if (t.rec) { app.showRecord(t.rec); return; }
+      if (t.rec) { app.showRecord(t.rec); app.focusRecord?.(t.rec); return; }      // (the card, and a turn to face it: main.js faceRecord)
       this.goTo(t);
     });
     el.addEventListener('pointermove', (e) => {

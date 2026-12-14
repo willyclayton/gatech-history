@@ -1,6 +1,7 @@
 // The way back to the map on a phone (guidebook 6.26), with real touches (DevTools touch input):
-// a tap on a building opens its card, short, and the map stays put (the picture lifted above the
-// card, slid only if that is not enough, never flown round); two quick taps zoom and open nothing;
+// a tap on a building opens its card, short, and the map comes quickly to hover over the building
+// (since 14 December 2026, the owner's wish; until then it stayed put): the heading kept, the
+// building in the middle of what the card leaves free; two quick taps zoom and open nothing;
 // a tap on open ground puts the card away; a drag or a pinch that starts on a name moves the map
 // and does not tap the name; the card pulled up opens whole, pulled down goes back to short and
 // then away; the phone's Back closes the last thing opened, and never leaves the page while
@@ -41,7 +42,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     for (let k = 1; k <= n; k++) { await touch('touchMove', from.map(([x, y], i) => [x + (to[i][0] - x) * k / n, y + (to[i][1] - y) * k / n])); await page.waitForTimeout(dt); }
     await touch('touchEnd', []);
   };
-  const state = () => page.evaluate(() => { const a = window.__app, c = a.camera.position, t = a.controls.target; return { dist: c.distanceTo(t), head: Math.atan2(c.x - t.x, c.z - t.z), t: [t.x, t.y, t.z], fly: !!a.fly, free: !!a.fly?.free }; });
+  const state = () => page.evaluate(() => { const a = window.__app, c = a.camera.position, t = a.controls.target; return { dist: c.distanceTo(t), head: Math.atan2(c.x - t.x, c.z - t.z), t: [t.x, t.y, t.z], fly: !!a.fly, free: !!a.fly?.free, ms: a.fly?.ms || 0 }; });
   const cardOpen = () => page.evaluate(() => !document.getElementById('info').classList.contains('hidden'));
   const title = () => page.evaluate(() => document.getElementById('infoTitle').textContent);
   const hist = () => page.evaluate(() => ({ state: history.state, url: location.href }));
@@ -61,10 +62,16 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     const v = a.camera.position.clone().set(r.cx, a.terrain.heightAt(r.cx, r.cz) + h * 0.5, r.cz).project(a.camera);
     const b = a.renderer.domElement.getBoundingClientRect(), info = document.getElementById('info');
     const tb = document.querySelector('.topbar')?.getBoundingClientRect();
-    return { x: b.left + (v.x + 1) / 2 * b.width, y: b.top + (1 - v.y) / 2 * b.height, bar: tb ? tb.bottom : 0,
+    const F = a.freeRect();
+    return { x: b.left + (v.x + 1) / 2 * b.width, y: b.top + (1 - v.y) / 2 * b.height, bar: tb ? tb.bottom : 0, fx: F.x + F.w / 2, fy: F.y + F.h / 2,
       top: info.classList.contains('hidden') ? innerHeight : info.getBoundingClientRect().top };
   }, num);
   const kept = (a, b) => Math.abs(a.dist - b.dist) < 1 && Math.abs(Math.atan2(Math.sin(a.head - b.head), Math.cos(a.head - b.head))) < 0.01;
+  // (the move to a building that was tapped: quick and straight, the compass direction kept, the
+  // building then within 40 px of the middle of what the card and the bars leave free)
+  const quick = (s) => s.fly && s.free && s.ms < 1000;
+  const heading = (a, b) => Math.abs(Math.atan2(Math.sin(a.head - b.head), Math.cos(a.head - b.head))) < 0.01;
+  const centred = (at) => Math.hypot(at.x - at.fx, at.y - at.fy) < 40;
   // (the names look again whether they are hidden behind a building six a frame, and all but the
   // main ones stay down for a moment after the view moves: here every one looks from this view at
   // once, the view is taken as stopped, and the names are placed as they are a moment later)
@@ -98,12 +105,15 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     return { h: Math.round(r.height), H: innerHeight, full: i.classList.contains('full'), photos: vis('#infoPhotos'), count: vis('.act-photos') };
   });
   ok('...short: the name, two lines and the actions, the map in view above it', !short.full && short.h < short.H * 0.36 && !short.photos, JSON.stringify(short));
-  // (the picture is lifted by half the card, so a building in the middle of the screen would go
-  // up under the top bar: the map may slide it down a little, but never flies round to it)
+  // (the map comes to hover over the building: a quick straight move, the heading kept)
   await settle();
   let s2 = await state(), at = await seen('35');
-  ok('...and the map does not fly to it: at most it slides, its distance and heading kept', (!s1.fly || s1.free) && kept(s0, s2), `${moved(s0, s2).toFixed(1)} m, ${s0.dist.toFixed(0)} -> ${s2.dist.toFixed(0)} m away`);
-  ok('...and the building is in view, between the top bar and the card', at.y > at.bar && at.y < at.top, `at ${at.y.toFixed(0)} px, bar to ${at.bar.toFixed(0)}, card from ${at.top.toFixed(0)}`);
+  ok('...and the map comes to hover over it: a quick move (under a second), its heading kept', quick(s1) && heading(s0, s2), `${Math.round(s1.ms)} ms, ${moved(s0, s2).toFixed(1)} m, ${s0.dist.toFixed(0)} -> ${s2.dist.toFixed(0)} m away`);
+  ok('...and the building is in the middle of what the card leaves free', centred(at) && at.y > at.bar && at.y < at.top, `at ${at.x.toFixed(0)},${at.y.toFixed(0)} px, the middle ${at.fx.toFixed(0)},${at.fy.toFixed(0)}, bar to ${at.bar.toFixed(0)}, card from ${at.top.toFixed(0)}`);
+  // (closing the card leaves the camera where it is)
+  await page.evaluate(() => window.__app.ui.hideInfo()); await page.waitForTimeout(100); await frame(2);
+  { const s3 = await state(); ok('...and closing the card does not move the camera', !s3.fly && moved(s2, s3) < 0.5 && kept(s2, s3), `${moved(s2, s3).toFixed(1)} m`); }
+  await tap(await onScreen('35')); await page.waitForTimeout(600); await frame(1); await settle();
   const cardTop = at.top;
 
   // 2 a tap on open ground puts the card away
@@ -159,8 +169,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     await settle();
     s2 = await state();
     const lo = await seen('35');
-    ok('...and the map does not fly round to it (at most it slides, its distance and heading kept)', (!s1.fly || s1.free) && kept(s0, s2), `${s1.fly ? 'slid' : 'lifted only'}, ${moved(s0, s2).toFixed(1)} m, ${s0.dist.toFixed(0)} -> ${s2.dist.toFixed(0)} m away`);
-    ok('...and the building is above the card, below the top bar', lo.y < lo.top - 10 && lo.y > lo.bar, `building at ${lo.y.toFixed(0)} px, card from ${lo.top.toFixed(0)} px, bar to ${lo.bar.toFixed(0)} px`);
+    ok('...and the map comes to it quickly, its heading kept', quick(s1) && heading(s0, s2), `${Math.round(s1.ms)} ms, ${moved(s0, s2).toFixed(1)} m, ${s0.dist.toFixed(0)} -> ${s2.dist.toFixed(0)} m away`);
+    ok('...and the building is in the middle of what the card leaves free, above the card', centred(lo) && lo.y < lo.top - 10 && lo.y > lo.bar, `building at ${lo.y.toFixed(0)} px, card from ${lo.top.toFixed(0)} px, bar to ${lo.bar.toFixed(0)} px`);
     await page.evaluate(() => window.__app.ui.hideInfo()); await page.waitForTimeout(300);
   } else ok('a tap on a building low on the screen opens its card', false, 'no view put the tower low on the screen');
 
@@ -217,7 +227,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
       ok('...and opens no card', !(await cardOpen()));
     } else ok('a pinch with a finger on a name zooms the map', false, 'no name in the middle of the screen');
 
-    // 7 a tap on a name opens its card, and the map does not fly
+    // 7 a tap on a name opens its card, and the map comes to the place as after a tap on the building
     await towerView(); await freshNames();
     const l3 = await page.evaluate(() => {
       for (const el of document.querySelectorAll('#labels .lbl.on')) {
@@ -233,7 +243,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
       await page.waitForTimeout(500);
       s1 = await state();
       ok('a tap on a name opens its card', await cardOpen(), `"${l3.text}" -> ${await title()}`);
-      ok('...and the map does not fly to it', !s1.fly || s1.free, s1.fly ? 'sliding' : `${moved(s0, s1).toFixed(1)} m`);
+      ok('...and the map comes to it quickly, its heading kept (no long flight to a view of its own)', quick(s1) && heading(s0, s1), `${Math.round(s1.ms)} ms`);
     } else ok('a tap on a name opens its card', false, 'no name high on the screen');
   } else {
     const names = await page.evaluate(() => [...document.querySelectorAll('#labels .lbl')].filter((el) => el.classList.contains('on') || getComputedStyle(el).visibility !== 'hidden').slice(0, 8).map((el) => {

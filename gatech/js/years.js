@@ -131,8 +131,7 @@ export class TechYears {
     if (!(y >= r.built && y < r.gone)) { this.app.clock.pause(); this.app.clock.set(Math.min(Math.floor(r.built) + 0.5, YEAR1), { quiet: true }); }
     this.close();
     this.app.showRecord(r);
-    const g = this.app.terrain.heightAt(r.cx, r.cz), d = Math.max(80, Math.sqrt(r.area) * 3);
-    this.app.flyTo(new THREE.Vector3(r.cx + d * 0.6, g + d * 0.55, r.cz + d * 0.75), new THREE.Vector3(r.cx, g + r.h * 0.4, r.cz));
+    this.app.focusRecord(r);
   }
 
   save() { try { localStorage.setItem('gatech-years', JSON.stringify({ year: this.year, dorm: this.dorm })); } catch (e) { /* private mode */ } }

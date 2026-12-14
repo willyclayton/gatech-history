@@ -49,6 +49,26 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   const spot = await page.evaluate(() => { const a = window.__app; const r = a.records.find((q) => q.num === '35') || a.records.find((q) => q.campus && q.name); const v = new (a.camera.position.constructor)(r.cx, a.terrain.heightAt(r.cx, r.cz) + r.h * 0.6, r.cz); a.controls.target.set(r.cx, v.y, r.cz); a.camera.position.set(r.cx + 90, v.y + 90, r.cz + 90); a.controls.update(); a.step(); v.project(a.camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; });
   await page.mouse.click(spot[0], spot[1]); await page.waitForTimeout(600);
   ok('a click on a building opens its card', (await st()).card);
+  // ... and the map comes to hover over it (since 14 December 2026): in the middle of what the
+  // card and the bars leave free, the compass direction kept; a quick move that the wheel or a
+  // press takes over
+  const cen = await page.evaluate(() => { const a = window.__app, r = a.records.find((q) => q.num === '35'), F = a.freeRect(); a.step(); const v = a.camera.position.clone().set(r.cx, a.terrain.heightAt(r.cx, r.cz) + Math.min(r.h, 80) * 0.5, r.cz).project(a.camera); const c = a.camera.position, t = a.controls.target; return { off: Math.round(Math.hypot((v.x + 1) / 2 * innerWidth - (F.x + F.w / 2), (1 - v.y) / 2 * innerHeight - (F.y + F.h / 2))), az: Math.atan2(c.x - t.x, c.z - t.z), card: Math.round(document.getElementById('info').getBoundingClientRect().left), mid: Math.round(F.x + F.w / 2) }; });
+  ok('... and the map hovers over it: the building in the middle of what the card leaves free, the heading kept', cen.off < 40 && cen.mid < cen.card && Math.abs(cen.az - Math.PI / 4) < 0.01, cen);
+  const aim = () => page.evaluate(() => { const a = window.__app; a.STILL = 0; a.ui.hideInfo(); a.cancelFly(); const r = a.records.find((q) => q.num === '35'); const v = new (a.camera.position.constructor)(r.cx, a.terrain.heightAt(r.cx, r.cz) + r.h * 0.6, r.cz); a.controls.target.set(r.cx + 200, v.y, r.cz); a.camera.position.set(r.cx + 500, v.y + 300, r.cz + 300); a.controls.update(); a.step(); v.project(a.camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; });
+  const fly = () => page.evaluate(() => { const f = window.__app.fly; return f ? { free: !!f.free, ms: Math.round(f.ms) } : null; });
+  let sp = await aim();
+  await page.mouse.click(sp[0], sp[1]); await page.waitForTimeout(200);
+  const f1 = await fly();
+  ok('the move to it is quick and straight (under a second)', !!f1 && f1.free && f1.ms < 1000, f1);
+  await page.mouse.wheel(0, -100); await page.waitForTimeout(100);
+  ok('... the wheel takes over during it', !(await fly()));
+  sp = await aim();
+  await page.mouse.click(sp[0], sp[1]); await page.waitForTimeout(200);
+  const f2 = await fly();
+  await page.mouse.move(300, 500); await page.mouse.down(); await page.waitForTimeout(50);
+  ok('... and so does a press to drag', !!f2 && !(await fly()));
+  await page.mouse.up();
+  await page.evaluate(() => { const a = window.__app; a.cancelFly(); a.STILL = 2; a.step(); });
   await page.screenshot({ path: 'mouse_nav.png', timeout: 150000 });
   console.log(out.join('\n') + '\n' + (errs.join('\n') || 'no errors'));
   await browser.close();
