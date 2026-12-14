@@ -15,10 +15,10 @@ cover the building).
   - `MAIN_VIEW`, `mainFrame()`: the opening view, a fixed piece of ground (not a frame round
     the buildings of the year, so 1885's empty hill and today open on the same place). Wide
     screen: 135 m round (70, -5), from 28 degrees east of south, 33 degrees up (Tech Tower and
-    Grant Field side by side; the camera 421 m off at 1280 x 800, where it stood 2.5 km off).
+    Grant Field side by side; the camera 437 m off at 1280 x 800, where it stood 2.5 km off).
     Upright phone: 100 m round (25, -10), from 35 degrees east of south, 38 degrees up (Tech
-    Tower and the Hill, Grant Field's west stand at the right edge; 527 m off, where it stood
-    3.7 km off).
+    Tower and the Hill, Grant Field's west stand at the right edge; 527 m off at 390 x 844, where it stood
+    4.0 km off).
   - `startView` opens on it; `flyHome` (the site's name, the house button, the Home key) goes
     back to it; while the years play the camera falls back to it when no building of the last
     ten years stands (`playFrame() || ... || mainFrame()`, so play starts from it in 1885).
@@ -61,7 +61,8 @@ cover the building).
   `?place=stadium` on the place's own view with its card, `?year=1930` on the main campus.
 - Taps on a phone (real touch, 390 x 844), card open, screenshots looked at: Clough Commons
   (big), a Home Park house (small, 108 m off), Woodruff Hall (west edge, 308 m off): each
-  within 4 to 8 px of the middle of the free band above the card. Closing the card: the
+  within about 10 px of the middle of the free band above the card (measured before the last
+  small edit, the building's middle taken at half its wall height). Closing the card: the
   camera's position identical before and after (the picture only comes down by the lift).
 - Desktop click: Clough Commons 4 px from the middle of the part left of the card; Grant Field
   from the list centred; in street view a click on Tech Tower turned the view to it, 12 px
@@ -113,7 +114,7 @@ standing or I click on any building. Hover over it and center on my screen."
 
 - **The opening view** (`MAIN_VIEW`, `mainFrame` in `main.js`): the historic main campus from
   the south-east, a fixed piece of ground whatever the year. A wide screen: 135 m round
-  (70, -5), Tech Tower and Grant Field side by side, the camera about 420 m off. An upright
+  (70, -5), Tech Tower and Grant Field side by side, the camera about 440 m off. An upright
   phone: 100 m round (25, -10), Tech Tower and the Hill with the field's west stand at the
   right edge, about 530 m off (from over the field the stand hid the Hill). The page, the
   first visit's tutorial, the start of the years' play, the site's name, the house button and
