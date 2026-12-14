@@ -6379,6 +6379,33 @@ Not done, and the owner's to choose: drawing fewer frames while nothing is touch
 years stand still, so the phone does not reach the state in which it slows.
 
 
+### 8.11 The buildings' fine parts only near the camera (14 December 2026)
+
+Of the buildings' 1.43 million triangles, **822 thousand (58%) are fine parts**: parapets (both
+faces), cornices, the soffit under a pitched roof's eaves and the ceiling under the roof, the
+plant on the flat roofs, the underside of a raised building. None of them changes a building's
+outline from 300 m.
+
+- `tri()` in `gatech/js/buildings.js` writes to a second buffer while `B.fine` is set (round
+  those parts in `addRecord`); at the end of each cell the fine parts are put after the cell's
+  plain shapes, so a cell is `[start, mid, end)` in the one geometry.
+- `buildingDetail(shown, camera, far)` (called beside `updateCells`) gives each cell's geometry
+  the run to `end` when its sphere's nearest point is within `far` metres of the camera, else to
+  `mid`. Nothing is made or copied; the rays (8.8) and `triRec` see every run as before (40
+  rays compared: the same hits).
+- `far`: 250 m at `low`, 400 at `medium`, 800 at `high` (`app.fineFar`).
+- The cells are 300 m now (600 in 8.9): a sphere of a 600 m cell is "near" from almost anywhere
+  on the campus.
+
+As a phone (`q=low`, the page stepped, shadow pass included): the opening view 2.17 -> 1.87
+million triangles, on foot on North Avenue 2.24 -> 1.96, the whole campus from 2.5 km 2.96 ->
+2.55. Pictures with and without, the opening view: 1% of the pixels differ.
+
+Still whole wherever the camera looks, by what each costs on foot: the streets (475 thousand:
+their cells are 600 m), the traffic's near forms (420 thousand: a cell of movers is 800 m, and
+a car hidden by the shader is still a car sent), the contact shadows (258 thousand).
+
+
 ## 9. Verification
 
 Measured, not assumed (Georgia Tech, November 2026).
@@ -7425,3 +7452,5 @@ Append newest last, one line per change, with the date.
 
 - **2026-12-14**: seven agents, one area each (record: `docs/agents/README.md`): 6.34 the page opens on the main campus and a tap brings the map to the building; 6.35 Go somewhere (Directions and the Wreck's rides in one panel); 6.36 the menu a drawer; 6.37 the Yearbook joined to the map; 6.38 the tours closer and quicker; 5.25.1 the Wreck from photographs; 6.23.14 the Yearbook's pictures 2,081 to 2,098, the Technique's pages of 1972-77 out.
 - **2026-12-14**: the Wreck is the first way round and rides in any year (the owner's exception, said once on the ride); the Yearbook opened during a tour no longer leaves the screen without a button (6.35).
+
+- **2026-12-14**: 8.11 the buildings' fine parts (58% of their triangles: parapets, cornices, soffits, roof plant) drawn only near the camera, as a shorter run of the same arrays; cells of 300 m.

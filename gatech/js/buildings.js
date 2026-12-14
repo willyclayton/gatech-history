@@ -55,13 +55,16 @@ function tri(B, a, b, c, wa, wb, wc, life, look, out) {
   if (out ? n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 : n[1] < 0) { [b, c] = [c, b]; [wb, wc] = [wc, wb]; n = n.map((x) => -x); }
   // (the style is the building's, except for its rooftop plant)
   const over = look === B.look ? -1 : look[0];
+  // (the fine parts, `B.fine`, are kept apart: they follow the cell's plain shapes in the arrays,
+  // so a cell far off is drawn without them; guidebook 8.11)
+  const T = B.fine && B.side ? B.side : B;
   for (const [p, w] of [[a, wa], [b, wb], [c, wc]]) {
-    if (B.n >= B.cap) B.grow();
-    const i = B.n++;
-    B.pos[i * 3] = p[0]; B.pos[i * 3 + 1] = p[1]; B.pos[i * 3 + 2] = p[2];
-    B.gnd[i] = B.ground && w[3] < 0.5 ? B.ground(p[0], p[2]) : -1e4;
-    B.wall[i * 4] = w[0]; B.wall[i * 4 + 1] = w[1]; B.wall[i * 4 + 2] = w[2]; B.wall[i * 4 + 3] = w[3];
-    B.misc[i * 2] = life[3]; B.misc[i * 2 + 1] = over;
+    if (T.n >= T.cap) T.grow();
+    const i = T.n++;
+    T.pos[i * 3] = p[0]; T.pos[i * 3 + 1] = p[1]; T.pos[i * 3 + 2] = p[2];
+    T.gnd[i] = B.ground && w[3] < 0.5 ? B.ground(p[0], p[2]) : -1e4;
+    T.wall[i * 4] = w[0]; T.wall[i * 4 + 1] = w[1]; T.wall[i * 4 + 2] = w[2]; T.wall[i * 4 + 3] = w[3];
+    T.misc[i * 2] = life[3]; T.misc[i * 2 + 1] = over;
   }
 }
 
@@ -288,7 +291,7 @@ function addRecord(B, r, idx, look) {
     // (a record's own rise where a source gives the dome's proportions: `domeRise`)
     const domeRise = r.roof === 'dome' && !holes ? (() => { const O = obb(poly[0]); return Math.min(r.domeRise || Infinity, Math.max(O.L, O.W) * 0.55, r.domeRise ? r.h * 0.9 : r.h * 0.5); })() : 0;
     poly.forEach((ring, k) => walls(B, ring, k > 0, y0, y1 - domeRise, r.base, life, look, k === 0 && !r.minH && r.look !== 'deck' && r.look !== 'mech' && r.area > 40));
-    if (r.minH > 0 && !r.zone) flatCap(B, poly, y0, KIND.under, life, look, true);
+    if (r.minH > 0 && !r.zone) { B.fine = true; flatCap(B, poly, y0, KIND.under, life, look, true); B.fine = false; }
     // an open roof's posts (catalog.js: placed, not mapped): at the corners of its outline, or
     // of the box round it where the outline has many
     if (r.openRoof) {
@@ -319,17 +322,18 @@ function addRecord(B, r, idx, look) {
       // the rise measured by lidar, else a usual pitch for the span
       // (Tech Tower's spire is measured: steeper than any roof, 11.4 m on a 6.6 m shaft)
       let rise = r.rise ? Math.min(r.rise, O.W * (r.tower ? 4 : 2.2)) : r.roof === 'pyramid' ? (r.tower ? 9 : Math.min(O.W * 1.1, 9)) : Math.min(O.W * (r.look === 'house' ? 0.62 : 0.5), r.look === 'house' ? 4.2 : 6);
-      flatCap(B, poly, y1, KIND.flat, life, look);           // the ceiling, in case the roof leaves gaps
+      B.fine = true; flatCap(B, poly, y1, KIND.flat, life, look); B.fine = false;   // the ceiling, in case the roof leaves gaps
       // the roof overhangs the walls (eaves), with a soffit under it; the spire rises from
       // within the tower's cornice, where the TECH signs stand
       const eave = r.tower ? 0 : r.look === 'house' ? 0.45 : 0.6;
       const ringE = eave ? offsetRing(poly[0], eave) : poly[0];
-      if (eave) bandFlat(B, poly[0], ringE, y1 - 0.02, KIND.under, life, look);
+      if (eave) { B.fine = true; bandFlat(B, poly[0], ringE, y1 - 0.02, KIND.under, life, look); B.fine = false; }
       pitchedRoof(B, ringE, y1 + 0.02, r.roof, r.base, [life[0], life[1], life[2], y1 + rise], look, rise, r.look, r.ridge === 'across' ? { ...obb(ringE), ex: O.ex, ez: O.ez, L: O.L + eave, W: O.W + eave } : undefined);
     } else {
       flatCap(B, poly, y1, r.roof === 'green' ? KIND.green : r.roof === 'solar' ? KIND.solar : KIND.flat, life, look);
       // a projecting cornice at the roof line: a lit face, a shadowed underside
       if (corniced) {
+        B.fine = true;
         const proj = r.look === 'oldbrick' ? 0.42 : r.look === 'concrete' ? 0.5 : 0.3;
         const ringC = offsetRing(poly[0], proj);
         const c0 = y1 - (r.look === 'oldbrick' ? 0.55 : 0.35), c1 = y1 + 0.12;
@@ -344,16 +348,20 @@ function addRecord(B, r, idx, look) {
         }
         bandFlat(B, poly[0], ringC, c0, KIND.under, lifeC, look);
         bandFlat(B, poly[0], ringC, c1, KIND.wall, lifeC, look, r.h);
+        B.fine = false;
       }
       // a parapet round the roof: the outer wall carried up, faced inside too
       if (r.look !== 'house' && r.area > 60 && !r.pitchHost) {
         const para = r.look === 'deck' ? 1.1 : 0.9;
         const lifeP = [life[0], life[1], life[2], y1 + para];
+        B.fine = true;
         poly.forEach((ring, k) => { walls(B, ring, k > 0, y1, y1 + para, r.base, lifeP, look); walls(B, ring, k === 0, y1, y1 + para, r.base, lifeP, look); });
+        B.fine = false;
       }
     }
   }
   // rooftop plant measured by lidar: air handlers, stair and lift overruns, where they stand
+  B.fine = true;
   if (r.plant) {
     const lookM = [LOOKS.indexOf('mech'), seed, 3, selIdx];
     for (const p of r.plant) {
@@ -387,6 +395,7 @@ function addRecord(B, r, idx, look) {
       if (--n <= 0) break;
     }
   }
+  B.fine = false;
   // the Shop's tower (1888–1892): its own design on the photograph of 1888, not the Academic
   // Building's. Its size, heights and place are measured on that photograph (history.js
   // `spire`: at, w, h, rise; guidebook 4.16.4)
@@ -434,7 +443,7 @@ export function buildBuildings(records, terrain = null) {
   const W = 1024, rows = Math.ceil((records.length * 4) / W);
   const data = new Float32Array(W * rows * 4);
   const facRows = Math.ceil(records.length / W), fac = new Float32Array(W * facRows * 4);
-  const todo = [], CELL = 600;
+  const todo = [], CELL = 300;
   records.forEach((r, i) => {
     const hi = r.partOf ? idxOf.get(r.partOf) ?? i : i;
     // a building's parts share its colouring (seed) and its highlight when selected
@@ -459,14 +468,30 @@ export function buildBuildings(records, terrain = null) {
   // (cell by cell: each cell's buildings lie together in the arrays, so a cell is drawn as a
   // range of the one geometry, and the cells out of view are not drawn at all; guidebook 8.9)
   todo.sort((a, b) => a.cell - b.cell || a.i - b.i);
-  const cellSpans = [];
+  // and within a cell the plain shapes first (walls, roofs), then every record's fine parts
+  // (parapets, cornices, eaves' soffits, the plant on the roofs): far off the cell is drawn to
+  // `mid` only (`buildingDetail`)
+  const cellSpans = [], S = (B.side = new Buf()), fineRuns = [];
+  const flush = () => {
+    const c = cellSpans[cellSpans.length - 1];
+    if (!c) return;
+    c.mid = B.n;
+    while (B.n + S.n > B.cap) B.grow();
+    B.pos.set(S.pos.subarray(0, S.n * 3), B.n * 3); B.wall.set(S.wall.subarray(0, S.n * 4), B.n * 4);
+    B.gnd.set(S.gnd.subarray(0, S.n), B.n); B.misc.set(S.misc.subarray(0, S.n * 2), B.n * 2);
+    for (const f of fineRuns) ranges.push({ start: B.n + f.start, end: B.n + f.end, rec: f.rec });
+    B.n += S.n; c.end = B.n; S.n = 0; fineRuns.length = 0;
+  };
   for (const t of todo) {
-    const s = B.count;
+    const last = cellSpans[cellSpans.length - 1];
+    if (!last || last.cell !== t.cell) { if (last) flush(); cellSpans.push({ cell: t.cell, start: B.count }); }
+    const s = B.count, f = S.n;
     addRecord(B, t.r, t.i, t.look);
     ranges.push({ start: s, end: B.count, rec: t.i });
-    const c = cellSpans[cellSpans.length - 1];
-    if (c && c.cell === t.cell) c.end = B.count; else cellSpans.push({ cell: t.cell, start: s, end: B.count });
+    if (S.n > f) fineRuns.push({ start: f, end: S.n, rec: t.i });
   }
+  flush();
+  B.side = null;
   const n = B.count;
   const recA = new Float32Array(n);
   for (const rg of ranges) recA.fill(rg.rec, rg.start, rg.end);
@@ -514,13 +539,14 @@ export function buildBuildings(records, terrain = null) {
       cg.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); cg.boundingSphere.radius += 6;
       const m = new THREE.Mesh(cg, mat);
       m.castShadow = true; m.receiveShadow = true; m.customDepthMaterial = mesh.customDepthMaterial;
-      m.matrixAutoUpdate = false; m.name = 'buildings-cell';
+      m.matrixAutoUpdate = false; m.name = 'buildings-cell'; m.userData.run = [c.start, c.mid, c.end];
       shown.add(m);
     }
   }
   // triangle -> record, for picking
   const triRec = new Int32Array(n / 3);
   for (const rg of ranges) triRec.fill(rg.rec, rg.start / 3, rg.end / 3);
+  shown.userData.fine = cellSpans.reduce((a, c) => a + (c.end - c.mid), 0) / 3; shown.userData.all = n / 3;
   return { mesh, triRec, shown };
 }
 
@@ -1082,5 +1108,17 @@ function rayPieces(mesh, P, I, boxes, spans, raycaster, hits) {
       if (distance < raycaster.near || distance > raycaster.far) continue;
       hits.push({ distance, point: _p.clone(), faceIndex: v / 3, object: mesh });
     }
+  }
+}
+
+// The buildings' fine parts by distance: a cell whose nearest point is more than `far` metres from
+// the camera is drawn without them (a shorter run of the same arrays: nothing is made or copied).
+export function buildingDetail(shown, camera, far) {
+  const p = camera.position;
+  for (const m of shown.children) {
+    const run = m.userData.run, sp = m.geometry.boundingSphere;
+    if (!run) continue;
+    const near = sp.center.distanceTo(p) - sp.radius < far, n = (near ? run[2] : run[1]) - run[0];
+    if (m.geometry.drawRange.count !== n) m.geometry.setDrawRange(run[0], n);
   }
 }

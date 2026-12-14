@@ -73,6 +73,8 @@ a quarter, parked cars a tenth, pixels little. Cars have two forms, not three; a
 made when first wanted (memory). Open: items 3 (traffic, people), 5 (shadow cascades), the
 streets and kerbs in cells, furniture.**
 
+**Built 14 December (guidebook 8.10, 8.11): the ground and the cut by cell; the buildings' fine parts only near the camera (item 4's far form, without a second mesh). Open: the streets' cells smaller, the traffic's near forms, the cascades, furniture, fewer frames at rest.**
+
 **Built 13 December, later (guidebook 8.8, 8.9): rays by box; the buildings, the contact shadows and the cut's ground by cell (the buildings as ranges of one geometry). The owner's phone slows after half a minute of load: measure a view alone and cool.**
 
 **Built 13 December (guidebook 8.7): item 3 (walkers and traffic in cells, traffic's far forms,

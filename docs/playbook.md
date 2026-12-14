@@ -511,6 +511,10 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     lines and `version.txt`, then run `tools/stamp.py` again. Seven Playwright users on four
     cores take three times as long; an agent can run out of quota before its report: its
     worktree keeps the work, read the diff and finish it by hand.
+106. **A far form without a second mesh**: put a cell's plain shapes first and its fine parts
+    after them in the arrays, and draw the cell to `mid` when it is far (the buildings, 8.11).
+    Count what the fine parts are before choosing: 58% of the buildings' triangles were parts
+    nobody sees from 300 m.
 105. **Wikimedia's API answers 429 to several agents at once, and `thumb.wikimedia.org` is not an
     allowed host**: card photographs do not load in the tests (not an error of the page), and
     work that needs many Commons files should be one agent's, slowly.

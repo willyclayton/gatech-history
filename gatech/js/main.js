@@ -22,7 +22,7 @@ import { StreetView } from './streetview.js';
 import { buildClouds } from './clouds.js';
 import { buildStars } from './stars.js';
 import { Directions } from './directions.js';
-import { buildBuildings, buildSkirts, quickRays, freeAfterUpload, BUILD, obb, sourceYear } from './buildings.js';
+import { buildBuildings, buildSkirts, buildingDetail, quickRays, freeAfterUpload, BUILD, obb, sourceYear } from './buildings.js';
 import { buildRoads, streetIndex } from './roads.js';
 import { StreetNames } from './streetnames.js';
 import { TechYears } from './years.js';
@@ -275,6 +275,7 @@ class GaTech extends SpotApp {
     progress(0.45, 'Raising the buildings'); await this.nextFrame();
     const { mesh, triRec, shown } = buildBuildings(records, terrain);
     scene.add(shown);   // (a mesh a cell; `mesh` answers the rays)
+    this.bshown = shown;
     this.bmesh = mesh; this.triRec = triRec;
     scene.add(splitMesh(buildSkirts(records, terrain), 600, 2, freeCell));
 
@@ -1229,6 +1230,8 @@ class GaTech extends SpotApp {
   onFrame(dt) {
     this.lod = LOD;
     updateCells(this.camera, this.clock?.year ?? 2026);
+    // (the buildings' fine parts only near the camera: buildings.js, guidebook 8.11)
+    if (this.bshown) buildingDetail(this.bshown, this.camera, this.fineFar ??= ({ low: 250, medium: 400 }[this.quality] ?? 800));
     MOVE.uTime.value += dt;
     advanceTraffic(dt, this.clock?.year ?? 2026, this.sky?.hours ?? 15.5);
     this.streetNames?.update(dt);
