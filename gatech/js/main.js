@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { SpotApp } from '../../shared/app/shell.js';
 import { loadTextures, stamped } from '../../shared/engine/materials.js';
-import { SITE, HEIGHTMAP, YEAR1 } from './data/site.js';
+import { SITE, HEIGHTMAP, YEAR0, YEAR1 } from './data/site.js';
 import { STREET_FROM, OLD_STREETS, STREET_FIX, GROUND_FROM, OLD_GROUND, WALK_FROM, AREA_FROM, BALLPARKS } from './data/history.js';
 import { GROUPS, makePlaces, placeFor, yearText } from './data/places.js';
 import { Blueprint } from './blueprint.js';
@@ -650,6 +650,14 @@ class GaTech extends SpotApp {
       this.ui.toast(`Showing ${now}, when ${p.gone < 9999 ? 'it stood' : 'it had been built'}`, 8000, '', { label: `Back to ${moved}`, run: () => { this.ui.hideInfo(); this.clock.set(moved, { quiet: true }); } });
     }
     return out;
+  }
+  // a card's photograph with a year, in the viewer: the way to the Yearbook of that year, where
+  // the Yearbook has pictures of it (the photograph itself is marked there if it is among them)
+  photoAction(ph) {
+    const y = ph?.year;
+    if (!this.yearbook || !Number.isInteger(y) || y < YEAR0 || y > YEAR1) return null;
+    return { label: `The Yearbook of ${y}`, title: `More pictures of ${y}`, when: this.yearbook.load().then((d) => !!d.byCat?.all[y]),
+      run: () => this.yearbook.open(y, { src: ph.src }) };
   }
   // every card offers directions on foot to its place (a card opened from the list or a link too)
   withDirections(p) {
