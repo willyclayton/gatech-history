@@ -13,13 +13,13 @@ const EYE = 1.85;         // standing on the deck
 const EYE_WRECK = 2.45;   // standing in the Wreck's rumble seat, well over the top (1.9, sitting, until 9 December 2026: uphill the roof hid the road)
 // The rides on the Wreck. A round passes its stops in order by the shortest way along the streets
 // and comes back to the first (wreck.js roundPath); the first is the Wreck's own round.
-const RIDES = [
+export const RIDES = [
   { name: 'The classic round', note: 'Tech Tower, North Avenue, the stadium, up Freshman Hill', stops: null },
   { name: 'The whole campus', note: 'The classic round, then Fifth Street, Ferst Drive and the west campus', stops: [[-68, 146], [251, 148], [248, -470], [-497, -643], [-718, -270], [-600, -122], [-66, -142]] },
   { name: 'Tech Square and The Varsity', note: 'Over the Fifth Street bridge, down Spring Street, home by North Avenue', stops: [[-66, -142], [257, -141], [248, -470], [551, -430], [549, 150], [251, 148], [-68, 146]] },
 ];
 const START = [-66, 20];   // Cherry Street, in front of Tech Tower
-const GOES = [
+export const GOES = [
   { name: 'Bobby Dodd Stadium', to: [257, 10] }, { name: 'Tech Square', to: [483, -468] }, { name: 'The Varsity', to: [480, 150] },
   { name: 'Student Center', to: [-405, -150] }, { name: 'Campus Recreation Center', to: [-718, -330] }, { name: 'McCamish Pavilion', to: [130, -890] },
 ];
@@ -144,7 +144,7 @@ export class Scooter {
       if (b.dataset.t === 'history') app.tour.start();
       else if (b.dataset.t === 'full') app.startFullTour?.();
       else if (b.dataset.t === 'stadium') app.startStadiumTour?.();
-      else setTimeout(() => this.rideMenu(m), 0);   // (after this click's own pointerdown has closed nothing)
+      else app.directions?.open({ tab: 'round' });   // (the rides are in the one panel, Go somewhere: directions.js)
     });
   }
 
@@ -182,6 +182,7 @@ export class Scooter {
     const v = new THREE.Vector3(), pts = [], s0 = K.s, L = to ? Math.max(40, P.marks[1] - 6) : P.L;
     for (let d = 0; d <= L; d += 2) { K.at(s0 + d - SEAT, v); pts.push([v.x, v.z]); }
     this.ride({ pts }, `${which.name} · drag to look round`, { s0 });
+    return true;
   }
 
   // the Wreck is not drawn before 1974: a ride is in a year it is in
@@ -191,14 +192,14 @@ export class Scooter {
     app.clock.pause(); app.clock.set(WRECK_FROM); app.ui.toast?.('The Wreck is shown from 1974, the year of its gold and white');
   }
 
-  // Request a pickup (the corner button, streetview.js): the Wreck comes along the streets to
-  // where one stands, waits, and asks where to
+  // Request a pickup (Call the Wreck here in Go somewhere, directions.js): the Wreck comes along
+  // the streets to where one stands, waits, and asks where to (the same panel, as its question)
   // (kerb: a press on the map named no exact spot, so one is stood at the kerb where it will stop)
   hail(kerb = false) {
     const app = this.app, K = app.wreck, W = app.walk;
     if (!K?.path || app.state.mode !== 'walk' || this.active) return;
     this.since();
-    if (this.offer && K.waiting) { this.rideMenu(null, this.from); return; }
+    if (this.offer && K.waiting) { app.directions?.open({ ask: true }); return; }
     if (this.hailed) { app.ui.toast?.('The Wreck is on its way'); return; }
     const f = W.feet;
     if (!K.call(f.x, f.z)) { K.take(null); app.ui.toast?.('No street near here for the Wreck'); return; }
@@ -214,18 +215,31 @@ export class Scooter {
     if (Math.hypot(v.x - f.x, v.z - f.z) > 4) { W.yaw = Math.atan2(-(v.x - f.x), -(v.z - f.z)); W.pitch = 0; W.apply(); }
     app.ui.toast?.('The Ramblin’ Wreck is on its way');
   }
+  // On foot, with the ride already chosen (Go somewhere, directions.js): the Wreck comes to where
+  // one stands, as a cab does, and sets off on that ride when it is there. True if it is coming.
+  pickup(which) {
+    const app = this.app, K = app.wreck;
+    if (!K?.path || app.state.mode !== 'walk' || this.active) return false;
+    if (this.offer && K.waiting) return !!this.wreckRide(which, this.from);
+    this.pending = which;
+    if (!this.hailed) this.hail();
+    if (!this.hailed) this.pending = null;
+    return this.hailed;
+  }
   // while it comes, and while it waits with the question open
   hailTick() {
     const app = this.app, K = app.wreck;
-    if (app.state.mode !== 'walk' || app.clock.year < WRECK_FROM) { this.hailed = this.offer = false; K.release(); this.rm?.classList.add('hidden'); return; }
+    if (app.state.mode !== 'walk' || app.clock.year < WRECK_FROM) { this.hailed = this.offer = false; this.pending = null; K.release(); return; }
     if (this.hailed && K.waiting) {
       this.hailed = false; this.offer = true;
       const c = K.car.position; this.from = [c.x, c.z];
+      // (the ride was chosen before it was called: off it goes)
+      if (this.pending) { const p = this.pending; this.pending = null; this.wreckRide(p, this.from); return; }
       const f = app.walk.feet, far = Math.hypot(c.x - f.x, c.z - f.z) > 30;
       app.ui.toast?.(far ? 'The Wreck is waiting on the nearest street' : 'Your ride is here');
-      this.rideMenu(null, this.from);
+      app.directions?.open({ ask: true });
       this.offerT = performance.now();
-    } else if (this.offer && !this.rm?.classList.contains('hidden')) this.offerT = performance.now();
+    } else if (this.offer && app.directions?.isOpen()) this.offerT = performance.now();
     // (the question closed and nobody got in: it waits half a minute, the car button asks again)
     else if (this.offer && performance.now() - this.offerT > 30000) { this.offer = false; K.release(); }
   }
@@ -235,31 +249,7 @@ export class Scooter {
     const W = this.app.walk, h = this.heading, was = this.onWreck;
     this.stop();
     if (was) { W.feet.x += Math.cos(h) * 2.2; W.feet.z -= Math.sin(h) * 2.2; W.feet.y = this.app.terrain.heightAt(W.feet.x, W.feet.z); W.viewY = undefined; W.apply(); }
-    this.app.ui.toast?.('On foot: tap the ground to walk · the car button calls the Wreck again');
-  }
-
-  // the choice of rides, in the Tour menu's place: the rounds, then the places to be taken to
-  // (from: the hailed car waits there, and the menu is its question, in the middle of the screen)
-  rideMenu(anchor, from = null) {
-    this.menuFrom = from;
-    let m = this.rm;
-    if (!m) {
-      m = this.rm = document.createElement('div'); m.id = 'rideMenu'; m.className = 'panel tour-menu ride-menu hidden'; m.setAttribute('role', 'menu');
-      m.innerHTML = '<div class="rm-head rm-q">Where to?</div>' + RIDES.map((r, i) => `<button role="menuitem" data-r="${i}"><b>${r.name}</b><span>${r.note}</span></button>`).join('')
-        + '<div class="rm-head rm-to"></div><div class="rm-go">' + GOES.map((g, i) => `<button role="menuitem" data-g="${i}">${g.name}</button>`).join('') + '</div>';
-      document.body.appendChild(m);
-      addEventListener('pointerdown', (e) => { if (!m.contains(e.target)) m.classList.add('hidden'); });
-      m.addEventListener('click', (e) => {
-        const b = e.target.closest('button'); if (!b) return;
-        m.classList.add('hidden');
-        this.wreckRide(b.dataset.r !== undefined ? RIDES[+b.dataset.r] : GOES[+b.dataset.g], this.menuFrom);
-      });
-    }
-    m.classList.toggle('hailed', !!from);
-    m.querySelector('.rm-to').textContent = from ? 'Or take me to' : 'Or take me from Tech Tower to';
-    m.classList.remove('hidden');
-    if (from) { m.style.left = Math.max(8, (innerWidth - m.offsetWidth) / 2) + 'px'; m.style.bottom = 'calc(max(14px, env(safe-area-inset-bottom)) + 84px)'; }
-    else { m.style.left = anchor.style.left; m.style.bottom = anchor.style.bottom; }
+    this.app.ui.toast?.('On foot: tap the ground to walk · the car button takes you somewhere else');
   }
 
   // ride a route ({ pts: [[x, z], ...] }); wreck: on the Ramblin' Wreck ({ s0: where on its round })

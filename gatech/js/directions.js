@@ -4,6 +4,9 @@
 // and you can take it in street view at a brisk pace, looking round as you go.
 import * as THREE from 'three';
 import { standing } from './catalog.js';
+import { RIDES, GOES } from './scooter.js';
+
+const HERE = 'Where I stand';   // a start, in street view
 
 // what a person walks on, and how much they prefer it (walks over sidewalks by streets)
 const WALKABLE = { footway: 1, path: 1, pedestrian: 1, steps: 1.15, cycleway: 1.05, track: 1.2, living_street: 1.1, service: 1.15,
@@ -194,42 +197,89 @@ export class Directions {
   find(text) {
     const t = (text || '').trim().toLowerCase();
     if (!t) return null;
+    // (on foot: where one stands)
+    if (t === HERE.toLowerCase()) { const f = this.app.walk?.feet; return this.app.state.mode === 'walk' && f ? { name: HERE, x: f.x, z: f.z, area: 1, here: true } : null; }
     const list = this.dest || this.destinations();
-    return list.find((d) => d.name.toLowerCase() === t) || list.find((d) => d.name.toLowerCase().startsWith(t)) || list.find((d) => d.name.toLowerCase().includes(t)) || null;
+    const hit = list.find((d) => d.name.toLowerCase() === t) || list.find((d) => d.name.toLowerCase().startsWith(t)) || list.find((d) => d.name.toLowerCase().includes(t));
+    if (hit) return hit;
+    // (the places the Wreck is asked for that are no one building: Tech Square)
+    const g = GOES.find((k) => k.name.toLowerCase() === t);
+    return g ? { name: g.name, x: g.to[0], z: g.to[1], area: 1 } : null;
   }
 
   // ------------------------------------------------------------------- UI --
+  // "Go somewhere": the one panel for being taken anywhere (14 December 2026; Directions in the
+  // toolbar and the car button's ride menu were two ways to the same thing). It opens from the
+  // car button in the corner, from a card's Directions, from the Tour menu's ride and from the
+  // menu; in it one picks from where to where and how (see the route, walk it, a scooter, the
+  // Ramblin' Wreck), or one of the Wreck's rounds, or to stand where the map is looking.
   buildUI() {
-    // in the toolbar, after the ways of moving
-    const b = document.createElement('button');
-    b.className = 'tool dir-btn'; b.id = 'dirBtn'; b.type = 'button'; b.title = 'Walking directions between buildings';
-    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.7 11.3 12.7 2.3a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 0 1.4l9 9a1 1 0 0 0 1.4 0l9-9a1 1 0 0 0 0-1.4zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5-3.5 3.5z"/></svg><span><i class="lbl-lg">Directions</i><i class="lbl-sm">Route</i></span>';
-    // the toolbar reads in the order a visitor uses it: Tour, Your years, Explore, Fly, Street
-    // View, then Directions
-    const tb = document.getElementById('modeSeg') || document.getElementById('tourBtn');
-    if (tb) tb.after(b); else document.body.appendChild(b);
+    const app = this.app;
     const p = document.createElement('div');
-    p.id = 'dirPanel'; p.className = 'panel dir-panel hidden'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Walking directions');
+    p.id = 'dirPanel'; p.className = 'panel dir-panel hidden'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Go somewhere');
+    const q = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
     p.innerHTML = `
-      <div class="dir-head"><h3>Walking directions</h3><button class="icon-btn" id="dirClose" aria-label="Close">×</button></div>
-      <label class="dir-row"><span class="dir-dot a"></span><input id="dirFrom" list="dirList" placeholder="From: a building or field" autocomplete="off"></label>
-      <button class="dir-swap" id="dirSwap" type="button" title="Swap" aria-label="Swap start and end">⇅</button>
-      <label class="dir-row"><span class="dir-dot b"></span><input id="dirTo" list="dirList" placeholder="To: a building or field" autocomplete="off"></label>
-      <datalist id="dirList"></datalist>
-      <div class="dir-out" id="dirOut"></div>
-      <div class="dir-acts"><button class="btn" id="dirShow" type="button">Show route</button><button class="btn" id="dirRide" type="button" title="Ride it on a scooter, quickly">Ride ▸</button><button class="btn primary" id="dirGo" type="button">Walk it ▸</button></div>`;
+      <div class="dir-head"><h3 id="goTitle">Go somewhere</h3><button class="icon-btn" id="dirClose" aria-label="Close">×</button></div>
+      <div class="seg go-tabs" role="tablist" aria-label="What kind of trip">
+        <button type="button" role="tab" data-tab="ab" class="on" aria-selected="true">From A to B</button>
+        <button type="button" role="tab" data-tab="round" aria-selected="false">A round in the Wreck</button></div>
+      <div class="go-ab" id="goAB">
+        <label class="dir-row"><span class="dir-dot a"></span><input id="dirFrom" list="dirList" placeholder="From: a building or field" autocomplete="off"></label>
+        <button class="dir-swap" id="dirSwap" type="button" title="Swap" aria-label="Swap start and end">⇅</button>
+        <label class="dir-row"><span class="dir-dot b"></span><input id="dirTo" list="dirList" placeholder="To: a building or field" autocomplete="off"></label>
+        <datalist id="dirList"></datalist>
+        <div class="go-quick" role="group" aria-label="Places often asked for">${GOES.map((g) => `<button type="button" data-to="${q(g.name)}">${q(g.name)}</button>`).join('')}</div>
+        <div class="dir-out" id="dirOut"></div>
+        <div class="dir-acts" role="group" aria-label="How">
+          <button class="btn" id="dirShow" type="button" title="Draw the route on the map">Show route</button>
+          <button class="btn primary" id="dirGo" type="button" title="Walk it in street view, briskly">Walk</button>
+          <button class="btn" id="dirRide" type="button" title="Ride it on a scooter, quickly">Scooter</button>
+          <button class="btn" id="dirWreck" type="button" title="Be driven there in the Ramblin’ Wreck, along the streets (from 1974)">The Wreck</button></div>
+      </div>
+      <div class="go-round hidden" id="goRound">
+        ${RIDES.map((r, i) => `<button type="button" data-r="${i}"><b>${q(r.name)}</b><span>${q(r.note)}</span></button>`).join('')}
+        <p class="go-note" id="goRoundNote"></p>
+      </div>
+      <div class="go-foot" id="goFoot"><button type="button" id="goStand" title="Street view where the map is looking">Stand here on foot</button><button type="button" id="goHail" title="Stand where the map is looking; the Ramblin’ Wreck comes and asks where to">Call the Wreck here</button><span>or drag the car onto the map</span></div>`;
     document.body.appendChild(p);
     this.panel = p;
     const $ = (i) => document.getElementById(i);
+    const onFoot = () => app.state.mode === 'walk';
     const fill = () => {
       this.dest = this.destinations();
-      $('dirList').innerHTML = this.dest.map((d) => `<option value="${d.name.replace(/"/g, '&quot;')}">`).join('');
+      $('dirList').innerHTML = (onFoot() ? `<option value="${HERE}">` : '') + this.dest.map((d) => `<option value="${q(d.name)}">`).join('');
     };
-    b.addEventListener('click', () => { const on = p.classList.toggle('hidden'); if (!on) { fill(); setTimeout(() => $('dirFrom').focus(), 50); } });
+    const tab = (t) => {
+      p.querySelectorAll('.go-tabs button').forEach((b) => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+      $('goAB').classList.toggle('hidden', t !== 'ab'); $('goRound').classList.toggle('hidden', t !== 'round');
+    };
+    p.querySelector('.go-tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) tab(b.dataset.tab); });
+    const hide = () => p.classList.add('hidden');
+    // tab: 'ab' or 'round'; to: a place's name; ask: the hailed Wreck waits, and this is its question
+    this.open = ({ tab: t = 'ab', to = null, ask = false } = {}) => {
+      fill(); app.closePlacesSheet?.();
+      const sv = onFoot(), from = $('dirFrom');
+      // (on foot one starts where one stands, until one says otherwise; on the map that means nothing)
+      if (sv) from.value = HERE;
+      if (!sv && from.value === HERE) from.value = '';
+      if (to) $('dirTo').value = to;
+      $('goTitle').textContent = ask ? 'Where to? The Wreck is waiting' : 'Go somewhere';
+      $('dirGo').classList.toggle('primary', !ask); $('dirWreck').classList.toggle('primary', ask);
+      $('goFoot').classList.toggle('hidden', sv);
+      $('goRoundNote').textContent = sv ? 'The Wreck comes to where you stand, drives the round and brings you back there. Shown from 1974.'
+        : 'In its rumble seat, free to look round; the year can be changed on the way. Shown from 1974.';
+      tab(t);
+      p.classList.remove('hidden');
+      if (!sv && matchMedia('(pointer: fine)').matches) setTimeout(() => (from.value && !$('dirTo').value ? $('dirTo') : from).focus(), 50);
+    };
+    this.toggle = () => { if (p.classList.contains('hidden')) this.open(); else $('dirClose').click(); };
+    this.isOpen = () => !p.classList.contains('hidden');
     // (closed by its ×, the route goes from the map with it: it used to stay, in every year)
-    $('dirClose').addEventListener('click', () => { p.classList.add('hidden'); this.clear(); });
+    $('dirClose').addEventListener('click', () => { hide(); this.clear(); $('dirOut').textContent = ''; });
     $('dirSwap').addEventListener('click', () => { const a = $('dirFrom').value; $('dirFrom').value = $('dirTo').value; $('dirTo').value = a; });
-    const plan = () => {
+    p.querySelector('.go-quick').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { $('dirTo').value = b.dataset.to; $('dirOut').textContent = ''; } });
+    // the two ends, or a line that says what is missing
+    const ends = () => {
       const a = this.find($('dirFrom').value), c = this.find($('dirTo').value);
       if (!a || !c) {
         // a building of another year? say when it stood
@@ -240,6 +290,12 @@ export class Directions {
         return null;
       }
       $('dirFrom').value = a.name; $('dirTo').value = c.name;
+      return [a, c];
+    };
+    const plan = () => {
+      const e = ends();
+      if (!e) return null;
+      const [a, c] = e;
       const r = this.route(a, c);
       if (!r) { $('dirOut').textContent = 'No route found on the walks.'; return null; }
       const min = Math.max(1, Math.round(r.len / WALK_SPEED / 60));
@@ -251,11 +307,29 @@ export class Directions {
       return r;
     };
     $('dirShow').addEventListener('click', () => { const r = plan(); if (r) this.frame(r); });
-    $('dirGo').addEventListener('click', () => { const r = plan(); if (r) { p.classList.add('hidden'); this.walk(r); } });
-    $('dirRide').addEventListener('click', () => { const r = plan(); if (r && this.app.scooter) { p.classList.add('hidden'); this.app.scooter.ride(r); } });
+    $('dirGo').addEventListener('click', () => { const r = plan(); if (r) { hide(); this.walk(r); } });
+    $('dirRide').addEventListener('click', () => { const r = plan(); if (r && this.app.scooter) { hide(); this.app.scooter.ride(r); } });
+    // the Wreck keeps to the streets: not the walks' route, its own way from the one to the other
+    // (from where one stands it comes first, as a cab does: scooter.js pickup)
+    $('dirWreck').addEventListener('click', () => {
+      const e = ends(), S = app.scooter;
+      if (!e || !S) return;
+      const [a, c] = e, g = GOES.find((k) => k.name === c.name);
+      const which = { name: a.here ? `To ${c.name}` : `${a.name} to ${c.name}`, to: g ? g.to : [c.x, c.z] };
+      this.clear(); $('dirOut').textContent = '';
+      if (a.here ? S.pickup(which) : S.wreckRide(which, [a.x, a.z])) hide();
+    });
+    $('goRound').addEventListener('click', (e) => {
+      const b = e.target.closest('button'), S = app.scooter; if (!b || !S) return;
+      this.clear();
+      if (onFoot() && !S.active ? S.pickup(RIDES[+b.dataset.r]) : S.wreckRide(RIDES[+b.dataset.r])) hide();
+    });
+    // what a press on the car did until now: stand where the map is looking (and the Wreck comes)
+    $('goStand').addEventListener('click', () => { $('dirClose').click(); app.streetView?.dropAtCentre(); });
+    $('goHail').addEventListener('click', () => { $('dirClose').click(); app.streetView?.dropAtCentre(); if (onFoot()) app.scooter?.hail(true); });
     for (const i of ['dirFrom', 'dirTo']) $(i).addEventListener('keydown', (e) => { if (e.key === 'Enter') { const r = plan(); if (r) this.frame(r); } });
     // from a building's card
-    this.to = (name) => { fill(); p.classList.remove('hidden'); $('dirTo').value = name; setTimeout(() => $('dirFrom').focus(), 50); };
+    this.to = (name) => this.open({ to: name });
   }
 
   // the route on the ground: a ribbon of moving chevrons

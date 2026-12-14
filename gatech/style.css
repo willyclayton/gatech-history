@@ -360,9 +360,6 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; background: #
 .tour-menu button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 10px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--text, #eee); cursor: pointer; }
 .tour-menu button:hover, .tour-menu button:focus-visible { background: rgba(255,255,255,.07); outline: none; }
 .tour-menu button:active { transform: scale(.98); }
-.ride-menu .rm-head { padding: 8px 12px 4px; font-size: 12px; opacity: .7; }
-.ride-menu .rm-go { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 8px 8px; }
-.ride-menu .rm-go button { flex: 0 0 auto; flex-direction: row; padding: 8px 12px; min-height: 36px; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; font-size: 13px; }
 .tour-menu b { font-size: 14px; font-weight: 650; }
 .tour-menu span { font-size: 12px; color: var(--muted, #aaa); }
 /* riding: what is going by */
@@ -440,7 +437,6 @@ body.riding .joystick, body.riding #walkHud .climb { display: none !important; }
 .buzz-btn.exit .buzz-label { display: none; }
 .hail-btn { display: none; cursor: pointer; touch-action: manipulation; }
 body.street-view:not(.riding):not(.touring) .hail-btn { display: block; }
-.ride-menu .rm-q { display: none; font-size: 15px; color: var(--text, #f3efe6); text-transform: none; letter-spacing: 0; }
 .ride-menu.hailed .rm-q { display: block; }
 .ride-bar .rb-out { background: var(--accent, #b3a369); color: var(--accent-ink, #1b1b1b); white-space: nowrap; }
 @media (max-width: 440px) { .ride-bar { gap: 4px; padding: 5px; } .ride-bar .rb-left { min-width: 50px; font-size: 12px; } .ride-bar button { padding: 0 8px; min-width: 34px; } .ride-bar .rb-speed button { min-width: 32px; padding: 0 4px; } }
@@ -929,6 +925,29 @@ body.clean .zoom-ctl, body.clean #homeBtn { display: none !important; }
 .dir-more { margin-top: 8px; }
 .dir-more summary { cursor: pointer; color: var(--accent-hi); font: 600 13px var(--sans); }
 .dir-more .dir-steps { margin-top: 6px; }
+/* Go somewhere (directions.js): the one panel for a route, a walk, a scooter, the Wreck and its rounds */
+/* (in street view on a phone the year is a strip at the top: the panel sits under it) */
+@media (max-width: 860px) { body.street-view .dir-panel { top: 172px; max-height: calc(100vh - 172px - var(--dock-top, 150px) - 10px); } }
+.go-tabs { display: flex; margin: 0 0 8px; }
+.go-tabs button { flex: 1 1 0; flex-direction: row; justify-content: center; padding: 8px 6px; min-height: 36px; font-size: 13px; white-space: nowrap; border: 0; background: transparent; color: var(--text); cursor: pointer; }
+.go-quick { display: flex; gap: 6px; overflow-x: auto; clear: both; margin: 8px 0 0; padding: 0 0 2px; scrollbar-width: none; }
+.go-quick::-webkit-scrollbar { display: none; }
+@media (min-width: 861px) { .go-quick { flex-wrap: wrap; overflow: visible; } }
+.go-quick button, .go-foot button { flex: none; min-height: 32px; padding: 6px 11px; border: 1px solid var(--line-strong); border-radius: 999px; background: transparent; color: var(--text); font-size: 12.5px; white-space: nowrap; cursor: pointer; }
+.go-quick button:hover, .go-foot button:hover, .go-round button:hover { background: rgba(255,255,255,.08); }
+.dir-panel .dir-acts { gap: 6px; }
+.dir-panel .dir-acts .btn { flex: 1 1 auto; min-height: 38px; padding: 8px 6px; white-space: nowrap; }
+.go-round { display: flex; flex-direction: column; gap: 2px; }
+.go-round button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 9px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--text); cursor: pointer; }
+.go-round b { font-size: 14px; font-weight: 650; }
+.go-round span, .go-note { font-size: 12px; color: var(--muted); }
+.go-note { margin: 6px 10px 0; line-height: 1.35; }
+.go-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+/* (on a short phone the open panel reaches down over the car that opened it: the car steps aside
+   until the panel's × or Back closes it; Stand here on foot is in the panel meanwhile) */
+@media (max-width: 860px) { body:not(.street-view):has(#dirPanel:not(.hidden)) #buzzBtn { display: none; } }
+/* (a short phone: the panel fits between the views and the year bar without the reminder) */
+@media (max-width: 860px) { .go-foot span { display: none; } .go-foot { margin-top: 8px; padding-top: 8px; } .go-tabs { margin-bottom: 4px; } .dir-panel .dir-head { margin-bottom: 6px; } .dir-panel .dir-out { margin: 6px 2px; } .dir-panel { padding: 12px; } .dir-panel .dir-row { margin: 4px 0; } .dir-panel .dir-row input { padding: 8px 0; } .go-quick { margin-top: 6px; } .dir-more { margin-top: 5px; } }
 /* notes: under the row of views, never three lines over the scene's names for long */
 #toast.wide { font-size: 13px; }
 
@@ -1003,7 +1022,6 @@ body.clean #tutBtn, body.blueprint-on #tutBtn, body.lb-open #tutBtn { display: n
   .zoom-ctl, body #homeBtn { display: none !important; }
   /* (the Wreck's choice of rides: the screen's width, so the places sit two to a row; with the
      taller year bar it ran off the top of a short phone, 13 December) */
-  .ride-menu { width: calc(100vw - 20px); left: 10px !important; box-sizing: border-box; max-height: calc(100vh - var(--dock-top, 194px) - 18px); overflow-y: auto; }
   body:not(.walking):not(.flying) #tutBtn { top: 110px; right: 12px; }
   /* (on foot and in flight the bar is the small one at the top: the year and the book, no more) */
   body.walking .yb-book span, body.flying .yb-book span { display: none; }

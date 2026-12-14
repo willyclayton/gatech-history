@@ -15,7 +15,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     route.fulfill({ status: 200, body: fs.readFileSync(f), headers: { 'content-type': TYPES[pathm.extname(f)] || 'application/octet-stream' } });
   });
   const errs = []; page.on('pageerror', (e) => errs.push(e.message));
-  // (after loading: Directions joins the toolbar then)
+  // (after loading: the page adds its own controls then)
   await page.goto('http://localhost:8123/gatech/?still=2', { waitUntil: 'load', timeout: 180000 });
   await page.waitForFunction(() => window.__stillDone || window.__error, null, { timeout: 300000 });
   const bad = [];

@@ -344,7 +344,7 @@ export function createUI(app, act) {
   $('menuYearbook')?.addEventListener('click', () => app.yearbook?.open());
   $('menuTour')?.addEventListener('click', () => setTimeout(() => $('tourBtn').click(), 0));
   $('menuPlaces')?.addEventListener('click', () => setTimeout(() => { if (!$('places').classList.contains('open') || innerWidth > 860) $('placesBtn').click(); }, 0));
-  $('menuDirections')?.addEventListener('click', () => setTimeout(() => $('dirBtn')?.click(), 0));
+  $('menuDirections')?.addEventListener('click', () => setTimeout(() => (app.directions?.open ? app.directions.open() : $('dirBtn')?.click()), 0));
   $('helpClose').addEventListener('click', () => showHelp(false));
   $('help').addEventListener('click', (e) => { if (e.target.id === 'help') showHelp(false); });
   $('settingsBtn').addEventListener('click', () => ($('settings').classList.contains('hidden') ? openMore() : closeMore()));
