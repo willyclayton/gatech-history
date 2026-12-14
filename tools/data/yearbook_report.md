@@ -52,7 +52,7 @@ Pictures per year, by tab and by source. Thin years (under 10) are where to look
 | 1937 | 14 | 3 | 0 | 8 | 3 | Blue Print 11, Technique 3 |
 | 1938 | 18 | 4 | 1 | 10 | 3 | Blue Print 15, Technique 3 |
 | 1939 | 23 | 3 | 7 | 8 | 5 | Blue Print 16, building photos 4, Technique 3 |
-| 1940 | 9 | 5 | 0 | 4 | 0 | Alumnus 6, Technique 3 |
+| 1940 | 13 | 5 | 1 | 7 | 0 | Technique 7, Alumnus 6 |
 | 1941 | 14 | 6 | 2 | 5 | 1 | Alumnus 11, Technique 3 |
 | 1942 | 12 | 6 | 0 | 4 | 2 | Alumnus 9, Technique 3 |
 | 1943 | 12 | 6 | 0 | 6 | 0 | Alumnus 9, Technique 3 |
@@ -75,7 +75,7 @@ Pictures per year, by tab and by source. Thin years (under 10) are where to look
 | 1960 | 36 | 5 | 3 | 20 | 8 | Blue Print 26, Alumnus 7, Technique 3 |
 | 1961 | 39 | 5 | 3 | 28 | 3 | Blue Print 29, Alumnus 7, Technique 3 |
 | 1962 | 36 | 5 | 2 | 23 | 6 | Blue Print 28, Alumnus 5, Technique 3 |
-| 1963 | 6 | 6 | 0 | 0 | 0 | Technique 3, Alumnus 3 |
+| 1963 | 16 | 6 | 0 | 5 | 5 | Technique 13, Alumnus 3 |
 | 1964 | 39 | 6 | 6 | 23 | 4 | Blue Print 26, Alumnus 9, Technique 3, building photos 1 |
 | 1965 | 40 | 6 | 6 | 21 | 7 | Blue Print 21, Alumnus 16, Technique 3 |
 | 1966 | 40 | 6 | 2 | 25 | 7 | Blue Print 30, Alumnus 6, Technique 3, building photos 1 |
@@ -84,37 +84,38 @@ Pictures per year, by tab and by source. Thin years (under 10) are where to look
 | 1969 | 34 | 4 | 3 | 21 | 6 | Blue Print 24, Alumnus 7, Technique 2, building photos 1 |
 | 1970 | 33 | 4 | 3 | 26 | 0 | Blue Print 25, Alumnus 5, Technique 3 |
 | 1971 | 37 | 4 | 2 | 25 | 6 | Blue Print 29, Alumnus 4, Technique 3, building photos 1 |
-| 1972 | 33 | 3 | 3 | 22 | 5 | Blue Print 29, Technique 3, building photos 1 |
-| 1973 | 14 | 5 | 1 | 6 | 2 | Alumnus 11, Technique 3 |
-| 1974 | 3 | 3 | 0 | 0 | 0 | Technique 3 |
-| 1975 | 7 | 4 | 0 | 3 | 0 | Alumnus 4, Technique 3 |
-| 1976 | 11 | 5 | 0 | 6 | 0 | Alumnus 8, Technique 3 |
-| 1977 | 12 | 5 | 0 | 7 | 0 | Alumnus 9, Technique 3 |
+| 1972 | 32 | 2 | 3 | 22 | 5 | Blue Print 29, Technique 2, building photos 1 |
+| 1973 | 11 | 2 | 1 | 6 | 2 | Alumnus 11 |
+| 1975 | 4 | 1 | 0 | 3 | 0 | Alumnus 4 |
+| 1976 | 8 | 2 | 0 | 6 | 0 | Alumnus 8 |
+| 1977 | 9 | 2 | 0 | 7 | 0 | Alumnus 9 |
 | 1978 | 1 | 0 | 1 | 0 | 0 | Commons/Flickr 1 |
 | 1979 | 4 | 0 | 1 | 3 | 0 | Commons/Flickr 4 |
 | 1980 | 1 | 0 | 0 | 1 | 0 | building photos 1 |
 | 1981 | 2 | 1 | 0 | 0 | 1 | Commons/Flickr 2 |
 | 1983 | 1 | 1 | 0 | 0 | 0 | Commons/Flickr 1 |
-| 1984 | 1 | 0 | 0 | 1 | 0 | Commons/Flickr 1 |
-| 1985 | 3 | 0 | 1 | 0 | 2 | Commons/Flickr 3 |
-| 1986 | 2 | 0 | 0 | 0 | 2 | Commons/Flickr 2 |
+| 1984 | 3 | 0 | 1 | 2 | 0 | System Summary 2, Commons/Flickr 1 |
+| 1985 | 6 | 0 | 2 | 2 | 2 | Commons/Flickr 3, System Summary 3 |
+| 1986 | 4 | 1 | 0 | 1 | 2 | Commons/Flickr 2, System Summary 2 |
+| 1987 | 3 | 0 | 0 | 3 | 0 | System Summary 3 |
+| 1988 | 2 | 0 | 0 | 2 | 0 | System Summary 2 |
 | 1996 | 16 | 0 | 7 | 6 | 3 | Commons/Flickr 14, building photos 2 |
 | 2004 | 6 | 0 | 6 | 0 | 0 | Commons/Flickr 5, building photos 1 |
 | 2005 | 19 | 0 | 15 | 3 | 1 | Commons/Flickr 16, building photos 3 |
 | 2006 | 15 | 0 | 4 | 8 | 3 | Commons/Flickr 15 |
 | 2007 | 29 | 0 | 20 | 7 | 2 | Commons/Flickr 19, building photos 10 |
-| 2008 | 14 | 0 | 11 | 3 | 0 | Commons/Flickr 13, building photos 1 |
+| 2008 | 16 | 0 | 13 | 3 | 0 | Commons/Flickr 13, building photos 3 |
 | 2009 | 9 | 0 | 1 | 4 | 4 | Commons/Flickr 9 |
-| 2010 | 21 | 0 | 13 | 5 | 3 | Commons/Flickr 20, building photos 1 |
+| 2010 | 22 | 0 | 14 | 5 | 3 | Commons/Flickr 20, building photos 2 |
 | 2011 | 11 | 0 | 8 | 3 | 0 | Commons/Flickr 10, building photos 1 |
 | 2012 | 23 | 0 | 10 | 8 | 5 | Commons/Flickr 23 |
 | 2013 | 18 | 0 | 8 | 2 | 8 | Commons/Flickr 18 |
 | 2014 | 21 | 0 | 15 | 3 | 3 | Commons/Flickr 20, building photos 1 |
 | 2015 | 5 | 0 | 1 | 4 | 0 | Commons/Flickr 4, building photos 1 |
-| 2016 | 14 | 0 | 5 | 7 | 2 | Commons/Flickr 14 |
+| 2016 | 16 | 0 | 7 | 7 | 2 | Commons/Flickr 14, building photos 2 |
 | 2017 | 3 | 0 | 1 | 1 | 1 | Commons/Flickr 3 |
 | 2018 | 9 | 0 | 7 | 2 | 0 | Commons/Flickr 8, building photos 1 |
-| 2019 | 24 | 0 | 18 | 5 | 1 | Commons/Flickr 20, building photos 4 |
+| 2019 | 26 | 0 | 20 | 5 | 1 | Commons/Flickr 20, building photos 6 |
 | 2020 | 9 | 0 | 6 | 3 | 0 | Commons/Flickr 8, building photos 1 |
 | 2021 | 7 | 0 | 6 | 1 | 0 | Commons/Flickr 6, building photos 1 |
 | 2022 | 2 | 0 | 2 | 0 | 0 | Commons/Flickr 2 |
@@ -123,6 +124,6 @@ Pictures per year, by tab and by source. Thin years (under 10) are where to look
 | 2025 | 13 | 0 | 9 | 3 | 1 | Commons/Flickr 12, building photos 1 |
 | 2026 | 5 | 0 | 4 | 0 | 1 | Commons/Flickr 5 |
 
-Years with no pictures: 1885-1887, 1894, 1896, 1906-1907, 1982, 1987-1995, 1997-2003
+Years with no pictures: 1885-1887, 1894, 1896, 1906-1907, 1974, 1982, 1989-1995, 1997-2003
 
-Thin years (1-9 pictures): 1888-1893, 1895, 1897-1905, 1932, 1935, 1940, 1963, 1974-1975, 1978-1981, 1983-1986, 2004, 2009, 2015, 2017-2018, 2020-2024, 2026
+Thin years (1-9 pictures): 1888-1893, 1895, 1897-1905, 1932, 1935, 1975-1981, 1983-1988, 2004, 2009, 2015, 2017-2018, 2020-2024, 2026
