@@ -552,6 +552,7 @@ export function createUI(app, act) {
       swipeToClose(lb, close, { when: () => coarse && (window.visualViewport?.scale ?? 1) <= 1.01 });
       const go = (d) => { const w = track.clientWidth; track.scrollTo({ left: Math.round(track.scrollLeft / w + d) * w, behavior: 'smooth' }); };
       lb.querySelector('.lb-close').addEventListener('click', close);
+      lb._close = close;
       lb.querySelector('.lb-prev').addEventListener('click', () => go(-1));
       lb.querySelector('.lb-next').addEventListener('click', () => go(1));
       // a tap on the dark around a photograph closes; a tap on the photograph does nothing
@@ -584,7 +585,19 @@ export function createUI(app, act) {
       // (the credit links to the picture's own page where it has one: some licences ask for it)
       const m = document.createElement(ph.page ? 'a' : 'span'); m.className = 'lb-meta'; m.textContent = [ph.year, ph.credit, ph.licence].filter(Boolean).join(' · ');
       if (ph.page) { m.href = ph.page; m.target = '_blank'; m.rel = 'noopener'; }
-      cap.append(c, m); s.append(img, cap); track.appendChild(s);
+      cap.append(c, m);
+      // (a photograph's own way on, where it has one: the Yearbook's "show on the map", a card's
+      // "the Yearbook of that year"; the viewer closes first)
+      const go = ph.action || opts.action?.(ph) || (opts.action === undefined ? app.photoAction?.(ph) : null);
+      if (go) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'lb-act'; b.textContent = go.label;
+        if (go.title) b.title = go.title;
+        // (shown only once it is known to lead somewhere)
+        if (go.when) { b.hidden = true; go.when.then((ok) => { b.hidden = !ok; }, () => {}); }
+        b.addEventListener('click', (e) => { e.stopPropagation(); lb._close(); go.run(); });
+        cap.appendChild(b);
+      }
+      s.append(img, cap); track.appendChild(s);
     }
     lb.classList.toggle('single', list.length < 2);
     lb._onClose = opts.onClose || null;

@@ -979,3 +979,32 @@ body.clean #tutBtn, body.blueprint-on #tutBtn, body.lb-open #tutBtn { display: n
 #app canvas:not(.blueprint) { cursor: grab; }
 body.walking #app canvas, body.flying #app canvas { cursor: default; }
 body.map-dragging, body.map-dragging * { cursor: grabbing !important; }
+
+/* ======================================================================
+   The Yearbook joined to the map, and its kinds (guidebook 6.34)
+   ====================================================================== */
+/* a photograph's own way on, under its credit in the viewer */
+.lb-slide .lb-act { align-self: center; max-width: 100%; min-height: 42px; margin-top: 6px; padding: 0 18px; border-radius: 21px; cursor: pointer;
+  font: 650 14px/1.2 var(--sans, system-ui, sans-serif); color: #1c160a; background: #e8d08c; border: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-slide .lb-act:hover { background: #f1dea6; }
+.lb-slide .lb-act:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.lb-slide .lb-act[hidden] { display: none; }
+.lb-slide:has(.lb-act) img { max-height: calc(100% - 150px); }
+/* the kinds: one row under the head, which scrolls sideways where it is too long */
+.yk-kinds { flex: none; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 6px max(12px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
+  border-bottom: 1px solid rgba(255, 255, 255, .07); }
+.yk-kinds::-webkit-scrollbar { display: none; }
+.yk-kinds:empty { display: none; }
+.yearbook .yk-kinds button { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 13px; border-radius: 20px; font-size: 14px; font-weight: 600;
+  color: var(--text); background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .1); white-space: nowrap; }
+.yearbook .yk-kinds button small { font-size: 12px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.yearbook .yk-kinds button:hover { background: rgba(255, 255, 255, .14); }
+.yearbook .yk-kinds button[aria-pressed="true"] { background: #e8d08c; color: #1c160a; border-color: #e8d08c; }
+.yearbook .yk-kinds button[aria-pressed="true"] small { color: #4d3f1d; }
+.yearbook .yk-kinds button:disabled { opacity: .4; cursor: default; }
+.yearbook.picking .yk-kinds { visibility: hidden; }
+.yearbook .yk-allbtn { display: inline-flex; align-items: center; min-height: 40px; margin-top: 6px; padding: 0 14px; border-radius: 20px; color: #e8d08c; font-weight: 600;
+  background: rgba(232, 208, 140, .1); border: 1px solid rgba(232, 208, 140, .35); }
+/* the picture a card's photograph led to */
+.yearbook .yk-tile.mark { outline: 3px solid #e8d08c; outline-offset: -3px; z-index: 1; animation: ykMark 1.05s ease-in-out 3; }
+@keyframes ykMark { 50% { outline-color: rgba(232, 208, 140, .25); } }

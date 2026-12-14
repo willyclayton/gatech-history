@@ -14,7 +14,7 @@ const STOPS = [
   { title: 'Georgia Tech, year by year',
     text: 'The whole campus and the city round it, in any year from 1885 to today, built from maps, photographs and surveys. Seven short stops show what you can do here.' },
   { at: ['#yearBar'], title: 'Change the year',
-    text: 'Drag the year, step with ‹ and ›, or type one. ▶ plays the years so you can watch the campus grow. Yearbook opens the photographs of the year you are in.' },
+    text: 'Drag the year, step with ‹ and ›, or type one. ▶ plays the years so you can watch the campus grow. Yearbook opens the photographs of the year you are in; each one leads back to the map of its year.' },
   { title: 'Move around, ask any building',
     text: 'Drag to move the map, pinch or scroll to zoom; twist two fingers, or right-drag, to turn it. Tap a building, a field or a pool for its name, its years, its story, and how each date is known.' },
   { at: ['#placesBtn'], title: 'Places and views',

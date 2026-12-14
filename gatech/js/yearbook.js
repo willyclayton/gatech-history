@@ -10,6 +10,12 @@
 //     down or Back to come back to the grid, at the same picture).
 //   - A link to a year: ?yearbook=1950 opens the yearbook at 1950; the address keeps the year at
 //     the top while it is open, and the share button (in the head) sends or copies it.
+//   - The kinds (a row under the head): All, Campus, Student life, Sports, News; the grid, the
+//     counts and the years at once then show that kind only (guidebook 6.34).
+//   - To the map and back (6.34): in the viewer every picture has a button to the map of its
+//     year, and a picture that comes from a building's card (its record id is in the data) one to
+//     that building in that year; a card's own dated photograph has "The Yearbook of <year>",
+//     which opens the grid at that year with the picture marked.
 //   - The way out: Map at the foot, the ×, Esc, or the phone's Back; the map is then at the year
 //     last looked at.
 // Years without pictures are one line each run: why there are none, and for 1978-1994 the
@@ -31,6 +37,9 @@ const hdl = (n) => `https://hdl.handle.net/1853/${n}`;
 const ACROSS_PHONE = [1, 2, 3, 4, 6, 8];
 const TILE_WIDE = [620, 400, 270, 190, 130, 90];
 const STEP = 1.45;                      // (a pinch spread by this much is one level)
+// the kinds of picture (the data's `cat`), in the order of the row under the head
+const KINDS = [['all', 'All'], ['campus', 'Campus'], ['life', 'Student life'], ['sports', 'Sports'], ['news', 'News']];
+const KIND = Object.fromEntries(KINDS);
 
 export class Yearbook {
   constructor(app) {
@@ -42,12 +51,16 @@ export class Yearbook {
     this.picker = this.$('.yk-picker');
     this.data = null; this.loading = null; this.built = false;
     this.year = null;                   // the year at the top of the grid
+    this.cat = 'all';                   // the kind shown
     this.sec = null;                    // its section ({ y, y1, top, el })
     this.offs = [];                     // every section, in order, with its top in the grid
     let lv = null;
     try { lv = parseInt(localStorage.getItem('gt-yb-level') ?? '', 10); } catch (e) { /* ignore */ }
     this.level = Number.isFinite(lv) ? Math.max(0, Math.min(ACROSS_PHONE.length - 1, lv)) : 2;
-    document.getElementById('ybBook')?.addEventListener('click', () => (this.isOpen() ? this.close() : this.open()));
+    const book = document.getElementById('ybBook');
+    book?.addEventListener('click', () => (this.isOpen() ? this.close() : this.open()));
+    // (the list of pictures is on its way as soon as the pointer or a finger is on the button)
+    for (const ev of ['pointerenter', 'pointerdown', 'focus']) book?.addEventListener(ev, () => { this.load(); }, { passive: true });
     // (Back's own steps in the history land on an entry whose address is from before: set it again)
     addEventListener('popstate', () => this.syncURL());
     this.wire();
@@ -67,14 +80,20 @@ export class Yearbook {
       this.loading = fetch(v ? `${u}?v=${v}` : u).then((r) => (r.ok ? r.json() : { years: {} })).catch(() => ({ years: {} }));
     }
     const d = await this.loading;
-    d.counts = {};
-    for (const [y, rows] of Object.entries(d.years || {})) d.counts[y] = rows.length;
+    // how many pictures a year, of each kind
+    d.byCat = Object.fromEntries(KINDS.map(([k]) => [k, {}]));
+    for (const [y, rows] of Object.entries(d.years || {})) {
+      d.byCat.all[y] = rows.length;
+      for (const r of rows) if (d.byCat[r[0]]) d.byCat[r[0]][y] = (d.byCat[r[0]][y] || 0) + 1;
+    }
+    d.counts = d.byCat.all;
     this.data = d;
     return d;
   }
 
   // `at`: the year to open at (a shared link); else the year the map shows
-  async open(at) {
+  // `src`: a picture to bring into view and mark there (from a card's photograph)
+  async open(at, { src } = {}) {
     this.app.ui.hideInfo?.();
     this.app.ui.closeMore?.();          // (the menu, whichever way the yearbook was opened)
     this.app.closePlacesSheet?.();
@@ -86,18 +105,26 @@ export class Yearbook {
     await this.load();
     if (!this.isOpen()) return;
     if (!this.built) this.build();
-    this.applyLevel();
     const y = Math.round(at ?? this.app.clock.year);
+    let mark = src ? this.all.findIndex((it) => it.r.src === src) : -1;
+    if (src && mark < 0 && this.cat !== 'all') { this.setCat('all'); mark = this.all.findIndex((it) => it.r.src === src); }
+    this.applyLevel();
     // the same year as when it was closed: the same place in the grid (a tap that closed it by
     // mistake costs nothing); another year: that year at the top
     if (!(this.sec && y >= this.sec.y && y <= this.sec.y1)) this.jump(y);
     else this.onScroll(true);
     this.scroller.focus({ preventScroll: true });
+    if (mark >= 0) {
+      this.jump(y); this.reveal(mark);
+      const t = this.allEl.querySelector(`.yk-tile[data-i="${mark}"]`);
+      if (t) { t.classList.add('mark'); setTimeout(() => t.classList.remove('mark'), 3200); }
+    }
     this.syncURL();
-    this.hint();
+    if (mark < 0) this.hint();
   }
 
-  close() {
+  // `toYear`: the year the map is to show (a picture's "on the map"); else the year last looked at
+  close(toYear) {
     if (!this.isOpen()) return;
     this.closePicker();
     const had = this.el.contains(document.activeElement);
@@ -109,8 +136,53 @@ export class Yearbook {
     // the map comes to the year last looked at (a run of years without pictures: its first year,
     // unless the map is in it already)
     const s = this.sec, now = Math.round(this.app.clock.year);
-    if (s && !(now >= s.y && now <= s.y1)) { this.app.clock.pause?.(); this.app.clock.set(s.y, { quiet: true }); }
+    if (typeof toYear === 'number') { if (Math.floor(this.app.clock.year) !== toYear) { this.app.clock.pause?.(); this.app.clock.set(toYear, { quiet: true }); } }
+    else if (s && !(now >= s.y && now <= s.y1)) { this.app.clock.pause?.(); this.app.clock.set(s.y, { quiet: true }); }
     this.syncURL();
+  }
+
+  // ------------------------------------------------------- to the map --
+  // The building a picture is tied to: only where the data names a record (the picture comes from
+  // that building's own card, tools/gen_yearbook.py merge), never read out of a caption.
+  placeOf(r) {
+    const id = r.building;
+    return id && this.app.records?.some((q) => q.id === id) ? this.app.placeById?.(id) || null : null;
+  }
+  // the button under a picture in the viewer
+  mapAction(i) {
+    const it = this.all[i]; if (!it) return null;
+    const p = this.placeOf(it.r);
+    return p ? { label: `On the map: ${p.name0 || p.name}`, title: `Close the Yearbook and show this building on the map of ${it.y}`, run: () => this.toMap(i) }
+      : { label: `The map in ${it.y}`, title: `Close the Yearbook and show the map of ${it.y}`, run: () => this.toMap(i) };
+  }
+  // out of the Yearbook to the map of the picture's year, and to its building where it has one
+  // (a building that did not stand that year: the map says which year it shows instead, as for
+  // any place, `selectPlace`)
+  toMap(i) {
+    const it = this.all[i]; if (!it) return;
+    const app = this.app, p = this.placeOf(it.r);
+    this.close(it.y);
+    if (p) app.selectPlace(p.id);
+    else app.ui.toast?.(`The map in ${it.y}, the year of the picture`, 4200);
+  }
+
+  // ------------------------------------------------------------ kinds --
+  buildKinds() {
+    const box = this.$('.yk-kinds'); if (!box) return;
+    const tot = (k) => Object.values(this.data.byCat[k]).reduce((a, b) => a + b, 0);
+    box.innerHTML = KINDS.map(([k, name]) => `<button type="button" data-k="${k}" aria-pressed="${k === this.cat}"${tot(k) ? '' : ' disabled'}>${name}<small>${tot(k).toLocaleString('en-US')}</small></button>`).join('');
+  }
+  // one kind of picture only (or all): the grid is made again, at the same year
+  // (`y`: the year to be at afterwards; else the year at the top now)
+  setCat(k, y = this.year) {
+    if (!KIND[k] || k === this.cat || !this.built) return;
+    this.cat = k;
+    this.sec = null; this.zoomRun = null;
+    const had = this.$('.yk-kinds')?.contains(document.activeElement);
+    this.build();
+    if (had) this.$('.yk-kinds button[aria-pressed="true"]')?.focus({ preventScroll: true });
+    this.applyLevel();
+    if (y != null) this.jump(y);
   }
 
   // ------------------------------------------------------------ the link --
@@ -149,9 +221,9 @@ export class Yearbook {
   }
 
   // -------------------------------------------------------------- data --
-  cnt(y) { return this.data?.counts[y] || 0; }
+  cnt(y) { return this.data?.byCat[this.cat]?.[y] || 0; }
   rowsOf(y) {
-    return (this.data.years[String(y)] || [])
+    return (this.data.years[String(y)] || []).filter((r) => this.cat === 'all' || r[0] === this.cat)
       .map(([cat, src, thumb, cap, credit, licence, page, building, kind]) => ({ cat, src, thumb, cap, credit, licence, page, building, kind }));
   }
 
@@ -180,12 +252,16 @@ export class Yearbook {
     // (a picture that does not load leaves a dark square, not a broken icon)
     this.allEl.querySelectorAll('.yk-ph img').forEach((im) => im.addEventListener('error', () => im.closest('.yk-tile')?.classList.add('bad'), { once: true }));
     this.buildPicker();
+    this.buildKinds();
   }
 
   gapHTML(y0, y1) {
     const label = y0 === y1 ? `${y0}` : `${y0}–${y1}`;
-    let note;
-    if (y1 >= 1978) {
+    let note, others = 0, first = y0;
+    for (let y = y1; y >= y0; y--) if (this.data.byCat.all[y]) { others += this.data.byCat.all[y]; first = y; }
+    // (a kind chosen, and these years have pictures of other kinds: say so, one tap to them)
+    if (others) note = `Nothing under ${esc(KIND[this.cat])} for ${y0 === y1 ? 'this year' : 'these years'}. <button type="button" class="yk-allbtn" data-y="${first}">All pictures of ${label} (${others})</button>`;
+    else if (y1 >= 1978) {
       const bp = [];
       for (let y = y0; y <= y1; y++) if (BLUE_PRINT[y]) bp.push(`<a href="${hdl(BLUE_PRINT[y])}" target="_blank" rel="noopener">${y}</a>`);
       note = `No pictures here yet. The yearbooks and the student paper of ${y0 === y1 ? 'this year are' : 'these years are'} in copyright, so their photographs cannot be shown, and few openly licensed photographs of the campus were taken before 2004.`
@@ -374,8 +450,8 @@ export class Yearbook {
     let a = Math.max(0, i - 120), b = Math.min(all.length - 1, i + 120);
     while (a > 0 && a < i && all[a - 1].y === all[a].y) a--;
     while (b < all.length - 1 && b > i && all[b + 1].y === all[b].y) b++;
-    const list = all.slice(a, b + 1).map(({ y, r }) => ({ src: r.src, cap: r.cap, year: y, credit: r.credit, licence: r.licence, page: r.page }));
-    this.app.ui.openGallery?.(list, i - a, '', { byYear: true, onClose: (k) => this.reveal(a + k) });
+    const list = all.slice(a, b + 1).map(({ y, r }, k) => ({ src: r.src, cap: r.cap, year: y, credit: r.credit, licence: r.licence, page: r.page, i: a + k }));
+    this.app.ui.openGallery?.(list, i - a, '', { byYear: true, onClose: (k) => this.reveal(a + k), action: (ph) => this.mapAction(ph.i) });
   }
   // back from the viewer: the picture last looked at is in view in the grid
   reveal(i) {
@@ -411,8 +487,11 @@ export class Yearbook {
     $('.yk-back').addEventListener('click', () => this.close());
     $('.yk-yearbtn').addEventListener('click', () => (this.picker.hidden ? this.openPicker() : this.closePicker()));
     sc.addEventListener('scroll', () => { this.onScroll(); this.el.classList.add('scrolling'); clearTimeout(this.scT); this.scT = setTimeout(() => this.el.classList.remove('scrolling'), 900); }, { passive: true });
+    $('.yk-kinds')?.addEventListener('click', (e) => { const b = e.target.closest('button[data-k]'); if (b) this.setCat(b.dataset.k); });
     sc.addEventListener('click', (e) => {
       if (performance.now() - (this.pinchT || 0) < 400) return;
+      const ab = e.target.closest('.yk-allbtn');
+      if (ab) { this.setCat('all', +ab.dataset.y || undefined); return; }
       const t = e.target.closest('.yk-tile'); if (t) this.show(+t.dataset.i);
     });
     // the years at once: a year, or the dark round them
