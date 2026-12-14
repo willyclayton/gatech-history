@@ -39,6 +39,10 @@ import { typing } from '../../shared/engine/util.js';
 
 const NEAR8 = [[1, 0], [0.707, 0.707], [0, 1], [-0.707, 0.707], [-1, 0], [-0.707, -0.707], [0, -1], [0.707, -0.707]];
 
+// the opening view (mainFrame): the middle of the ground shown [x, z], the radius seen round it
+// (m), where the camera stands (degrees east of south) and how high it looks from (degrees)
+const MAIN_VIEW = { wide: [70, -5, 135, 28, 33], portrait: [25, -10, 100, 35, 38] };
+
 const CONFIG = {
   id: 'gatech', name: 'Atlanta',
   site: { lat: SITE.lat, lon: SITE.lon, utcOffset: SITE.utcOffset, timeZone: SITE.timeZone },
@@ -429,10 +433,11 @@ class GaTech extends SpotApp {
     if (this.wantPlay && tutorialWanted(p)) { this.firstShow = true; if (!p.has('year')) this.clock.set(YEAR1, { quiet: true }); }
     // the camera turns slowly round the campus while the clock plays, until the visitor takes over
     this.follow = !p.has('view');
+    if (p.has('view')) this.markView(document.querySelector(`#viewChips button[data-view="${CSS.escape(p.get('view'))}"]`) ? p.get('view') : null);   // (a link's own view: its chip lit, not the opening view's)
     // (pressing play no longer takes the camera away from a view the visitor chose: it follows
     // the building only from the Overview, or where it was following already)
-    this.clock.onPlay = () => { if (this._view?.v === 'default') this.follow = true; };
-    const takeOver = () => { this.follow = false; this.markView(null); };
+    this.clock.onPlay = () => { if (this._view?.v === 'default' || this._view?.v === 'main') this.follow = true; };
+    const takeOver = () => { this.follow = false; this.markView(null); this._face = null; };
     for (const ev of ['pointerdown', 'wheel']) renderer.domElement.addEventListener(ev, takeOver, { passive: true });
     addEventListener('keydown', (e) => { if (/^(Key[WASDQE]|Arrow)/.test(e.code) && !typing(e)) takeOver(); });
     this.bindViews();
@@ -643,7 +648,12 @@ class GaTech extends SpotApp {
     }
     this.follow = false; this.markView(null);
     if (p) this.withDirections(p);
-    const out = super.selectPlace(id, opts);
+    // (chosen from the list, the search or a name on the map: the map comes to hover over it as
+    // after a click on the building, `focusPlace`; a link's place and a tour's keep their own view)
+    const hover = !!p && !opts.noMove && !opts.instant && !opts.silent && this.state.mode !== 'walk' && !this.blueprint?.active;
+    if (hover) { if (this.tour?.active) this.tour.stop(); if (this.state.mode === 'fly') this.setMode('orbit'); }
+    const out = super.selectPlace(id, hover ? { ...opts, noMove: true } : opts);
+    if (hover) this.focusPlace(p);
     // (the year moved to one in which it stood: say so, and offer the year the visitor was on)
     if (moved !== null && !opts.silent && !opts.instant && this.ui) {
       const now = Math.floor(this.clock.year);
@@ -704,7 +714,8 @@ class GaTech extends SpotApp {
     // a tap or a click on the map: the building there opens its card; on open ground, what is open
     // is put away (back to the map). A finger wobbles more than a mouse, and is wider: a building
     // just beside the point counts (the nearest of a ring of points round it), and the map does not
-    // fly to the building (it only slides if the card would cover it: `revealPoint`)
+    // comes to hover over the building, which is put in the middle of what the card leaves free
+    // (`focusRecord`; until 14 December 2026 a finger's tap left the map where it was)
     // (the building at a point of the screen, or the nearest within `ring` pixels of it: also used
     // by the tests, tests/touch_nav.js)
     this.pickRecordAt = (x, y, ring = 0) => {
@@ -726,12 +737,7 @@ class GaTech extends SpotApp {
       }
       const host = rec.partOf ? this.records.find((q) => q.id === rec.partOf) : rec;
       this.showRecord(host);
-      if (touch) {
-        if (this.state.mode === 'orbit' && !this.tour?.active && !this.blueprint?.active) {
-          const h = Math.min(host.h || 10, 80);
-          this.revealPoint(new THREE.Vector3(host.cx, this.terrain.heightAt(host.cx, host.cz) + h * 0.5, host.cz));
-        }
-      } else this.flyToRecord(host);
+      this.focusRecord(host);
     };
     // the mouse: a click (a finger's taps come from the shell, which tells one tap from two)
     dom.addEventListener('pointerup', (e) => {
@@ -767,25 +773,64 @@ class GaTech extends SpotApp {
     if (document.getElementById('places')?.classList.contains('open')) { this.closePlacesSheet(); return true; }
     return false;
   }
-  // a click on a building takes the map there: framed as the places list frames it (far enough to
-  // see the whole of it and its neighbours, from 24 degrees up), the heading kept, so that two or
-  // three clicks cross the campus. Where a card covers the foot of the screen the shell lifts the
-  // picture by half the card (applyViewOffset), which puts the building in the part left free:
-  // nothing more is added here (a second shift used to put it behind the header, or under the card)
-  flyToRecord(rec) {
-    if (this.state.mode !== 'orbit' || this.tour?.active || this.blueprint?.active || this.STILL) return;
-    const cam = this.camera, ctl = this.controls;
-    const h = Math.min(rec.h || 10, 80);
-    const target = new THREE.Vector3(rec.cx, this.terrain.heightAt(rec.cx, rec.cz) + h * 0.5, rec.cz);
-    const d = cam.position.clone().sub(ctl.target);
-    const flat = Math.hypot(d.x, d.z) || 1;
-    const ux = d.x / flat, uz = d.z / flat;
-    const dist = THREE.MathUtils.clamp((Math.sqrt(rec.area || 400) * 3 + h * 2.2) * this.fitScale(), 130, 560);
-    const elev = THREE.MathUtils.degToRad(28);
-    const pos = new THREE.Vector3(target.x + ux * Math.cos(elev) * dist, target.y + Math.sin(elev) * dist, target.z + uz * Math.cos(elev) * dist);
+  // A click or a tap on a building, or its choice from the list, the search or a name on the map:
+  // the map comes to hover over it (the shell's `focusOn`: quickly, the compass direction kept,
+  // the building in the middle of what the card leaves free). The owner, 14 December 2026: "when
+  // I'm standing or I click on any building. Hover over it and center on my screen." Its parts
+  // (a wing with a record of its own) are in the frame. In street view the visitor stays where
+  // they stand and turns to it (`faceRecord`).
+  focusRecord(rec) {
+    if (!rec || this.blueprint?.active || this.tour?.active) return;
+    if (this.state.mode === 'walk') { this.faceRecord(rec); return; }
+    if (this.state.mode !== 'orbit') return;
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, top = 0;
+    for (const r of [rec, ...this.records.filter((q) => q.partOf === rec.id)]) {
+      for (const [x, z] of r.polys?.[0]?.[0] || [[r.cx, r.cz]]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+      top = Math.max(top, (r.h || 0) + (r.rise || 0));
+    }
+    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    top = Math.min(top || 10, 160);
     this.follow = false;
     this.markView?.(null);
-    this.flyTo(pos, target, 1100);
+    // (its middle: half way up its walls; a spire or a ridge above them counts for the fit only)
+    this.focusOn(new THREE.Vector3(cx, this.terrain.heightAt(cx, cz) + Math.min(rec.h || 10, 80) * 0.5, cz), Math.max(12, Math.hypot(x1 - x0, z1 - z0) / 2), { top });
+  }
+  // (a place: its building; a place that is not one footprint, Grant Field say, by its own view's distance)
+  focusPlace(p) {
+    const rec = p.rec && this.records.find((q) => q.id === p.rec);
+    if (rec) { this.focusRecord(rec); return; }
+    if (this.state.mode !== 'orbit' || this.blueprint?.active || this.tour?.active) return;
+    const c = this.placeWorldPos(p);
+    c.y = this.terrain.heightAt(c.x, c.z) + 4;
+    this.follow = false;
+    this.markView?.(null);
+    this.focusOn(c, THREE.MathUtils.clamp((p.view?.dist || 120) * 0.3, 14, 260));
+  }
+  // In street view a tap on a building opens its card and the visitor turns to it on the spot
+  // (not lifted out of the street to hover: they chose to stand there, and would lose the place):
+  // the middle of the building comes to the middle of what the card leaves free, in under half a
+  // second. A drag to look round, a key or a walk takes over.
+  faceRecord(rec) {
+    const w = this.walk, cam = this.camera;
+    if (!w || this.state.mode !== 'walk' || w.inside) return;
+    const dx = rec.cx - cam.position.x, dz = rec.cz - cam.position.z, dist = Math.hypot(dx, dz);
+    if (dist < 1) return;
+    const F = this.freeRect(), f = (innerHeight / 2) / Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+    const mid = this.terrain.heightAt(rec.cx, rec.cz) + Math.min((rec.h || 8) + (rec.rise || 0), 60) * 0.5;
+    const yaw = Math.atan2(-dx, -dz) + Math.atan((F.x + F.w / 2 - innerWidth / 2) / f);
+    const pitch = THREE.MathUtils.clamp(Math.atan2(mid - cam.position.y, dist) - Math.atan((innerHeight / 2 - (F.y + F.h / 2)) / f), -0.5, 0.8);
+    let dy = yaw - w.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    if (this.STILL) { w.yaw += dy; w.pitch = pitch; w.apply(); return; }
+    this._face = { y0: w.yaw, dy, p0: w.pitch, p1: pitch, t: 0 };
+  }
+  stepFace(dt) {
+    const F = this._face, w = this.walk;
+    if (!F) return;
+    if (this.state.mode !== 'walk' || w.auto || w.keys?.size) { this._face = null; return; }
+    F.t = Math.min(1, F.t + dt / 0.42);
+    const e = F.t * F.t * (3 - 2 * F.t);
+    w.yaw = F.y0 + F.dy * e; w.pitch = F.p0 + (F.p1 - F.p0) * e; w.apply();
+    if (F.t >= 1) this._face = null;
   }
   // walking or flying: name the building under the crosshair; click, Enter or a tap opens it
   bindAim() {
@@ -871,7 +916,7 @@ class GaTech extends SpotApp {
     this.state.selected = p.id;
     this.labels.select(p.id);
     this.ui.showInfo(p);
-    if (touch && this.state.mode === 'orbit' && !this.tour?.active && !this.blueprint?.active) this.revealPoint(new THREE.Vector3(g.cx, this.terrain.heightAt(g.cx, g.cz), g.cz));
+    if (this.state.mode === 'orbit' && !this.tour?.active && !this.blueprint?.active) { this.follow = false; this.markView?.(null); this.focusOn(new THREE.Vector3(g.cx, this.terrain.heightAt(g.cx, g.cz), g.cz), Math.max(14, Math.sqrt(g.area || 400) * 0.75)); }
   }
 
   // on a phone the places list is a sheet over most of the screen: it goes away when the visitor
@@ -899,7 +944,7 @@ class GaTech extends SpotApp {
       if (this.tour.active) this.tour.stop?.();
       if (this.state.mode !== 'orbit') this.setMode('orbit');
       this.ui.hideInfo();
-      this.follow = v === 'default';
+      this.follow = v === 'default' || v === 'main';
       this.markView(v);
       this.flyToView(v);
       if (v === 'midtown' || v === 'downtown') this.ui.toast?.(`From the top of Tech Tower toward ${v === 'midtown' ? 'Midtown' : 'Downtown'}: move the year to watch the skyline change`);
@@ -1029,6 +1074,22 @@ class GaTech extends SpotApp {
     if (f) f.pos.lerp(f.target, 0.35);
     return f;
   }
+  // What the page opens on (the owner, 14 December 2026: "Zoom way in on the start of the
+  // website. Focusing on main campus."): the historic main campus close by, Tech Tower and the
+  // Hill to Grant Field, from a slant. It is a fixed piece of ground, not a frame round the
+  // buildings of the year: the page opens on the same hill in 1885, when nothing stands on it,
+  // and today. From the south-east, as the configured views look: a wide screen has the tower and
+  // the field side by side; an upright phone has Tech Tower and the Hill, the field's west stand
+  // at its right edge (from over the field the stand hid the Hill). The Overview chip is still
+  // the whole campus (campusFrame).
+  mainFrame() {
+    const cam = this.camera, rad = THREE.MathUtils.degToRad;
+    const [cx, cz, R, az, elev] = cam.aspect < 0.8 ? MAIN_VIEW.portrait : MAIN_VIEW.wide;
+    const vfov = rad(cam.fov) * 0.72, hfov = 2 * Math.atan(Math.tan(rad(cam.fov) / 2) * cam.aspect) * 0.9;
+    const d = R / Math.sin(Math.min(vfov, hfov) / 2), a = rad(az), e = rad(elev);
+    const target = new THREE.Vector3(cx, this.terrain.heightAt(cx, cz) + 6, cz);
+    return { pos: new THREE.Vector3(cx + Math.sin(a) * Math.cos(e) * d, target.y + Math.sin(e) * d, cz + Math.cos(a) * Math.cos(e) * d), target, R };
+  }
   // While the years play: the part of the campus that is being built, close. (Until 13 December
   // 2026 the camera kept the whole campus of the year in view: by the 1960s that is a kilometre
   // and more across, on a phone's upright screen seen from 2.7 km, and a new building was a
@@ -1067,19 +1128,20 @@ class GaTech extends SpotApp {
       this.camera.position.set(d.cx + k * 0.55, g + k * 0.6, d.cz + k * 0.8); this.controls.target.set(d.cx, g + d.h * 0.4, d.cz); this.controls.update();
       return;
     }
-    const f = this.campusFrame();
-    if (!f) return;
+    const f = this.mainFrame();
     this.camera.position.copy(f.pos); this.controls.target.copy(f.target); this.controls.update();
+    this.markView('main');
   }
   flyToView(name) {
     if (name === 'default') { const f = this.campusFrame(); if (f) return this.flyTo(f.pos, f.target); }
+    if (name === 'main') { const f = this.mainFrame(); return this.flyTo(f.pos, f.target); }
     return super.flyToView(name);
   }
   flyHome() {
-    this.follow = true; this.markView('default');
+    this.follow = true; this.markView('main');
     if (this.state.mode !== 'orbit') this.setMode('orbit');
     this.ui.hideInfo();
-    return this.flyToView('default');
+    return this.flyToView('main');
   }
   pickables() { return [this.ground]; }
 
@@ -1164,6 +1226,7 @@ class GaTech extends SpotApp {
     this.keepAddress(dt);
     this.govern();
     this.updateAim(dt);
+    this.stepFace(dt);
     this.grass?.update(this.camera, !this.blueprint?.active);
     this.clouds?.update(dt, this.camera, this.sky.sunDir);
     // Buzz and street view (once the walker exists)
@@ -1222,7 +1285,7 @@ class GaTech extends SpotApp {
     if (this.follow && this.clock.playing && this.state.mode === 'orbit' && !this.fly && !this.tour.active) {
       const t = this.controls.target, cam = this.camera.position;
       this._frameT = (this._frameT || 0) - dt;
-      if (this._frameT <= 0) { this._frameT = 1; this._frame = this.playFrame() || this._frame || this.campusFrame(); }
+      if (this._frameT <= 0) { this._frameT = 1; this._frame = this.playFrame() || this._frame || this.mainFrame(); }
       const off = cam.clone().sub(t).applyAxisAngle(new THREE.Vector3(0, 1, 0), dt * 0.035);
       const f = this._frame;
       if (f) {

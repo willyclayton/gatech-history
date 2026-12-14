@@ -265,7 +265,7 @@ export class SpotApp {
         if (!touch || this.state.mode !== 'orbit' || this.tour?.active) { this.selectPlace(id); return; }
         const p = this.placeById(id);
         this.selectPlace(id, { noMove: true });
-        if (p && !this.isInterior(p)) this.revealPoint(this.placeWorldPos(p));
+        if (p && !this.isInterior(p)) { if (this.focusPlace) this.focusPlace(p); else this.revealPoint(this.placeWorldPos(p)); }
       },
       reserved: () => {
         const out = [];
@@ -716,6 +716,64 @@ export class SpotApp {
       if (d.length() > 4000) return;
       this.flyTo(this.camera.position.clone().add(d), this.controls.target.clone().add(d), 550, { free: true });
     }));
+  }
+
+  // The part of the screen that the panels leave free: a card (a sheet at the foot of a phone's
+  // screen, a panel at the side of a wide one), the places list, the bars along the top and the
+  // foot. A panel across about half the width or more cuts the top or the foot, another of some
+  // size (a card, the list) a side; what is small (a round button, the site's name) cuts nothing.
+  freeRect() {
+    const W = innerWidth, H = innerHeight;
+    let x0 = 0, x1 = W, y0 = 0, y1 = H;
+    const els = [document.querySelector('.topbar'), ...['toolbar', 'tour', 'info', 'places', ...(this.cfg.reserved || [])].map((id) => document.getElementById(id))];
+    for (const el of els) {
+      if (!el || el.classList.contains('hidden')) continue;
+      const r = el.getBoundingClientRect();
+      const l = Math.max(0, r.left), rt = Math.min(W, r.right), t = Math.max(0, r.top), b = Math.min(H, r.bottom);
+      if (rt - l < 8 || b - t < 8) continue;
+      if (rt - l > W * 0.45) { if ((t + b) / 2 < H / 2) y0 = Math.max(y0, b); else y1 = Math.min(y1, t); }
+      else if (b - t > 150 && rt - l > 200) { if ((l + rt) / 2 < W / 2) x0 = Math.max(x0, rt); else x1 = Math.min(x1, l); }
+    }
+    x0 += 12; x1 -= 12; y0 += 12; y1 -= 12;
+    if (x1 - x0 < 120) { x0 = 12; x1 = W - 12; }
+    if (y1 - y0 < 120) { y0 = 12; y1 = H - 12; }
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+  }
+
+  // The map comes to hover over a thing that was picked (a building: its middle `c`, the radius
+  // `R` of its plan, its height `top`): quickly, well under a second, with no rise on the way, to
+  // a view from above (35 to 65 degrees; the visitor's own tilt where it is within that), the
+  // compass direction kept, the thing in the middle of the part of the screen left free by the
+  // card and the bars (freeRect), at most 0.6 of that part's width and 0.8 of its height. A view
+  // that is already between 0.5 and 1.15 of that distance keeps its distance. A press, a pinch
+  // or the wheel during the move takes over (cancelFly, as for every flight).
+  focusOn(c, R, { az = null, top = 0 } = {}) {
+    const { camera, controls, state } = this;
+    // (not under a drag or a pinch that has begun; a mouse's click is still "down" here)
+    if (!c || state.mode !== 'orbit' || this.tour?.active || (this.touchMap?.pts.size && this.touchMap.moved >= 6)) return;
+    const W = innerWidth, H = innerHeight, F = this.freeRect();
+    const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+    const rad = THREE.MathUtils.degToRad;
+    const phi = THREE.MathUtils.clamp(s.phi, rad(25), rad(55));
+    const f = (H / 2) / Math.tan(rad(camera.fov) / 2);              // (pixels for a metre, a metre away)
+    // (across the screen it is 2R wide; up the screen its plan is foreshortened and its height added)
+    const want = f * Math.max((2 * R) / (0.6 * F.w), (2 * R * Math.cos(phi) + top * Math.sin(phi)) / (0.8 * F.h));
+    const d = THREE.MathUtils.clamp(s.radius > want * 0.5 && s.radius < want * 1.15 ? s.radius : want, Math.max(controls.minDistance, 20), controls.maxDistance);
+    // the camera that looks straight at it from there, then slid so that it shows in the middle
+    // of the free part (the picture is raised by the lift above a phone's card: applyViewOffset)
+    const cam = camera.clone();
+    cam.clearViewOffset();
+    cam.position.setFromSpherical(new THREE.Spherical(d, phi, az ?? s.theta)).add(c);
+    cam.lookAt(c); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    const pos = cam.position.clone(), target = c.clone();
+    const ray = new THREE.Raycaster(), hit = new THREE.Vector3();
+    ray.setFromCamera(new THREE.Vector2(((F.x + F.w / 2) / W) * 2 - 1, -((F.y + F.h / 2 + this.ui.bottomLift()) / H) * 2 + 1), cam);
+    if (ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -c.y), hit)) {
+      const sh = c.clone().sub(hit); sh.y = 0;
+      if (sh.length() < d * 2) { pos.add(sh); target.add(sh); }
+    }
+    const travel = controls.target.distanceTo(target);
+    return this.flyTo(pos, target, 420 + Math.min(380, 130 * Math.log2(1 + travel / Math.max(d, 60))), { free: true });
   }
 
   flyHome() {
