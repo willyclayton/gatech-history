@@ -6,6 +6,12 @@ Read this first in a new session; it is written so the chat that produced it can
 
 ## Latest: the rendering plan's step 1 nearly done, 13 December 2026
 
+(14 December: seven agents, one area each: the opening view and the move to a building (6.34),
+Go somewhere (6.35), the menu (6.36), the Yearbook joined to the map (6.37), the tours (6.38),
+the Wreck from photographs (5.25.1), the Yearbook's pictures (6.23.14). What worked, what failed
+and what the owner has to decide: `docs/agents/README.md`. Still open from before: fewer frames
+while the map is at rest, so a phone stays cool (8.10).)
+
 (Later still, guidebook 8.8: the owner's phone after 8.7 draws 22 frames a second from the air
 (12 before) but 8 on foot; the cause found was the ray for the name under the crosshair, 66 ms
 each against every triangle; it tries the records' boxes first now, 0.3 ms. The owner is asked to
