@@ -295,21 +295,50 @@ export function createUI(app, act) {
   $('welcomeTour').addEventListener('click', () => { closeWelcome(); app.tour.start(); });
   $('welcomeExplore').addEventListener('click', () => { closeWelcome(); });
   $('welcomeHelp').addEventListener('click', () => { closeWelcome(); showHelp(true); });
-  // the menu: a drawer from the left (the site's tools, settings and help in one place)
-  function closeMore() {
-    $('settings').classList.add('hidden'); $('drawerScrim')?.classList.add('hidden');
+  // the menu: a drawer that slides in from the left over a dimmed map (the site's tools,
+  // settings and help in one place). `hidden` on #settings is what says it is closed, at once
+  // (Back, Esc and the tests read it); `closing` only keeps it drawn while it slides away.
+  // The keyboard goes into it when it opens (Tab stays inside) and back to the button when the
+  // keyboard closed it; closed with a finger or the mouse, the keys go back to the map.
+  let menuT = 0, menuOpener = null;
+  const menuKids = () => [...$('settings').querySelectorAll('button, [href], input, select, summary')].filter((el) => el.offsetParent && el.tabIndex >= 0);
+  function closeMore(o) {
+    const s = $('settings'), sc = $('drawerScrim');
+    if (s.classList.contains('hidden')) return;
+    const inside = s.contains(document.activeElement);
+    s.classList.add('hidden'); sc?.classList.add('hidden');
     press('settingsBtn', false); $('settingsBtn').setAttribute('aria-expanded', 'false');
     document.body.classList.remove('menu-open');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      s.classList.add('closing'); sc?.classList.add('closing');
+      clearTimeout(menuT); menuT = setTimeout(() => { s.classList.remove('closing'); sc?.classList.remove('closing'); }, 200);
+    }
+    if (o?.keys && menuOpener?.isConnected) menuOpener.focus();
+    else if (inside) document.activeElement.blur();
+    menuOpener = null;
   }
   function openMore() {
     app.yearbook?.close?.();
     if (innerWidth <= 860) togglePlaces(false);
-    $('settings').classList.remove('hidden'); $('drawerScrim')?.classList.remove('hidden');
+    const s = $('settings'), sc = $('drawerScrim');
+    clearTimeout(menuT); s.classList.remove('closing'); sc?.classList.remove('closing');
+    menuOpener = $('settingsBtn');
+    s.classList.remove('hidden'); sc?.classList.remove('hidden');
     press('settingsBtn', true); $('settingsBtn').setAttribute('aria-expanded', 'true');
     document.body.classList.add('menu-open');
+    const body = s.querySelector('.dr-body'); if (body) body.scrollTop = 0;
+    $('menuClose')?.focus({ preventScroll: true });
   }
-  $('menuClose')?.addEventListener('click', closeMore);
-  $('drawerScrim')?.addEventListener('click', closeMore);
+  // (a click made with a key has no detail: Enter or Space on the ×)
+  $('menuClose')?.addEventListener('click', (e) => closeMore({ keys: e.detail === 0 }));
+  $('drawerScrim')?.addEventListener('click', () => closeMore());
+  $('settings').addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const k = menuKids(); if (!k.length) return;
+    const first = k[0], last = k[k.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
   // (every item of the menu does its thing and puts the menu away)
   $('settings').addEventListener('click', (e) => { if (e.target.closest('.dr-item')) closeMore(); });
   $('menuYearbook')?.addEventListener('click', () => app.yearbook?.open());
@@ -642,6 +671,8 @@ export function createUI(app, act) {
     // (Esc closes a panel from inside its text box too; a box with its own Esc stops the event)
     if (typing(e) && e.key !== 'Escape') return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    // (the menu is a dialog: under it the map's keys rest; Esc closes it)
+    if (e.key !== 'Escape' && !$('settings').classList.contains('hidden')) return;
     switch (e.code) {
       case 'KeyV': act.setMode(state.mode === 'walk' ? 'orbit' : 'walk'); break;
       case 'KeyG': act.setMode(state.mode === 'fly' ? 'orbit' : 'fly'); break;
@@ -660,7 +691,7 @@ export function createUI(app, act) {
         // spot's own panels, the card, the tour, then flying
         const isOpen = (id) => !$(id).classList.contains('hidden');
         const done = () => e.stopImmediatePropagation();
-        if (isOpen('help') || isOpen('settings') || isOpen('welcome')) { showHelp(false); closeMore(); $('welcome').classList.add('hidden'); done(); break; }
+        if (isOpen('help') || isOpen('settings') || isOpen('welcome')) { showHelp(false); closeMore({ keys: true }); $('welcome').classList.add('hidden'); done(); break; }
         if (mobile() && $('places').classList.contains('open')) { togglePlaces(false); done(); break; }
         if (app.onEscape?.()) { done(); break; }
         if (isOpen('info')) { hideInfo(); done(); break; }
