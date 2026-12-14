@@ -36,3 +36,7 @@ writes its screenshots to the current folder, so run them from a scratch folder:
 `perf_*` need `--js-flags=--expose-gc` (set in the scripts). See
 `docs/campus-guidebook.md`, section 7.
 - `signal_queue.js`: the arithmetic of vehicles queueing at signals (a port of `people.js` `PLACE`; no browser). Guidebook 5.21.
+| `menu_test.js` | The menu drawer at 390x844, 360x640 and 1280x800 (guidebook 6.36): slides in, focus, Tab kept inside, rows 44 px, switches stored and kept over a reload, closed by the backdrop, Esc and Back |
+| `yearbook_map_test.js` | The Yearbook joined to the map (guidebook 6.37): a picture's button to its year and building, a card's photograph to the Yearbook, the kinds; walks every picture: none without a record id offers a building |
+| `tour_time.js main\|stadium phone\|desk` | A tour in real time (guidebook 6.38): each stop's moves, waits, the camera's distance and the subject's box on the screen above the card. Slow |
+| `tour_skip.js` | The tour's controls on a phone in real time: Next during a move, a tap on the map during a move, Play, Back, the bar, the end. Read what it prints |

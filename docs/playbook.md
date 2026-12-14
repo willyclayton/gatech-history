@@ -504,6 +504,16 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 103. **List the scene's parts by triangles before choosing what to cull** (hide each child of
     the scene in turn, step, read `renderer.info`): the contact shadows were 740 thousand and a
     hidden twin of the cut's ground 270 thousand, neither on anyone's list.
+104. **Several agents at once, each in its own worktree** (14 December, `docs/agents/README.md`):
+    give each one area and one report file under `docs/agents/`, forbid the shared docs
+    (guidebook, playbook, handoff, CLAUDE.md, tests/README: one hand folds the reports in), and
+    expect the stamp to conflict in every merge: keep one side of `gatech/index.html`'s stamp
+    lines and `version.txt`, then run `tools/stamp.py` again. Seven Playwright users on four
+    cores take three times as long; an agent can run out of quota before its report: its
+    worktree keeps the work, read the diff and finish it by hand.
+105. **Wikimedia's API answers 429 to several agents at once, and `thumb.wikimedia.org` is not an
+    allowed host**: card photographs do not load in the tests (not an error of the page), and
+    work that needs many Commons files should be one agent's, slowly.
 
 - **Today's walks stand in years no picture has.** A walk from OpenStreetMap is dated by the
   buildings near its ends (`nearYear`), so a walk across open ground appears with the oldest

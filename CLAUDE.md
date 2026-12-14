@@ -77,6 +77,13 @@ material goes in as new subsections, never renumbering.
   a new layer goes in `backLayers` (shell) or `spotLayers` (`main.js`).
 - The map is moved by a drag, finger or mouse (`shared/engine/touchmap.js`, guidebook 6.33; a right-drag or
   Shift-drag turns it); `tests/mouse_nav.js`, `touch_test.js`, `touch_nav.js` after any change to it.
+- A click or a tap on a building brings the map to hover over it, in the middle of what the card
+  and the bars leave free (`focusRecord` in `main.js`, `focusOn`/`freeRect` in the shell, guidebook
+  6.34): a new card or panel that covers the map must be seen by `freeRect()`. The page opens on the
+  main campus (`MAIN_VIEW`); the toolbar is Tour, Explore, Fly; the car button opens Go somewhere
+  (Directions and the Wreck's rides in one panel, `#dirPanel`, 6.35); the menu is a full-height
+  drawer (6.36, the second exception to "never cover the year bar"). What seven agents did on 14
+  December, and what failed: `docs/agents/README.md`.
 - The tutorial (`gatech/js/tutorial.js`, guidebook 6.31) shows a first visitor every control: a new
   control gets a stop there. It does not start in a driven browser (the tests); `?tutorial=1` does.
 

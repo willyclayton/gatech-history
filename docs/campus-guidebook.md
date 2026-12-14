@@ -4205,6 +4205,34 @@ on it opens its card.
 - It does not know the traffic or the signals: it drives through both.
 - Phone heap 206.0 MB (the pictures on its canvases and its 6,490 triangles).
 
+### 5.25.1 The Wreck redone from six photographs (14 December 2026)
+
+The owner found the bumpers odd and missed the GT on the back. The model was held against
+photographs from each side (`evidence/ramblin-wreck/README.md` lists them and what each gives).
+
+- **Along the car**: body parts are still written at the places of the first model; `put()` moves
+  each to where `side-2008.jpg` has it through `KNOT` (pairs of written x and measured x: the
+  tail's end, the top's back, the door's cuts, the bonnet's back, the radiator shell's front;
+  the photograph registered on the two hubs, 2.629 m). `wx(x)` gives the place of anything not
+  merged (grille, plate, the door's GT). A part put with a third argument (`fixed`) is written
+  where it is: wings, boards, bumpers, spare, chassis.
+- **Wings**: `FW`, `RW` are the top lines from the side view (splines); `skirt()` turns the
+  outer edge down (never below the running board).
+- **Bumpers**: `flat()` is a bar along a line in plan. Front: two bars 44 mm tall, 20 mm apart,
+  at 0.438 and 0.502 m, 1.50 m wide, 10 cm before the tyres (`FB`), clamps and arms. Behind
+  (`RB`): a short pair each side of the spare, ends bent round the wings.
+- **The back** is the car of 2005 (`rear-2005.jpg`): lid open with the white GT, wire spare under
+  a white cover with Ford's oval, two tail lamps on stalks, plate 563. From 2008 the photographs
+  show a bare spare with the Yellow Jacket shield and no GT on the lid: not drawn (one state).
+- **The GT** is drawn as shapes on a canvas (an arc and five rectangles), not with a font: the
+  same on every phone. One material for the doors and the lid.
+- 18,598 triangles (16,074 before). To look at the model alone: a page that imports
+  `wreckModel` with `buildings.js` mapped to a stub in the import map renders in seconds, where
+  the whole site takes minutes (the harness is not in the repository; worth adding to `tests/`).
+- Pitfall: a Commons category holds copies of the Wreck (the hotel's shell, the Alumni
+  Association's roadster, the Savoy museum's car, which carries a GT board on a rack). Read the
+  file page before using one. Flickr through Openverse had the only clear views from behind.
+
 ### 5.26 More kinds of vehicle: buses, lorries, vans, taller cars (9 December 2026)
 
 Survey 3.8, without the streetcar (its lines and years are Opus's to find first).
@@ -5240,6 +5268,40 @@ order again (6.23.11), and the committed file was kept: nothing in it changed.
 The 1943 football team cut sideways (`alum51063_p13_32_57`, `review-1935-1977.tsv`) is not shown
 (`keep=no`, a bad cut-out) and was left.
 
+#### 6.23.14 The System Summary, the Technique's own photographs, and the Technique's notice (14 December 2026)
+
+**The System Summary.** The University System's news bulletin is on the Digital Library of
+Georgia, 1965-1988 (the last volume is titled "System"), each volume marked No Copyright - United
+States; the later "System Supplement" is marked In Copyright and is not used. `gen_yearbook.py usg`
+lists the volumes (`tools/.dlg-cache/usg/volumes.json`), downloads each PDF once (2.8 GB in all,
+not in the repository) and cuts every photograph on a page that names Georgia Tech. Most of the
+paper is the other campuses' news and the caption the OCR finds is often a neighbour's, so a usg
+cut-out is shown only when a review row keeps it. The reviewer reads the page: each cut-out's
+surroundings are saved in `tools/.yb-cache/context/<id>.jpg`. Of 121 cut-outs 12 were kept, all
+of 1984-1988; before 1984 the bulletin is nearly all text. Photographs the cutter misses (dark
+ones, or ones run into a neighbour) are cut by hand: `USG_BY_HAND`, year -> (PDF page, box in
+hundredths of the page); run the stage again and it adds them to a cached volume.
+
+**The Technique's own photographs.** `gen_yearbook.py techphoto 1963` cuts photographs from inside
+ten issues of a year, in a newsprint mode of the cutter (`find_photos(gray, news=True)`: newsprint
+is grey, so the threshold is taken from the paper). Expect one in six to be worth keeping: the
+rest are advertisements, portraits of dates and visiting musicians. Do not keep a photograph
+credited to an Atlanta newspaper ("Courtesy The Constitution"): it is theirs. Shown only after a
+review row, like usg.
+
+**The Technique's notice.** From autumn 1972 the Technique prints a copyright notice in its staff
+box (first seen 31 October 1972, p. 4: "©1972 The TECHNIQUE"; not on 21 July 1972) and through
+1977. The OCR usually drops the sign, and SMARTech's text file stops at 100,000 characters, so
+the notice must be looked for on the page image, in the staff box of the editorial page.
+`TECH_NOTICE_FROM` keeps both Technique stages out of those issues; the sixteen front pages taken
+earlier were removed (1974 has no pictures).
+
+**Pitfalls.** (1) `merge` brings in every dated card photograph of a campus building; after a new
+Commons run for the cards it reports "NOT YET REVIEWED": write review rows (a second file,
+`review-1978-2026-cards-2.tsv`), and watch for the same file under two addresses. (2) The review
+download from `upload.wikimedia.org` answers 429 after about ten thumbnails. (3) A full year
+(forty pictures) gains nothing from a new picture: it only pushes another out.
+
 ### 6.24 The navigation cleanup (2 December 2026)
 
 The owner found the site clunky: too many buttons at once, a More pane with no way to close it,
@@ -5703,6 +5765,175 @@ you click play."
   wheel zooms, a click opens a building's card.
 - Not changed: Fly (W A S D or the joystick, drag to look). With the map dragged about it is
   needed less; whether it stays in the toolbar is the owner's to say.
+
+### 6.34 The page opens on the main campus; a tap brings the map to the building (14 December 2026)
+
+The owner: "Zoom way in on the start of the website. Focusing on main campus." and "when I'm
+standing or I click on any building. Hover over it and center on my screen."
+
+- **The opening view** (`MAIN_VIEW`, `mainFrame` in `main.js`): the historic main campus from
+  the south-east, a fixed piece of ground whatever the year. A wide screen: 135 m round
+  (70, -5), Tech Tower and Grant Field side by side, the camera about 440 m off. An upright
+  phone: 100 m round (25, -10), Tech Tower and the Hill with the field's west stand at the
+  right edge, about 530 m off (from over the field the stand hid the Hill). The page, the
+  first visit's tutorial, the start of the years' play, the site's name, the house button and
+  the Home key all use it; its chip is **Main campus**, the first in the row.
+- **Overview** is still the whole campus of the year (`campusFrame`), and the tours end on it.
+  Play follows the building from either chip. A link's `?view=` lights its own chip.
+- **A click or a tap on a building** (`focusRecord`; the shell's `focusOn`): the map comes to
+  hover over it in 420 to 800 ms, a free flight with no rise. The compass direction is kept;
+  the tilt is kept between 35 and 65 degrees; the building is at most 0.6 of the free part's
+  width and 0.8 of its height, and a view already between 0.5 and 1.15 of that distance keeps
+  it. The building is put in the middle of `freeRect()`: what the card (a sheet at a phone's
+  foot, a panel at a wide screen's side), the Places list and the bars leave free. The same
+  from the Places list, the search, a name on the map, the "Your Tech years" lists and a
+  ground's card. `?place=` links and tour stops keep the place's own view.
+- **In street view** the visitor turns on the spot to the building (`faceRecord`, 0.42 s) and
+  stays in the street.
+- A press, a pinch or the wheel ends the move (`cancelFly`); closing the card moves nothing
+  (the picture comes down by the lift, 6.30).
+- Pitfalls: a `position: fixed` element has no `offsetParent` (do not use it to ask whether a
+  panel is shown); a mouse's click is still in `touchMap.pts` when its `pointerup` handler
+  runs (ask `moved` too); a camera with a view offset projects with it (`project` already
+  gives the lifted picture).
+- `tests/touch_nav.js` (37 checks) and `tests/mouse_nav.js` (11) hold it. For `tests/README.md`:
+  touch_nav "a tap opens a short card and the map comes to hover over the building, centred
+  above the card"; mouse_nav "a click opens a card and centres the building beside it; the
+  wheel or a press takes the move over".
+- For `CLAUDE.md`: "A new card or panel that covers the map must be seen by `freeRect()`
+  (shell): its id in the list there, or in the config's `reserved`."
+
+### 6.35 Go somewhere: Directions and the Wreck's rides in one panel (14 December 2026)
+
+The owner: Directions and the Ramblin' Wreck do the same thing; one of them, and fewer buttons.
+
+- **One entry**: a press on the car in the corner (`#buzzBtn`, `streetview.js`) opens **Go
+  somewhere** (`#dirPanel`, `directions.js` `buildUI`; `open({ tab, to, ask })`, `toggle()`,
+  `isOpen()`). A drag still stands one where the car is dropped. The toolbar has no Directions
+  button (`#dirBtn` is gone: Tour, Explore, Fly on a phone) and there is no ride menu (`#rideMenu`).
+- **The panel**: tab *From A to B* (From, To, swap, the six places of `GOES` as chips, the result
+  and its steps, then Show route, Walk, Scooter, The Wreck); tab *A round in the Wreck* (`RIDES`).
+  On the map, under both: Stand here on foot (`dropAtCentre`) and Call the Wreck here
+  (`dropAtCentre` + `scooter.hail(true)`), which is what a press on the car did until now.
+- **The Wreck from anywhere to anywhere**: `scooter.wreckRide({ name, to: [x, z] }, [x, z])`; a
+  chip's place keeps its kerb point. `find()` knows "Where I stand" (street view) and the `GOES`
+  that are no building.
+- **In street view** `#hailBtn` (above the ×) opens the panel with From "Where I stand". The Wreck
+  chosen there is a pickup: `scooter.pickup(which)` hails it with the ride remembered (`pending`),
+  and `hailTick` starts the ride when it waits. Called with no ride chosen, it waits and the panel
+  opens as its question (`open({ ask: true })`); closed without a choice it waits half a minute.
+- **Other ways in**, all to the same panel: a card's Directions (`to(name)`), the menu's item
+  (`shared/app/ui.js`), the Tour menu's Ride the Ramblin' Wreck (`open({ tab: 'round' })`).
+- **Phone**: top 96 px and never past the year bar (`--dock-top`); in street view top 172 px, under
+  the year strip; the chips scroll sideways in one row; the car is hidden while the panel is open on
+  the map (`:has`), since on a short screen the panel reaches over it. Back: the `directions` layer
+  (`spotLayers`); the `rideMenu` layer is gone.
+- **Tutorial**: stop 5 "Tour and fly", stop 6 "Go somewhere, or stand on the map".
+- Tests: `ride_test.js` (the panel's rounds, places and ways; Call the Wreck here; the question),
+  `dir_test.js`, `phone_ui.js`, `tour_phone.js` press `#buzzBtn` where they pressed `#dirBtn`.
+
+Also to correct elsewhere: CLAUDE.md and 6.22/6.28 name the toolbar as "Tour, Explore, Fly,
+Directions"; 5.30 and 5.32 describe `#rideMenu` and the press on the car (now 6.35). Pitfall for
+10.2: a control that opens a panel can end up under that panel on a 664 px phone; check with the
+iPhone 13 viewport, not only 390x844.
+
+### 6.36 The menu redone (14 December 2026)
+
+The menu (`#settings.drawer`, opened by `#settingsBtn`) is a modal drawer: it slides in from the
+left (0.24 s; out in 0.18 s) over a dimmed map, and is solid, not glass (no blur to move on a
+phone, and nothing reads through its rows). Its head ("Menu" and a 44 px ×) stays; `.dr-body`
+scrolls. Order: **Explore** (Yearbook, Guided tours, Places, Walking directions, Your Tech years),
+**Show on the map** (time of day below 940 px, names, gold roofs, game day, the city: switches),
+**More settings** (a `details`, folded: picture quality, the sun's date, the sun now, sources only,
+reverse scroll) and **Help and sources**. Rules: a row is 44 px or more and its label is one line
+(a second, smaller line may explain it); a switch is a checkbox with `role="switch"` at the right of
+its row, so its state is read at a glance; a new everyday switch goes in "Show on the map", a rare
+one under "More settings"; a `.dr-item` puts the menu away when it is pressed.
+
+State and motion: the class `hidden` on `#settings` says "closed" at once (Back's `menu` layer, Esc
+and the tests read it); `closing` only keeps the drawer and the backdrop drawn for the 200 ms of the
+slide out (`#settings.drawer.hidden.closing { display: flex !important }`: the id outranks
+`.hidden`). With reduced motion nothing is animated and `closing` is not set. Keyboard: opening
+puts focus on the ×, Tab stays inside, the shell's map keys rest while it is open; closing by a key
+returns focus to the menu button, closing by a tap lets focus go (a focused button would take the
+Space that plays the years). On a phone it is full height and covers the year bar and the toolbar:
+it is modal, and the ×, the strip of backdrop at its right (44 px at 360 px wide), and Back are
+always there. Test: `tests/menu_test.js [sizes]` (25 checks a size; about 2 minutes a size here).
+
+Pitfall: `closeMore()` is called by things that are not the menu (the tour button, the yearbook
+opening); it must do nothing when the menu is closed, or it would steal focus and start a slide.
+
+For `tests/README.md`: `menu_test.js` | The menu drawer at 390x844, 360x640 and 1280x800 (or the
+sizes given): slides in on a tap, focus in and back, rows 44 px and on one line, switches turn and
+are kept, More settings, closes by the backdrop, Esc and Back, Tab stays inside, reduced motion; 25
+checks a size.
+
+### 6.37 The Yearbook joined to the map, and its kinds (14 December 2026)
+
+The owner: "Improve the yearbook functionality too." Used as a visitor, the viewer was a dead end
+(a picture of 1925 led nowhere), no card led to the Yearbook, and the kinds of 6.23.1 had gone
+with the redesign of 6.27.
+
+- **From a picture to the map.** In the viewer each picture has one button under its credit
+  (`Yearbook.mapAction`). Where the row has a record id (`building`: the picture comes from that
+  building's card, 6.23.7) it reads "On the map: <name>": the viewer and the Yearbook close, the
+  clock goes to the picture's year (`close(toYear)`), `selectPlace` opens the card and brings the
+  camera. Otherwise "The map in <year>": the map of that year, no building. **Never from a
+  caption**: `placeOf` knows only the record id. 123 of 2,081 pictures had one on 14 December.
+- **From a card to the Yearbook.** A card's photograph with a year has "The Yearbook of <year>"
+  (`GaTech.photoAction`, shown once the Yearbook's list says the year has pictures: `when`):
+  `yearbook.open(year, { src })` opens at the year and marks the picture if it is in the grid.
+- **The viewer's button** is the shell's (`openGallery`): `ph.action`, else `opts.action(ph)`,
+  else `app.photoAction(ph)`; `{ label, title, run, when }`; the viewer closes, then `run`.
+  The Yearbook passes `opts.action`, so its pictures never get the card's button.
+- **Kinds.** A row under the head (`.yk-kinds`): All, Campus, Student life, Sports, News with
+  counts. `setCat` makes the grid again (`build`) for that kind and jumps to the year it was at;
+  `cnt` and the years at once count the kind. A run of years with pictures but none of the kind
+  is a gap that says so, with "All pictures of <years> (n)" (`.yk-allbtn`, to the first of them
+  that has any). The kind is not in the link and not remembered.
+- **Speed.** `yearbook.json` is asked for when the pointer or a finger reaches the book button.
+- Back: nothing new in `backLayers`. "On the map" closes two layers and opens the card within
+  back.js's 60 ms, so the page's one history entry stays (checked in the test).
+
+Pitfalls: every slide of the viewer has its own button, and Playwright calls them all visible:
+a test must press the button of the slide in view (`press()` in the test), or it presses the
+first slide's, another year's. A gap's first year can itself be without pictures under All (the
+run 1885–1892 under Sports begins three years before 1888): the button carries the first year
+that has any.
+
+Tests: `tests/yearbook_map_test.js` (18 checks, phone and desktop; screenshots `ybmap_*.png`).
+
+For `tests/README.md`: | `yearbook_map_test.js` | The Yearbook joined to the map (guidebook 6.37):
+a picture with a record id leads to that building on the map of its year, any other to the map of
+its year only, none to a guessed building; Back afterwards; the kinds; a card's dated photograph
+leads to the Yearbook of its year with the picture marked; 18 checks |
+
+For CLAUDE.md's Yearbook line: "a picture leads to the map of its year, and to a building only
+where its row has a record id (guidebook 6.37)".
+
+### 6.38 The tours closer and quicker (14 December 2026)
+
+The owner: "Better, faster stadium and campus tour". In `gatech/js/tour.js`:
+
+- **`fitBox(app, box, { az, elev })`**: the camera that shows a box of the model as large as the
+  screen allows: its eight corners fitted into the part of the screen the top bar and the tour's
+  card leave free. (`frameRecords` fits a sphere into the narrower angle: on an upright phone it
+  stood 300 m from Tech Tower and two kilometres from the Coliseum.) Of several directions it
+  takes the one that comes closest with the least turning.
+- **`glide`**: a stop's move goes straight there, 0.5 to 1.3 s (`flyTo` alone ran to 3.6 s and
+  rose on the way, which shows the whole town to a phone that slows under load, 8.9).
+- **A tap on the map during a move** puts the camera at the stop at once and holds the tour
+  (shell `finishFly`); Next goes on from there. The slow turn round a stop runs only while the
+  tour plays.
+- **A stop waits as long as its card takes to read** (`read`: 26 letters a second and one more,
+  4 to 8 s). The quick tour's stops are `show` (one or two close views of the landmarks the stop
+  names); the full tour's spans run 7 s at most; the stadium tour's stops are boxes of the stand
+  that changes, seen from a side its seats face. Texts were cut, no fact added.
+- Tests: `tests/tour_time.js main|stadium phone|desk` (each stop's moves, waits, distance and
+  the subject's box on the screen), `tests/tour_skip.js` (Next, a tap, Play, Back, the bar).
+
+The agent that made this ran out of quota before its phone and touch checks and wrote no
+report; the changes were read and the tests run on the merged site (`docs/agents/README.md`).
 
 ## 7. Testing
 
@@ -7177,3 +7408,5 @@ Append newest last, one line per change, with the date.
 - **2026-12-13**: 8.9 the owner's phone halves its speed after half a minute of load (on foot 32 ms cool, 105 after): 'slow on foot' was the bench's order. Buildings, contact shadows and the cut's ground drawn by cell: 4.4 to 2.7 million triangles on foot.
 
 - **2026-12-14**: 8.10 the owner's phone after 8.9: 37 ms from the air (47), 64-84 on foot once slowed (104-121); the ground and the Connector's cut drawn by cell, 2.7 to 2.2 million triangles on foot.
+
+- **2026-12-14**: seven agents, one area each (record: `docs/agents/README.md`): 6.34 the page opens on the main campus and a tap brings the map to the building; 6.35 Go somewhere (Directions and the Wreck's rides in one panel); 6.36 the menu a drawer; 6.37 the Yearbook joined to the map; 6.38 the tours closer and quicker; 5.25.1 the Wreck from photographs; 6.23.14 the Yearbook's pictures 2,081 to 2,098, the Technique's pages of 1972-77 out.
