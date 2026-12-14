@@ -119,7 +119,7 @@ export class Scooter {
     const fresh = btn.cloneNode(true); btn.replaceWith(fresh);      // (drop the default handler)
     const m = document.createElement('div'); m.id = 'tourMenu'; m.className = 'panel tour-menu hidden'; m.setAttribute('role', 'menu');
     m.innerHTML = `
-      <button role="menuitem" data-t="history"><b>Quick tour: the highlights</b><span>Tech Tower to Tech Square, about a minute and a half</span></button>
+      <button role="menuitem" data-t="history"><b>Quick tour: the highlights</b><span>Tech Tower to Tech Square, a little over a minute</span></button>
       <button role="menuitem" data-t="full"><b>Full history tour</b><span>Era by era, 1885 to today, about three minutes</span></button>
       <button role="menuitem" data-t="ride"><b>Ride the Ramblin’ Wreck</b><span>Choose a round, or a place to be driven to</span></button>
       <button role="menuitem" data-t="stadium"><b>Bobby Dodd Stadium</b><span>Grant Field, stand by stand</span></button>`;

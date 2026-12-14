@@ -677,6 +677,8 @@ export class SpotApp {
   }
 
   cancelFly() { if (this.fly) { this.fly.done(); this.fly = null; } }
+  // the move ends at once where it was going (a tap on the map during a tour's move)
+  finishFly() { if (this.fly) { this.fly.start = -1e12; this.stepFly(performance.now()); } }
 
   // On phones a tall portrait view sees little sideways: back off so the subject fits.
   fitScale() { return Math.max(1, 0.9 / Math.max(0.2, this.camera.aspect)); }
