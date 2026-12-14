@@ -191,8 +191,9 @@ export class Scooter {
     const app = this.app, y = app.clock.year;
     if (y >= WRECK_FROM || this.toldEarly) return;
     this.toldEarly = true;
-    app.ui.toast?.(y < 1961 ? 'The Ramblin’ Wreck is Tech’s since 1961: before that it is here only as your ride'
-      : 'The Wreck wore other paint until 1974: it is shown in today’s gold and white');
+    // (after the ride's own first line, which would replace it)
+    setTimeout(() => app.ui.toast?.(y < 1961 ? 'The Ramblin’ Wreck is Tech’s since 1961: before that it is here only as your ride'
+      : 'The Wreck wore other paint until 1974: it is shown in today’s gold and white'), 3500);
   }
 
   // Request a pickup (Call the Wreck here in Go somewhere, directions.js): the Wreck comes along
