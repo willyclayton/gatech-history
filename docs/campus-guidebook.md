@@ -6115,6 +6115,25 @@ The phone's heap (`perf_phone.js`): 213.8 -> **185.6 MB** on the exact line: the
 shadows' arrays (28 MB) are given up once on the graphics card, as each cell's are.
 
 
+### 8.10 The owner's phone after 8.9; the ground and the cut by cell (14 December 2026)
+
+**The owner's phone** (`?bench`, 14 December 02:55 UTC, the same settings as 8.8): Overview 37 ms
+(27 a second; 47 before), From the air 39 (47); then, slowed as in 8.9, the Connector at dusk
+91, on foot 69, 64 and 84 (104, 109, 121 before). 1.9 to 2.6 million triangles a frame (4.0 to
+4.3), 251 to 380 calls (228 to 335). A fifth faster while cool, a third faster once slowed; the
+phone still slows after the second view.
+
+Then the ground: the main ground (325 thousand triangles) and the Connector's (270 thousand)
+were the last things drawn whole wherever the camera looked. Both go through `splitMesh` (600
+and 400 m). The first ground mesh stays out of the scene as `app.ground` and answers the rays
+(8.8) with its positions alone, its other attributes deleted; what is drawn is
+`app.groundShown`. On foot on North Avenue as a phone, the page stepped: 2.70 -> 2.20 million
+triangles (the ground 78 thousand of them).
+
+Not done, and the owner's to choose: drawing fewer frames while nothing is touched and the
+years stand still, so the phone does not reach the state in which it slows.
+
+
 ## 9. Verification
 
 Measured, not assumed (Georgia Tech, November 2026).
@@ -7156,3 +7175,5 @@ Append newest last, one line per change, with the date.
 - **2026-12-13**: 8.8 a ray tries each record's box first: the name under the crosshair cost 66 ms a ray, every frame on a slow phone (the owner's: 8 frames a second on foot, 22 from the air); 0.3 ms now.
 
 - **2026-12-13**: 8.9 the owner's phone halves its speed after half a minute of load (on foot 32 ms cool, 105 after): 'slow on foot' was the bench's order. Buildings, contact shadows and the cut's ground drawn by cell: 4.4 to 2.7 million triangles on foot.
+
+- **2026-12-14**: 8.10 the owner's phone after 8.9: 37 ms from the air (47), 64-84 on foot once slowed (104-121); the ground and the Connector's cut drawn by cell, 2.7 to 2.2 million triangles on foot.

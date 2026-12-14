@@ -17,6 +17,10 @@ contact shadows and the cut's ground are drawn by cell since: 4.4 to 2.7 million
 foot. Next for speed: far forms for buildings (the air), the ground in cells, and a lighter
 frame when nothing moves.)
 
+(14 December, 8.10: the owner's phone after that: 37 ms from the air, 64 to 84 on foot once it
+has slowed. The ground and the cut are in cells too. Open, the owner's to say: fewer frames
+while the map is at rest, so the phone stays cool.)
+
 (Later that day, guidebook 6.33: a mouse drags the map as a finger does, right-drag or Shift-drag
 turns; the years play from 270 to 730 m off, where the building is; play keeps a view the
 visitor chose. Open, the owner's to say: whether Fly stays in the toolbar.)

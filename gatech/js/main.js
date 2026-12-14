@@ -252,12 +252,17 @@ class GaTech extends SpotApp {
     const gmat = terrain.material();
     const ground = new THREE.Mesh(t.geometry, gmat); ground.receiveShadow = true; ground.name = 'terrain'; quickRays(ground);
     const skirt = new THREE.Mesh(t.skirt, gmat); skirt.name = 'terrain-skirt';
-    scene.add(ground, skirt);
+    // (drawn by cell, 8.10: `ground` itself is not in the scene, it answers the rays with its
+    // positions alone; the cells' arrays are given up once on the graphics card)
+    const freeCell = (cg) => { for (const k in cg.attributes) freeAfterUpload(cg.attributes[k]); freeAfterUpload(cg.index); };
+    const groundShown = splitMesh(ground, 600, 4, freeCell);
+    for (const k of Object.keys(t.geometry.attributes)) if (k !== 'position') t.geometry.deleteAttribute(k);
+    scene.add(groundShown, skirt);
     const pit = terrain.pitPatch();
     if (pit) { const m = new THREE.Mesh(pit, terrain.material(true)); m.receiveShadow = true; m.name = 'terrain-hillside'; scene.add(m); }
     for (const which of ['now', 'before']) {
       const g = terrain.cutPatch(which === 'before');
-      if (g) { const m = new THREE.Mesh(g, terrain.material(which)); m.receiveShadow = true; m.frustumCulled = false; m.name = 'terrain-cut-' + which; scene.add(m); (this.cutMeshes ||= {})[which] = m; }
+      if (g) { const one = new THREE.Mesh(g, terrain.material(which)); one.receiveShadow = true; one.name = 'terrain-cut-' + which; const m = splitMesh(one, 400, 4, freeCell); scene.add(m); (this.cutMeshes ||= {})[which] = m; }
     }
     // Fifth Street's park deck: its lawn on the bridge (guidebook 4.27.1)
     const deckTop = terrain.deckPatch();
@@ -267,7 +272,7 @@ class GaTech extends SpotApp {
     const { mesh, triRec, shown } = buildBuildings(records, terrain);
     scene.add(shown);   // (a mesh a cell; `mesh` answers the rays)
     this.bmesh = mesh; this.triRec = triRec;
-    scene.add(splitMesh(buildSkirts(records, terrain), 600, 2, (cg) => { for (const k in cg.attributes) freeAfterUpload(cg.attributes[k]); freeAfterUpload(cg.index); }));
+    scene.add(splitMesh(buildSkirts(records, terrain), 600, 2, freeCell));
 
     progress(0.58, 'Paving North Avenue'); await this.nextFrame();
     // the streets of the Sanborn maps since gone, and today's streets kept back where they cross a
@@ -405,7 +410,7 @@ class GaTech extends SpotApp {
     const rc = places.find((p) => p.id === 'russchandler');
     if (rc) rc.actions = [...(rc.actions || []), gameDay];
     this.cfg.shortNames = { 'r3178630': 'Price Gilbert', stadium: 'Grant Field' };
-    Object.assign(this, { ground, skirt, osm });
+    Object.assign(this, { ground, groundShown, skirt, osm });
     this.section = null;
 
     // the clock
@@ -1269,7 +1274,7 @@ class GaTech extends SpotApp {
       hide('trees', this.trees), hide('parked cars', this.cars), hide('lamp posts', this.lampPosts),
       hide('traffic', this.traffic), hide('people', this.people), hide('grass', this.grass?.mesh),
       hide('buildings', this.scene.getObjectByName('buildings')), hide('streets', this.roads),
-      hide('ground', this.ground, this.skirt),
+      hide('ground', this.groundShown, this.skirt),
       { name: 'names', set: (off) => this.setLabels(!off) },
     ];
   }
