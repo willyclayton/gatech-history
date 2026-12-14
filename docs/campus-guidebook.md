@@ -5811,6 +5811,9 @@ The owner: Directions and the Ramblin' Wreck do the same thing; one of them, and
   somewhere** (`#dirPanel`, `directions.js` `buildUI`; `open({ tab, to, ask })`, `toggle()`,
   `isOpen()`). A drag still stands one where the car is dropped. The toolbar has no Directions
   button (`#dirBtn` is gone: Tour, Explore, Fly on a phone) and there is no ride menu (`#rideMenu`).
+- **The tabs' order** (the owner, 14 December, after a day's use): *A round in the Wreck* first and
+  shown when the panel opens; *From A to B* second, and shown at once when a place is already
+  named (a card's Directions) or the hailed Wreck asks where to.
 - **The panel**: tab *From A to B* (From, To, swap, the six places of `GOES` as chips, the result
   and its steps, then Show route, Walk, Scooter, The Wreck); tab *A round in the Wreck* (`RIDES`).
   On the map, under both: Stand here on foot (`dropAtCentre`) and Call the Wreck here

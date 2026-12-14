@@ -44,7 +44,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   await page.screenshot({ path: 'ph_1_menu.png', timeout: 180000 });
   await page.tap('#tourBtn'); await page.waitForTimeout(200);
   await page.evaluate(() => document.getElementById('tourMenu').classList.add('hidden'));
-  await page.tap('#buzzBtn');   // (Go somewhere: the car in the corner, guidebook 6.34)
+  await page.tap('#buzzBtn'); await page.tap('#dirPanel .go-tabs button[data-tab="ab"]');   // (Go somewhere: the car in the corner, guidebook 6.34)
   await page.fill('#dirFrom', 'Tech Tower'); await page.fill('#dirTo', 'Price Gilbert');
   await page.tap('#dirShow');
   await page.evaluate(async () => { const a = window.__app; for (let i = 0; i < 60; i++) { a.onFrame(0.05); await new Promise((r) => setTimeout(r, 25)); } a.step(); });

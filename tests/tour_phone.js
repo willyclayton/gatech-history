@@ -20,7 +20,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   const frame = () => page.evaluate(() => { const a = window.__app; a.onFrame(0.016); a.step(); });
   await frame();
   // walk a route, as the visitor had
-  await page.tap('#buzzBtn'); await page.fill('#dirFrom', 'Tech Tower'); await page.fill('#dirTo', 'Grant Field');
+  await page.tap('#buzzBtn'); await page.tap('#dirPanel .go-tabs button[data-tab="ab"]'); await page.fill('#dirFrom', 'Tech Tower'); await page.fill('#dirTo', 'Grant Field');
   await page.tap('#dirGo');
   await page.evaluate(() => { const a = window.__app; for (let i = 0; i < 40; i++) { a.walk.update(0.05); a.onFrame(0.05); } });
   await frame();

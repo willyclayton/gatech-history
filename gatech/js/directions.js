@@ -221,9 +221,9 @@ export class Directions {
     p.innerHTML = `
       <div class="dir-head"><h3 id="goTitle">Go somewhere</h3><button class="icon-btn" id="dirClose" aria-label="Close">×</button></div>
       <div class="seg go-tabs" role="tablist" aria-label="What kind of trip">
-        <button type="button" role="tab" data-tab="ab" class="on" aria-selected="true">From A to B</button>
-        <button type="button" role="tab" data-tab="round" aria-selected="false">A round in the Wreck</button></div>
-      <div class="go-ab" id="goAB">
+        <button type="button" role="tab" data-tab="round" class="on" aria-selected="true">A round in the Wreck</button>
+        <button type="button" role="tab" data-tab="ab" aria-selected="false">From A to B</button></div>
+      <div class="go-ab hidden" id="goAB">
         <label class="dir-row"><span class="dir-dot a"></span><input id="dirFrom" list="dirList" placeholder="From: a building or field" autocomplete="off"></label>
         <button class="dir-swap" id="dirSwap" type="button" title="Swap" aria-label="Swap start and end">⇅</button>
         <label class="dir-row"><span class="dir-dot b"></span><input id="dirTo" list="dirList" placeholder="To: a building or field" autocomplete="off"></label>
@@ -236,7 +236,7 @@ export class Directions {
           <button class="btn" id="dirRide" type="button" title="Ride it on a scooter, quickly">Scooter</button>
           <button class="btn" id="dirWreck" type="button" title="Be driven there in the Ramblin’ Wreck, along the streets (from 1974)">The Wreck</button></div>
       </div>
-      <div class="go-round hidden" id="goRound">
+      <div class="go-round" id="goRound">
         ${RIDES.map((r, i) => `<button type="button" data-r="${i}"><b>${q(r.name)}</b><span>${q(r.note)}</span></button>`).join('')}
         <p class="go-note" id="goRoundNote"></p>
       </div>
@@ -256,7 +256,9 @@ export class Directions {
     p.querySelector('.go-tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) tab(b.dataset.tab); });
     const hide = () => p.classList.add('hidden');
     // tab: 'ab' or 'round'; to: a place's name; ask: the hailed Wreck waits, and this is its question
-    this.open = ({ tab: t = 'ab', to = null, ask = false } = {}) => {
+    // (the owner, 14 December: the round first; A to B when a place is already named or the Wreck waits)
+    this.open = ({ tab: t = null, to = null, ask = false } = {}) => {
+      t = t || (to || ask ? 'ab' : 'round');
       fill(); app.closePlacesSheet?.();
       const sv = onFoot(), from = $('dirFrom');
       // (on foot one starts where one stands, until one says otherwise; on the map that means nothing)
@@ -270,7 +272,7 @@ export class Directions {
         : 'In its rumble seat, free to look round; the year can be changed on the way. Shown from 1974.';
       tab(t);
       p.classList.remove('hidden');
-      if (!sv && matchMedia('(pointer: fine)').matches) setTimeout(() => (from.value && !$('dirTo').value ? $('dirTo') : from).focus(), 50);
+      if (!sv && t === 'ab' && matchMedia('(pointer: fine)').matches) setTimeout(() => (from.value && !$('dirTo').value ? $('dirTo') : from).focus(), 50);
     };
     this.toggle = () => { if (p.classList.contains('hidden')) this.open(); else $('dirClose').click(); };
     this.isOpen = () => !p.classList.contains('hidden');

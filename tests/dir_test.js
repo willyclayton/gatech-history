@@ -13,7 +13,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   const logs = []; page.on('pageerror', (e) => logs.push('pageerror: ' + e.message));
   await page.goto('http://localhost:8123/gatech/?still=2&year=2026', { waitUntil: 'load' });
   await page.waitForFunction(() => window.__stillDone || window.__error, null, { timeout: 200000 });
-  await page.click('#buzzBtn');   // (Go somewhere: the car in the corner, guidebook 6.34)
+  await page.click('#buzzBtn'); await page.click('#dirPanel .go-tabs button[data-tab="ab"]');   // (Go somewhere: the car in the corner, guidebook 6.34)
   await page.fill('#dirFrom', process.argv[2] || 'Matheson');
   await page.fill('#dirTo', process.argv[3] || 'MRDC');
   await page.click('#dirShow');
