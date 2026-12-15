@@ -520,6 +520,11 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     later. Compare first rows between days; for anything else run `?bench=N` (one view, cool) or
     `?bench=soak`. And a thing drawn only by distance must still be drawn once, or its arrays are
     never given up (`splitMesh`'s `far` waits for `userData.seen`).
+108. **A sphere round things along a line is near everywhere** (15 December, 8.13): the
+    traffic's cells held kilometre-long routes, so "within 110 m of the cell" was true over the
+    whole campus and the full models were always sent. For anything long and thin give `cell`
+    a box. Check a range with `prof/who.js`-style counts (hide a scene child, count triangles),
+    remembering that `app.step()` runs `updateCells` and puts `visible` back.
 105. **Wikimedia's API answers 429 to several agents at once, and `thumb.wikimedia.org` is not an
     allowed host**: card photographs do not load in the tests (not an error of the page), and
     work that needs many Commons files should be one agent's, slowly.

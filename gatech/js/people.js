@@ -732,8 +732,17 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0, signals =
     chosen.length = 0;
     for (const list of lists) {
       const from = chosen.length;
+      // (a route's vehicles together: the full models are drawn by route, `inCells`)
+      list.sort((a, b) => a.id - b.id);
       chosen.push(...list);
-      runs.push({ from, to: chosen.length, sphere: sphereOf([...new Set(list.map((c) => c.id))].flatMap((id) => span[id].ext), 20) });
+      const sub = [];
+      for (let i = from; i < chosen.length;) {
+        const id = chosen[i].id, [lo, hi] = span[id].ext;
+        let j = i; while (j < chosen.length && chosen[j].id === id) j++;
+        sub.push({ from: i, to: j, sphere: sphereOf(span[id].ext, 20), box: new THREE.Box3(new THREE.Vector3(lo[0] - 20, lo[1] - 5, lo[2] - 20), new THREE.Vector3(hi[0] + 20, hi[1] + 5, hi[2] + 20)) });
+        i = j;
+      }
+      runs.push({ from, to: chosen.length, sub, sphere: sphereOf([...new Set(list.map((c) => c.id))].flatMap((id) => span[id].ext), 20) });
     }
   }
   // a fleet's cells: `g` holds the fleet's attributes whole (and the full model's vertices), `rs`
@@ -742,9 +751,12 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0, signals =
     const all = Object.entries(g.attributes), inst = all.filter(([, a]) => a.isInstancedBufferAttribute).map(([k, a]) => [k, a.array, a.itemSize]);
     const full = { index: g.index, attributes: Object.fromEntries(all.filter(([, a]) => !a.isInstancedBufferAttribute)) };
     const simple = { index: farGeo.index, attributes: farGeo.attributes };
-    for (const { from, to, sphere } of rs) {
+    // (the full models by route, and only of the routes whose box is within D of the camera: by
+    // the cell's sphere every vehicle of the streets around was sent whole, 420 thousand
+    // triangles on foot for the dozen cars near enough to show them; guidebook 8.13)
+    for (const { from, to, sphere, sub } of rs) {
       if (to <= from) continue;
-      cell(group, sphere, 0, D, moverCell(full, inst, from, to, sphere, near), era);
+      for (const q of sub) if (q.to > q.from) cell(group, q.sphere, 0, D, moverCell(full, inst, q.from, q.to, q.sphere, near), era, q.box);
       cell(group, sphere, D, Infinity, moverCell(simple, inst, from, to, sphere, far), era);
     }
   };
@@ -810,7 +822,8 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0, signals =
     });
     // (the fleet's cells: its vehicles are in the slots' order, so in the cells')
     let j = 0;
-    const rs = runs.map(({ from, to, sphere }) => { const j0 = j; while (j < m && idx[j] < to) j++; return { from: j0, to: j, sphere }; });
+    const cut = (q) => { const j0 = j; while (j < m && idx[j] < q.to) j++; return { ...q, from: j0, to: j }; };
+    const rs = runs.map((r) => { const j0 = j, sub = r.sub.map(cut); return { from: j0, to: j, sphere: r.sphere, sub }; });
     const mat = (form) => moverMaterial('car-' + K.model, 'vPaint = aPaint;', routes, K.paint, [form, D]);
     inCells(g, rs, FAR_MODELS[K.model](), mat('near'), mat('far'), [K.from, 99999]);
     group.add(carLights(g, m, routes, { model: K.model, from: K.from, to: 99999 }));

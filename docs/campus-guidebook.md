@@ -6448,6 +6448,28 @@ and without show no difference to the eye. Phone heap 184.5 MB (more, smaller ce
 Still whole on foot: traffic's near forms (420 thousand), contact shadows (258), the streets'
 surfaces (191), people (144), furniture (110).
 
+### 8.13 The full vehicles by street; contact shadows within 600 m (15 December 2026)
+
+**Traffic.** A cell of moving vehicles was 800 m wide and its sphere held its routes whole
+(8.7), so its full models were "near" from almost anywhere on the campus: every vehicle of the
+streets around went to the graphics card whole and was folded away in the vertex shader, 420
+thousand triangles on foot for the dozen cars close enough to show a full model (D: 110 m on
+`low`). Now the far forms stay by 800 m cell, and the full models are cells **by route**, tried
+against the route's box (`cell`'s new `box`, cells.js: a street runs along an axis, so its box
+is thin where a sphere round a kilometre of street is not). A cell's vehicles are sorted by
+route so that a route is a run of the arrays (`sub` in `runs`, people.js); the other kinds'
+fleets cut their runs the same way. On foot on North Avenue the traffic 420 -> 87 thousand
+triangles.
+
+**Contact shadows** (the strip that darkens the ground at a building's foot, 2.6 m wide and
+fading outward): cells of 250 m, not drawn beyond 600 m (`splitMesh`'s `far`, 8.12). From 1.6 km
+up the picture with and without is the same to the eye.
+
+Together with 8.12, as a phone here (`low`, the page stepped, shadow pass included): on foot on
+North Avenue 1.96 -> 1.15 million triangles; the opening view 1.73 -> 1.09; the bench's
+overview 1.74 -> 0.98; from the air 1.44 -> 1.15. Phone heap 185.7 MB. Still whole on foot: the
+streets' surfaces (191 thousand), buildings (179), people (144), furniture (110).
+
 ## 9. Verification
 
 Measured, not assumed (Georgia Tech, November 2026).
@@ -7497,3 +7519,4 @@ Append newest last, one line per change, with the date.
 
 - **2026-12-14**: 8.11 the buildings' fine parts (58% of their triangles: parapets, cornices, soffits, roof plant) drawn only near the camera, as a shorter run of the same arrays; cells of 300 m.
 - **2026-12-15**: 8.12 the owner's phone at 22 ms in the overview (84 on 11 December), still slowing from the second view; `?bench=soak` to tell heat from a fault in the page; kerbs and path edges only within 400 m (`splitMesh`'s `far`).
+- **2026-12-15**: 8.13 moving vehicles' full models in cells by route with a box (420 -> 87 thousand triangles on foot); contact shadows not drawn beyond 600 m. The opening view 1.73 -> 1.09 million triangles.

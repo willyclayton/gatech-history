@@ -55,8 +55,10 @@ export function sphereOf(pts, pad = 0) {
 // mesh is some kilobytes of script objects, and made all at the start they took the phone's heap
 // from 207 to 232 MB (budget 250, guidebook 8.3); a visit sees a small part of them. What a
 // cell keeps until then is its instances' typed arrays.
-export function cell(parent, sphere, near, far, make, era = null) {
-  LOD.meshes.push({ parent, sphere, near, far, make, era, mesh: null });
+// `box`: a closer bound for the near limit (a street's vehicles lie along a line: a sphere round
+// a kilometre of street is near everywhere).
+export function cell(parent, sphere, near, far, make, era = null, box = null) {
+  LOD.meshes.push({ parent, sphere, near, far, make, era, box, mesh: null });
 }
 
 // each frame: the camera's place to the shaders, and each cell's mesh on or off
@@ -64,7 +66,7 @@ export function updateCells(camera, year) {
   const e = LOD.uEye.value.copy(camera.position);
   for (const c of LOD.meshes) {
     const d = e.distanceTo(c.sphere.center);
-    const on = d - c.sphere.radius < c.far && d + c.sphere.radius > c.near && (!c.era || (year >= c.era[0] && year < c.era[1]));
+    const on = (c.box ? c.box.distanceToPoint(e) : d - c.sphere.radius) < c.far && d + c.sphere.radius > c.near && (!c.era || (year >= c.era[0] && year < c.era[1]));
     if (on && !c.mesh) {
       const m = c.mesh = c.make();
       if (m.isInstancedMesh) m.boundingSphere = c.sphere;

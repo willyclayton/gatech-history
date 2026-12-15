@@ -277,7 +277,8 @@ class GaTech extends SpotApp {
     scene.add(shown);   // (a mesh a cell; `mesh` answers the rays)
     this.bshown = shown;
     this.bmesh = mesh; this.triRec = triRec;
-    scene.add(splitMesh(buildSkirts(records, terrain), 600, 2, freeCell));
+    // (a strip 2.6 m wide that fades outward: a pixel and a half from 600 m, not drawn beyond; 8.13)
+    scene.add(splitMesh(buildSkirts(records, terrain), 250, 2, freeCell, 600));
 
     progress(0.58, 'Paving North Avenue'); await this.nextFrame();
     // the streets of the Sanborn maps since gone, and today's streets kept back where they cross a
