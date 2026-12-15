@@ -17,6 +17,10 @@ while the map is at rest, so a phone stays cool (8.10).)
 each against every triangle; it tries the records' boxes first now, 0.3 ms. The owner is asked to
 run `?bench` again: the on-foot figures decide what comes next.)
 
+(15 December, 8.12: the owner's phone draws the overview in 22 ms cool and still slows from the second view on.
+Asked of the owner: run `?bench=soak` with the phone cool and paste the table; it decides between drawing fewer
+frames (heat) and hunting a fault in the page. Kerbs and path edges are drawn only within 400 m.)
+
 (And 8.9: `?bench=foot` on the owner's phone showed 32 ms on foot while cool and 105 after half
 a minute: the phone slows under load, and "slow on foot" was the bench's order. Buildings,
 contact shadows and the cut's ground are drawn by cell since: 4.4 to 2.7 million triangles on

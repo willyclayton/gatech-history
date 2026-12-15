@@ -14,7 +14,8 @@ import * as THREE from 'three';
 export const CELL = 200;
 // uEye: the camera's place, for the shaders (the shadow pass has the sun's camera, not this one);
 // meshes: those with a range
-export const LOD = { uEye: { value: new THREE.Vector3() }, meshes: [] };
+// far: the cells of a split mesh that are not drawn beyond a distance (`splitMesh`'s `far`)
+export const LOD = { uEye: { value: new THREE.Vector3() }, meshes: [], far: [] };
 
 // the items of a list by cell: an array of lists, each of one cell's items in their first order
 export function byCell(items, xz, size = CELL) {
@@ -73,6 +74,8 @@ export function updateCells(camera, year) {
     }
     if (c.mesh) c.mesh.visible = on;
   }
+  // (a cell is drawn once wherever it is, so that its arrays can be given up; only then by distance)
+  for (const m of LOD.far) m.visible = !m.userData.seen || e.distanceTo(m.geometry.boundingSphere.center) - m.geometry.boundingSphere.radius < m.userData.far;
 }
 
 // GLSL: a pattern over the screen's pixels, even and without clumps (interleaved gradient noise),
@@ -82,15 +85,16 @@ export const DITHER = 'float gtDither() { return fract(52.9829189 * fract(dot(gl
 // (outside splitMesh: a function made inside it would keep the whole first geometry alive,
 // playbook pitfall 92)
 const nothing = () => {};
-function cullFromNow() { this.frustumCulled = true; this.onAfterRender = nothing; }
+function cullFromNow() { this.frustumCulled = true; this.onAfterRender = nothing; this.userData.seen = true; }
 
 // A merged mesh of things that stand still (the streets, the kerbs) cut by a grid into one mesh
 // a cell, each with its own bounding sphere, so the renderer skips the cells out of view: on foot
 // most of the map's streets are behind the visitor or off to the sides. A triangle goes to the
 // cell of its middle; vertices are shared within a cell as they were. `pad`: how far the shader
 // may move a vertex (a street's bed, the year's ground). The first geometry is given up; the
-// children of the mesh pass to the group that takes its place.
-export function splitMesh(mesh, size = 600, pad = 12, after = null) {
+// children of the mesh pass to the group that takes its place. `far`: the cells farther than
+// this from the camera are not drawn (kerbs: a hand high, less than a pixel from 400 m).
+export function splitMesh(mesh, size = 600, pad = 12, after = null, far = Infinity) {
   const g = mesh.geometry, pos = g.attributes.position.array;
   const idx = g.index ? g.index.array : null, nT = (idx ? idx.length : pos.length / 3) / 3;
   const cells = new Map();
@@ -133,6 +137,7 @@ export function splitMesh(mesh, size = 600, pad = 12, after = null) {
     // 70 MB of streets on a phone)
     m.frustumCulled = false;
     m.onAfterRender = cullFromNow;
+    if (far < Infinity) { m.userData.far = far; LOD.far.push(m); }
     group.add(m);
   }
   for (const c of [...mesh.children]) group.add(c);

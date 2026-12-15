@@ -127,6 +127,58 @@ async function parts(app, footOnly = false) {
   report([...head(app, 'what each part costs'), ...lines].join('\n'), { rows });
 }
 
+// ?bench=soak: does the device slow down under the load, and does a rest bring the speed back?
+// One view (the first) held for a minute and a half, the frame's gap and the page's own work in
+// it (the loop's JavaScript, which ends when the drawing is handed to the graphics card) every
+// five seconds; then twenty seconds with nothing drawn and the view again; then the view at
+// dusk after another rest, to tell the dusk's own cost from the heat of the views before it.
+async function soak(app) {
+  const all = app.cfg.bench || [], v = all[0], dusk = all.find((x) => (x.t ?? 15.5) > 18 || (x.t ?? 15.5) < 7);
+  if (!v) return;
+  const el = box('left:50%;top:64px;transform:translateX(-50%);padding:8px 12px;max-width:92vw;pointer-events:none;text-align:center');
+  const lines = [], rows = [];
+  const five = async (label) => {
+    const js = [], t0 = performance.now();
+    const tick = () => { js.push(app.loopMs || 0); if (performance.now() - t0 < 5000) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+    const r = await record(app, 5000);
+    const mid = pct(js.sort((a, b) => a - b), 0.5) || 0;
+    rows.push({ label, ...r, js: mid });
+    lines.push(`${label.padEnd(26)} ${ms(r.median).padStart(5)} ms (${String(Math.round(1000 / r.median)).padStart(2)} a second) · worst tenth ${ms(r.worst).padStart(5)} · the page's own work ${ms(mid).padStart(5)} ms · ${big(r.triangles)} triangles`);
+  };
+  const rest = async (s) => {
+    app.rest = true;
+    for (let i = s; i > 0; i -= 1) { el.textContent = `Resting, nothing drawn: ${i} s …`; await wait(1000); }
+    app.rest = false;
+    await wait(600);
+  };
+  await wait(1500);
+  setView(app, v);
+  await wait(2000);
+  for (let i = 0; i < 18; i++) {
+    el.textContent = `${v.name}, held: ${i * 5} of 90 s …`;
+    await five(`${v.name} at ${String(i * 5).padStart(2)} s`);
+  }
+  await rest(20);
+  el.textContent = `${v.name} after the rest …`;
+  await five(`${v.name}, rested 20 s`);
+  if (dusk) {
+    await rest(20);
+    setView(app, dusk);
+    await wait(1500);
+    el.textContent = `${dusk.name}, rested …`;
+    await five(`${dusk.name}, rested`);
+    await five(`${dusk.name}, 5 s on`);
+    await rest(20);
+    setView(app, v);
+    await wait(1500);
+    el.textContent = `${v.name} once more …`;
+    await five(`${v.name}, rested again`);
+  }
+  el.remove();
+  report([...head(app, 'held under load, then rested'), ...lines].join('\n'), { rows });
+}
+
 async function bench(app, only) {
   const views = app.cfg.bench || [];
   const el = box('left:50%;top:64px;transform:translateX(-50%);padding:8px 12px;max-width:92vw;pointer-events:none;text-align:center');
@@ -169,6 +221,7 @@ function meter(app) {
 }
 
 export function startMeter(app, params) {
-  if (params.has('bench')) (params.get('bench') === 'parts' || params.get('bench') === 'foot' ? parts(app, params.get('bench') === 'foot') : bench(app, parseInt(params.get('bench'), 10) || 0)).catch((e) => { window.__error = String(e); console.error(e); });
+  if (params.get('bench') === 'soak') soak(app).catch((e) => { window.__error = String(e); });
+  else if (params.has('bench')) (params.get('bench') === 'parts' || params.get('bench') === 'foot' ? parts(app, params.get('bench') === 'foot') : bench(app, parseInt(params.get('bench'), 10) || 0)).catch((e) => { window.__error = String(e); console.error(e); });
   else meter(app);
 }

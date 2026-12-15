@@ -6406,6 +6406,48 @@ their cells are 600 m), the traffic's near forms (420 thousand: a cell of movers
 a car hidden by the shader is still a car sent), the contact shadows (258 thousand).
 
 
+### 8.12 The owner's phone after 8.11; `?bench=soak`; kerbs and path edges only near (15 December 2026)
+
+The owner's iPhone (Chrome, `low`, 502 x 862 drawn), `?bench`, 15 December 00:12 UTC, with
+8.10 and 8.11 in:
+
+| view | 11 Dec | 14 Dec | 15 Dec | triangles, calls (15 Dec) |
+|---|---|---|---|---|
+| Overview | 84 ms | 37.0 | **22.0 ms (45 a second)** | 1.82 M, 436 |
+| From the air | | 39.0 | 32.0 | 1.74 M, 423 |
+| The Connector at dusk | | 91.0 | 79.0 | 1.82 M, 342 |
+| North Avenue, on foot | | 69.0 | 59.0 | 1.42 M, 302 |
+| Tech Green, on foot | | 64.0 | 54.0 | 1.25 M, 280 |
+| Grant Field, on foot | | 84.0 | 71.0 | 1.77 M, 340 |
+
+The first view is the phone's true speed; every later one is the phone slowed (8.9): the second
+view has fewer triangles than the first and takes half as long again, the views on foot have a
+third fewer and take two and a half times as long. Triangles are no longer what the table
+measures after its first row.
+
+**`?bench=soak`** (`shared/app/fps.js`) asks the question the table cannot: one view (the first)
+held for 90 s, every five seconds the frame's gap and beside it the page's own work in the frame
+(`app.loopMs`: the loop's JavaScript up to the hand-over to the graphics card); then 20 s with
+nothing drawn (`app.rest`) and the view again; then the dusk view rested, and the first once more.
+How to read it: gap grows and the page's work does not -> the graphics side is being slowed
+(heat or the power governor), and the cure is to ask less of it per second (fewer frames at
+rest, a cap at 30); both grow together -> the whole phone is slowed; the rest does not bring the
+speed back -> something in the page gets worse with time, and that is a fault to find. The dusk
+view rested says whether dusk itself is dear (lamps, car lights) or was only third in the queue.
+`node tests/perf_frame.js phone soak` runs it here (20 minutes without a graphics card).
+
+**Kerbs and the walks' edges only within 400 m.** On foot they were 283 thousand of 1.96 million
+triangles (kerbs 158, edges 125): a kerb is a 15 cm face and an 18 cm top, under a pixel from
+400 m on any screen. `splitMesh` takes a `far` (cells.js): its cells go in `LOD.far` and
+`updateCells` hides those farther than that, but only once a cell has been drawn (a cell's
+arrays are given up at its first draw; never drawn, they stay in memory: 8.7). Their cells are
+250 m now, not 600, so that the limit cuts close. On foot on North Avenue 1.96 -> 1.70 million
+triangles, the opening view 1.73 -> 1.62, the bench's overview 1.74 -> 1.55; the pictures with
+and without show no difference to the eye. Phone heap 184.5 MB (more, smaller cells).
+
+Still whole on foot: traffic's near forms (420 thousand), contact shadows (258), the streets'
+surfaces (191), people (144), furniture (110).
+
 ## 9. Verification
 
 Measured, not assumed (Georgia Tech, November 2026).
@@ -7454,3 +7496,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-14**: the Wreck is the first way round and rides in any year (the owner's exception, said once on the ride); the Yearbook opened during a tour no longer leaves the screen without a button (6.35).
 
 - **2026-12-14**: 8.11 the buildings' fine parts (58% of their triangles: parapets, cornices, soffits, roof plant) drawn only near the camera, as a shorter run of the same arrays; cells of 300 m.
+- **2026-12-15**: 8.12 the owner's phone at 22 ms in the overview (84 on 11 December), still slowing from the second view; `?bench=soak` to tell heat from a fault in the page; kerbs and path edges only within 400 m (`splitMesh`'s `far`).

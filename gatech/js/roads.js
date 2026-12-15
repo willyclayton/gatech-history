@@ -288,7 +288,9 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   // are out of view: cells.js, guidebook 8.7. Each was one mesh over the whole map)
   const free = (cg) => { for (const k in cg.attributes) freeAfterUpload(cg.attributes[k], cg); freeAfterUpload(cg.index); };
   const group = splitMesh(mesh, 600, 12, free);
-  group.add(splitMesh(kerbs, 600, 12, free), splitMesh(edges, 600, 12, free));
+  // (the kerbs and the walks' edges are a hand high: from 400 m less than a pixel, and they were
+  // 283 thousand of the two million triangles of a view on foot; guidebook 8.12)
+  group.add(splitMesh(kerbs, 250, 12, free, 400), splitMesh(edges, 250, 12, free, 400));
   if (br) group.add(br);
   group.userData.names = names;
   return group;

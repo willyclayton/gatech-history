@@ -1048,7 +1048,10 @@ export class SpotApp {
     renderer.setAnimationLoop(() => {
       const b = document.body.classList;
       if (!this.STILL && (b.contains('yearbook-open') || b.contains('lb-open')) && (++skip % 12)) return;
+      if (this.rest) return;   // (?bench=soak lets the device rest: nothing drawn)
+      const t0 = performance.now();
       loop();
+      this.loopMs = performance.now() - t0;   // (the page's own work in this frame, for fps.js)
     });
     this.step = loop;   // one frame on demand (used by automated tests)
   }

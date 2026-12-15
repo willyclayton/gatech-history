@@ -515,6 +515,11 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     after them in the arrays, and draw the cell to `mid` when it is far (the buildings, 8.11).
     Count what the fine parts are before choosing: 58% of the buildings' triangles were parts
     nobody sees from 300 m.
+107. **After its first row a phone's bench measures the phone, not the picture** (15 December,
+    guidebook 8.12): views with a third fewer triangles took 2.5 times as long because they came
+    later. Compare first rows between days; for anything else run `?bench=N` (one view, cool) or
+    `?bench=soak`. And a thing drawn only by distance must still be drawn once, or its arrays are
+    never given up (`splitMesh`'s `far` waits for `userData.seen`).
 105. **Wikimedia's API answers 429 to several agents at once, and `thumb.wikimedia.org` is not an
     allowed host**: card photographs do not load in the tests (not an error of the page), and
     work that needs many Commons files should be one agent's, slowly.
