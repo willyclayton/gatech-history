@@ -73,7 +73,7 @@ a quarter, parked cars a tenth, pixels little. Cars have two forms, not three; a
 made when first wanted (memory). Open: items 3 (traffic, people), 5 (shadow cascades), the
 streets and kerbs in cells, furniture.**
 
-**Built 15 December (guidebook 8.12, 8.13): kerbs and path edges within 400 m, contact shadows within 600 m, the vehicles' full models by route; `?bench=soak`. Open: the streets' surfaces, people, furniture; frames at rest (waits on the owner's soak table).**
+**Built 15 December (guidebook 8.12, 8.13): kerbs and path edges within 400 m, contact shadows within 600 m, the vehicles' full models by route; `?bench=soak`. furniture and signals in cells (8.14). Open: a plainer far figure for people; frames at rest (waits on the owner's soak table).**
 
 **Built 14 December (guidebook 8.10, 8.11): the ground and the cut by cell; the buildings' fine parts only near the camera (item 4's far form, without a second mesh). Open: the streets' cells smaller, the traffic's near forms, the cascades, furniture, fewer frames at rest.**
 

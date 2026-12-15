@@ -6470,6 +6470,22 @@ North Avenue 1.96 -> 1.15 million triangles; the opening view 1.73 -> 1.09; the 
 overview 1.74 -> 0.98; from the air 1.44 -> 1.15. Phone heap 185.7 MB. Still whole on foot: the
 streets' surfaces (191 thousand), buildings (179), people (144), furniture (110).
 
+### 8.14 Street furniture and signals in cells (15 December 2026)
+
+Benches, bins, bicycle racks, fountains, drinking fountains, flagpoles, traffic signals and stop
+signs were each one instanced mesh over the whole map, never culled, and drawn a second time for
+the shadows: 110 thousand triangles in every frame wherever the camera was. Now each kind goes
+through `cell()` (`inCells` in furniture.js): cells of 200 m, a mesh made when the camera first
+comes within the kind's distance (`FAR`: a bench or a rack 300 m, a bin or a drinking fountain
+250, a fountain or a flagpole 700, a signal 500, a stop sign 350). The benches' list for the
+people who sit (`userData.benches`) is as before. On foot on North Avenue 1.15 -> 1.04 million
+triangles, 393 -> 388 calls; phone heap 185.8 MB. Checked by standing in front of a bench: it is
+where its record says, turned to its walk.
+
+Tried and put back: the streets' surfaces in 300 m cells instead of 600 (46 thousand triangles
+fewer on foot, 33 draw calls more: not a gain on a phone). People (144 thousand within their
+320 m) would need a second, plainer figure; not done.
+
 ## 9. Verification
 
 Measured, not assumed (Georgia Tech, November 2026).
@@ -7520,3 +7536,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-14**: 8.11 the buildings' fine parts (58% of their triangles: parapets, cornices, soffits, roof plant) drawn only near the camera, as a shorter run of the same arrays; cells of 300 m.
 - **2026-12-15**: 8.12 the owner's phone at 22 ms in the overview (84 on 11 December), still slowing from the second view; `?bench=soak` to tell heat from a fault in the page; kerbs and path edges only within 400 m (`splitMesh`'s `far`).
 - **2026-12-15**: 8.13 moving vehicles' full models in cells by route with a box (420 -> 87 thousand triangles on foot); contact shadows not drawn beyond 600 m. The opening view 1.73 -> 1.09 million triangles.
+- **2026-12-15**: 8.14 street furniture, signals and stop signs in cells, each kind to its own distance (110 thousand triangles a frame were drawn everywhere).

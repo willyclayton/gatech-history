@@ -6,6 +6,41 @@ import * as THREE from 'three';
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
 import { BUILD } from './buildings.js';
 import { MOVE, CYCLE, GREEN, EASE, signalBases, signalPhase } from './people.js';
+import { cell, byCell, shareGeometry, sphereOf } from './cells.js';
+
+// How far a piece is drawn: a bench or a bin is under two pixels from 300 m on a phone; a
+// fountain's basin, a flagpole and a signal's lamps show from farther.
+const FAR = { bench: 300, bin: 250, bike: 300, water: 250, fountain: 700, flag: 700, signal: 500, stop: 350 };
+
+// Pieces of one kind in cells (cells.js; guidebook 8.14): each was one instanced mesh over the
+// whole map, never culled and drawn again for the shadows. `items`: [x, y, z, yaw, year, phase].
+// A cell's mesh is made when the camera first comes within `far` of it, on runs of the kind's
+// arrays (they are made for that, exact size).
+function inCells(group, name, geo, mat, items, far, { shadow = true, phase = false } = {}) {
+  const n = items.length;
+  if (!n) return;
+  const mats = new Float32Array(n * 16), years = new Float32Array(n), phs = phase ? new Float32Array(n) : null;
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3();
+  let o = 0;
+  for (const list of byCell(items, (t) => [t[0], t[2]])) {
+    const o0 = o, m = list.length;
+    for (const [x, y, z, yaw, year, ph] of list) {
+      m4.compose(v.set(x, y, z), q.setFromAxisAngle(up, yaw), one).toArray(mats, o * 16);
+      years[o] = year; if (phs) phs[o] = ph;
+      o++;
+    }
+    const sphere = sphereOf(list.map((t) => [t[0], t[1] + 4, t[2]]), 10);
+    cell(group, sphere, 0, far, () => {
+      const im = new THREE.InstancedMesh(shareGeometry(geo), mat, m);
+      im.instanceMatrix = new THREE.InstancedBufferAttribute(mats.subarray(o0 * 16, (o0 + m) * 16), 16);
+      im.geometry.setAttribute('aYear', new THREE.InstancedBufferAttribute(years.subarray(o0, o0 + m), 1));
+      if (phs) im.geometry.setAttribute('aPh', new THREE.InstancedBufferAttribute(phs.subarray(o0, o0 + m), 1));
+      im.castShadow = shadow; im.receiveShadow = true;
+      im.name = name;
+      return im;
+    });
+  }
+}
 
 const S2L = (c) => Math.pow(c, 2.2);
 function partsRGB(parts) {
@@ -106,29 +141,22 @@ export function buildFurniture({ osm, terrain, nearYear = () => 1960, signals = 
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n  if (uYear < aYear) transformed *= 0.0;');
   };
   mat.customProgramCacheKey = () => 'gt-furniture';
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
   for (const [kind, geo] of Object.entries(KINDS)) {
     const list = items.filter((f) => f[2] === kind);
     if (!list.length) continue;
-    const im = new THREE.InstancedMesh(geo, mat, list.length);
-    const years = new Float32Array(list.length);
-    list.forEach(([X, Z], i) => {
+    const at = [];
+    list.forEach(([X, Z]) => {
       const x = X / S, z = Z / S;
       const n = nearest(x, z);
       // racks and bins along the walk; a bench faces it (its front is +z, its length x)
       let yaw = 0;
       if (n) yaw = kind === 'bench' && n.d > 0.3 ? Math.atan2(n.px - x, n.pz - z) : Math.atan2(-n.dz, n.dx);
-      q.setFromAxisAngle(up, yaw);
-      m4.compose(new THREE.Vector3(x, terrain.heightAt(x, z) + (kind === 'fountain' ? -0.1 : 0.02), z), q, one);
-      im.setMatrixAt(i, m4);
-      years[i] = Math.max(1925, nearYear(x, z, 40));
+      const year = Math.max(1925, nearYear(x, z, 40));
+      at.push([x, terrain.heightAt(x, z) + (kind === 'fountain' ? -0.1 : 0.02), z, yaw, year, 0]);
       // (where people may sit: people.js)
-      if (kind === 'bench') group.userData.benches.push({ x, z, fx: Math.sin(yaw), fz: Math.cos(yaw), year: years[i] });
+      if (kind === 'bench') group.userData.benches.push({ x, z, fx: Math.sin(yaw), fz: Math.cos(yaw), year });
     });
-    im.geometry.setAttribute('aYear', new THREE.InstancedBufferAttribute(years, 1));
-    im.castShadow = kind !== 'fountain'; im.receiveShadow = true; im.frustumCulled = false;
-    im.name = 'furniture-' + kind;
-    group.add(im);
+    inCells(group, 'furniture-' + kind, geo, mat, at, FAR[kind], { shadow: kind !== 'fountain' });
   }
   // Traffic signals and stop signs (data/signals.json). A signal node at a junction has a post for
   // each arm traffic comes along, on the junction's far side, to the driver's right, facing him (the
@@ -176,17 +204,8 @@ export function buildFurniture({ osm, terrain, nearYear = () => 1960, signals = 
   lit.customProgramCacheKey = () => 'gt-signal';
   [signal, stopSign].forEach((make, k) => {
     if (!place[k].length) return;
-    const im = new THREE.InstancedMesh(make(), k ? mat : lit, place[k].length), years = new Float32Array(place[k].length), phs = new Float32Array(place[k].length);
-    place[k].forEach(([x, z, yaw, y, ph], i) => {
-      q.setFromAxisAngle(up, yaw);
-      m4.compose(new THREE.Vector3(x, terrain.heightAt(x, z) + 0.02, z), q, one);
-      im.setMatrixAt(i, m4); years[i] = y; phs[i] = ph;
-    });
-    im.geometry.setAttribute('aYear', new THREE.InstancedBufferAttribute(years, 1));
-    if (!k) im.geometry.setAttribute('aPh', new THREE.InstancedBufferAttribute(phs, 1));
-    im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false;
-    im.name = k ? 'stop-signs' : 'traffic-signals';
-    group.add(im);
+    const at = place[k].map(([x, z, yaw, y, ph]) => [x, terrain.heightAt(x, z) + 0.02, z, yaw, y, ph]);
+    inCells(group, k ? 'stop-signs' : 'traffic-signals', make(), k ? mat : lit, at, k ? FAR.stop : FAR.signal, { phase: !k });
   });
   return group;
 }
