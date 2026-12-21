@@ -165,3 +165,15 @@ choices are illustrative color treatments, independent of the date. Pines stay g
 
 **Orbit this view** pauses the timeline and circles the current map target. Choose another
 landmark to move the orbit there. Drag the map, use the wheel or press Escape to take control.
+
+The map opens on the present with the timeline paused. Press Play to watch from 1885, open
+**Milestones** for a particular event, or link directly with `?year=1918`. **Views** is the
+dropdown displaying the current viewpoint on desktop. Try **TECH letters** (`?view=spire`)
+and **On the field** (`?view=sideline`). In Scene, **Game day** fills the stands and **Save
+view as PNG** captures the 3D scene without the map controls or labels.
+
+**Compare** pauses playback and captures two views at the same camera position. Select any
+two years from 1885 to 2026 and drag the divider or use the arrow keys. Done or Escape
+returns to the original year. To change the camera, close Compare, move the map and reopen it.
+These are model renders. A later building can obscure a camera set near the ground in an
+earlier year. Move higher for a clearer comparison.

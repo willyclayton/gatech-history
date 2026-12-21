@@ -32,7 +32,7 @@ function bladeTexture() {
 
 export class Grass {
   // terrain: heightAt; land: the ground's land-cover texture (r road, g grass, b paving) and its frame
-  constructor({ terrain, land, walks, landFrame, quality = 'high' }) {
+  constructor({ breeze, terrain, land, walks, landFrame, quality = 'high' }) {
     this.terrain = terrain;
     this.R = quality === 'low' ? 14 : quality === 'medium' ? 20 : 26;     // radius (m)
     this.step = quality === 'low' ? 0.5 : quality === 'medium' ? 0.36 : 0.3;   // spacing (m)
@@ -60,12 +60,12 @@ export class Grass {
     this.attr.setUsage(THREE.DynamicDrawUsage);
     ig.setAttribute('aOff', this.attr);
     const mat = new THREE.MeshStandardMaterial({ map: bladeTexture(), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.9 });
-    const U = { tLand: { value: land }, tWalk: { value: walks }, uNoiseG: { value: TEX.noise }, uLand: { value: landFrame }, uCam: { value: new THREE.Vector3() }, uR: { value: this.R }, uYear: BUILD.uYear };
+    const U = { uBreeze: breeze, tLand: { value: land }, tWalk: { value: walks }, uNoiseG: { value: TEX.noise }, uLand: { value: landFrame }, uCam: { value: new THREE.Vector3() }, uR: { value: this.R }, uYear: BUILD.uYear };
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', `#include <common>
-          attribute vec4 aOff; uniform sampler2D tLand, tWalk, uNoiseG; uniform vec3 uLand; uniform vec3 uCam; uniform float uR, uYear; varying float vShade; varying vec3 vTintG;`)
+          attribute vec4 aOff; uniform float uBreeze; uniform sampler2D tLand, tWalk, uNoiseG; uniform vec3 uLand; uniform vec3 uCam; uniform float uR, uYear; varying float vShade; varying vec3 vTintG;`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           vec2 luv = (aOff.xz - uLand.xy) / uLand.z;
           vec4 L = texture2D(tLand, luv), W = texture2D(tWalk, luv);
@@ -80,6 +80,9 @@ export class Grass {
           transformed *= vec3(s, k * (0.55 + fract(aOff.w * 7.3) * fract(aOff.w * 7.3) * 1.3), s);
           // (the blades lean a little, each clump its own way)
           transformed.xz += (vec2(fract(aOff.w * 11.9), fract(aOff.w * 23.3)) - 0.5) * 0.12 * uv.y * k;
+          // Gusts pass across adjacent clumps. Keep the roots planted.
+          float gust = sin(dot(aOff.xz, vec2(0.68, 0.34)) - uBreeze * 1.8);
+          transformed.xz += vec2(0.038, 0.012) * gust * uv.y * uv.y * k;
           transformed += aOff.xyz;
           vShade = (0.78 + 0.34 * uv.y) * (0.85 + fract(aOff.w * 17.1) * 0.3);
           // the lawn's own patchiness (greener and drier patches), as the ground beneath has

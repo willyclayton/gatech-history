@@ -6,27 +6,21 @@
 // `?tutorial=1` starts it, `?tutorial=0` never. Nothing is pressed for the visitor: the page under
 // it stays as it was, behind a catcher, so a stray tap changes nothing.
 // A first visit is shown round over today's campus (main.js sets the year: the empty hillside of
-// 1885 under a dimmed layer told a newcomer nothing), and the years play from 1885 when it closes.
+// 1885 under a dimmed layer told a newcomer nothing), and the timeline stays paused until the visitor presses Play.
 //
 // A stop's `at` is a list of selectors: the first one on the screen is ringed (a phone hides some
 // controls in the menu), and with none the card stands in the middle.
 const STOPS = [
-  { title: 'Georgia Tech, year by year',
-    text: 'The whole campus and the city round it, in any year from 1885 to today, built from maps, photographs and surveys. Seven short stops show what you can do here.' },
-  { at: ['#yearBar'], title: 'Change the year',
-    text: 'Drag the year, step with ‹ and ›, or type one. ▶ plays the years so you can watch the campus grow. Yearbook opens the photographs of the year you are in; each one leads back to the map of its year.' },
-  { title: 'Move around, ask any building',
-    text: 'Drag to move the map, pinch or scroll to zoom; twist two fingers, or right-drag, to turn it. Tap a building, a field or a pool for its name, its years, its story, and how each date is known.' },
-  { at: ['#placesBtn'], title: 'Places and views',
-    text: 'Places lists every building by name: pick one and the map takes you to it. The row beside it holds ready-made views; “Blueprint” draws the year as a plan.' },
-  { at: ['#toolbar'], title: 'Tour and fly',
-    text: 'Tour is a guided history in a few minutes. Fly lets go of the ground to steer freely over the map; Explore brings you back to it.' },
-  { at: ['#buzzBtn'], title: 'Go somewhere, or stand on the map',
-    text: 'Press the car to be driven round in the Ramblin’ Wreck, in any year: one of its rounds, or from one place to another (or walk it, take a scooter, or just see the route). Drag the car onto the map to stand there and walk the campus on foot.' },
-  { at: ['#settingsBtn'], title: 'The menu',
-    text: 'The time of day and night, game day at Grant Field, labels, picture quality, and “Your Tech years”: the campus of your own class year, to share.' },
-  { at: ['#tutBtn'], title: 'That is everything',
-    text: 'The ? button brings this back at any moment. On a first visit the years now play from the empty hillside of 1885 to the campus you see; drag the year whenever you like.' },
+  { title: 'Explore Georgia Tech',
+    text: 'Start on the Hill today, or take a quick look at the controls. You can travel back to 1885 and watch the campus grow.' },
+  { at: ['#yearBar'], title: 'Pick a year',
+    text: 'Drag the timeline or tap the year to type one. Press Play to watch the campus grow. Yearbook opens photographs from the selected year.' },
+  { at: ['#viewChips'], title: 'See what changed',
+    text: 'Open Views for the TECH letters or a spot on Grant Field. Compare puts two years side by side. Choose Scene to change the light, fill the stands or save a photo.' },
+  { at: ['#placesBtn'], title: 'Find a building',
+    text: 'Search Places or tap a building to see its story and sources. Drag the map to move, pinch or scroll to zoom, and twist or right-drag to turn.' },
+  { at: ['#buzzBtn'], title: 'Get down to street level',
+    text: 'Drag the car onto the map to walk around. Tap it for directions, a scooter or a ride in the Ramblin’ Wreck. The question mark reopens this guide.' },
 ];
 
 const KEY = 'gatech-tutorial';
@@ -112,6 +106,7 @@ export class Tutorial {
     q('tutStep').textContent = `${this.i + 1} of ${STOPS.length}`;
     q('tutTitle').textContent = s.title;
     q('tutText').textContent = s.text;
+    q('tutSkip').textContent = this.i ? 'Skip' : 'Explore now';
     q('tutBack').style.visibility = this.i ? 'visible' : 'hidden';
     q('tutNext').textContent = this.i >= STOPS.length - 1 ? 'Done' : this.i ? 'Next' : 'Show me';
     q('tutSkip').style.visibility = this.i >= STOPS.length - 1 ? 'hidden' : 'visible';

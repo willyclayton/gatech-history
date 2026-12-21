@@ -175,7 +175,7 @@ export class YearClock {
     if (!$('ybSlider')) return;
     const y = this.year;
     if (document.activeElement !== $('ybSlider')) $('ybSlider').value = y;
-    $('ybPlay').textContent = this.playing || this.anim ? '❚❚' : '▶';
+    $('ybPlay').textContent = this.playing || this.anim ? '❚❚' : '▶︎';
     $('ybPlay').setAttribute('aria-label', this.playing || this.anim ? 'Pause' : 'Play');
     const Y = Math.floor(y + 1e-6);
     if (Y === this._last) return;

@@ -511,12 +511,14 @@ function roadMaterial(cutYear) {
               vec2 q = vec2(u, v) / vec2(0.2, 0.1);
               q.x += step(1.0, mod(floor(q.y), 2.0)) * 0.5;
               vec2 f = fract(q), id = floor(q);
-              float joint = 1.0 - (smoothstep(0.0, 0.06, f.x) * smoothstep(1.0, 0.94, f.x) * smoothstep(0.0, 0.1, f.y) * smoothstep(1.0, 0.9, f.y));
+              float joint = 1.0 - (smoothstep(0.0, 0.06, f.x) * (1.0 - smoothstep(0.94, 1.0, f.x)) * smoothstep(0.0, 0.1, f.y) * (1.0 - smoothstep(0.9, 1.0, f.y)));
               float hb = h21b(id);
               vec3 brick = surf > 1.5 ? S2Lr(mix(vec3(0.55, 0.27, 0.2), vec3(0.66, 0.36, 0.26), hb)) : S2Lr(mix(vec3(0.62, 0.55, 0.47), vec3(0.72, 0.66, 0.58), hb));
               float pnear = 1.0 - smoothstep(0.04, 0.14, max(fwidth(q.x), fwidth(q.y)) * 0.2);
               col = mix(mix(brick, S2Lr(vec3(0.55, 0.52, 0.48)), 0.15), mix(brick, S2Lr(vec3(0.5, 0.48, 0.45)), joint * 0.8), pnear);
-              col *= mix(0.92, 1.06, nz.g);
+              // Opposing bevels on the pavers, fading before the joints alias.
+              float bevel = smoothstep(0.88, 1.0, f.y) - (1.0 - smoothstep(0.0, 0.12, f.y));
+              col *= mix(0.92, 1.06, nz.g) * (1.0 + 0.16 * bevel * pnear);
             } else if (surf > 2.5 && surf < 3.5) {
               col = asph * 0.95;
             } else if (surf > 3.5 && surf < 4.5) {
@@ -527,6 +529,10 @@ function roadMaterial(cutYear) {
               float bd = band(fract(v / 0.15) * 0.15, 0.0, 0.006);
               col = S2Lr(vec3(0.5, 0.38, 0.27)) * (1.0 - bd * 0.5 * near) * mix(0.85, 1.1, h21b(vec2(floor(v / 0.15), 3.0)));
             }
+            // Dark soil collects at the edges of walks. Let the stain break up
+            // before it reaches the lighter, more travelled centre.
+            float border = 1.0 - smoothstep(0.0, 0.12 + 0.24 * nz.r, hw - abs(v));
+            col *= 1.0 - border * (0.1 + 0.28 * nz.g) * (1.0 - smoothstep(0.12, 0.6, fwidth(v)));
             col = mix(mix(dirt, S2Lr(vec3(0.66, 0.62, 0.55)), 0.5), col, smoothstep(1915.0, 1935.0, uYear));
           } else if (code < 3.5) {
             // ------------------------------------------ crosswalks: white bars across the street
