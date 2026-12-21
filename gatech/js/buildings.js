@@ -581,7 +581,7 @@ const GROW = /* glsl */`
   float vis = min(gk, gs);
   vK = gk;
   float total = max(1.0, L.w), nF = max(1.0, ceil(total / max(2.8, K.z)));
-  vLevel = vis >= 0.999 ? 1e6 : L.z + ceil(vis * nF - 0.001) / nF * total + 0.05;
+  vLevel = vis >= 0.999 ? 1e6 : L.z + (floor(vis * nF) + smoothstep(0.0, 0.85, fract(vis * nF))) / nF * total + 0.05;
   if (vis <= 0.0) transformed.y = L.z - 60.0;
 `;
 
@@ -774,7 +774,9 @@ function buildingMaterial() {
             g = mix(g, S2L(vec3(0.78, 0.74, 0.66)) * (0.76 + 0.14 * slat), blind * 0.85 * (1.0 - curtain));
             // reveal: the top and one side of the opening in shadow
             float reveal = smoothstep(winH - 0.3, winH, ly) * 0.55 + smoothstep(winW * 0.5 - 0.15, winW * 0.5, lx) * 0.25;
-            g *= 1.0 - reveal * (1.0 - curtain);
+            // Recess shading on both jambs, filtered out on distant facades.
+            float jamb = smoothstep(winW * 0.5 - 0.11, winW * 0.5, abs(lx));
+            g *= 1.0 - min(0.85, reveal + 0.23 * jamb * thin) * (1.0 - curtain);
             // dust in the bottom of the panes, more on old windows
             g = mix(g, S2L(vec3(0.42, 0.4, 0.36)), (1.0 - smoothstep(0.0, 0.35, ly)) * 0.3 * smoothstep(0.0, 40.0, vAge) * uWeather * (1.0 - curtain));
             // the room behind the glass (interior mapping): a box a bay or two wide, a storey
@@ -975,9 +977,16 @@ function buildingMaterial() {
           if (vK < 0.999) {
             float slab = step(fract(y / storey), 0.14);
             vec3 frm = mix(vec3(0.32, 0.31, 0.3), vec3(0.62, 0.6, 0.56), slab);
-            col = mix(frm, col, smoothstep(0.75, 0.98, vK));
-            gGlass *= smoothstep(0.85, 1.0, vK);
-            gEmis += vec3(0.9, 0.55, 0.2) * 0.25 * step(H * 0.97 - 0.6, y);
+            // The envelope trails the structure by roughly one storey.
+            float behind = (vLevel - vWPos.y) / max(storey, 2.8);
+            float finish = max(smoothstep(0.3, 1.6, behind), smoothstep(0.86, 0.999, vK));
+            if (kind < 0.5) {
+              float pier = 1.0 - smoothstep(0.08, 0.18, abs(fract(x / 3.6 + 0.5) - 0.5) * 3.6);
+              frm *= mix(0.34, 1.0, max(pier, slab));
+            }
+            col = mix(frm, col, finish);
+            gGlass *= finish;
+            gEmis *= finish;
           }
           // selected, and newly finished
           if (abs(vLook.w - uSel) < 0.5) { col = mix(col, vec3(1.0, 0.82, 0.42), 0.26); gEmis += vec3(0.30, 0.2, 0.06); }

@@ -368,9 +368,12 @@ const WALK_BODY = /* glsl */`
   if (aKind < 1.5) {
     float sw = sin(ph) * sgn, cw = cos(ph) * sgn;
     hip = sw * (0.30 * stride); knee = -0.85 * max(0.0, cw) * step(0.5, aMove.x);
-    sh = sw * 0.36; el = 0.22 + 0.25 * max(0.0, sw);
+    sh = sw * (0.27 + 0.13 * h3); el = 0.22 + 0.25 * max(0.0, sw);
     rise = 0.018 * (1.0 + cos(2.0 * ph));
     lean = 0.035 + 0.015 * cos(2.0 * ph);
+    // Counter-rotation of shoulders and hips during weight transfer.
+    float twist = sw * sgn * (arm || aPart == 0.0 ? 0.085 : -0.045);
+    transformed.xz = mat2(cos(twist), sin(twist), -sin(twist), cos(twist)) * transformed.xz;
     transformed.x += 0.016 * sin(ph);
   } else if (aKind < 3.5) {
     float talk = step(0.5, h1) * step(0.0, sgn);

@@ -42,7 +42,7 @@ const NEAR8 = [[1, 0], [0.707, 0.707], [0, 1], [-0.707, 0.707], [-1, 0], [-0.707
 
 // the opening view (mainFrame): the middle of the ground shown [x, z], the radius seen round it
 // (m), where the camera stands (degrees east of south) and how high it looks from (degrees)
-const MAIN_VIEW = { wide: [70, -5, 135, 28, 33], portrait: [25, -10, 100, 35, 38] };
+const MAIN_VIEW = { wide: [78, 16, 121, 25, 26], portrait: [22, 18, 78, 32, 31] };
 
 const CONFIG = {
   id: 'gatech', name: 'Atlanta',
@@ -454,7 +454,7 @@ class GaTech extends SpotApp {
     if (p.has('view')) this.markView(document.querySelector(`#viewChips button[data-view="${CSS.escape(p.get('view'))}"]`) ? p.get('view') : null);   // (a link's own view: its chip lit, not the opening view's)
     // (pressing play no longer takes the camera away from a view the visitor chose: it follows
     // the building only from the Overview, or where it was following already)
-    this.clock.onPlay = () => { if (this._view?.v === 'default' || this._view?.v === 'main') this.follow = true; };
+    this.clock.onPlay = () => { this._frameT = 0; this._frame = null; if (this._view?.v === 'default' || this._view?.v === 'main') this.follow = true; };
     const takeOver = () => { this.follow = false; this.markView(null); this._face = null; };
     for (const ev of ['pointerdown', 'wheel']) renderer.domElement.addEventListener(ev, takeOver, { passive: true });
     addEventListener('keydown', (e) => { if (/^(Key[WASDQE]|Arrow)/.test(e.code) && !typing(e)) takeOver(); });
@@ -1188,6 +1188,11 @@ class GaTech extends SpotApp {
   // middle, so the camera stays within about 700 m.
   playFrame() {
     const y = this.clock.year;
+    if (y < 1893) {
+      const target = new THREE.Vector3(5, 10, 21);
+      const scale = this.camera.aspect < 0.8 ? 1.5 : 1;
+      return { target, pos: new THREE.Vector3(64, 48, 132).multiplyScalar(scale).add(target) };
+    }
     let recs = this.records.filter((r) => r.campus && !r.partOf && !r.hidden && !r.techwood && !r.clarkhowell && !r.schematic && r.built > y - 10 && r.built <= y + 1.5 && r.gone > y);
     if (!recs.length) return null;
     if (recs.length > 3) {
@@ -1407,11 +1412,17 @@ class GaTech extends SpotApp {
       const off = cam.clone().sub(t).applyAxisAngle(new THREE.Vector3(0, 1, 0), dt * 0.035);
       const f = this._frame;
       if (f) {
-        const k = 1 - Math.exp(-dt * 0.5);
+        const k = 1 - Math.exp(-dt * (this.clock.year < 1893 ? 1.1 : 0.5));
+        const pitch = Math.asin(THREE.MathUtils.clamp(off.y / off.length(), -1, 1));
+        const desired = Math.asin((f.pos.y - f.target.y) / f.pos.distanceTo(f.target));
+        const elevation = THREE.MathUtils.lerp(pitch, desired, k);
+        const yaw = Math.atan2(off.x, off.z);
+        off.setFromSphericalCoords(off.length(), Math.PI / 2 - elevation, yaw);
         t.lerp(f.target, k);
         off.setLength(THREE.MathUtils.lerp(off.length(), f.pos.distanceTo(f.target), k));
       }
       cam.copy(t).add(off);
+      this.camera.lookAt(t);
     }
   }
 

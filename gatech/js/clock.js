@@ -10,7 +10,7 @@ const $ = (id) => document.getElementById(id);
 
 export class YearClock {
   constructor({ records, onYear }) {
-    this.year = YEAR1; this.playing = false; this.speed = 2.2; this.onYear = onYear; this.onPlay = null;
+    this.year = YEAR1; this.playing = false; this.speed = 0.8; this.onYear = onYear; this.onPlay = null;
     this.anim = null;
     this.records = records;
     // campus buildings by the year they went up or came down
@@ -88,7 +88,7 @@ export class YearClock {
     $('ybPlay').addEventListener('click', () => this.toggle());
     $('ybPrev').addEventListener('click', () => this.step(-1));
     $('ybNext').addEventListener('click', () => this.step(1));
-    const speeds = [[2.2, '1×', 'normal'], [7, '3×', 'fast'], [0.7, '⅓×', 'slow']];
+    const speeds = [[0.8, '1×', 'normal'], [2.4, '3×', 'fast'], [0.8 / 3, '⅓×', 'slow']];
     let si = 0;
     $('ybSpeed').addEventListener('click', (e) => {
       si = (si + 1) % speeds.length;

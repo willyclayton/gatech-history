@@ -698,7 +698,7 @@ input#ybSlider::-moz-range-thumb { width: 14px; height: 14px; background: var(--
 .yb-book:hover { background: var(--accent-hi); }
 
 /* the toolbar on a phone: Tour, Explore, Fly, Directions share it */
-@media (max-width: 860px) { #toolbar > .seg { flex: 2 1 0; } }
+@media (max-width: 860px) { #toolbar > .seg { flex: 3 1 0; } }
 
 /* ======================================================================
    The Yearbook (guidebook 6.27): the whole screen, the map faint behind it.
@@ -1179,4 +1179,11 @@ body.map-dragging, body.map-dragging * { cursor: grabbing !important; }
   #placesBtn { width: 40px; height: 40px; }
   #placesBtn span { display: none; }
   #viewChips > button { padding-inline: 6px; }
+}
+/* Mouse users keep the full timeline in Street View even in narrow windows. */
+@media (pointer: fine) and (max-width: 1240px) {
+  body.street-view:not(.route-walking) .mini-map {
+    bottom: calc(var(--dock-top, 190px) + 12px);
+    width: 120px; height: 120px;
+  }
 }

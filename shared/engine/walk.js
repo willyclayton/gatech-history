@@ -91,6 +91,7 @@ export class WalkController {
 
   enable(feet, yaw = 0, pitch = 0) {
     this.enabled = true;
+    this.forward = this.strafe = this.bobAmp = 0;
     this.feet.copy(feet);
     this.yaw = yaw; this.pitch = pitch;
     this.vy = 0;
@@ -137,6 +138,7 @@ export class WalkController {
     let dx, dz;
     // (keys or the joystick take over a walk; a ride has no steering: they are ignored)
     if (this.auto && len > 0.05 && !this.ride) { this.cancelAuto(false); this.onUserMove?.(); }
+    if (this.auto) this.forward = this.strafe = 0;
     if (this.auto && this.paused) { dx = 0; dz = 0; }
     else if (this.auto) {
       const a = this.auto;
@@ -177,7 +179,12 @@ export class WalkController {
       }
     } else {
       if (len > 1) { f /= len; s /= len; }
-      const sp = (run ? this.speedRun : this.speedWalk) * dt;
+      const speed = run ? this.speedRun : this.speedWalk;
+      const blend = REDUCED_MOTION ? 1 : -Math.expm1(-dt * (len ? 12 : 24));
+      this.forward += (speed * f - this.forward) * blend;
+      this.strafe += (speed * s - this.strafe) * blend;
+      f = this.forward; s = this.strafe;
+      const sp = dt;
       const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw);
       dx = (-sin * f + cos * s) * sp;
       dz = (-cos * f - sin * s) * sp;
@@ -197,7 +204,7 @@ export class WalkController {
       // the view follows the feet smoothly over steps and ledges (a jump of
       // more than a storey is a teleport, and snaps)
       if (this.viewY === undefined || Math.abs(this.feet.y - this.viewY) > 2.5) this.viewY = this.feet.y;
-      else this.viewY += (this.feet.y - this.viewY) * Math.min(1, dt * 9);
+      else this.viewY += (this.feet.y - this.viewY) * (-Math.expm1(-dt * 9));
       const target = this.eyeFor(r);
       this.eyeCur += (target - this.eyeCur) * Math.min(1, dt * 8);
       this.inside = r.inside;
@@ -218,8 +225,8 @@ export class WalkController {
     let eye = this.eyeCur;
     // never let the eye poke through a low ceiling
     if (this.ceiling !== undefined && isFinite(this.ceiling)) eye = Math.min(eye, this.ceiling - this.feet.y - 0.12);
-    const bob = (this.bobAmp || 0) * (Math.abs(Math.sin(this.bobPhase || 0)) * 0.035 - 0.0175);
-    const sway = (this.bobAmp || 0) * Math.sin((this.bobPhase || 0) * 0.5) * 0.004;
+    const bob = (this.bobAmp || 0) * (-Math.cos(2 * (this.bobPhase || 0)) * 0.012);
+    const sway = (this.bobAmp || 0) * Math.sin(this.bobPhase || 0) * 0.002;
     const fy = this.viewY ?? this.feet.y;
     if (this.ceiling !== undefined && isFinite(this.ceiling)) eye = Math.min(eye, this.ceiling - fy - 0.12);
     this.camera.position.set(this.feet.x, fy + Math.max(0.3, eye + bob), this.feet.z);
