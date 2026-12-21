@@ -3,6 +3,7 @@
 set -eu
 node "$(dirname "$0")/probe.js" 'gatech/?still=1&q=low&year=2026' scene.png '
 const el = id => document.getElementById(id);
+document.getElementById("loading").style.display = "none";
 const panel = el("scenePanel");
 const open = () => {
   el("sceneBtn").click();
@@ -23,4 +24,4 @@ if (start.distanceTo(app.camera.position) < 0.001 || target.distanceTo(app.contr
 window.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape"}));
 if (app.orbiting) throw Error("Orbit did not stop");
 return "Scene controls passed";
-' 780 550
+' 1060 680
