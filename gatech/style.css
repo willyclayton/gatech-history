@@ -1063,3 +1063,18 @@ body.map-dragging, body.map-dragging * { cursor: grabbing !important; }
 /* the picture a card's photograph led to */
 .yearbook .yk-tile.mark { outline: 3px solid #e8d08c; outline-offset: -3px; z-index: 1; animation: ykMark 1.05s ease-in-out 3; }
 @keyframes ykMark { 50% { outline-color: rgba(232, 208, 140, .25); } }
+
+#scenePanel {
+  position: fixed; inset: 110px 0 auto; margin: 0 auto; width: min(340px, 90vw);
+  max-height: calc(100dvh - 130px); overflow: auto; box-sizing: border-box;
+  padding: 16px; border-radius: 18px; background: #0b2135f5; color: #fff;
+  border: 1px solid #ffffff36; box-shadow: 0 12px 40px #0005; font: 600 16px var(--sans);
+}
+#scenePanel header { display: flex; align-items: center; justify-content: space-between; }
+#scenePanel fieldset { display: flex; flex-wrap: wrap; gap: 5px; border: none; padding: 0; margin: 12px 0 16px; }
+#scenePanel legend { color: #e4ce90; text-transform: uppercase; font-size: 11px; letter-spacing: .12em; padding: 0 0 7px; }
+#scenePanel button { color: inherit; flex: 1 0 auto; border: 0; border-radius: 10px; background: #ffffff16; padding: 0 9px; min-height: 40px; font: 500 13px var(--sans); cursor: pointer; }
+#scenePanel header button { flex: none; width: 40px; font-size: 22px; }
+#scenePanel button:hover { background: #ffffff30; }
+#scenePanel button[aria-pressed=true], #scenePanel #autoOrbit { color: #102438; background: #e4ce90; font-weight: 700; }
+#scenePanel #autoOrbit { width: 100%; }

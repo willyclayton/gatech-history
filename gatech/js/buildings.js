@@ -674,7 +674,7 @@ function buildingMaterial() {
       .replace('#include <common>', `#include <common>
         uniform sampler2D tBrick, tBrickN, tConc, uNoise; uniform highp sampler2D tFac; uniform float uSel, uYear, uDim, uNight, uGT, uWeather, uLate;
         varying vec4 vWall; varying vec4 vLook; varying float vK; varying float vNew; varying float vH; varying vec3 vWPos; varying float vGround; varying vec4 vTint; varying vec4 vWallC; varying float vLevel; varying float vAge;
-        float gGlass = 0.0; float gRough = 0.86; vec3 gEmis = vec3(0.0);
+        vec2 paneSlope = vec2(0.0); float gGlass = 0.0; float gRough = 0.86; vec3 gEmis = vec3(0.0);
         float gBump = 0.0; vec2 gBUV = vec2(0.0);
         ${FRAG}
         ${STYLE}`)
@@ -767,8 +767,11 @@ function buildingMaterial() {
             // glass: dark and reflective; blinds in some
             vec3 g = glass * mix(0.55, 0.9, var);
             g = mix(g, S2L(vec3(0.62, 0.7, 0.76)), clamp(ly / max(winH, 0.1), 0.0, 1.0) * 0.18);
-            float blind = step(0.78, var) * step(winH * (0.55 + var * 0.3), ly);
-            g = mix(g, S2L(vec3(0.78, 0.74, 0.66)) * 0.8, blind * 0.85 * (1.0 - curtain));
+            // Roller shades stop at different heights. Filter the slats at distance.
+            float drop = winH * mix(0.18, 0.88, fract(var * 19.7));
+            float blind = step(0.74, var) * smoothstep(drop - ay, drop + ay + 0.001, ly);
+            float slat = cos((ly - drop) * 125.66) * (1.0 - smoothstep(0.008, 0.025, ay));
+            g = mix(g, S2L(vec3(0.78, 0.74, 0.66)) * (0.76 + 0.14 * slat), blind * 0.85 * (1.0 - curtain));
             // reveal: the top and one side of the opening in shadow
             float reveal = smoothstep(winH - 0.3, winH, ly) * 0.55 + smoothstep(winW * 0.5 - 0.15, winW * 0.5, lx) * 0.25;
             g *= 1.0 - reveal * (1.0 - curtain);
@@ -889,10 +892,13 @@ function buildingMaterial() {
             col = mix(col, mix(col, avgWin, cover), fade);
             gGlass = inside * (1.0 - max(fr, bar)) * (1.0 - blind) * (1.0 - fade) + cover * fade * 0.8;
             if (st == 7) gGlass = 0.0;
+            // Slight bow and mounting differences break up the continuous sky reflection.
+            paneSlope = (vec2(fract(u) - 0.5, ly / max(winH, 0.1) - 0.5)
+              + vec2(var, fract(var * 53.1)) - 0.5) * (0.034 * gGlass * (1.0 - fade));
             // the room shows through the glass; far away, lit windows at night become an average glow
             float pane = inside * (1.0 - max(fr, bar));
             float lit = litW * uNight * (st == 7 ? 0.25 : 1.0);
-            gEmis += room * pane * (1.0 - fade) * S2L(vec3(1.0, 0.92, 0.8));
+            gEmis += room * pane * (1.0 - fade) * mix(vec3(1.0, 0.91, 0.8), mix(vec3(1.0, 0.57, 0.29), vec3(0.82, 0.93, 1.0), home ? var * 0.38 : var), uNight);
             gEmis += S2L(vec3(1.0, 0.76, 0.5)) * 0.9 * lit * cover * 0.55 * fade;
             // the entrance: a door in the middle bay of the main wall, on the ground floor
             if (kind > 0.2) {
@@ -1009,6 +1015,10 @@ function buildingMaterial() {
             normal = normalize(mix(N, normalize(T * (nm.x * sc) + B * (nm.y * sc) + N * nm.z), gBump));
           }
         }
+        if (dot(paneSlope, paneSlope) > 0.0) {
+          vec3 up = viewMatrix[1].xyz;
+          normal = normalize(normal + cross(up, normal) * paneSlope.x + up * paneSlope.y);
+        }
         if (!gl_FrontFacing) normal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         roughnessFactor = mix(gRough, 0.05, gGlass);`)
@@ -1017,7 +1027,7 @@ function buildingMaterial() {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += gEmis;`);
   };
-  m.customProgramCacheKey = () => 'gt-buildings-12';
+  m.customProgramCacheKey = () => 'gt-buildings-13';
   return m;
 }
 

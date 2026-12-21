@@ -156,3 +156,12 @@ python3 tools/gen_textures.py              # writes gatech/textures/* (brick, la
 ```
 
 Run locally with any static server, e.g. `python3 -m http.server`, then open `http://localhost:8000/`.
+
+### Exploring a scene
+
+Choose **Scene** beside Main campus to change the light or foliage without changing the year.
+Dawn, golden hour and dusk follow sunrise and sunset for the selected solar date. The foliage
+choices are illustrative color treatments, independent of the date. Pines stay green.
+
+**Orbit this view** pauses the timeline and circles the current map target. Choose another
+landmark to move the orbit there. Drag the map, use the wheel or press Escape to take control.

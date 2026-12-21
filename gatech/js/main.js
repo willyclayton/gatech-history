@@ -30,7 +30,7 @@ import { Yearbook } from './yearbook.js';
 import { buildPeople, buildTraffic, MOVE, advanceTraffic } from './people.js';
 import { buildCars, buildLamps } from './cars.js';
 import { buildLandmarks, CROWD } from './landmarks.js';
-import { buildTrees } from './trees.js';
+import { buildTrees, foliage } from './trees.js';
 import { updateCells, LOD, splitMesh } from './cells.js';
 import { Tutorial, tutorialWanted } from './tutorial.js';
 import { YearClock } from './clock.js';
@@ -448,6 +448,7 @@ class GaTech extends SpotApp {
     for (const ev of ['pointerdown', 'wheel']) renderer.domElement.addEventListener(ev, takeOver, { passive: true });
     addEventListener('keydown', (e) => { if (/^(Key[WASDQE]|Arrow)/.test(e.code) && !typing(e)) takeOver(); });
     this.bindViews();
+    this.bindScene();
     this.bindMapControls();
     document.getElementById('toolbar')?.addEventListener('click', () => this.closePlacesSheet(), true);
     this.bindPicking();
@@ -944,6 +945,43 @@ class GaTech extends SpotApp {
   }
 
   // ------------------------------------------------------- one-tap views --
+  bindScene() {
+    const panel = document.getElementById('scenePanel');
+    const orbit = document.getElementById('autoOrbit');
+    const slider = document.getElementById('timeSlider');
+    const leaves = panel.querySelectorAll('[data-leaf]');
+    for (const b of leaves) b.onclick = () => {
+      foliage.value = Number(b.dataset.leaf);
+      for (const item of leaves) item.setAttribute('aria-pressed', String(item === b));
+    };
+    for (const b of panel.querySelectorAll('[data-light]')) b.onclick = () => {
+      const { rise, set } = this.sky.dayInfo();
+      slider.value = { rise: rise + 0.2, day: 15.2, gold: set - 1, dusk: set + 0.38 }[b.dataset.light];
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+      panel.hidePopover();
+    };
+    this.setOrbiting = on => {
+      this.orbiting = on;
+      orbit.setAttribute('aria-pressed', String(on));
+      orbit.textContent = on ? 'Stop orbit' : 'Orbit this view';
+      document.getElementById('sceneBtn').textContent = on ? '◐ Orbiting' : '◐ Scene';
+    };
+    orbit.onclick = () => {
+      if (!this.orbiting) {
+        this.wantPlay = false;
+        this.clock.pause();
+        if (this.blueprint.active) this.toggleBlueprint(false);
+        if (this.state.mode !== 'orbit') this.setMode('orbit');
+      }
+      this.setOrbiting(!this.orbiting);
+      panel.hidePopover();
+    };
+    const stop = () => { if (this.orbiting) this.setOrbiting(false); };
+    this.renderer.domElement.addEventListener('pointerdown', stop);
+    this.renderer.domElement.addEventListener('wheel', stop, { passive: true });
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') stop(); });
+  }
+
   bindViews() {
     const bar = document.getElementById('viewChips');
     if (!bar) return;
@@ -1289,6 +1327,15 @@ class GaTech extends SpotApp {
       const alt = this.sky.sunDir?.y ?? 0.5;
       const lit = this.clock.year >= 1932 ? THREE.MathUtils.clamp(1 - alt * 4, 0.15, 1.6) : 0.1;
       this.landmarks.signs.emissiveIntensity = lit;
+    }
+    if (this.orbiting) {
+      if (this.clock.playing || this.tour.active || this.blueprint.active || this.state.mode !== 'orbit') {
+        this.setOrbiting(false);
+      } else if (!this.fly) {
+        const target = this.controls.target;
+        this.camera.position.sub(target).applyAxisAngle(this.orbitAxis ??= new THREE.Vector3(0, 1, 0), Math.min(dt, 0.1) * 0.075).add(target);
+        this.camera.lookAt(target);
+      }
     }
     // in the tour, the camera turns slowly round what is being built
     if (this.tourOrbit && this.tour.active && this.tour.playing && this.state.mode === 'orbit' && !this.fly && this.tour.index >= 0) {
