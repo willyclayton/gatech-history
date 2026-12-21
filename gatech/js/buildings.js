@@ -658,7 +658,7 @@ function buildingMaterial() {
         attribute vec4 aWall; attribute float aGround;
         uniform float uYear;
         ${REC_GLSL}
-        varying vec4 vWall; varying vec4 vLook; varying float vK; varying float vNew; varying float vH; varying vec3 vWPos; varying float vGround; varying vec4 vTint; varying vec4 vWallC; varying float vLevel; varying float vAge;`)
+        varying vec4 vWall; flat varying vec4 vLook; varying float vK; varying float vNew; varying float vH; varying vec3 vWPos; varying float vGround; varying vec4 vTint; varying vec4 vWallC; varying float vLevel; varying float vAge;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         ${GROW}
         bool plant = aMisc.y >= 0.0;
@@ -673,7 +673,7 @@ function buildingMaterial() {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
         uniform sampler2D tBrick, tBrickN, tConc, uNoise; uniform highp sampler2D tFac; uniform float uSel, uYear, uDim, uNight, uGT, uWeather, uLate;
-        varying vec4 vWall; varying vec4 vLook; varying float vK; varying float vNew; varying float vH; varying vec3 vWPos; varying float vGround; varying vec4 vTint; varying vec4 vWallC; varying float vLevel; varying float vAge;
+        varying vec4 vWall; flat varying vec4 vLook; varying float vK; varying float vNew; varying float vH; varying vec3 vWPos; varying float vGround; varying vec4 vTint; varying vec4 vWallC; varying float vLevel; varying float vAge;
         vec2 paneSlope = vec2(0.0); float gGlass = 0.0; float gRough = 0.86; vec3 gEmis = vec3(0.0);
         float gBump = 0.0; vec2 gBUV = vec2(0.0);
         ${FRAG}
@@ -915,10 +915,22 @@ function buildingMaterial() {
               vec3 leaf = glassDoor > 0.5 ? glass * 0.7 : S2L(vec3(0.24, 0.14, 0.08));
               float transom = (1.0 - glassDoor) * step(dh - 0.6, y);
               leaf = mix(leaf, glass, transom);
-              float split = (1.0 - smoothstep(0.02, 0.04, abs(lx))) * step(dw, 1.5) * 0.0 + (1.0 - smoothstep(0.02, 0.04, abs(lx))) * step(1.5, dw);
+              // Finish the existing entrance without changing its opening.
+              float pairDoor = step(1.5, dw);
+              float split = (1.0 - smoothstep(0.015, 0.035, abs(lx))) * pairDoor;
+              float detail = 1.0 - smoothstep(0.015, 0.065, max(dx2,dy2));
+              float edgeDist = min(dw * 0.5 - abs(lx), dh - y);
+              leaf *= 0.64 + 0.36 * smoothstep(0.09,0.24,edgeDist);
+              float pullX = mix(lx - dw * 0.30, abs(lx) - 0.12, pairDoor);
+              float pull = (1.0 - smoothstep(0.013,0.03,abs(pullX))) *
+                (1.0 - smoothstep(0.14,0.17,abs(y-1.04))) * detail;
+              float rail = (1.0 - smoothstep(0.025,0.045,abs(y-dh+0.6))) * (1.0-glassDoor);
+              leaf = mix(leaf, frame, rail);
+              leaf = mix(leaf, vec3(0.58,0.48,0.30), pull);
+              leaf = mix(leaf, vec3(0.19,0.18,0.16), (1.0-smoothstep(0.12,0.15,y))*detail);
               vec3 doorCol = mix(leaf, frame * (glassDoor > 0.5 ? 1.0 : 0.6), max(dfr, split * dm));
               col = mix(col, doorCol, dm * (1.0 - fade));
-              gGlass = mix(gGlass, glassDoor * (1.0 - dfr) * 0.8, dm);
+              gGlass = mix(gGlass, max(glassDoor,transom) * (1.0 - max(dfr,split)) * (1.0-pull) * (1.0-rail) * 0.8, dm);
               // the door's surround in stone on the older buildings
               float sur = isBay * (1.0 - glassDoor) * step(abs(lx), dw * 0.5 + 0.25) * step(y, dh + 0.3) * (1.0 - dm);
               col = mix(col, trim, sur * stoneSill * (1.0 - fade));
@@ -1036,7 +1048,7 @@ function buildingMaterial() {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += gEmis;`);
   };
-  m.customProgramCacheKey = () => 'gt-buildings-13';
+  m.customProgramCacheKey = () => 'gt-buildings-15';
   return m;
 }
 

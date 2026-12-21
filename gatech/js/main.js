@@ -356,7 +356,7 @@ class GaTech extends SpotApp {
     progress(0.78, 'Planting the oaks'); await this.nextFrame();
     // the streets as drawn, old ones too: no trunk or lamp post stands in one
     const streets = streetIndex(osm, { streets: oldStreets, ground: oldGround });
-    this.trees = buildTrees({ osm, terrain, quality, renderer: this.renderer, canopy, streets, blocked: (x, z) => this.anyFootprint(x, z), leaves: await leafTex });
+    this.trees = buildTrees({ breeze: CROWD.uBreeze, osm, terrain, quality, renderer: this.renderer, canopy, streets, blocked: (x, z) => this.anyFootprint(x, z), leaves: await leafTex });
     terrain.far = null;   // (the far land's samples: the ring is built and the trees past the rim stand)
     scene.add(this.trees);
     // (a stall of an old car park is free until a building goes up on it)
@@ -1315,7 +1315,7 @@ class GaTech extends SpotApp {
     return k;
   }
   syncLighting() {
-    this.landmarks.fans.update(this.camera.position, this.clock.year);
+    this.landmarks.fans.update(this.camera.position, this.clock.year, (this.govLevel || 0) < 2);
     // lights come on in the windows at dusk
     const sunY = this.sky.sunDir?.y ?? 0.5;
     BUILD.uNight.value = THREE.MathUtils.clamp((0.1 - sunY) / 0.16, 0, 1);
@@ -1468,7 +1468,7 @@ class GaTech extends SpotApp {
 
   // A slow machine (a few frames a second at the chosen quality) gets a lighter picture by
   // itself, a step at a time until it moves: fewer pixels first, then no shadows, then no
-  // passers-by, traffic or grass. Measured on the wall clock over three seconds of frames; never
+  // distant pedestrians, traffic or grass. Measured on the wall clock over three seconds of frames; never
   // stepped back up (it would swing to and fro); ?auto=0 turns it off. The steps taken are kept
   // for the visit, so a reload starts where this one ended.
   govern() {
@@ -1501,7 +1501,12 @@ class GaTech extends SpotApp {
     const R = this.renderer;
     if (G.level === 1) R.setPixelRatio(Math.max(1, G.base * 0.7));
     else if (G.level === 2) { R.setPixelRatio(Math.min(1, G.base)); this.sky.sun.castShadow = false; }
-    else if (G.level === 3) { for (const m of [this.people, this.traffic, this.grass?.mesh]) if (m) m.visible = false; this.grass = null; }
+    else if (G.level === 3) {
+      // Preserve pedestrians within walking distance, including cells created later.
+      for (const c of LOD.meshes) if (c.parent === this.people) c.far = Math.min(c.far, 75);
+      for (const m of [this.traffic, this.grass?.mesh]) if (m) m.visible = false;
+      this.grass = null;
+    }
     else if (G.level === 4) R.setPixelRatio(0.7);
     this.govLevel = G.level;
   }

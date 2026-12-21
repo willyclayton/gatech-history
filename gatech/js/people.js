@@ -376,11 +376,15 @@ const WALK_BODY = /* glsl */`
     transformed.xz = mat2(cos(twist), sin(twist), -sin(twist), cos(twist)) * transformed.xz;
     transformed.x += 0.016 * sin(ph);
   } else if (aKind < 3.5) {
-    float talk = step(0.5, h1) * step(0.0, sgn);
+    // People in a pair share a phase. Alternate gestures with listening.
+    float turn = sin(uTime * 0.88 + aMove.y * 18.0) * (aKind < 2.5 ? 1.0 : -1.0);
+    float talk = smoothstep(0.1,0.75,turn) * step(0.0,sgn);
+    lean = 0.025 + 0.018 * sin(uTime * 1.25 + h2 * 9.0);
+    transformed.x += 0.022 * sin(uTime * 0.82 + h3 * 12.0);
     el = 0.15 + talk * (0.9 + 0.35 * sin(uTime * 2.3 + h2 * 40.0)); sh = talk * 0.25;
     hip = (h3 - 0.5) * 0.06 * sgn;
   } else if (aKind < 4.5) {
-    hip = 1.5; knee = -1.5; sh = 0.35; el = 0.75; lean = 0.07; rise = -0.35;
+    hip = 1.5; knee = -1.5; sh = 0.35; el = 0.75; lean = 0.07 + 0.028 * sin(uTime * 0.71 + h1 * 23.0); rise = -0.35;
   } else {
     float pp = uTime * 5.5 + aMove.y * 40.0 + (sgn > 0.0 ? 0.0 : 3.1416);
     hip = 1.05 + 0.38 * sin(pp); knee = -(0.95 + 0.42 * sin(pp + 0.9));

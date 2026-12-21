@@ -156,7 +156,7 @@ const SPECIES = {
 // the top of each species' tree as drawn (for fitting measured trees)
 const TOP = Object.fromEntries(Object.entries(SPECIES).map(([k, s]) => [k, s.crown.y + s.crown.h]));
 
-export function buildTrees({ osm, terrain, blocked, quality, leaves, canopy = null, streets = null, renderer = null }) {
+export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, canopy = null, streets = null, renderer = null }) {
   const S = osm.scale, rnd = mulberry32(1888);
   const pts = [];
   const okAt = (x, z) => !blocked(x, z);
@@ -278,14 +278,25 @@ export function buildTrees({ osm, terrain, blocked, quality, leaves, canopy = nu
   const barkMat = new THREE.MeshStandardMaterial({ color: 0x5b4a3b, roughness: 0.95, vertexColors: true });
   const patch = (m, bark = false) => {
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uEye = LOD.uEye;
+      sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uEye = LOD.uEye; sh.uniforms.uBreeze = breeze;
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nattribute float aYear; uniform float uYear; uniform vec3 uEye; varying float vFar;' + (bark ? ' varying vec2 vBark; attribute vec2 aBuv;' : ''))
+        .replace('#include <common>', '#include <common>\nattribute float aYear; uniform float uYear, uBreeze; uniform vec3 uEye; varying float vFar;' + (bark ? ' varying vec2 vBark; attribute vec2 aBuv;' : ''))
         .replace('#include <color_vertex>', bark ? '#include <color_vertex>\n  vColor = vec3(1.0); vBark = aBuv;' : '#include <color_vertex>')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           float tk = clamp((uYear - aYear) / 15.0, 0.0, 1.0);
           ${fadeV.replace('FOOT', 'instanceMatrix[3].xyz')}
-          transformed *= tk < 0.01 || vFar > ${(F1 + 5).toFixed(1)} ? 0.0 : 0.35 + 0.65 * tk;`);
+          transformed *= tk < 0.01 || vFar > ${(F1 + 5).toFixed(1)} ? 0.0 : 0.35 + 0.65 * tk;
+          // Bend in world space so random tree rotations do not reverse the wind.
+          // Apply the same displacement to trunks, crowns and shadow casters.
+          if (vFar < 155.0 && uBreeze > 0.0) {
+            vec2 foot = instanceMatrix[3].xz;
+            float gust = sin(dot(foot, vec2(0.18, 0.09)) - 1.8 * uBreeze);
+            float height = transformed.y * instanceMatrix[1].y;
+            float bend = height * height * 0.00052 * gust * (1.0 - smoothstep(85.0,155.0,vFar));
+            vec2 wind = vec2(1.0,0.36) * bend;
+            vec2 axis = instanceMatrix[0].xz;
+            transformed.xz += vec2(dot(wind,axis),dot(wind,instanceMatrix[2].xz)) / max(dot(axis,axis),0.001);
+          }`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vFar; ${DITHER}`)
         .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n  if (gtDither() < smoothstep(${F0.toFixed(1)}, ${F1.toFixed(1)}, vFar)) discard;`);
       if (!bark && !m.isMeshDepthMaterial) {

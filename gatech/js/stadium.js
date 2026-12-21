@@ -897,9 +897,9 @@ export function modernCrowd() {
   const bare = seatsMaterial({ painted: false });
   return {
     register(stand, spec) { decks.push({ stand, spec, original: stand.material }); },
-    update(eye, year) {
+    update(eye, year, detailed = true) {
       for (const d of decks) {
-        const near = CROWD.uCrowd.value && year >= d.spec.y && Math.hypot(eye.x - 180, eye.y + 18, eye.z - 25) < 145;
+        const near = detailed && CROWD.uCrowd.value && year >= d.spec.y && Math.hypot(eye.x - 180, eye.y + 18, eye.z - 25) < 145;
         if (near && !d.mesh) {
           d.mesh = fill(d.spec);
           d.stand.add(d.mesh);

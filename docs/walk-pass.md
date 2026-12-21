@@ -23,3 +23,14 @@ Screen emulation does not measure mobile GPU performance. Next, measure frame ti
 - [x] Headless Chromium, low quality. At 1887.56 the opening camera framed the Hill with the first buildings in progress. The count refers to completed buildings.
 - [x] At 390 × 844 with mouse and keyboard, Walk entered street view, moved 0.73 m with half a second of forward input and settled after release. The minimap initially obscured the year. After the CSS adjustment a separate layout check measured positive clearance at 320, 390, 768 and 1024 px.
 - [ ] Verify on physical touch hardware. No frame-rate claims from software rendering.
+
+## Street detail follow-up
+
+- [x] Entrances. Retain the generated openings and add shaded recesses, pulls, thresholds and a rail below the transom. Fine details fade with distance. Door fittings are illustrative and do not identify accessible entrances.
+- [x] Trees. Near trees bend with height and share the grass animation clock. Each tree has its own rotation, so a world-space wind must be transformed into the local axes. Apply it in the depth pass too. Fade to stationary foliage from 85 to 155 metres. Reduced motion holds the wind clock still.
+- [x] People. Standing pairs share a route phase, which lets gestures alternate without extra per-person storage. Seated people shift posture.
+- [x] Adaptive detail. At level two switch from individual stadium fans to the seat shader. At level three retain pedestrian cells within 75 metres of their bounding spheres instead of hiding the entire group. This is a cell cutoff, not a guarantee about each person's distance. Measure the tradeoff on actual phones.
+
+The 390 × 844 Chromium fallback check entered Walk and retained 12 visible pedestrian cells out of 218 at detail level three. The minimap cleared the year bar. Repeat with tests/street-detail.sh from a scratch directory. This checks visibility rather than frame rate.
+
+Street inspection also revealed noisy blinds. The building style, random seed, storey height and record ID are constant across each triangle. Interpolating the seed can amplify tiny precision differences into different random choices within a single window. Use flat interpolation for vLook and keep the actual wall coordinates interpolated.
