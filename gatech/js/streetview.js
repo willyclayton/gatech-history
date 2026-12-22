@@ -205,16 +205,19 @@ export class StreetView {
     const n = D ? D.nearest(x, z) : -1;
     if (n >= 0 && Math.hypot(D.X[n] - x, D.Z[n] - z) < 45) { x = D.X[n]; z = D.Z[n]; }
     this.enter(x, z);
+    x = app.walk.feet.x; z = app.walk.feet.z;   // (enter may have moved clear of a wall: look from there)
     // face a named building of the year across open ground: of 16 directions, the one whose line
     // runs longest (25 m at least) before it meets a campus building within 160 m; with none,
     // the longest open line. Not the wall one happens to stand beside.
     let best = null;
+    const near = (a) => { for (let t = 1; t <= 10; t++) if (app.groundedAt(x + Math.sin(a) * t, z + Math.cos(a) * t)) return true; return false; };
     for (let k = 0; k < 16; k++) {
       const a = (k / 16) * Math.PI * 2, dx = Math.sin(a), dz = Math.cos(a);
       let hit = null, t = 3;
       for (; t < 160; t += 3) { hit = app.standingAt(x + dx * t, z + dz * t); if (hit) break; }
       const named = hit && hit.campus && hit.name && !hit.hidden;
-      const score = (named && t >= 25 ? 1000 - Math.abs(t - 60) : 0) + Math.min(t, 160);
+      const score = (named && t >= 25 ? 1000 - Math.abs(t - 60) : 0) + Math.min(t, 160)
+        - (near(a - 0.35) ? 600 : 0) - (near(a + 0.35) ? 600 : 0);   // (a wall close by on one side fills half the view)
       if (!best || score > best.score) best = { score, dx, dz };
     }
     if (best) { app.walk.yaw = Math.atan2(-best.dx, -best.dz); app.walk.apply(); }
@@ -247,8 +250,8 @@ export class StreetView {
     app.walk.pitch = 0.02; app.walk.apply();
     document.body.classList.add('street-view');
     app.ui.toast?.(matchMedia('(pointer: coarse)').matches
-      ? 'Street view: drag to look round · tap the ground to walk there · tap a building to read about it · the car takes you somewhere · × to go back'
-      : 'Street view: drag to look round · click the ground to walk there · click a building to read about it · Esc to go back');
+      ? 'Drag to look round · tap the ground to walk there · tap a building for its story'
+      : 'Drag to look round · click the ground or press W A S D to walk · click a building for its story · Esc to go back', 6500, 'wide');
   }
 
   exit() {

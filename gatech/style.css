@@ -1116,7 +1116,7 @@ body.map-dragging, body.map-dragging * { cursor: grabbing !important; }
 #storiesPanel:popover-open { grid-template-columns: 1fr; }
 #storiesPanel b { margin-right: 18px; color: var(--accent); font-variant-numeric: tabular-nums; }
 #scenePanel { top: 74px; }
-#ybPlay { display: grid; place-items: center; font-size: 0; }
+#ybPlay { display: grid; place-items: center; place-content: center; font-size: 0; }
 #ybPlay::before { content: ""; width: 14px; height: 16px; background: currentColor; }
 #ybPlay[aria-label="Play"]::before { clip-path: polygon(12% 0, 100% 50%, 12% 100%); }
 #ybPlay[aria-label="Pause"]::before { background: linear-gradient(to right, currentColor 34%, transparent 34% 66%, currentColor 66%); }
@@ -1192,4 +1192,87 @@ body.map-dragging, body.map-dragging * { cursor: grabbing !important; }
     bottom: calc(var(--dock-top, 190px) + 12px);
     width: 120px; height: 120px;
   }
+}
+
+/* ======================================================================
+   The whole looked over (guidebook 6.40)
+   ====================================================================== */
+#sceneBtn { display: inline-flex; align-items: center; gap: 6px; }
+#sceneBtn svg { width: 14px; height: 14px; flex: none; }
+#viewsPanel button { align-items: center; }
+/* a note takes the width it needs (centred by `left: 50%` it had half the screen) */
+#toast { width: max-content; max-width: min(520px, calc(100vw - 32px)); box-sizing: border-box; }
+/* the empty places of the tools this site hides left their dividers side by side */
+#toolbar .div:has(+ .tool.hidden), #toolbar .div:has(+ .seg.hidden) { display: none; }
+/* Places on a desktop: above the dock, under no other panel, its × inside it */
+.search, .search input { min-width: 0; }
+@media (min-width: 861px) {
+  #places { bottom: calc(var(--dock-top, 150px) + 12px); }
+  body.street-view #places { bottom: calc(max(var(--dock-top, 150px), 198px) + 12px); }
+  body:has(#dirPanel:not(.hidden)) #places { display: none; }
+  .yb-news { padding-left: 0; }
+  .yb-stats { margin-top: 2px; }
+}
+/* (?clean: a picture of the campus alone) */
+body.clean .buzz-btn { display: none; }
+/* street view says how to walk once, in the note */
+body.street-view .walk-hint { display: none; }
+@media (pointer: coarse) {
+  /* under the year and the little map, not over them */
+  body.street-view #toast { top: calc(env(safe-area-inset-top) + 292px); }
+}
+/* flying on a phone: Climb and Descend above the car, which lay over Descend */
+@media (max-width: 860px) { body.flying .climb { bottom: calc(var(--dock-top, 76px) + 72px); } }
+/* Compare on a phone: the two years side by side across the screen, Done at the foot */
+@media (max-width: 520px) {
+  .comparison-head { gap: 8px; }
+  .comparison-head > div { flex: 1 1 0; min-width: 0; }
+  .comparison-head select { width: 100%; text-overflow: ellipsis; }
+  .comparison-head output { max-width: none; }
+  .comparison-head form { position: fixed; right: 10px; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 1; }
+  #comparison p { left: 10px; right: 84px; transform: none; min-height: 44px; box-sizing: border-box; padding: 6px 12px; display: grid; place-items: center; text-align: center; white-space: normal; line-height: 1.25; }
+}
+
+/* ======================================================================
+   A phone held sideways (guidebook 6.40): some 390 px high at most. One row at the top (menu,
+   name, chips, Places, compass), one at the foot (the year beside the tools as icons), the car
+   above it; pinching zooms, so + and − go, and the ? is in the menu.
+   ====================================================================== */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .topbar { left: max(10px, env(safe-area-inset-left)); top: 10px; }
+  #compass { right: max(10px, env(safe-area-inset-right)); top: 8px; }
+  .buzz-btn { width: 48px; height: 48px; padding: 5px; right: max(10px, env(safe-area-inset-right)); bottom: calc(var(--dock-top, 60px) + 10px); }
+  .yb-marks { top: 2px; }
+  .yb-mark, .yb-mark.up { pointer-events: none; width: 5px; height: 5px; margin-left: -2.5px; top: 0; border-width: 1px; }
+  .yb-mark::after { display: none; }
+  .zoom-ctl, body #homeBtn, #tutBtn { display: none !important; }
+  .view-chips { top: 10px; left: calc(max(10px, env(safe-area-inset-left)) + 180px); transform: none; max-width: none; }
+  #viewChips > button { font-size: 12px; padding: 6px 8px; min-height: 38px; }
+  #viewsBtn span { max-width: 84px; }
+  #placesBtn { top: 12px; left: auto; right: calc(max(10px, env(safe-area-inset-right)) + 62px); width: 42px; height: 42px; padding: 0; justify-content: center; }
+  #placesBtn span { display: none; }
+  #toolbar { left: auto; right: max(10px, env(safe-area-inset-right)); transform: none; bottom: max(8px, env(safe-area-inset-bottom)); width: auto; max-width: none; height: 52px; padding: 4px; gap: 2px; }
+  #toolbar > .tool:not(.hidden), #toolbar > .seg, #toolbar .seg button { flex: none; }
+  #toolbar > .tool.gt-btn, #toolbar > #labelsBtn, #toolbar .sun, #toolbar .div { display: none; }
+  #toolbar .tool, #toolbar .seg button { width: 50px; min-width: 0; height: 42px; padding: 3px 0; font-size: 11px; flex-direction: column; gap: 1px; justify-content: center; }
+  .view-chips #viewsPanel button.gt-chip { display: inline-flex; }
+  body:not(.walking):not(.flying) .yearbar { left: max(10px, env(safe-area-inset-left)); right: calc(max(10px, env(safe-area-inset-right)) + 224px); transform: none; width: auto; max-width: none; min-width: 0; bottom: max(8px, env(safe-area-inset-bottom)); height: 52px; box-sizing: border-box; padding: 4px 10px 4px 6px; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; }
+  .yb-when { width: auto; }
+  .yb-stats, .yb-news, .yb-speed, .yb-book span { display: none; }
+  .yb-play { width: 40px; height: 40px; }
+  body.walking .yearbar, body.flying .yearbar { top: 10px; }
+  body.walking .walk-hint, body.flying .walk-hint { top: 66px; }
+  .mini-map { top: 66px; left: max(10px, env(safe-area-inset-left)); width: 100px; height: 100px; }
+  .joystick { bottom: 70px; left: max(26px, env(safe-area-inset-left)); }
+  body.flying .climb { bottom: calc(var(--dock-top, 60px) + 66px); }
+  .where { top: 68px; bottom: auto; left: max(16px, env(safe-area-inset-left)); }
+  .climb { gap: 6px; right: max(12px, env(safe-area-inset-right)); }
+  .climb button { width: 48px; height: 48px; }
+  #toast, body.street-view #toast { top: 66px; }
+  .fly-tip, .years-tip { bottom: auto; top: 66px; }
+  .dir-panel, .years { top: 64px; max-height: calc(100vh - 64px - var(--dock-top, 60px) - 8px); }
+  #places { top: 62px; height: auto; bottom: calc(var(--dock-top, 60px) + 6px); }
+  .campus-pop:popover-open { grid-template-columns: repeat(3, 1fr); }
+  .campus-pop { width: min(520px, 94vw); }
+  #storiesPanel:popover-open { grid-template-columns: 1fr 1fr; }
 }

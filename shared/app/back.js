@@ -85,7 +85,7 @@ export function watchLayers(back, layers) {
   const observe = () => {
     for (const L of layers) {
       const el = L.el?.() || document.body;
-      if (el && !seen.has(el)) { seen.add(el); mo.observe(el, { attributes: true, attributeFilter: ['class', 'hidden'] }); }
+      if (el && !seen.has(el)) { seen.add(el); mo.observe(el, { attributes: true, attributeFilter: ['class', 'hidden', 'open'] }); }
     }
   };
   observe();

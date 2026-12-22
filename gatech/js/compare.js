@@ -48,7 +48,7 @@ export function bindComparison(app) {
   });
   el('compareBtn').onclick = () => {
     if (app.blueprint.active) app.toggleBlueprint(false);
-    if (app.fly) { app.ui.toast('Wait for the camera to settle, then compare.'); return; }
+    app.finishFly();      // (still on its way somewhere: there at once)
     app.wantPlay = false;
     app.clock.pause();
     app.setOrbiting(false);

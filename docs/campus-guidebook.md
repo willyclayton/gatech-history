@@ -5982,6 +5982,36 @@ Seen and left: in the Wreck's rumble seat the white top fills the bottom third o
 screen (the ride's controls lie over it); the card's first action is still "Directions" (two
 taps to the Wreck).
 
+### 6.40 The whole looked over: Back, Esc, Space, milestones, Walk's first look, a phone held sideways (22 December 2026)
+
+Asked for by the owner: "find and fix the experience overall". Every screen was opened and
+looked at on a phone, sideways too (667x375, 844x390, 932x430), and on a desktop. Fixed:
+
+- **Back left the site** with Views, Scene, Milestones or Compare open: a popover and a `<dialog>`
+  open without a class changing, so back.js never knew. They are layers now (`POPS` and `compare`
+  in `spotLayers`; the popovers' `toggle` event calls `backWatch.sync()`; the watcher reads `open`
+  too). A new popover goes in `POPS`.
+- **Esc** on an open popover also closed the card under it (`ui.js`). **Space** played the years
+  while the keyboard was on a button, so no button could be pressed with it (`clock.js`; after a
+  click of the mouse Space still plays).
+- **Milestones** changed the year and left the map where it was. Each names its place now (`at` in
+  `site.js`, an id of the places list); one about the school as a whole goes to the main campus.
+- **Walk opened on a wall**: `dropAtCentre` chose the open direction from the spot asked for, and
+  `enter` had moved the visitor. It looks from where they stand, and avoids a wall on one side.
+- **Notes** (`#toast`) lay over the places list, the menu and the walk's year and little map, in
+  half the screen's width. They go when a control is pressed, take the width they need, and in
+  street view sit under the little map, once (the walk hint said the same), for 6.5 s, not 2.6.
+- **Flying on a phone** the car lay over Descend. **Compare** on a phone cut its years off, and
+  asked the visitor to wait if the camera was moving; the camera arrives at once now.
+- **A phone held sideways** had the car, home, zoom and ? in one pile and bars over half the
+  screen: a layout of its own at the end of `style.css`, one row at the top, one at the foot.
+- Places on a desktop stops above the year bar, its x inside it, gives way to Go somewhere; a
+  heading counts the matches while searching. Stray dividers in the toolbar gone; Play centred.
+- **A shared link's picture**: `og:image` was a relative address, which the sites that make
+  previews do not follow; it is absolute, and `thumb.jpg` is today's model (it was months old).
+
+`tests/experience_test.js phone|desktop` holds most of this. Not tried on a real phone.
+
 ## 7. Testing
 
 The scripts are in `tests/` (see its README): run them from a scratch folder.

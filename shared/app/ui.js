@@ -75,7 +75,12 @@ export function createUI(app, act) {
       if (hit) n++;
     }
     list.classList.toggle('searching', !!q);       // (while searching every group is open)
-    for (const sec of list.querySelectorAll('.pl-group')) sec.classList.toggle('hidden', ![...sec.querySelectorAll('.pl-item')].some((x) => !x.classList.contains('hidden')));
+    // (a heading counts what is listed under it: while searching, the matches)
+    for (const sec of list.querySelectorAll('.pl-group')) {
+      const m = sec.querySelectorAll('.pl-item:not(.hidden)').length;
+      sec.classList.toggle('hidden', !m);
+      sec.querySelector('.pl-n').textContent = m;
+    }
     none.textContent = n ? '' : `No places match “${e.target.value.trim()}”.`;
     none.classList.toggle('hidden', !!n);
   });
@@ -681,6 +686,16 @@ export function createUI(app, act) {
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms);
   }
 
+  // a note is about what was just done: it goes as soon as a control is pressed (it lay over the
+  // places list, the menu and the panels). One with a button of its own stays, and the map and
+  // the walk's joystick leave it be.
+  addEventListener('pointerdown', (e) => {
+    const t = $('toast');
+    if (!t.classList.contains('on') || t.classList.contains('has-act') || t.contains(e.target)) return;
+    if (e.target === app.renderer.domElement || e.target.closest?.('#walkHud, #labels')) return;
+    t.classList.remove('on');
+  }, true);
+
   // -------------------------------------------------------- keyboard ---
   addEventListener('keydown', (e) => {
     // (Esc closes a panel from inside its text box too; a box with its own Esc stops the event)
@@ -688,6 +703,8 @@ export function createUI(app, act) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     // (the menu is a dialog: under it the map's keys rest; Esc closes it)
     if (e.key !== 'Escape' && !$('settings').classList.contains('hidden')) return;
+    // (Esc puts an open popover away by the browser's own hand: nothing under it closes with it)
+    if (e.key === 'Escape' && document.querySelector('[popover]') && [...document.querySelectorAll('[popover]')].some((p) => p.matches(':popover-open'))) return;
     switch (e.code) {
       case 'KeyV': act.setMode(state.mode === 'walk' ? 'orbit' : 'walk'); break;
       case 'KeyG': act.setMode(state.mode === 'fly' ? 'orbit' : 'fly'); break;

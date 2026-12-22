@@ -151,8 +151,16 @@ export class YearClock {
       if (y % 50 === 0 || y === 1900 || y === 1950 || y === 2000) t.dataset.y = y;
       ticks.appendChild(t);
     }
+    // Space plays the years, except on a button reached with the keyboard or inside a panel: there
+    // it presses the button. (A button left focused by a click of the mouse does not hold it.)
+    let clicked = null;
+    addEventListener('pointerdown', (e) => { clicked = e.target.closest?.('button, a, summary') || null; }, true);
+    const pressesButton = () => {
+      const b = document.activeElement?.closest('button, a[href], summary, input[type=checkbox]');
+      return !!b && (b !== clicked || !!b.closest('dialog, [popover], [role=dialog], .panel'));
+    };
     addEventListener('keydown', (e) => {
-      if (typing(e)) return;
+      if (typing(e) || (e.code === 'Space' && pressesButton())) return;
       if (e.code === 'KeyP' || (e.code === 'Space' && !document.body.classList.contains('walking') && !document.body.classList.contains('flying'))) { e.preventDefault(); this.toggle(); }
       if (e.code === 'BracketRight' || e.code === 'Period') this.step(1);
       if (e.code === 'BracketLeft' || e.code === 'Comma') this.step(-1);

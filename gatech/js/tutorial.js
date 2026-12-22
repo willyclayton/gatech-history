@@ -9,7 +9,7 @@
 // 1885 under a dimmed layer told a newcomer nothing), and the timeline stays paused until the visitor presses Play.
 //
 // A stop's `at` is a list of selectors: the first one on the screen is ringed (a phone hides some
-// controls in the menu), and with none the card stands in the middle.
+// controls in the menu), and with none the card stands in the middle. `touch`: its words on a touch screen.
 const STOPS = [
   { title: 'Explore Georgia Tech',
     text: 'Start on the Hill today, or take a quick look at the controls. You can travel back to 1885 and watch the campus grow.' },
@@ -18,7 +18,8 @@ const STOPS = [
   { at: ['#viewChips'], title: 'See what changed',
     text: 'Open Views for the TECH letters or a spot on Grant Field. Compare puts two years side by side. Choose Scene to change the light, fill the stands or save a photo.' },
   { at: ['#placesBtn'], title: 'Find a building',
-    text: 'Search Places or tap a building to see its story and sources. Drag the map to move, pinch or scroll to zoom, and twist or right-drag to turn.' },
+    text: 'Search Places or tap a building to see its story and sources. Drag the map to move, scroll to zoom, and right-drag to turn.',
+    touch: 'Search Places or tap a building to see its story and sources. Drag the map to move, pinch to zoom, and twist with two fingers to turn.' },
   { at: ['#buzzBtn'], title: 'Get down to street level',
     text: 'Drag the car onto the map to walk around. Tap it for directions, a scooter or a ride in the Ramblin’ Wreck. The question mark reopens this guide.' },
 ];
@@ -105,7 +106,7 @@ export class Tutorial {
     const s = STOPS[this.i], q = (id) => this.el.querySelector('#' + id);
     q('tutStep').textContent = `${this.i + 1} of ${STOPS.length}`;
     q('tutTitle').textContent = s.title;
-    q('tutText').textContent = s.text;
+    q('tutText').textContent = (s.touch && matchMedia('(pointer: coarse)').matches) ? s.touch : s.text;
     q('tutSkip').textContent = this.i ? 'Skip' : 'Explore now';
     q('tutBack').style.visibility = this.i ? 'visible' : 'hidden';
     q('tutNext').textContent = this.i >= STOPS.length - 1 ? 'Done' : this.i ? 'Next' : 'Show me';

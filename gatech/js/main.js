@@ -90,6 +90,9 @@ const CONFIG = {
   toggles: { city: true, gameday: false, gt: false, source: false },
 };
 
+// the panels under the chips: Views, Scene, Milestones
+const POPS = ['viewsPanel', 'scenePanel', 'storiesPanel'];
+
 class GaTech extends SpotApp {
   constructor() {
     super(CONFIG);
@@ -790,6 +793,8 @@ class GaTech extends SpotApp {
       { id: 'tutorial', open: () => !!this.tutorial?.isOpen(), close: () => this.tutorial.close() },
       { id: 'years', el: () => this.years.el, open: () => isShown(this.years.el), close: () => this.years.close() },
       { id: 'directions', el: () => document.getElementById('dirPanel'), open: () => isShown(document.getElementById('dirPanel')), close: () => document.getElementById('dirClose')?.click() },
+      ...POPS.map((id) => ({ id, el: () => document.getElementById(id), open: () => document.getElementById(id).matches(':popover-open'), close: () => document.getElementById(id).hidePopover() })),
+      { id: 'compare', el: () => document.getElementById('comparison'), open: () => document.getElementById('comparison').open, close: () => document.getElementById('comparison').close() },
       { id: 'plan', open: () => !!this.blueprint?.active, close: () => this.toggleBlueprint(false) },
       { id: 'ride', open: () => document.body.classList.contains('riding'), close: () => { this.scooter?.stop(); this.streetView?.exit(); } },
       { id: 'yearbook', el: () => this.yearbook.el, open: () => this.yearbook.isOpen(), close: () => this.yearbook.close() },
@@ -985,7 +990,7 @@ class GaTech extends SpotApp {
       this.orbiting = on;
       orbit.setAttribute('aria-pressed', String(on));
       orbit.textContent = on ? 'Stop orbit' : 'Orbit this view';
-      document.getElementById('sceneBtn').textContent = on ? '◐ Orbiting' : '◐ Scene';
+      document.querySelector('#sceneBtn span').textContent = on ? 'Orbiting' : 'Scene';
     };
     orbit.onclick = () => {
       if (!this.orbiting) {
@@ -1006,6 +1011,8 @@ class GaTech extends SpotApp {
   bindViews() {
     const bar = document.getElementById('viewChips');
     if (!bar) return;
+    // (a popover opens without a class changing: Back's layers are told, guidebook 6.40)
+    for (const id of POPS) document.getElementById(id).addEventListener('toggle', () => this.backWatch?.sync());
     const stories = document.getElementById('storiesPanel');
     for (const event of MILESTONES) {
       const button = document.createElement('button');
@@ -1017,6 +1024,7 @@ class GaTech extends SpotApp {
         this.wantPlay = false;
         this.clock.pause();
         this.clock.set(event.y, { quiet: true });
+        this.goToStory(event);
         this.clock.onStory(event);
       };
       stories.append(button);
@@ -1037,6 +1045,15 @@ class GaTech extends SpotApp {
       this.flyToView(v);
       if (v === 'midtown' || v === 'downtown') this.ui.toast?.(`From the top of Tech Tower toward ${v === 'midtown' ? 'Midtown' : 'Downtown'}: move the year to watch the skyline change`);
     });
+  }
+  // a milestone chosen from the list: the map goes to what it is about (`at` in site.js), or to
+  // the main campus for one that is about the school as a whole (guidebook 6.40)
+  goToStory(event) {
+    if (this.blueprint.active) this.toggleBlueprint(false);
+    if (this.state.mode !== 'orbit') this.setMode('orbit');
+    this.ui.hideInfo();
+    const p = event.at && this.places.find((q) => q.id === event.at);
+    if (p) this.focusPlace(p); else this.flyHome();
   }
   // (the plan and the GT switch are switches of their own, not views)
   markView(v) {
