@@ -55,7 +55,8 @@ export class TouchMap {
     if (matchMedia('(pointer: coarse)').matches) {
       let seen = false;
       try { seen = localStorage.getItem('touchmap-hint') === '1'; localStorage.setItem('touchmap-hint', '1'); } catch (e) { /* private mode */ }
-      if (!seen) setTimeout(() => app.ui?.toast?.('Drag to move · pinch to zoom · twist to turn · two fingers up to tilt', 6000), 1500);
+      // (not over the tutorial, which says it, nor once the visitor is on foot)
+      if (!seen) setTimeout(() => { if (!document.querySelector('#tutorial:not(.hidden)') && app.state.mode === 'orbit') app.ui?.toast?.('Drag to move · pinch to zoom · twist to turn · two fingers up to tilt', 6000); }, 1500);
     } else if (!app.STILL && !navigator.webdriver) {
       // (a mouse: the drag changed on 13 December 2026, said once)
       let seen = false;

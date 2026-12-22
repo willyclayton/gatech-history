@@ -11,22 +11,23 @@
 // A stop's `at` is a list of selectors: the first one on the screen is ringed (a phone hides some
 // controls in the menu), and with none the card stands in the middle.
 const STOPS = [
+  // (short: a phone showed eight cards of four and five lines each, 22 December 2026; guidebook 6.39)
   { title: 'Georgia Tech, year by year',
-    text: 'The whole campus and the city round it, in any year from 1885 to today, built from maps, photographs and surveys. Seven short stops show what you can do here.' },
+    text: 'The campus and the city round it in any year from 1885 to today, from maps, photographs and surveys. A minute shows you round.' },
   { at: ['#yearBar'], title: 'Change the year',
-    text: 'Drag the year, step with ‹ and ›, or type one. ▶ plays the years so you can watch the campus grow. Yearbook opens the photographs of the year you are in; each one leads back to the map of its year.' },
-  { title: 'Move around, ask any building',
-    text: 'Drag to move the map, pinch or scroll to zoom; twist two fingers, or right-drag, to turn it. Tap a building, a field or a pool for its name, its years, its story, and how each date is known.' },
+    text: 'Drag the year, or press ▶ to watch the campus grow. Yearbook opens the photographs of the year.' },
+  { title: 'Move, and ask any building',
+    text: 'Drag to move, pinch or scroll to zoom, twist or right-drag to turn. Tap a building for its story and how its date is known.' },
   { at: ['#placesBtn'], title: 'Places and views',
-    text: 'Places lists every building by name: pick one and the map takes you to it. The row beside it holds ready-made views; “Blueprint” draws the year as a plan.' },
+    text: 'Places finds any building by name. The row beside it holds ready-made views.' },
   { at: ['#toolbar'], title: 'Tour and fly',
-    text: 'Tour is a guided history in a few minutes. Fly lets go of the ground to steer freely over the map; Explore brings you back to it.' },
-  { at: ['#buzzBtn'], title: 'Go somewhere, or stand on the map',
-    text: 'Press the car to be driven round in the Ramblin’ Wreck, in any year: one of its rounds, or from one place to another (or walk it, take a scooter, or just see the route). Drag the car onto the map to stand there and walk the campus on foot.' },
+    text: 'Tour is the history in a few minutes. Fly steers freely over the map; Explore brings you back.' },
+  { at: ['#buzzBtn'], title: 'Ride the Ramblin’ Wreck',
+    text: 'Press the car for a round in the Wreck, in any year, or to go from one place to another. Drag it onto the map to stand there on foot.' },
   { at: ['#settingsBtn'], title: 'The menu',
-    text: 'The time of day and night, game day at Grant Field, labels, picture quality, and “Your Tech years”: the campus of your own class year, to share.' },
+    text: 'Day and night, game day, labels, and “Your Tech years”: the campus of your own class.' },
   { at: ['#tutBtn'], title: 'That is everything',
-    text: 'The ? button brings this back at any moment. On a first visit the years now play from the empty hillside of 1885 to the campus you see; drag the year whenever you like.' },
+    text: 'The ? button brings this back. Now the years play from the empty hillside of 1885.' },
 ];
 
 const KEY = 'gatech-tutorial';

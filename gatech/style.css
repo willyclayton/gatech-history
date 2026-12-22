@@ -489,6 +489,8 @@ body.riding .buzz-btn { display: none; }
 body.touring .years-tip, body.walking .years-tip, body.flying .years-tip, body.clean .years-tip, body.years-open .years-tip { display: none; }
 body.blueprint-on .years { display: none; }
 .tool.years-btn { border: 1px solid rgba(179,163,105,.35); }
+/* (a phone: the two first hints sat on the year bar's own row; under the chips, clear of the ? button) */
+@media (max-width: 760px) { .years-tip, .fly-tip { bottom: auto; top: 160px; max-width: calc(100vw - 24px); white-space: normal; text-align: center; } }
 @media (max-width: 760px) {
   .tool.years-btn { display: none; }
   .years { left: 8px; right: 8px; width: auto; top: 112px; max-height: calc(100vh - 300px); }

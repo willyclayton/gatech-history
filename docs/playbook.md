@@ -525,6 +525,10 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     whole campus and the full models were always sent. For anything long and thin give `cell`
     a box. Check a range with `prof/who.js`-style counts (hide a scene child, count triangles),
     remembering that `app.step()` runs `updateCells` and puts `visible` back.
+109. **Look at the screens, not only the tests** (22 December, guidebook 6.39): every test passed
+    while a hint lay over the year bar's Play button on a phone. Walk a first visit in the
+    browser as a phone, a picture a step, and read them. And when a camera rule keeps "the view
+    one has", try it after a small building and then a large one.
 105. **Wikimedia's API answers 429 to several agents at once, and `thumb.wikimedia.org` is not an
     allowed host**: card photographs do not load in the tests (not an error of the page), and
     work that needs many Commons files should be one agent's, slowly.

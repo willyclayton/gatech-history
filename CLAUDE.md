@@ -79,7 +79,9 @@ material goes in as new subsections, never renumbering.
   Shift-drag turns it); `tests/mouse_nav.js`, `touch_test.js`, `touch_nav.js` after any change to it.
 - A click or a tap on a building brings the map to hover over it, in the middle of what the card
   and the bars leave free (`focusRecord` in `main.js`, `focusOn`/`freeRect` in the shell, guidebook
-  6.34): a new card or panel that covers the map must be seen by `freeRect()`. The page opens on the
+  6.34): a new card or panel that covers the map must be seen by `freeRect()`. A touch screen left alone
+  draws thirty frames a second (`calmCap` in the shell, 6.39): a new thing that moves the camera or
+  must run smoothly by itself has to count as not calm there. The page opens on the
   main campus (`MAIN_VIEW`); the toolbar is Tour, Explore, Fly; the car button opens Go somewhere
   (Directions and the Wreck's rides in one panel, `#dirPanel`, 6.35); the menu is a full-height
   drawer (6.36, the second exception to "never cover the year bar"). The Wreck is shown and ridden

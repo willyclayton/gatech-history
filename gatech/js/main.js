@@ -41,7 +41,9 @@ const NEAR8 = [[1, 0], [0.707, 0.707], [0, 1], [-0.707, 0.707], [-1, 0], [-0.707
 
 // the opening view (mainFrame): the middle of the ground shown [x, z], the radius seen round it
 // (m), where the camera stands (degrees east of south) and how high it looks from (degrees)
-const MAIN_VIEW = { wide: [70, -5, 135, 28, 33], portrait: [25, -10, 100, 35, 38] };
+// (lower and a little wider since 22 December 2026, 33 and 38 degrees before: the campus runs on
+// behind Tech Tower to the skyline; the owner: "to see campus more")
+const MAIN_VIEW = { wide: [70, -5, 155, 28, 26], portrait: [25, -10, 115, 35, 29] };
 
 const CONFIG = {
   id: 'gatech', name: 'Atlanta',

@@ -744,10 +744,10 @@ export class SpotApp {
 
   // The map comes to hover over a thing that was picked (a building: its middle `c`, the radius
   // `R` of its plan, its height `top`): quickly, well under a second, with no rise on the way, to
-  // a view from above (35 to 65 degrees; the visitor's own tilt where it is within that), the
+  // a view from above (27 to 48 degrees; the visitor's own tilt where it is within that), the
   // compass direction kept, the thing in the middle of the part of the screen left free by the
-  // card and the bars (freeRect), at most 0.6 of that part's width and 0.8 of its height. A view
-  // that is already between 0.5 and 1.15 of that distance keeps its distance. A press, a pinch
+  // card and the bars (freeRect), at most 0.8 of that part's width and 0.95 of its height. A view
+  // that is already between 0.85 and 1.15 of that distance keeps its distance. A press, a pinch
   // or the wheel during the move takes over (cancelFly, as for every flight).
   focusOn(c, R, { az = null, top = 0 } = {}) {
     const { camera, controls, state } = this;
@@ -756,11 +756,15 @@ export class SpotApp {
     const W = innerWidth, H = innerHeight, F = this.freeRect();
     const s = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
     const rad = THREE.MathUtils.degToRad;
-    const phi = THREE.MathUtils.clamp(s.phi, rad(25), rad(55));
+    // (lower than before 22 December 2026, when it was 35 to 65 above the ground: from 27 to 48
+    // the campus behind the building shows too; the owner: "better camera angles, to see campus more")
+    const phi = THREE.MathUtils.clamp(s.phi, rad(42), rad(63));
     const f = (H / 2) / Math.tan(rad(camera.fov) / 2);              // (pixels for a metre, a metre away)
     // (across the screen it is 2R wide; up the screen its plan is foreshortened and its height added)
-    const want = f * Math.max((2 * R) / (0.6 * F.w), (2 * R * Math.cos(phi) + top * Math.sin(phi)) / (0.8 * F.h));
-    const d = THREE.MathUtils.clamp(s.radius > want * 0.5 && s.radius < want * 1.15 ? s.radius : want, Math.max(controls.minDistance, 20), controls.maxDistance);
+    // (closer since that day, 0.8 of the free width and 0.95 of its height, not 0.6 and 0.8:
+    // "zoom out less on click of building". Nearer than 0.85 of the fit a large building was cut off)
+    const want = f * Math.max((2 * R) / (0.8 * F.w), (2 * R * Math.cos(phi) + top * Math.sin(phi)) / (0.95 * F.h));
+    const d = THREE.MathUtils.clamp(s.radius > want * 0.85 && s.radius < want * 1.15 ? s.radius : want, Math.max(controls.minDistance, 20), controls.maxDistance);
     // the camera that looks straight at it from there, then slid so that it shows in the middle
     // of the free part (the picture is raised by the lift above a phone's card: applyViewOffset)
     const cam = camera.clone();
@@ -1044,12 +1048,25 @@ export class SpotApp {
     // under a full-screen layer (the Yearbook, the photograph viewer) the map shows only faintly
     // through the dark: draw it five times a second, not sixty (a phone's battery, and the layer's
     // own swipes stay smooth)
-    let skip = 0;
+    let skip = 0, lastDraw = 0, lastInput = performance.now();
+    const calmCap = !this.STILL && !this.params?.has('bench') && this.params?.get('calm') !== '0' && matchMedia('(pointer: coarse)').matches;
+    if (calmCap) for (const ev of ['pointerdown', 'pointermove', 'touchmove', 'wheel', 'keydown']) window.addEventListener(ev, () => { lastInput = performance.now(); }, { capture: true, passive: true });
     renderer.setAnimationLoop(() => {
       const b = document.body.classList;
       if (!this.STILL && (b.contains('yearbook-open') || b.contains('lb-open')) && (++skip % 12)) return;
       if (this.rest) return;   // (?bench=soak lets the device rest: nothing drawn)
       const t0 = performance.now();
+      // A phone left alone draws thirty frames a second, not all it can: the owner's phone drew
+      // 45 a second cool and a third of that once warm (guidebook 8.9, 8.12), and nobody misses
+      // the frames between while only the traffic moves. Any touch, a flight of the camera, a
+      // tour, the years playing, a walk or a ride: every frame again.
+      if (calmCap) {
+        const calm = state.mode === 'orbit' && !this.fly && !this.tour?.playing && !this.clock?.playing && !this.clock?.anim
+          && !this.touchMap?.busy && t0 - lastInput > 1500;
+        this.calm = calm;
+        if (calm && t0 - lastDraw < 29) return;
+      }
+      lastDraw = t0;
       loop();
       this.loopMs = performance.now() - t0;   // (the page's own work in this frame, for fps.js)
     });
