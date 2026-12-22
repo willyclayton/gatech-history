@@ -38,7 +38,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   await drag(700, 400, 900, 400, { button: 'right' });
   const a2 = await st();
   ok('a right-drag across turns the map about its middle', Math.abs(a2.az - a1.az) > 0.5 && Math.hypot(a2.t[0] - a1.t[0], a2.t[1] - a1.t[1]) < 1 && Math.abs(a2.d - a1.d) < 1, { turned: +(a2.az - a1.az).toFixed(2) });
-  await drag(700, 400, 700, 300, { key: 'Shift' });
+  // (55 px, not 100: the opening view is 26 degrees up since 21 December 2026, and tilted down to
+  // the limit the wheel moves camera and target forward together, their distance unchanged)
+  await drag(700, 400, 700, 345, { key: 'Shift' });
   const a3 = await st();
   ok('a Shift-drag up and down tilts it', Math.abs(a3.el - a2.el) > 0.2 && Math.abs(a3.az - a2.az) < 1e-3, { tilt: +(a3.el - a2.el).toFixed(2) });
   await page.mouse.move(700, 400); await page.mouse.wheel(0, -600); await page.waitForTimeout(200);
