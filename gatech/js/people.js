@@ -49,7 +49,9 @@ export function advanceTraffic(dt, year, hour) {
 // (5-8 vary by walker in the shader), 9 a bicycle's frame, 10 its tyres and saddle.
 // Joints (the shader bends them): hip 0.87, knee 0.46, shoulder 1.41, elbow 1.11.
 // Limbs and trunk are round (six- and eight-sided), as they were boxes until 9 December 2026.
-function figure({ hat = false, dress = false, bag = false, tie = false, bike = false }) {
+// lite: the same parts and joints in a third of the triangles (limbs of three sides, a head of
+// twenty faces, no hands, neck or collar), for a figure too far to show them (guidebook 8.15).
+function figure({ hat = false, dress = false, bag = false, tie = false, bike = false, lite = false }) {
   const parts = [];
   const add = (g, part, slot) => {
     g = g.index ? g.toNonIndexed() : g;
@@ -59,7 +61,8 @@ function figure({ hat = false, dress = false, bag = false, tie = false, bike = f
     parts.push(g);
   };
   const box = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
-  const cyl = (rt, rb, h, x, y, z = 0, seg = 6) => new THREE.CylinderGeometry(rt, rb, h, seg).translate(x, y, z);
+  const cyl = (rt, rb, h, x, y, z = 0, seg = lite ? 3 : 6) => new THREE.CylinderGeometry(rt, rb, h, seg, 1, lite).translate(x, y, z);
+  const R8 = lite ? 4 : 8, ICO = lite ? 0 : 1;
   for (const [sx, thigh, shin] of [[1, 1, 5], [-1, 2, 6]]) {
     const x = sx * 0.09;
     if (dress) {
@@ -71,11 +74,11 @@ function figure({ hat = false, dress = false, bag = false, tie = false, bike = f
       add(box(0.1, 0.075, 0.25, x, 0.038, 0.045), shin, 3);
     }
   }
-  if (dress) add(new THREE.CylinderGeometry(0.16, 0.32, 0.62, 10).translate(0, 0.66, 0), 0, 1);
-  else add(new THREE.CylinderGeometry(0.165, 0.16, 0.14, 8).scale(1, 1, 0.66).translate(0, 0.9, 0), 0, 1);   // hips
-  add(new THREE.CylinderGeometry(0.2, 0.16, 0.5, 8).scale(1, 1, 0.6).translate(0, 1.2, 0), 0, 0);             // trunk
-  add(new THREE.CylinderGeometry(0.07, 0.2, 0.06, 8).scale(1, 1, 0.6).translate(0, 1.48, 0), 0, 0);           // shoulders
-  if (tie) {                                                                 // shirt front and tie (the figure faces +z)
+  if (dress) add(new THREE.CylinderGeometry(0.16, 0.32, 0.62, lite ? 5 : 10).translate(0, 0.66, 0), 0, 1);
+  else add(new THREE.CylinderGeometry(0.165, 0.16, 0.14, R8, 1, lite).scale(1, 1, 0.66).translate(0, 0.9, 0), 0, 1);   // hips
+  add(new THREE.CylinderGeometry(0.2, 0.16, 0.5, R8).scale(1, 1, 0.6).translate(0, 1.2, 0), 0, 0);             // trunk
+  if (!lite) add(new THREE.CylinderGeometry(0.07, 0.2, 0.06, 8).scale(1, 1, 0.6).translate(0, 1.48, 0), 0, 0);           // shoulders
+  if (lite) { /* no shirt front */ } else if (tie) {                                                                 // shirt front and tie (the figure faces +z)
     add(box(0.13, 0.27, 0.012, 0, 1.31, 0.118), 0, 5);
     add(box(0.045, 0.25, 0.012, 0, 1.29, 0.126), 0, 6);
   } else if (!dress) add(box(0.15, 0.05, 0.012, 0, 1.44, 0.112), 0, 5);     // a collar
@@ -83,21 +86,21 @@ function figure({ hat = false, dress = false, bag = false, tie = false, bike = f
     const x = sx * 0.245;
     add(cyl(0.055, 0.046, 0.32, x, 1.26), upper, 0);
     add(cyl(0.043, 0.036, 0.27, x, 0.985), fore, 0);
-    add(box(0.06, 0.1, 0.085, x, 0.81, 0), fore, 2);                          // hands
+    if (!lite) add(box(0.06, 0.1, 0.085, x, 0.81, 0), fore, 2);                          // hands
   }
-  add(cyl(0.05, 0.055, 0.08, 0, 1.5, 0), 0, 2);                             // neck
-  add(new THREE.IcosahedronGeometry(0.118, 1).scale(0.92, 1.08, 1).translate(0, 1.61, 0), 0, 2);   // head
-  add(new THREE.IcosahedronGeometry(0.124, 1).scale(0.94, 0.62, 1.02).translate(0, 1.675, -0.012), 0, 8);   // hair
+  if (!lite) add(cyl(0.05, 0.055, 0.08, 0, 1.5, 0), 0, 2);                             // neck
+  add(new THREE.IcosahedronGeometry(0.118, ICO).scale(0.92, 1.08, 1).translate(0, 1.61, 0), 0, 2);   // head
+  add(new THREE.IcosahedronGeometry(0.124, ICO).scale(0.94, 0.62, 1.02).translate(0, 1.675, -0.012), 0, 8);   // hair
   if (hat) {                                                                 // a fedora or a boater: brim and a low crown
-    add(new THREE.CylinderGeometry(0.17, 0.17, 0.014, 12).translate(0, 1.705, 0), 0, 7);
-    add(new THREE.CylinderGeometry(0.105, 0.115, 0.085, 12).translate(0, 1.755, 0), 0, 7);
+    add(new THREE.CylinderGeometry(0.17, 0.17, 0.014, lite ? 6 : 12).translate(0, 1.705, 0), 0, 7);
+    add(new THREE.CylinderGeometry(0.105, 0.115, 0.085, lite ? 6 : 12).translate(0, 1.755, 0), 0, 7);
   }
   if (bag) add(box(0.3, 0.38, 0.13, 0, 1.2, -0.185), 0, 4);
   if (bike) {
     // a bicycle under the rider (forward is +z; the rider's hips are 0.2 m behind its middle):
     // two wheels, a diamond frame, a fork, handlebars, a saddle
-    const wheel = (z) => new THREE.TorusGeometry(0.33, 0.022, 5, 14).rotateY(Math.PI / 2).translate(0, 0.35, z);
-    const tube = (y0, z0, y1, z1, r = 0.018) => { const L = Math.hypot(y1 - y0, z1 - z0); return new THREE.CylinderGeometry(r, r, L, 5).rotateX(Math.atan2(z1 - z0, y1 - y0)).translate(0, (y0 + y1) / 2, (z0 + z1) / 2); };
+    const wheel = (z) => new THREE.TorusGeometry(0.33, 0.022, lite ? 3 : 5, lite ? 8 : 14).rotateY(Math.PI / 2).translate(0, 0.35, z);
+    const tube = (y0, z0, y1, z1, r = 0.018) => { const L = Math.hypot(y1 - y0, z1 - z0); return new THREE.CylinderGeometry(r, r, L, lite ? 3 : 5, 1, lite).rotateX(Math.atan2(z1 - z0, y1 - y0)).translate(0, (y0 + y1) / 2, (z0 + z1) / 2); };
     add(wheel(0.72), 9, 10); add(wheel(-0.32), 9, 10);
     add(tube(0.35, -0.32, 0.9, -0.05), 9, 9); add(tube(0.9, -0.05, 0.32, 0.18), 9, 9);       // seat stays, seat tube
     add(tube(0.35, -0.32, 0.32, 0.18), 9, 9); add(tube(0.32, 0.18, 0.86, 0.58), 9, 9);       // chain stays, down tube
@@ -449,6 +452,8 @@ export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, reco
   const S = osm.scale, rnd = mulberry32(1888);
   const scale = quality === 'low' ? 0.45 : quality === 'medium' ? 0.75 : 1;
   const FAR = quality === 'low' ? 320 : quality === 'medium' ? 420 : 600;
+  // (a figure 1.8 m high is some 40 pixels from 45 m on a phone: beyond, its hands and round limbs do not show)
+  const NEAR = quality === 'low' ? 45 : quality === 'medium' ? 60 : 90;
   // the campus walks as a graph; each piece exists from the year of the buildings it serves
   const edges = [];
   for (const r of osm.roads) {
@@ -502,8 +507,9 @@ export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, reco
   styles.forEach((st, si) => {
     const { n, pairs, sit } = counts[si], N = n + pairs * 2 + sit;
     if (!N) return;
-    const geo = figure(st.fig);
-    const mat = moverMaterial('walk', WALK_BODY, routes);
+    // (the figure whole within NEAR metres of the camera, the plain one beyond: 8.15)
+    const geo = figure(st.fig), plain = figure({ ...st.fig, lite: true });
+    const mat = moverMaterial('walk', WALK_BODY, routes, undefined, ['near', NEAR]), matFar = moverMaterial('walk', WALK_BODY, routes, undefined, ['far', NEAR]);
     // (the style's instances are filled here in one geometry, then put into cells: below)
     const g = new THREE.InstancedBufferGeometry();
     attrs(g, N, [['aRoute', 2], ['aMove', 2], ['aYr', 2], ['aOff', 1], ['aKind', 1], ['aTop', 3], ['aBot', 3], ['aSkin', 3]]);
@@ -589,12 +595,13 @@ export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, reco
       for (const list of order) for (const k of list) { for (let c = 0; c < sz; c++) out[j * sz + c] = a.array[k * sz + c]; j++; }
       big.push([name, out, sz]);
     }
-    const src = { index: geo.index, attributes: geo.attributes };
+    const src = { index: geo.index, attributes: geo.attributes }, srcFar = { index: plain.index, attributes: plain.attributes };
     let at = 0;
     for (const list of order) {
       const from = at, to = (at += list.length);
       const sphere = sphereOf(list.flatMap((k) => ext[k]), 3);
-      cell(group, sphere, 0, FAR, moverCell(src, big, from, to, sphere, mat), [st.from, st.to]);
+      cell(group, sphere, 0, NEAR, moverCell(src, big, from, to, sphere, mat), [st.from, st.to]);
+      cell(group, sphere, NEAR, FAR, moverCell(srcFar, big, from, to, sphere, matFar), [st.from, st.to]);
     }
   });
   RT.tex.needsUpdate = true;

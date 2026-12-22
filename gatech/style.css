@@ -681,7 +681,11 @@ body.blueprint-on .yearbook { display: none; }
 .act-main .act.act-photos { display: none; }
 @media (max-width: 860px) {
   .act-main { flex-wrap: wrap; }
-  .act-main .act { white-space: nowrap; }
+  /* (tighter: with a two-figure count of photographs the share button fell to a row of its own,
+     40 px of map lost under every card; 22 December 2026) */
+  .act-main { gap: 5px; }
+  .act-main .act { white-space: nowrap; padding: 7px 9px; gap: 5px; }
+  .act-main .act-icon { padding: 7px; }
   .act-main .act.act-photos { display: inline-flex; padding: 3px 11px 3px 3px; gap: 7px; font-variant-numeric: tabular-nums; }
   .act-photos img { width: 30px; height: 30px; border-radius: 6px; object-fit: cover; flex: none; background: rgba(255,255,255,.08); }
 }

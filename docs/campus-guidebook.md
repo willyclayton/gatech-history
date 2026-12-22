@@ -6519,6 +6519,22 @@ Tried and put back: the streets' surfaces in 300 m cells instead of 600 (46 thou
 fewer on foot, 33 draw calls more: not a gain on a phone). People (144 thousand within their
 320 m) would need a second, plainer figure; not done.
 
+### 8.15 A plain figure for walkers beyond 45 m (22 December 2026)
+
+A walker was 545 triangles at any distance up to the limit (320 m on `low`): 162 thousand a
+frame on foot, for figures a few pixels high. `figure({ lite: true })` (people.js) is the same
+figure, the same parts and joints for the shader to bend, in about a third of the triangles:
+limbs of three sides without ends, a trunk of four, a head and hair of twenty faces each, no
+hands, neck, shoulders or shirt front. Each cell of walkers has two meshes now, as the vehicles
+have (8.7): the whole figure within `NEAR` (45 m on `low`, 60 on `medium`, 90 on `high`), the
+plain one from there to `FAR`; which one a walker shows is decided in the vertex shader on its
+own distance (`moverMaterial`'s `form`). On foot on North Avenue 1.08 -> 0.97 million triangles
+(the merged site of 21 December; 1.96 on the morning of 15 December). Looked at: people on a
+bench three metres away are whole; walkers at 60 to 150 m read as before.
+
+Also that day: the card's actions on a phone are one row again (with a two-figure count of
+photographs the share button had fallen to a row of its own, 40 px of map under every card).
+
 ## 9. Verification
 
 Measured, not assumed (Georgia Tech, November 2026).
@@ -7571,3 +7587,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-15**: 8.13 moving vehicles' full models in cells by route with a box (420 -> 87 thousand triangles on foot); contact shadows not drawn beyond 600 m. The opening view 1.73 -> 1.09 million triangles.
 - **2026-12-15**: 8.14 street furniture, signals and stop signs in cells, each kind to its own distance (110 thousand triangles a frame were drawn everywhere).
 - **2026-12-22**: 6.39 a first visit on a phone looked at screen by screen: hints off the year bar, a tapped building closer and from lower, a phone at rest at thirty frames a second.
+- **2026-12-22**: 8.15 walkers beyond 45 m as a plain figure of a third of the triangles; the card's actions one row on a phone.
