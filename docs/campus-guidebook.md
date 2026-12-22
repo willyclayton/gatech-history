@@ -5960,16 +5960,16 @@ and changed:
   the year. On a phone they are under the chips now (`top: 160px`, clear of the ? button).
 - **The drag hint** (touchmap.js) showed over the tutorial and after the visitor had stood on
   the map; it waits for neither now.
-- **The tutorial's cards** were four and five lines each on a phone; each is two or three now
-  (the same eight stops; stop 6 is titled "Ride the Ramblin' Wreck").
+- **The tutorial's cards** were four and five lines each on a phone. (My shortened eight stops
+  gave way in the merge to the owner's five of 21 December, which are shorter still.)
 - **A tapped building** (6.34, `focusOn`): the owner, "zoom out less on click of building;
   better camera angles, to see campus more". The fit is 0.8 of the free width and 0.95 of its
   height (0.6 and 0.8 before), the camera 27 to 48 degrees above the ground (35 to 65 before),
   so the building is larger and the campus shows behind it. A view keeps its distance when it
   is within 0.85 to 1.15 of the fit. (Tried: keeping any nearer view down to 0.3 of the fit; a
   large building tapped after a small one was cut off by the screen's edges.)
-- **The opening view** (`MAIN_VIEW`): 29 degrees up on a phone and 26 on a wide screen (38 and
-  33), 15% wider: the campus runs on behind Tech Tower to the skyline.
+- **The opening view** (`MAIN_VIEW`): left as the owner framed it on 21 December (26 and 31
+  degrees up, closer in); a lower and wider one of mine was dropped in the merge.
 - **A phone left alone draws thirty frames a second** (shell.js `calmCap`, touch screens only;
   `?calm=0` turns it off, `?bench` and `?still` never have it): no touch for 1.5 s, no flight
   of the camera, no tour, no years playing, on the map (not on foot or in the Wreck). The
@@ -7570,4 +7570,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-15**: 8.12 the owner's phone at 22 ms in the overview (84 on 11 December), still slowing from the second view; `?bench=soak` to tell heat from a fault in the page; kerbs and path edges only within 400 m (`splitMesh`'s `far`).
 - **2026-12-15**: 8.13 moving vehicles' full models in cells by route with a box (420 -> 87 thousand triangles on foot); contact shadows not drawn beyond 600 m. The opening view 1.73 -> 1.09 million triangles.
 - **2026-12-15**: 8.14 street furniture, signals and stop signs in cells, each kind to its own distance (110 thousand triangles a frame were drawn everywhere).
-- **2026-12-22**: 6.39 a first visit on a phone looked at screen by screen: hints off the year bar, shorter tutorial cards, a tapped building closer and from lower, the opening view lower, a phone at rest at thirty frames a second.
+- **2026-12-22**: 6.39 a first visit on a phone looked at screen by screen: hints off the year bar, a tapped building closer and from lower, a phone at rest at thirty frames a second.

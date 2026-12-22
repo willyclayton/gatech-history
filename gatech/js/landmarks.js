@@ -1,17 +1,18 @@
 // The landmarks the footprints alone cannot draw, each on the clock:
 //   - Grant Field: the pitch and the stands as they were added round it,
 //     from the students' first stand of 1913 to the north upper deck of 2003;
-//   - Tech Tower's TECH signs (1922), lit at dusk, and its top stage (dormers and turrets);
+//   - Tech Tower's TECH signs (1918), lit at dusk, and its top stage (dormers and turrets);
 //   - the Coliseum's dome, 1956, kept when it became McCamish Pavilion;
 //   - the Kessler Campanile and its fountain, 1996;
 //   - the Holland plant's chimney.
 import * as THREE from 'three';
+import { TEX } from '../../shared/engine/materials.js';
 import { BUILD } from './buildings.js';
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
 import { STADIUM, BALLPARKS } from './data/history.js';
 import { GRANT_FIELD } from './data/stadium.js';
 import { PENCIL, pencilOct } from './data/pencil.js';
-import { CROWD, seatsMaterial, stand, buildGrantField } from './stadium.js';
+import { CROWD, modernCrowd, seatsMaterial, stand, buildGrantField } from './stadium.js';
 export { CROWD };
 import { obb } from './buildings.js';
 
@@ -26,6 +27,7 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
   let stadiumOutlines = [], stadiumLit = [];
 
   // ------------------------------------------------------------ Grant Field
+  const fans = modernCrowd();
   const F = ground.field;
   if (F) {
     const gy = terrain.heightAt(F.cx, F.cz) - 0.3;
@@ -152,6 +154,7 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
       const st = stand(s.len ?? sp.len, s.rows, o);
       if (!upper) { lower[s.key || side] = st; if (!lower[side]) lower[side] = st; }
       const m = new THREE.Mesh(st.geo, seats);
+      fans.register(m, s);
       m.rotation.y = Math.PI / 2;                 // the stand's outward axis to the holder's +x
       if (s.shift) m.position.z = -s.shift;       // along the stand, toward the north end (+) or the south
       const holder = new THREE.Group(); holder.rotation.y = sp.a; holder.add(m);
@@ -526,7 +529,7 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
           quad(whiteP, P(a0, T.parapet - 0.15, -0.05), P(a1, T.parapet - 0.15, -0.05), P(a1, T.parapet, -0.05), P(a0, T.parapet, -0.05));
           quad(whiteP, P(a0, T.parapet, -0.05), P(a1, T.parapet, -0.05), P(a1, T.parapet, 0.3), P(a0, T.parapet, 0.3));
           // the turret: shaft, moulding, cone
-          const N = 12, ac = sg * T.gap;
+          const N = 24, ac = sg * T.gap;
           for (let i = 0; i < N; i++) {
             const t0 = i / N * Math.PI * 2, t1 = (i + 1) / N * Math.PI * 2;
             const C = (rr, y, t) => P(ac + Math.cos(t) * rr, y, Math.sin(t) * rr);
@@ -536,7 +539,20 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
           }
         }
         // the round-arched window in the dormer (behind the letters)
-        const wn = 10;
+        // Give the arch a projecting brick reveal, with a return to the glass.
+        // The depth and edge treatment are illustrative.
+        const wn = 24;
+        for (const side of [-1, 1]) {
+          const a = T.win * side, b = (T.win + 0.13) * side;
+          quad(brickP, P(a, 0.15, -0.14), P(b, 0.15, -0.14), P(b, T.spring, -0.14), P(a, T.spring, -0.14));
+          for (const x of [a, b]) quad(brickP, P(x, 0.15), P(x, 0.15, -0.14), P(x, T.spring, -0.14), P(x, T.spring));
+        }
+        const arch = (i, r, depth) => P(r * Math.cos(i * Math.PI / wn), T.spring + r * Math.sin(i * Math.PI / wn), depth);
+        for (let i = 0; i < wn; i++) {
+          const a = T.win, b = a + 0.13;
+          quad(brickP, arch(i, a, -0.14), arch(i, b, -0.14), arch(i+1, b, -0.14), arch(i+1, a, -0.14));
+          for (const r of [a,b]) quad(brickP, arch(i,r,0), arch(i,r,-0.14), arch(i+1,r,-0.14), arch(i+1,r,0));
+        }
         quad(glassP, P(-T.win, 0.15, -0.04), P(T.win, 0.15, -0.04), P(T.win, T.spring, -0.04), P(-T.win, T.spring, -0.04));
         for (let i = 0; i < wn; i++) {
           const t0 = i / wn * Math.PI, t1 = (i + 1) / wn * Math.PI;
@@ -548,7 +564,21 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
         const geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(arr), 3));
         geo.computeVertexNormals();
-        stage.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: rough, side: THREE.DoubleSide, flatShading: true })));
+        const material = new THREE.MeshStandardMaterial({ color, roughness: rough, side: THREE.DoubleSide, flatShading: true });
+        if (arr === brickP && TEX.gtbrick) {
+          // Keep the same course height as the main facade on every face and shaft.
+          const uv = [], n = geo.attributes.normal;
+          for (let i = 0; i < arr.length; i += 3) {
+            const across = Math.abs(n.getX(i / 3)) > Math.abs(n.getZ(i / 3)) ? arr[i+2] : arr[i];
+            uv.push(across / 1.704, (arr[i+1] - H) / 0.804);
+          }
+          geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+          material.color.set(0xd4b3a0);
+          material.map = TEX.gtbrick;
+          material.normalMap = TEX.gtbrickN;
+          material.normalScale.setScalar(0.65);
+        }
+        stage.add(new THREE.Mesh(geo, material));
       };
       mk(brickP, 0x8c422d, 0.9); mk(whiteP, 0xe9e6dc, 0.7); mk(slateP, towerRec.roofC ? new THREE.Color().setRGB(...towerRec.roofC, THREE.SRGBColorSpace) : 0x7f8b85, 0.8); mk(glassP, 0x232c33, 0.35);
       add(stage, towerRec.built, towerRec.gone ?? 99999, 0.3);
@@ -819,5 +849,5 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
       t.obj.scale.y = Math.max(0.001, k) * t.sy;
     }
   }
-  return { group, update, signs: signsMat, crownMat, litMats: [...litMats, ...stadiumLit], stadiumOutlines };
+  return { group, update, fans, signs: signsMat, crownMat, litMats: [...litMats, ...stadiumLit], stadiumOutlines };
 }

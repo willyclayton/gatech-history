@@ -19,9 +19,10 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   await frame();
   await page.screenshot({ path: 'ph_0_home.png', timeout: 180000 });
   // the views at the top answer a tap (each chip, scrolled into view first)
-  const chips = await page.$$eval('#viewChips button', (bs) => bs.map((b) => b.dataset.view));
+  const chips = await page.$$eval('#viewChips button[data-view]', (bs) => bs.map((b) => b.dataset.view));
   const bad = [];
   for (const v of chips.slice(1, 6)) {
+    await page.tap('#viewsBtn');
     const el = await page.$(`#viewChips button[data-view="${v}"]`);
     await el.scrollIntoViewIfNeeded();
     const box = await el.boundingBox();
@@ -32,6 +33,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     if (v === 'gt') {
       const pressed = await page.$eval('#viewChips .gt-chip', (b) => b.getAttribute('aria-pressed'));
       if (pressed !== 'true') bad.push('gt switch did not turn on');
+      await page.tap('#viewsBtn');
       await el.tap(); await page.waitForTimeout(150);
       continue;
     }
@@ -39,6 +41,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     if (on !== v && v !== 'blueprint') bad.push(v + ' tap -> ' + on);
   }
   console.log('chips:', bad.length ? bad.join('; ') : 'all tappable');
+  await page.tap('#viewsBtn');
   await page.tap('#viewChips button[data-view="default"]').catch(() => {});
   await page.tap('#tourBtn'); await page.waitForTimeout(300);
   await page.screenshot({ path: 'ph_1_menu.png', timeout: 180000 });

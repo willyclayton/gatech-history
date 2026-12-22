@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { SpotApp } from '../../shared/app/shell.js';
 import { loadTextures, stamped } from '../../shared/engine/materials.js';
-import { SITE, HEIGHTMAP, YEAR0, YEAR1 } from './data/site.js';
+import { SITE, HEIGHTMAP, YEAR0, YEAR1, MILESTONES } from './data/site.js';
 import { STREET_FROM, OLD_STREETS, STREET_FIX, GROUND_FROM, OLD_GROUND, WALK_FROM, AREA_FROM, BALLPARKS } from './data/history.js';
 import { GROUPS, makePlaces, placeFor, yearText } from './data/places.js';
 import { Blueprint } from './blueprint.js';
@@ -30,9 +30,10 @@ import { Yearbook } from './yearbook.js';
 import { buildPeople, buildTraffic, MOVE, advanceTraffic } from './people.js';
 import { buildCars, buildLamps } from './cars.js';
 import { buildLandmarks, CROWD } from './landmarks.js';
-import { buildTrees } from './trees.js';
+import { buildTrees, foliage } from './trees.js';
 import { updateCells, LOD, splitMesh } from './cells.js';
 import { Tutorial, tutorialWanted } from './tutorial.js';
+import { bindComparison } from './compare.js';
 import { YearClock } from './clock.js';
 import { gtTour, stadiumTour, unstagger, frameRecords } from './tour.js';
 import { typing } from '../../shared/engine/util.js';
@@ -41,9 +42,7 @@ const NEAR8 = [[1, 0], [0.707, 0.707], [0, 1], [-0.707, 0.707], [-1, 0], [-0.707
 
 // the opening view (mainFrame): the middle of the ground shown [x, z], the radius seen round it
 // (m), where the camera stands (degrees east of south) and how high it looks from (degrees)
-// (lower and a little wider since 22 December 2026, 33 and 38 degrees before: the campus runs on
-// behind Tech Tower to the skyline; the owner: "to see campus more")
-const MAIN_VIEW = { wide: [70, -5, 155, 28, 26], portrait: [25, -10, 115, 35, 29] };
+const MAIN_VIEW = { wide: [78, 16, 121, 25, 26], portrait: [22, 18, 78, 32, 31] };
 
 const CONFIG = {
   id: 'gatech', name: 'Atlanta',
@@ -54,9 +53,11 @@ const CONFIG = {
   maxDistance: 4600,
   hour: 15.2,
   fogDensity: 0.00023,
+  noFitViews: ['sideline'],
   views: {
     default: [[300, 300, 360], [-170, 0, -300]],
-    hill: [[105, 48, 175], [0, 14, 4]],
+    hill: [[52, 34, 88], [0, 15, 4]],
+    spire: [[20, 30, 54], [6, 28, 31]],
     green: [[-70, 75, -30], [-250, 0, -260]],
     stadium: [[430, 95, 150], [180, 6, 5]],
     techsq: [[300, 150, -120], [570, 25, -430]],
@@ -140,6 +141,15 @@ class GaTech extends SpotApp {
     terrain.keepStreets(osm.roads, osm.scale);
     const records = buildCatalog(osm, terrain, topo, { survey: survey || {}, aerial, lidar, roofs, wiki: wiki || {}, inventory, factbook, sanborn, pitched });
     this.records = records;
+    // Anchor close views to the reconstructed features rather than the map origin.
+    const tower = records.find(r => r.tower);
+    if (tower) {
+      const { cx, cz, h, base } = tower;
+      this.cfg.views.spire = [[cx + 14, base + h + 4, cz + 23], [cx, base + h + 2, cz]];
+    }
+    const fieldY = terrain.heightAt(162, 36);
+    this.cfg.views.sideline = [[162, fieldY + 1.8, 36], [172, fieldY + 0.4, 5]];
+    this.reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     // photographs from the Wikipedia articles about the buildings (tools/gen_photos.py)
     // (as with the historical ones below: a photograph from before the building's recorded year is
     // of the site before, e.g. the Georgia Dome on the Mercedes-Benz Stadium's card, and is left
@@ -346,7 +356,7 @@ class GaTech extends SpotApp {
     progress(0.78, 'Planting the oaks'); await this.nextFrame();
     // the streets as drawn, old ones too: no trunk or lamp post stands in one
     const streets = streetIndex(osm, { streets: oldStreets, ground: oldGround });
-    this.trees = buildTrees({ osm, terrain, quality, renderer: this.renderer, canopy, streets, blocked: (x, z) => this.anyFootprint(x, z), leaves: await leafTex });
+    this.trees = buildTrees({ breeze: CROWD.uBreeze, osm, terrain, quality, renderer: this.renderer, canopy, streets, blocked: (x, z) => this.anyFootprint(x, z), leaves: await leafTex });
     terrain.far = null;   // (the far land's samples: the ring is built and the trees past the rim stand)
     scene.add(this.trees);
     // (a stall of an old car park is free until a building goes up on it)
@@ -364,7 +374,7 @@ class GaTech extends SpotApp {
     scene.add(this.people, this.traffic);
     for (const g of [this.people, this.traffic]) if (g.userData.routes) this.renderer.initTexture(g.userData.routes);
     // grass blades round the viewer at street level
-    this.grass = new Grass({ terrain, land: terrain.land1, walks: terrain.land3, landFrame: new THREE.Vector3(LAND.x0, LAND.z0, LAND.size), quality });
+    this.grass = new Grass({ breeze: CROWD.uBreeze, terrain, land: terrain.land1, walks: terrain.land3, landFrame: new THREE.Vector3(LAND.x0, LAND.z0, LAND.size), quality });
     scene.add(this.grass.mesh);
     // fair-weather clouds
     this.clouds = buildClouds();
@@ -434,22 +444,23 @@ class GaTech extends SpotApp {
     // the map of that year (a bare ?yearbook: at the year the map opens on)
     const ybY = parseInt(p.get('yearbook') ?? '', 10);
     this.wantYearbook = p.has('yearbook') ? (Number.isFinite(ybY) ? ybY : true) : null;
-    const start = p.has('year') ? parseFloat(p.get('year')) : Number.isFinite(ybY) ? ybY : p.has('tour') || p.has('place') ? YEAR1 : 1885;
+    // A normal visit opens on the present. Only a playback link starts the clock.
+    const start = p.has('year') ? parseFloat(p.get('year')) : Number.isFinite(ybY) ? ybY : p.has('play') ? YEAR0 : YEAR1;
     this.clock.set(start);
-    if (p.has('play') || !(p.has('year') || p.has('place') || p.has('tour') || p.has('still') || p.has('yearbook'))) this.wantPlay = true;
-    // a first visit is shown round before the years play (tutorial.js): over today's campus, not
-    // the empty hillside of 1885 (the years then play from 1885 when the tutorial is closed)
-    if (this.wantPlay && tutorialWanted(p)) { this.firstShow = true; if (!p.has('year')) this.clock.set(YEAR1, { quiet: true }); }
+    this.wantPlay = p.has('play');
+    this.firstShow = !['year','play','class','place','view','tour','walk','still','yearbook'].some(k => p.has(k)) && tutorialWanted(p);
     // the camera turns slowly round the campus while the clock plays, until the visitor takes over
     this.follow = !p.has('view');
     if (p.has('view')) this.markView(document.querySelector(`#viewChips button[data-view="${CSS.escape(p.get('view'))}"]`) ? p.get('view') : null);   // (a link's own view: its chip lit, not the opening view's)
     // (pressing play no longer takes the camera away from a view the visitor chose: it follows
     // the building only from the Overview, or where it was following already)
-    this.clock.onPlay = () => { if (this._view?.v === 'default' || this._view?.v === 'main') this.follow = true; };
+    this.clock.onPlay = () => { this._frameT = 0; this._frame = null; if (this._view?.v === 'default' || this._view?.v === 'main') this.follow = true; };
     const takeOver = () => { this.follow = false; this.markView(null); this._face = null; };
     for (const ev of ['pointerdown', 'wheel']) renderer.domElement.addEventListener(ev, takeOver, { passive: true });
     addEventListener('keydown', (e) => { if (/^(Key[WASDQE]|Arrow)/.test(e.code) && !typing(e)) takeOver(); });
     this.bindViews();
+    this.bindScene();
+    bindComparison(this);
     this.bindMapControls();
     document.getElementById('toolbar')?.addEventListener('click', () => this.closePlacesSheet(), true);
     this.bindPicking();
@@ -694,6 +705,8 @@ class GaTech extends SpotApp {
     return false;
   }
   labelVisible(p) {
+    // At field level distant campus labels would float over the spectators.
+    if (this._view?.v === 'sideline' && p.id !== 'stadium' && this.state.selected !== p.id) return false;
     if (p.prio > 2 && this.state.selected !== p.id) return false;
     if (p.year === undefined) return true;
     const y = this.clock.year;
@@ -946,13 +959,72 @@ class GaTech extends SpotApp {
   }
 
   // ------------------------------------------------------- one-tap views --
+  bindScene() {
+    const panel = document.getElementById('scenePanel');
+    const orbit = document.getElementById('autoOrbit');
+    const slider = document.getElementById('timeSlider');
+    const game = document.getElementById('gameScene');
+    const gameSwitch = document.querySelector('input[data-toggle="gameday"]');
+    panel.addEventListener('beforetoggle', () => game.setAttribute('aria-pressed', String(gameSwitch.checked)));
+    game.onclick = () => {
+      gameSwitch.click();
+      game.setAttribute('aria-pressed', String(gameSwitch.checked));
+    };
+    const leaves = panel.querySelectorAll('[data-leaf]');
+    for (const b of leaves) b.onclick = () => {
+      foliage.value = Number(b.dataset.leaf);
+      for (const item of leaves) item.setAttribute('aria-pressed', String(item === b));
+    };
+    for (const b of panel.querySelectorAll('[data-light]')) b.onclick = () => {
+      const { rise, set } = this.sky.dayInfo();
+      slider.value = { rise: rise + 0.2, day: 15.2, gold: set - 1, dusk: set + 0.38 }[b.dataset.light];
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+      panel.hidePopover();
+    };
+    this.setOrbiting = on => {
+      this.orbiting = on;
+      orbit.setAttribute('aria-pressed', String(on));
+      orbit.textContent = on ? 'Stop orbit' : 'Orbit this view';
+      document.getElementById('sceneBtn').textContent = on ? '◐ Orbiting' : '◐ Scene';
+    };
+    orbit.onclick = () => {
+      if (!this.orbiting) {
+        this.wantPlay = false;
+        this.clock.pause();
+        if (this.blueprint.active) this.toggleBlueprint(false);
+        if (this.state.mode !== 'orbit') this.setMode('orbit');
+      }
+      this.setOrbiting(!this.orbiting);
+      panel.hidePopover();
+    };
+    const stop = () => { if (this.orbiting) this.setOrbiting(false); };
+    this.renderer.domElement.addEventListener('pointerdown', stop);
+    this.renderer.domElement.addEventListener('wheel', stop, { passive: true });
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') stop(); });
+  }
+
   bindViews() {
     const bar = document.getElementById('viewChips');
     if (!bar) return;
+    const stories = document.getElementById('storiesPanel');
+    for (const event of MILESTONES) {
+      const button = document.createElement('button');
+      const date = document.createElement('b');
+      date.textContent = event.y;
+      button.append(date, event.label);
+      button.onclick = () => {
+        stories.hidePopover();
+        this.wantPlay = false;
+        this.clock.pause();
+        this.clock.set(event.y, { quiet: true });
+        this.clock.onStory(event);
+      };
+      stories.append(button);
+    }
     bar.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-view]');
       if (!b) return;
-      if (bar.scrollWidth > bar.clientWidth + 2) bar.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - bar.clientWidth / 2, behavior: 'smooth' });
+      document.getElementById('viewsPanel').hidePopover();
       const v = b.dataset.view;
       if (v === 'blueprint') { this.toggleBlueprint(!this.blueprint.active); return; }
       if (v === 'gt') { this.setGT(!this.gtOn); return; }
@@ -969,6 +1041,8 @@ class GaTech extends SpotApp {
   // (the plan and the GT switch are switches of their own, not views)
   markView(v) {
     for (const b of document.querySelectorAll('#viewChips button')) if (b.dataset.view !== 'blueprint' && b.dataset.view !== 'gt') b.classList.toggle('on', b.dataset.view === v);
+    const label = document.querySelector('#viewsBtn span');
+    label.textContent = document.querySelector('#viewsPanel .on:not(.gt-chip):not(.bp-chip)')?.textContent || 'Views';
     this._view = v ? { v, pos: null, tgt: null } : null;
     // (the view's own place keeps its name: it lost it to nearer names, e.g. Tech Tower's in 2004)
     if (this.labels) this.labels.focus = { hill: 'w42706709', green: 'techgreen', stadium: 'stadium', techsq: 'w42706834' }[v] || null;
@@ -1114,6 +1188,11 @@ class GaTech extends SpotApp {
   // middle, so the camera stays within about 700 m.
   playFrame() {
     const y = this.clock.year;
+    if (y < 1893) {
+      const target = new THREE.Vector3(5, 10, 21);
+      const scale = this.camera.aspect < 0.8 ? 1.5 : 1;
+      return { target, pos: new THREE.Vector3(64, 48, 132).multiplyScalar(scale).add(target) };
+    }
     let recs = this.records.filter((r) => r.campus && !r.partOf && !r.hidden && !r.techwood && !r.clarkhowell && !r.schematic && r.built > y - 10 && r.built <= y + 1.5 && r.gone > y);
     if (!recs.length) return null;
     if (recs.length > 3) {
@@ -1147,6 +1226,11 @@ class GaTech extends SpotApp {
     const f = this.mainFrame();
     this.camera.position.copy(f.pos); this.controls.target.copy(f.target); this.controls.update();
     this.markView('main');
+  }
+  flyTo(pos, target, ms, options) {
+    const move = super.flyTo(pos, target, ms, options);
+    if (this.reducedMotion?.matches) this.finishFly();
+    return move;
   }
   flyToView(name) {
     if (name === 'default') { const f = this.campusFrame(); if (f) return this.flyTo(f.pos, f.target); }
@@ -1230,49 +1314,8 @@ class GaTech extends SpotApp {
     near(this.wreck?.car); near(this.scooter?.mesh);
     return k;
   }
-  onFrame(dt) {
-    this.lod = LOD;
-    updateCells(this.camera, this.clock?.year ?? 2026);
-    // (the buildings' fine parts only near the camera: buildings.js, guidebook 8.11)
-    if (this.bshown) buildingDetail(this.bshown, this.camera, this.fineFar ??= ({ low: 250, medium: 400 }[this.quality] ?? 800));
-    MOVE.uTime.value += dt;
-    advanceTraffic(dt, this.clock?.year ?? 2026, this.sky?.hours ?? 15.5);
-    this.streetNames?.update(dt);
-    if (this.years && !this.years.label) this.years.ensureLabel();
-    this.time += dt;
-    this.watchView();
-    this.keepAddress(dt);
-    this.govern();
-    this.updateAim(dt);
-    this.stepFace(dt);
-    this.grass?.update(this.camera, !this.blueprint?.active);
-    this.clouds?.update(dt, this.camera, this.sky.sunDir);
-    // Buzz and street view (once the walker exists)
-    if (!this.streetView && this.walk) this.streetView = new StreetView(this);
-    // (Show me around: tutorial.js; made once the corner button it points at exists)
-    if (!this.tutorial && this.streetView && this.directions) { this.tutorial = new Tutorial(this); if (!this.wantPlay && new URLSearchParams(location.search).get('tutorial') === '1') this.tutorial.start(); }
-    this.streetView?.update(dt);
-    if (!this.scooter && this.streetView && this.directions) this.scooter = new Scooter(this);
-    this.scooter?.update(dt);
-    // (the Ramblin' Wreck on its round: wreck.js)
-    if (!this.wreck && this.osm && this.terrain && this.clock) this.wreck = new Wreck(this);
-    this.wreck?.update(dt);
-    this.directions?.update(dt);
-    if (this.wantPlay && this.time > 1.0 && !this.tour.active && this.tutorial) {
-      this.wantPlay = false;
-      const play = () => {
-        if (this.tour.active || this.state.mode !== 'orbit') return;
-        this.clock.play();
-        // (a first visit opens on the empty hillside of 1885: say what is happening)
-        this.ui.toast?.('Georgia Tech from its charter in 1885 to today. Drag the year or press pause to stop at any year.', 7000, 'wide');
-      };
-      // (a first visit is shown round first: tutorial.js; the years play when it is closed)
-      // (shown over today's campus, firstShow; if the years cannot play when it closes, in a
-      // walk or a tour, the map stays on today)
-      if (this.firstShow) this.tutorial.start(() => { this.firstShow = false; play(); }); else play();
-    }
-    this.clock.update(dt);
-    if (this.state.selected === null && BUILD.uSel.value !== -1) BUILD.uSel.value = -1;
+  syncLighting() {
+    this.landmarks.fans.update(this.camera.position, this.clock.year, (this.govLevel || 0) < 2);
     // lights come on in the windows at dusk
     const sunY = this.sky.sunDir?.y ?? 0.5;
     BUILD.uNight.value = THREE.MathUtils.clamp((0.1 - sunY) / 0.16, 0, 1);
@@ -1292,26 +1335,94 @@ class GaTech extends SpotApp {
       const lit = this.clock.year >= 1932 ? THREE.MathUtils.clamp(1 - alt * 4, 0.15, 1.6) : 0.1;
       this.landmarks.signs.emissiveIntensity = lit;
     }
+  }
+  // Refresh only the year-dependent parts of the scene. No animation ticks,
+  // camera collisions or URL changes when comparing two historical views.
+  syncYear(year) {
+    this.clock.set(year, { quiet: true });
+    updateCells(this.camera, year);
+    advanceTraffic(0, year, this.sky.hours);
+    this.syncLighting();
+  }
+  renderYear(year, camera) {
+    this.syncYear(year);
+    this.renderer.shadowMap.needsUpdate = true;
+    this.renderer.render(this.scene, camera);
+  }
+  onFrame(dt) {
+    this.lod = LOD;
+    updateCells(this.camera, this.clock?.year ?? 2026);
+    // (the buildings' fine parts only near the camera: buildings.js, guidebook 8.11)
+    if (this.bshown) buildingDetail(this.bshown, this.camera, this.fineFar ??= ({ low: 250, medium: 400 }[this.quality] ?? 800));
+    MOVE.uTime.value += dt;
+    if (!this.reducedMotion.matches) CROWD.uBreeze.value += dt;
+    advanceTraffic(dt, this.clock?.year ?? 2026, this.sky?.hours ?? 15.5);
+    this.streetNames?.update(dt);
+    if (this.years && !this.years.label) this.years.ensureLabel();
+    this.time += dt;
+    this.watchView();
+    this.keepAddress(dt);
+    this.govern();
+    this.updateAim(dt);
+    this.stepFace(dt);
+    this.grass?.update(this.camera, !this.blueprint?.active);
+    this.clouds?.update(dt, this.camera, this.sky.sunDir);
+    // Buzz and street view (once the walker exists)
+    if (!this.streetView && this.walk) this.streetView = new StreetView(this);
+    // (Show me around: tutorial.js; made once the corner button it points at exists)
+    if (!this.tutorial && this.streetView && this.directions) {
+      this.tutorial = new Tutorial(this);
+      if (this.firstShow || this.params.get('tutorial') === '1') this.tutorial.start(() => { this.firstShow = false; });
+    }
+    this.streetView?.update(dt);
+    if (!this.scooter && this.streetView && this.directions) this.scooter = new Scooter(this);
+    this.scooter?.update(dt);
+    // (the Ramblin' Wreck on its round: wreck.js)
+    if (!this.wreck && this.osm && this.terrain && this.clock) this.wreck = new Wreck(this);
+    this.wreck?.update(dt);
+    this.directions?.update(dt);
+    if (this.wantPlay && this.time > 1 && !this.tour.active && this.tutorial && !this.tutorial.isOpen()) {
+      this.wantPlay = false;
+      if (this.state.mode === 'orbit') this.clock.play();
+    }
+    this.clock.update(dt);
+    if (this.state.selected === null && BUILD.uSel.value !== -1) BUILD.uSel.value = -1;
+    this.syncLighting();
+    if (this.orbiting) {
+      if (this.clock.playing || this.tour.active || this.blueprint.active || this.state.mode !== 'orbit') {
+        this.setOrbiting(false);
+      } else if (!this.fly) {
+        const target = this.controls.target;
+        this.camera.position.sub(target).applyAxisAngle(this.orbitAxis ??= new THREE.Vector3(0, 1, 0), Math.min(dt, 0.1) * 0.075).add(target);
+        this.camera.lookAt(target);
+      }
+    }
     // in the tour, the camera turns slowly round what is being built
-    if (this.tourOrbit && this.tour.active && this.tour.playing && this.state.mode === 'orbit' && !this.fly && this.tour.index >= 0) {
+    if (!this.reducedMotion.matches && this.tourOrbit && this.tour.active && this.tour.playing && this.state.mode === 'orbit' && !this.fly && this.tour.index >= 0) {
       const t = this.controls.target, cam = this.camera.position;
       const off = cam.clone().sub(t).applyAxisAngle(new THREE.Vector3(0, 1, 0), dt * this.tourOrbit.rate);
       cam.copy(t).add(off);
     }
     // while the clock plays, the camera turns slowly and goes to where the campus is being built
     // in those years (playFrame), near enough to see each building come up
-    if (this.follow && this.clock.playing && this.state.mode === 'orbit' && !this.fly && !this.tour.active) {
+    if (!this.reducedMotion.matches && this.follow && this.clock.playing && this.state.mode === 'orbit' && !this.fly && !this.tour.active) {
       const t = this.controls.target, cam = this.camera.position;
       this._frameT = (this._frameT || 0) - dt;
       if (this._frameT <= 0) { this._frameT = 1; this._frame = this.playFrame() || this._frame || this.mainFrame(); }
       const off = cam.clone().sub(t).applyAxisAngle(new THREE.Vector3(0, 1, 0), dt * 0.035);
       const f = this._frame;
       if (f) {
-        const k = 1 - Math.exp(-dt * 0.5);
+        const k = 1 - Math.exp(-dt * (this.clock.year < 1893 ? 1.1 : 0.5));
+        const pitch = Math.asin(THREE.MathUtils.clamp(off.y / off.length(), -1, 1));
+        const desired = Math.asin((f.pos.y - f.target.y) / f.pos.distanceTo(f.target));
+        const elevation = THREE.MathUtils.lerp(pitch, desired, k);
+        const yaw = Math.atan2(off.x, off.z);
+        off.setFromSphericalCoords(off.length(), Math.PI / 2 - elevation, yaw);
         t.lerp(f.target, k);
         off.setLength(THREE.MathUtils.lerp(off.length(), f.pos.distanceTo(f.target), k));
       }
       cam.copy(t).add(off);
+      this.camera.lookAt(t);
     }
   }
 
@@ -1357,7 +1468,7 @@ class GaTech extends SpotApp {
 
   // A slow machine (a few frames a second at the chosen quality) gets a lighter picture by
   // itself, a step at a time until it moves: fewer pixels first, then no shadows, then no
-  // passers-by, traffic or grass. Measured on the wall clock over three seconds of frames; never
+  // distant pedestrians, traffic or grass. Measured on the wall clock over three seconds of frames; never
   // stepped back up (it would swing to and fro); ?auto=0 turns it off. The steps taken are kept
   // for the visit, so a reload starts where this one ended.
   govern() {
@@ -1390,7 +1501,12 @@ class GaTech extends SpotApp {
     const R = this.renderer;
     if (G.level === 1) R.setPixelRatio(Math.max(1, G.base * 0.7));
     else if (G.level === 2) { R.setPixelRatio(Math.min(1, G.base)); this.sky.sun.castShadow = false; }
-    else if (G.level === 3) { for (const m of [this.people, this.traffic, this.grass?.mesh]) if (m) m.visible = false; this.grass = null; }
+    else if (G.level === 3) {
+      // Preserve pedestrians within walking distance, including cells created later.
+      for (const c of LOD.meshes) if (c.parent === this.people) c.far = Math.min(c.far, 75);
+      for (const m of [this.traffic, this.grass?.mesh]) if (m) m.visible = false;
+      this.grass = null;
+    }
     else if (G.level === 4) R.setPixelRatio(0.7);
     this.govLevel = G.level;
   }

@@ -135,6 +135,18 @@ function treeGeometry({ trunkH, trunkR, crown, cards, cardSize, branches, seed, 
   return BufferGeometryUtils.mergeGeometries([barkG, leaves], true);
 }
 
+// Both levels of detail use the same per-tree phase. Pines keep their needles.
+export const foliage = { value: 0 };
+const canopyShader = `
+  uniform float uFoliage;
+  attribute float aPhase;
+  vec3 canopyTint() {
+    if (aPhase < 0.0 || uFoliage == 0.0) return vec3(1.0);
+    if (uFoliage < 0.0) return mix(vec3(1.1,1.16,0.84), vec3(1.85,1.44,0.67), aPhase);
+    vec3 fall = mix(vec3(3.8,1.12,0.26), vec3(3.0,0.23,0.16), aPhase);
+    return mix(vec3(1.0), fall, smoothstep(0.04,0.32,aPhase));
+  }
+`;
 const SPECIES = {
   oak: { trunkH: 5.5, trunkR: 0.32, crown: { y: 9.5, r: 5.2, h: 4.4 }, cards: 72, cardSize: 2.9, branches: 3, flat: 0.7, tint: [0.22, 0.32, 0.62] },
   pine: { kind: 'pine', trunkH: 12, trunkR: 0.3, crown: { y: 15.5, r: 3.0, h: 3.8 }, cards: 52, cardSize: 2.3, branches: 0, flat: 0.5, tint: [0.25, 0.4, 0.42] },
@@ -144,7 +156,7 @@ const SPECIES = {
 // the top of each species' tree as drawn (for fitting measured trees)
 const TOP = Object.fromEntries(Object.entries(SPECIES).map(([k, s]) => [k, s.crown.y + s.crown.h]));
 
-export function buildTrees({ osm, terrain, blocked, quality, leaves, canopy = null, streets = null, renderer = null }) {
+export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, canopy = null, streets = null, renderer = null }) {
   const S = osm.scale, rnd = mulberry32(1888);
   const pts = [];
   const okAt = (x, z) => !blocked(x, z);
@@ -266,16 +278,31 @@ export function buildTrees({ osm, terrain, blocked, quality, leaves, canopy = nu
   const barkMat = new THREE.MeshStandardMaterial({ color: 0x5b4a3b, roughness: 0.95, vertexColors: true });
   const patch = (m, bark = false) => {
     m.onBeforeCompile = (sh) => {
-      sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uEye = LOD.uEye;
+      sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uEye = LOD.uEye; sh.uniforms.uBreeze = breeze;
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nattribute float aYear; uniform float uYear; uniform vec3 uEye; varying float vFar;' + (bark ? ' varying vec2 vBark; attribute vec2 aBuv;' : ''))
+        .replace('#include <common>', '#include <common>\nattribute float aYear; uniform float uYear, uBreeze; uniform vec3 uEye; varying float vFar;' + (bark ? ' varying vec2 vBark; attribute vec2 aBuv;' : ''))
         .replace('#include <color_vertex>', bark ? '#include <color_vertex>\n  vColor = vec3(1.0); vBark = aBuv;' : '#include <color_vertex>')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           float tk = clamp((uYear - aYear) / 15.0, 0.0, 1.0);
           ${fadeV.replace('FOOT', 'instanceMatrix[3].xyz')}
-          transformed *= tk < 0.01 || vFar > ${(F1 + 5).toFixed(1)} ? 0.0 : 0.35 + 0.65 * tk;`);
+          transformed *= tk < 0.01 || vFar > ${(F1 + 5).toFixed(1)} ? 0.0 : 0.35 + 0.65 * tk;
+          // Bend in world space so random tree rotations do not reverse the wind.
+          // Apply the same displacement to trunks, crowns and shadow casters.
+          if (vFar < 155.0 && uBreeze > 0.0) {
+            vec2 foot = instanceMatrix[3].xz;
+            float gust = sin(dot(foot, vec2(0.18, 0.09)) - 1.8 * uBreeze);
+            float height = transformed.y * instanceMatrix[1].y;
+            float bend = height * height * 0.00052 * gust * (1.0 - smoothstep(85.0,155.0,vFar));
+            vec2 wind = vec2(1.0,0.36) * bend;
+            vec2 axis = instanceMatrix[0].xz;
+            transformed.xz += vec2(dot(wind,axis),dot(wind,instanceMatrix[2].xz)) / max(dot(axis,axis),0.001);
+          }`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vFar; ${DITHER}`)
         .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n  if (gtDither() < smoothstep(${F0.toFixed(1)}, ${F1.toFixed(1)}, vFar)) discard;`);
+      if (!bark && !m.isMeshDepthMaterial) {
+        sh.uniforms.uFoliage = foliage;
+        sh.vertexShader = canopyShader + sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n vColor.rgb *= canopyTint();');
+      }
       // bark: dark grey-brown, furrowed up the trunk (linear albedo about 0.03 in the furrows, 0.1
       // on the ridges, an oak's or a pine's; until 4 December 2026 twice that, and the trunks and
       // limbs read in the sun as pale grey sticks; a little lighter again from 11 December, 0.045 to
@@ -322,6 +349,7 @@ export function buildTrees({ osm, terrain, blocked, quality, leaves, canopy = nu
       const [h0, sat, l0] = spec.tint;
       col.setHSL(h0 + rnd() * 0.06, sat + rnd() * 0.15, l0 + rnd() * 0.3);
       const t = { x, y: footAt(x, z), z, yaw, sh, sy, r: col.r, g: col.g, b: col.b, year: Math.max(yr ?? 1885 + Math.pow(rnd(), 0.8) * 75, terrain.coverFrom ? terrain.coverFrom(x, z) : 0), shape };
+      t.phase = name === 'pine' ? -1 : yaw / 6.28;
       far.push(t);
       return t;
     });
@@ -331,6 +359,7 @@ export function buildTrees({ osm, terrain, blocked, quality, leaves, canopy = nu
   // the camera first comes near. (An array, or an entry, for each cell and shape cost the phone's
   // heap megabytes: guidebook 8.5.)
   {
+    const phases = new Float32Array(far.length);
     const mats = new Float32Array(far.length * 16), cols = new Float32Array(far.length * 3), year = new Float32Array(far.length);
     let o = 0;
     for (const list of byCell(far, (t) => [t.x, t.z])) {
@@ -341,6 +370,7 @@ export function buildTrees({ osm, terrain, blocked, quality, leaves, canopy = nu
         runs[runs.length - 1]++;
         m4.compose(pv.set(t.x, t.y, t.z), q.setFromAxisAngle(up, t.yaw), sv.set(t.sh, t.sy, t.sh)).toArray(mats, o * 16);
         cols.set([t.r, t.g, t.b], o * 3);
+        phases[o] = t.phase;
         year[o++] = t.year;
       }
       const sphere = sphereOf(list.map((t) => [t.x, t.y + 10, t.z]), 30);
@@ -351,6 +381,7 @@ export function buildTrees({ osm, terrain, blocked, quality, leaves, canopy = nu
           const im = new THREE.InstancedMesh(shareGeometry(sh.geo), [barkMat, leafMat], n);
           im.instanceMatrix = new THREE.InstancedBufferAttribute(mats.subarray(o0 * 16, (o0 + n) * 16), 16);
           im.instanceColor = new THREE.InstancedBufferAttribute(cols.subarray(o0 * 3, (o0 + n) * 3), 3);
+          im.geometry.setAttribute('aPhase', new THREE.InstancedBufferAttribute(phases.subarray(o0, o0 + n), 1));
           im.geometry.setAttribute('aYear', new THREE.InstancedBufferAttribute(year.subarray(o0, o0 + n), 1));
           im.castShadow = true; im.receiveShadow = true;
           im.customDepthMaterial = dm;
@@ -443,6 +474,10 @@ function standIns(renderer, shapes, trees, leaves, F0, F1) {
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vFar; varying vec3 vTint; ${DITHER}`)
         .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n  if (gtDither() >= smoothstep(${F0.toFixed(1)}, ${F1.toFixed(1)}, vFar)) discard;`)
         .replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb *= vTint;');
+      if (!m.isMeshDepthMaterial) {
+        sh.uniforms.uFoliage = foliage;
+        sh.vertexShader = canopyShader + sh.vertexShader.replace('vTint = aTint;', 'vTint = aTint * canopyTint();');
+      }
       // (a card is seen from both sides with the one normal, out from the crown)
       if (!m.isMeshDepthMaterial) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n  normal = normalize(vNormal); nonPerturbedNormal = normal;');
     };
@@ -460,6 +495,7 @@ function standIns(renderer, shapes, trees, leaves, F0, F1) {
       const s = shapes[t.shape];
       base.set([t.x, t.y, t.z], i * 3); dim.set([s.W * t.sh, s.H * t.sy, s.yc * t.sy, t.shape], i * 4); tint.set([t.r, t.g, t.b], i * 3); year[i] = t.year;
     });
+    g.setAttribute('aPhase', new THREE.InstancedBufferAttribute(Float32Array.from(list, t => t.phase), 1));
     g.setAttribute('aBase', new THREE.InstancedBufferAttribute(base, 3));
     g.setAttribute('aDim', new THREE.InstancedBufferAttribute(dim, 4));
     g.setAttribute('aTint', new THREE.InstancedBufferAttribute(tint, 3));

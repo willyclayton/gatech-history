@@ -8,6 +8,8 @@ writes its screenshots to the current folder, so run them from a scratch folder:
 
 | Script | What it checks |
 | --- | --- |
+| `node compare_test.js` | Checks the paused opening, years, divider, keyboard, mobile layouts, game day and historical jumps. Set CHROMIUM for a system Chromium executable. |
+| `bash scene.sh` | Scene panel, foliage, golden hour and orbit controls. Writes scene.png |
 | `probe.js <path> <out.png> "<js>"` | Load a page, run a snippet with `app`, render, screenshot (the general tool) |
 | `eye.sh <out.png> <x> <z> <yawDeg> [year] [pitch]` | A view at eye level in walk mode (0 = north, 90 = west) |
 | `review.js <seed> <prefix>` | Random campus buildings in seven eras, from the air and at eye level |

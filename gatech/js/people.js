@@ -215,7 +215,8 @@ const PLACE = /* glsl */`
   float L = max(0.5, aRoute.y);
   // (a vehicle's aKind: its rank among the vehicles, 0 to 0.45, below zero on the freeway)
   float tt = aKind > 0.5 ? uTime : aKind < 0.0 ? uDrive.y : uDrive.x;
-  float u = fract(tt * aMove.x / L + aMove.y);
+  // A walker or bicycle travels twice the length in one out-and-back cycle.
+  float u = fract(tt * aMove.x / (aKind > 0.5 ? 2.0 * L : L) + aMove.y);
   float dir = 1.0;
   if (aKind > 0.5) { if (u > 0.5) { u = 1.0 - u; dir = -1.0; } u *= 2.0; }
   int id = int(aRoute.x + 0.5);
@@ -357,22 +358,33 @@ const ROT = /* glsl */`
 const WALK_BODY = /* glsl */`
   float hs = aMove.y + aOff * 0.37;
   float h1 = fract(hs * 91.7), h2 = fract(hs * 53.3), h3 = fract(hs * 17.1);
-  float ph = uTime * aMove.x * 2.6 + aMove.y * 40.0;
+  // A full stride covers two steps. Vary its length a little between walkers.
+  float stride = mix(1.28, 1.58, h2);
+  float ph = uTime * aMove.x * (6.283185 / stride) + aMove.y * 40.0;
   bool leftLeg = aPart == 1.0 || aPart == 5.0, leg = leftLeg || aPart == 2.0 || aPart == 6.0;
   bool leftArm = aPart == 3.0 || aPart == 7.0, arm = leftArm || aPart == 4.0 || aPart == 8.0;
   float sgn = leftLeg || (arm && !leftArm) ? 1.0 : -1.0;       // (an arm swings with the other leg)
   float hip = 0.0, knee = 0.0, sh = 0.0, el = 0.0, lean = 0.0, rise = 0.0;
   if (aKind < 1.5) {
     float sw = sin(ph) * sgn, cw = cos(ph) * sgn;
-    hip = sw * 0.45; knee = -0.85 * max(0.0, cw) * step(0.5, aMove.x);
-    sh = sw * 0.36; el = 0.22 + 0.25 * max(0.0, sw);
-    rise = abs(cos(ph)) * 0.03;
+    hip = sw * (0.30 * stride); knee = -0.85 * max(0.0, cw) * step(0.5, aMove.x);
+    sh = sw * (0.27 + 0.13 * h3); el = 0.22 + 0.25 * max(0.0, sw);
+    rise = 0.018 * (1.0 + cos(2.0 * ph));
+    lean = 0.035 + 0.015 * cos(2.0 * ph);
+    // Counter-rotation of shoulders and hips during weight transfer.
+    float twist = sw * sgn * (arm || aPart == 0.0 ? 0.085 : -0.045);
+    transformed.xz = mat2(cos(twist), sin(twist), -sin(twist), cos(twist)) * transformed.xz;
+    transformed.x += 0.016 * sin(ph);
   } else if (aKind < 3.5) {
-    float talk = step(0.5, h1) * step(0.0, sgn);
+    // People in a pair share a phase. Alternate gestures with listening.
+    float turn = sin(uTime * 0.88 + aMove.y * 18.0) * (aKind < 2.5 ? 1.0 : -1.0);
+    float talk = smoothstep(0.1,0.75,turn) * step(0.0,sgn);
+    lean = 0.025 + 0.018 * sin(uTime * 1.25 + h2 * 9.0);
+    transformed.x += 0.022 * sin(uTime * 0.82 + h3 * 12.0);
     el = 0.15 + talk * (0.9 + 0.35 * sin(uTime * 2.3 + h2 * 40.0)); sh = talk * 0.25;
     hip = (h3 - 0.5) * 0.06 * sgn;
   } else if (aKind < 4.5) {
-    hip = 1.5; knee = -1.5; sh = 0.35; el = 0.75; lean = 0.07; rise = -0.35;
+    hip = 1.5; knee = -1.5; sh = 0.35; el = 0.75; lean = 0.07 + 0.028 * sin(uTime * 0.71 + h1 * 23.0); rise = -0.35;
   } else {
     float pp = uTime * 5.5 + aMove.y * 40.0 + (sgn > 0.0 ? 0.0 : 3.1416);
     hip = 1.05 + 0.38 * sin(pp); knee = -(0.95 + 0.42 * sin(pp + 0.9));

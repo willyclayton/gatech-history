@@ -700,7 +700,7 @@ input#ybSlider::-moz-range-thumb { width: 14px; height: 14px; background: var(--
 .yb-book:hover { background: var(--accent-hi); }
 
 /* the toolbar on a phone: Tour, Explore, Fly, Directions share it */
-@media (max-width: 860px) { #toolbar > .seg { flex: 2 1 0; } }
+@media (max-width: 860px) { #toolbar > .seg { flex: 3 1 0; } }
 
 /* ======================================================================
    The Yearbook (guidebook 6.27): the whole screen, the map faint behind it.
@@ -1065,3 +1065,127 @@ body.map-dragging, body.map-dragging * { cursor: grabbing !important; }
 /* the picture a card's photograph led to */
 .yearbook .yk-tile.mark { outline: 3px solid #e8d08c; outline-offset: -3px; z-index: 1; animation: ykMark 1.05s ease-in-out 3; }
 @keyframes ykMark { 50% { outline-color: rgba(232, 208, 140, .25); } }
+
+#scenePanel {
+  position: fixed; inset: 110px 0 auto; margin: 0 auto; width: min(340px, 90vw);
+  max-height: calc(100dvh - 130px); overflow: auto; box-sizing: border-box;
+  padding: 16px; border-radius: 18px; background: #0b2135f5; color: #fff;
+  border: 1px solid #ffffff36; box-shadow: 0 12px 40px #0005; font: 600 16px var(--sans);
+}
+#scenePanel header { display: flex; align-items: center; justify-content: space-between; }
+#scenePanel fieldset { display: flex; flex-wrap: wrap; gap: 5px; border: none; padding: 0; margin: 12px 0 16px; }
+#scenePanel legend { color: #e4ce90; text-transform: uppercase; font-size: 11px; letter-spacing: .12em; padding: 0 0 7px; }
+#scenePanel button { color: inherit; flex: 1 0 auto; border: 0; border-radius: 10px; background: #ffffff16; padding: 0 9px; min-height: 40px; font: 500 13px var(--sans); cursor: pointer; }
+#scenePanel header button { flex: none; width: 40px; font-size: 22px; }
+#scenePanel button:hover { background: #ffffff30; }
+#scenePanel button[aria-pressed=true], #scenePanel #autoOrbit { color: #102438; background: #e4ce90; font-weight: 700; }
+#scenePanel #autoOrbit { width: 100%; }
+
+/* Campus navigation and timeline */
+:root {
+  --glass: rgba(5, 27, 48, .91); --glass-strong: #061d33;
+  --accent: #e7ca80; --accent-hi: #f1d99e; --muted: #bfccda;
+  --line: #c7dcf02b; --accent-ink: #09233b;
+}
+#viewChips { border-radius: 14px; gap: 2px; padding: 4px; }
+#viewChips > button { min-height: 36px; font-weight: 600; }
+#viewsBtn { background: #ffffff10; color: var(--accent-hi); }
+#viewChips > button:hover { background: #ffffff20; }
+#compareBtn { color: var(--accent-hi); }
+#viewsBtn span { display: inline-block; max-width: 136px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+#viewChips:has(#viewsPanel:popover-open) #viewsBtn { background: var(--accent); color: var(--accent-ink); }
+.campus-pop {
+  position: fixed; inset: 74px 0 auto; margin: 0 auto; width: min(355px, 94vw);
+  max-height: calc(100dvh - 132px); overflow: auto; padding: 12px; border-radius: 16px;
+  background: var(--glass-strong); color: white; border: 1px solid var(--line);
+  box-shadow: var(--shadow); overscroll-behavior: contain;
+}
+.campus-pop:popover-open { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.campus-pop strong { grid-column: 1/-1; padding: 5px 8px 11px; color: var(--accent-hi); font: 650 15px var(--sans); }
+#viewsPanel button, #storiesPanel button {
+  background: #ffffff0e; color: white; border: 0; border-radius: 9px; min-height: 42px;
+  text-align: left; padding: 7px 10px; margin: 0; font: 550 14px var(--sans); cursor: pointer;
+}
+#viewsPanel .bp-chip::before { display: none; }
+#viewsPanel button:hover, #storiesPanel button:hover { background: #ffffff24; }
+#viewsPanel button.on { background: var(--accent); color: var(--accent-ink); }
+#storiesPanel:popover-open { grid-template-columns: 1fr; }
+#storiesPanel b { margin-right: 18px; color: var(--accent); font-variant-numeric: tabular-nums; }
+#scenePanel { top: 74px; }
+#ybPlay { display: grid; place-items: center; font-size: 0; }
+#ybPlay::before { content: ""; width: 14px; height: 16px; background: currentColor; }
+#ybPlay[aria-label="Play"]::before { clip-path: polygon(12% 0, 100% 50%, 12% 100%); }
+#ybPlay[aria-label="Pause"]::before { background: linear-gradient(to right, currentColor 34%, transparent 34% 66%, currentColor 66%); }
+#ybYear { font-weight: 650; color: #fff; letter-spacing: -.03em; }
+#ybNews { color: #e0eaf4; }
+#ybSlider { accent-color: var(--accent); }
+#ybMarks .yb-mark.past { background: var(--accent); }
+@media (min-width:1061px) {
+  #viewChips { left: 50%; transform: translateX(-50%); }
+}
+@media (max-width:1060px) {
+  .campus-pop, #scenePanel { top: 114px; }
+}
+@media (max-width:640px) {
+  #viewChips > button { font-size: 12px; padding: 6px 8px; min-height: 40px; }
+  #viewsPanel button { white-space: normal; }
+}
+@media (max-height:520px) {
+  .campus-pop, #scenePanel { inset: 8px 0 auto; max-height: calc(100dvh - 16px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .campus-pop button, #viewChips button, #toolbar button, .yearbar button { transition: none; }
+}
+
+/* Two snapshots, one keyboard- and touch-operable divider. */
+#comparison {
+  position: fixed; inset: 0; margin: 0; background: #041626; color: white;
+  padding: 0; border: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  --split: 50%; overflow: hidden;
+}
+#comparison::backdrop { background: #041626; }
+.comparison-art, .comparison-art canvas, #compareSplit { position: absolute; inset: 0; width: 100%; height: 100%; }
+.comparison-art canvas { object-fit: contain; pointer-events: none; }
+#leftYear { clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+#compareSplit { display: block; opacity: 0; margin: 0; cursor: ew-resize; touch-action: none; }
+.seam { position: absolute; inset: 0 auto 0 var(--split); width: 2px; background: #ffe6a9; box-shadow: 0 0 6px #001c32; }
+.seam span {
+  position: absolute; top: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px;
+  border-radius: 50%; display: grid; place-items: center; color: var(--accent-ink);
+  background: var(--accent); font: 700 24px var(--sans); box-shadow: var(--shadow);
+}
+.comparison-art:focus-within .seam span { outline: 3px solid #fff; }
+.comparison-head { position: absolute; inset: max(12px, env(safe-area-inset-top)) 10px auto; display: flex; align-items: start; justify-content: space-between; }
+.comparison-head > div, .comparison-head button, #comparison p {
+  color: white; background: var(--glass-strong); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow);
+}
+.comparison-head select {
+  cursor: pointer; font: 650 17px var(--sans); color: var(--accent); background: var(--glass-strong);
+  border-radius: 14px; border: none; padding: 0 9px; width: min(33vw, 220px); height: 44px;
+}
+.comparison-head output { display: block; padding: 0 10px 10px; font: 500 12px var(--sans); }
+.comparison-head button { height: 44px; padding: 0 14px; cursor: pointer; font-weight: 650; }
+#comparison p { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); margin: 0; padding: 9px 14px; font-size: 13px; white-space: nowrap; pointer-events: none; }
+@media (max-width:520px) {
+  .comparison-head output { font-size: 11px; max-width: 33vw; }
+  .comparison-head select { font-size: 15px; }
+}
+@media (max-width:640px) {
+  #placesBtn { top: 14px; right: 74px; left: auto; height: 40px; }
+  #viewChips { left: 50%; transform: translateX(-50%); max-width: calc(100vw - 12px); }
+  #viewsBtn span { display: none; }
+  #viewsBtn::before { content: "Views"; }
+  #viewChips > button { padding-inline: clamp(6px, 2.6vw, 14px); }
+}
+@media (max-width:360px) {
+  #placesBtn { width: 40px; height: 40px; }
+  #placesBtn span { display: none; }
+  #viewChips > button { padding-inline: 6px; }
+}
+/* Mouse users keep the full timeline in Street View even in narrow windows. */
+@media (pointer: fine) and (max-width: 1240px) {
+  body.street-view:not(.route-walking) .mini-map {
+    bottom: calc(var(--dock-top, 190px) + 12px);
+    width: 120px; height: 120px;
+  }
+}
