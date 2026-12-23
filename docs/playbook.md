@@ -653,6 +653,9 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 125. **A painted thing and the solid one it stands for need one rule** (5.37): the crowd's seats, dress and hats come from the
      same hash and table in the shader and in the script, or people change clothes as one walks up.
 126. **Something laid on the ground may lie under the walks** (5.38): draw it nearer the eye, not higher.
+127. **Take a pixel's size (`fwidth`) from what runs on, not from what starts again** (5.39): at each bay's edge it leapt and
+     drew a hair line down every wall.
+128. **A relief needs a mask as much as a colour does** (5.39): brick courses showed on the glass, the blinds and the doors.
 
 ## 9. Outstanding work, and which model it suits
 

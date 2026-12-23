@@ -675,7 +675,7 @@ function buildingMaterial() {
         uniform sampler2D tBrick, tBrickN, tConc, uNoise; uniform highp sampler2D tFac; uniform float uSel, uYear, uDim, uNight, uGT, uWeather, uLate;
         varying vec4 vWall; flat varying vec4 vLook; varying float vK; varying float vNew; varying float vH; varying vec3 vWPos; varying float vGround; varying vec4 vTint; varying vec4 vWallC; varying float vLevel; varying float vAge;
         vec2 paneSlope = vec2(0.0); float gGlass = 0.0; float gRough = 0.86; vec3 gEmis = vec3(0.0);
-        float gBump = 0.0; vec2 gBUV = vec2(0.0);
+        float gBump = 0.0; vec2 gBUV = vec2(0.0); float gSun = 1.0;   // (gSun: how much of the sun a set-back or overhung spot gets)
         ${FRAG}
         ${STYLE}`)
       .replace('void main() {', 'void main() {\n  if (vK <= 0.0 || vWPos.y > vLevel) discard;')
@@ -735,16 +735,51 @@ function buildingMaterial() {
             float fade = smoothstep(0.25, 0.7, max(fwidth(u), fwidth((y - yb) / storey)));
             float ok = step(0.7, gy) * step(yb, y) * step(fl, rowsN - 0.5) * step(y, H - 0.9) * step(1.6, len) * step(0.45, x) * step(x, len - 0.45) * step(0.01, ww);
             // antialiased edges: everything is measured in metres and smoothed over a pixel
-            float ax = max(fwidth(lx), 1e-4), ay = max(fwidth(ly), 1e-4);
+            // (of x and y themselves: lx and ly start again at each bay and floor, which drew a hair line there)
+            float ax = max(fwidth(x), 1e-4), ay = max(fwidth(y), 1e-4);
             float inX = 1.0 - smoothstep(winW * 0.5 - ax, winW * 0.5 + ax, abs(lx));
             float aa = max(ax, ay);
             float inY = smoothstep(-ay, ay, ly) * headIn(head, lx, ly, winW, winH, 0.0, head < 0.5 ? ay : aa);
+            // the entrance's bay on the ground floor has its door, not a window behind it
+            float glassDoor = (st == 4 || st == 5 || st == 10 || st == 3) ? 1.0 : 0.0;
+            float isBay = step(0.2, kind) * step(abs(floor(u) - floor(nb * 0.5)), 0.1) * step(abs(fl), 0.5) * step(3.0, len) * step(above, 0.9);
+            ok *= 1.0 - isBay * (1.0 - glassDoor);
             float inside = inX * inY * ok;
-            float inner = (1.0 - smoothstep(winW * 0.5 - fw - ax, winW * 0.5 - fw + ax, abs(lx))) * smoothstep(fw - ay, fw + ay, ly) * headIn(head, lx, ly, winW, winH, -fw, head < 0.5 ? ay : aa);
+            // The wall's own frame: along it (Tw, the way x runs), up, out of it (Nw); the eye's line (d: into
+            // the wall) and the sun's (sd: out of it) in that frame.
+            vec3 Nw = normalize(cross(dFdx(vWPos), dFdy(vWPos)));
+            if (dot(Nw, cameraPosition - vWPos) < 0.0) Nw = -Nw;
+            vec3 Tw = normalize(vec3(-Nw.z, 0.0, Nw.x) + vec3(1e-5));
+            if (dot(Tw, dFdx(vWPos)) * dFdx(x) + dot(Tw, dFdy(vWPos)) * dFdy(x) < 0.0) Tw = -Tw;
+            vec3 V = normalize(vWPos - cameraPosition), d = vec3(dot(V, Tw), V.y, max(-dot(V, Nw), 0.03)), sd = vec3(0.0, 0.0, -1.0);
+            #if NUM_DIR_LIGHTS > 0
+            { vec3 sw = (vec4(directionalLights[0].direction, 0.0) * viewMatrix).xyz; sd = vec3(dot(sw, Tw), sw.y, dot(sw, Nw)); }
+            #endif
+            vec2 sunUp = sd.z > 0.02 ? sd.xy / sd.z : vec2(0.0);
+            // The window stands back in the wall (guidebook 5.39): the eye's line is followed to its plane
+            // (qx, qy: where it meets it) and shows the opening's sides on the way; the sun, followed back
+            // out from there, leaves the wall's shadow on it.
+            float deep = curtain > 0.5 || st == 7 || ww < 0.01 ? 0.0 : (st == 6 ? 0.06 : st == 3 || st == 11 ? 0.22 : ribbon > 0.5 ? 0.12 : 0.15) * (1.0 - smoothstep(0.02, 0.07, aa));
+            vec2 slip = clamp(d.xy / d.z * deep, -4.0, 4.0);
+            float qx = lx + slip.x, qy = ly + slip.y;
+            float set = inside * (1.0 - smoothstep(winW * 0.5 - ax, winW * 0.5 + ax, abs(qx))) * smoothstep(-ay, ay, qy) * headIn(head, qx, qy, winW, winH, 0.0, head < 0.5 ? ay : aa);
+            float cheek = 0.0; vec3 cheekC = vec3(1.0);
+            if (deep > 0.0) {
+              vec2 so = vec2(qx, qy) + sunUp * deep; float sa = aa + 0.006;
+              float open = (1.0 - smoothstep(winW * 0.5 - sa, winW * 0.5 + sa, abs(so.x))) * smoothstep(-sa, sa, so.y) * headIn(head, so.x, so.y, winW, winH, 0.0, sa);
+              cheek = inside * (1.0 - set);
+              // (a side of the opening: which one, how squarely the sun strikes it, how much sky it sees)
+              bool under = qy < 0.0, over = qy > winH || (head > 0.5 && abs(qx) < winW * 0.5 && !under);
+              float strike = under ? sd.y : over ? 0.0 : -sign(qx) * sd.x;
+              cheekC = vec3(under ? 0.95 : over ? 0.42 : 0.66);
+              gSun = mix(gSun, open, set);
+              gSun = mix(gSun, sd.z > 0.02 ? clamp(strike / max(sd.z, 0.12), 0.0, 2.2) * (under ? open : 1.0) : 0.0, cheek);
+            }
+            float inner = (1.0 - smoothstep(winW * 0.5 - fw - ax, winW * 0.5 - fw + ax, abs(qx))) * smoothstep(fw - ay, fw + ay, qy) * headIn(head, qx, qy, winW, winH, -fw, head < 0.5 ? ay : aa);
             float fr = inside * (1.0 - inner) * step(0.001, fw);
             float bar = 0.0;
-            if (sash > 0.5) bar = 1.0 - smoothstep(0.035 - ay, 0.035 + ay, abs(ly - winH * 0.52));
-            if (ribbon > 0.5) { float d = abs(fract(x / 1.6) - 0.5) * 1.6; bar = smoothstep(0.75 - ax, 0.75 + ax, d); }
+            if (sash > 0.5) bar = 1.0 - smoothstep(0.035 - ay, 0.035 + ay, abs(qy - winH * 0.52));
+            if (ribbon > 0.5) { float dv = abs(fract((x + slip.x) / 1.6) - 0.5) * 1.6; bar = smoothstep(0.75 - ax, 0.75 + ax, dv); }
             if (curtain > 0.5) {
               float vx = smoothstep(bayW * 0.5 - 0.05 - ax, bayW * 0.5 - 0.05 + ax, abs(lx));
               float hy = 1.0 - smoothstep(0.12 * storey - ay, 0.12 * storey + ay, fy * storey);
@@ -766,32 +801,27 @@ function buildingMaterial() {
             float litW = step(home ? var : mix(var, h21(vec2(cell.y + seed * 91.0, 3.7)), 0.45), share);
             // glass: dark and reflective; blinds in some
             vec3 g = glass * mix(0.55, 0.9, var);
-            g = mix(g, S2L(vec3(0.62, 0.7, 0.76)), clamp(ly / max(winH, 0.1), 0.0, 1.0) * 0.18);
+            g = mix(g, S2L(vec3(0.62, 0.7, 0.76)), clamp(qy / max(winH, 0.1), 0.0, 1.0) * 0.18);
             // Roller shades stop at different heights. Filter the slats at distance.
             float drop = winH * mix(0.18, 0.88, fract(var * 19.7));
-            float blind = step(0.74, var) * smoothstep(drop - ay, drop + ay + 0.001, ly);
-            float slat = cos((ly - drop) * 125.66) * (1.0 - smoothstep(0.008, 0.025, ay));
+            float blind = step(0.74, var) * smoothstep(drop - ay, drop + ay + 0.001, qy);
+            float slat = cos((qy - drop) * 125.66) * (1.0 - smoothstep(0.008, 0.025, ay));
             g = mix(g, S2L(vec3(0.78, 0.74, 0.66)) * (0.76 + 0.14 * slat), blind * 0.85 * (1.0 - curtain));
             // reveal: the top and one side of the opening in shadow
-            float reveal = smoothstep(winH - 0.3, winH, ly) * 0.55 + smoothstep(winW * 0.5 - 0.15, winW * 0.5, lx) * 0.25;
+            // (where it stands back, only the light of the sky that the opening keeps off)
+            float held = deep > 0.0 ? 0.6 : 1.0;
+            float reveal = (smoothstep(winH - 0.3, winH, qy) * 0.55 + smoothstep(winW * 0.5 - 0.15, winW * 0.5, qx) * 0.25) * held;
             // Recess shading on both jambs, filtered out on distant facades.
-            float jamb = smoothstep(winW * 0.5 - 0.11, winW * 0.5, abs(lx));
+            float jamb = smoothstep(winW * 0.5 - 0.11, winW * 0.5, abs(qx));
             g *= 1.0 - min(0.85, reveal + 0.23 * jamb * thin) * (1.0 - curtain);
             // dust in the bottom of the panes, more on old windows
-            g = mix(g, S2L(vec3(0.42, 0.4, 0.36)), (1.0 - smoothstep(0.0, 0.35, ly)) * 0.3 * smoothstep(0.0, 40.0, vAge) * uWeather * (1.0 - curtain));
+            g = mix(g, S2L(vec3(0.42, 0.4, 0.36)), (1.0 - smoothstep(0.0, 0.35, qy)) * 0.3 * smoothstep(0.0, 40.0, vAge) * uWeather * (1.0 - curtain));
             // the room behind the glass (interior mapping): a box a bay or two wide, a storey
             // high and 4.5 m deep (7 m behind curtain walls), seen in perspective through the pane
             vec3 room = vec3(0.0);
             if (fade < 0.99 && st != 7 && st != 9) {
-              vec3 Nw = normalize(cross(dFdx(vWPos), dFdy(vWPos)));
-              if (dot(Nw, cameraPosition - vWPos) < 0.0) Nw = -Nw;
-              vec3 Th = normalize(vec3(-Nw.z, 0.0, Nw.x) + vec3(1e-5));
-              float sg = dot(Th, dFdx(vWPos)) * dFdx(x) + dot(Th, dFdy(vWPos)) * dFdy(x);
-              vec3 T = sg < 0.0 ? -Th : Th;
-              vec3 V = normalize(vWPos - cameraPosition);
-              vec3 d = vec3(dot(V, T), V.y, max(-dot(V, Nw), 0.03));
               float rw = max(bayW * 0.5, 1.9), D = curtain > 0.5 ? 7.0 : 4.5, ceilH = storey - 0.3;
-              vec3 p0 = vec3(lx, fy * storey, 0.0);
+              vec3 p0 = vec3(clamp(qx, -rw, rw), clamp(fy * storey + slip.y, 0.01, ceilH - 0.01), 0.0);
               float tx = abs(d.x) > 1e-4 ? ((d.x > 0.0 ? rw : -rw) - p0.x) / d.x : 1e5;
               float ty = d.y > 1e-4 ? (ceilH - p0.y) / d.y : d.y < -1e-4 ? -p0.y / d.y : 1e5;
               float tz = D / d.z;
@@ -827,12 +857,18 @@ function buildingMaterial() {
               vec2 buv = vec2(x / 1.704, y / 0.804);
               vec3 b = texture2D(tBrick, buv).rgb;
               float l = dot(b, vec3(0.3, 0.55, 0.15));
-              bt = mix(1.0, l * 2.6, near * brickT);
               // each brick a little different: darker headers, a few burnt or pale ones
               float crs = floor(y / 0.067);
-              float bid = h21(vec2(floor(x / 0.213 + 0.5 * mod(crs, 2.0)), crs) + seed * 17.0);
-              bTint = mix(vec3(1.0), mix(vec3(0.86, 0.84, 0.86), vec3(1.1, 1.04, 0.98), bid) * (bid > 0.93 ? 0.78 : 1.0), near * brickT);
-              gBump = near * brickT * 0.85; gBUV = buv;
+              float bid = h21(vec2(floor(x / 0.213 + 0.5 - 0.5 * mod(crs, 2.0)), crs) + seed * 17.0);
+              vec3 bk = mix(vec3(0.78, 0.76, 0.8), vec3(1.16, 1.08, 1.0), bid) * (bid > 0.93 ? 0.62 : 1.0) * clamp(l * 6.6, 0.55, 1.5);
+              // the joints in their own colour, a pale lime-and-sand (until 23 December 2026 they were the
+              // brick's red made brighter, and glowed orange); far off, brick and joint in one mean colour
+              float jf = 1.0 - step(0.010, fract(x / 0.213 + 0.5 - 0.5 * mod(crs, 2.0)) * 0.213), jy = step(0.057, fract(y / 0.067) * 0.067);
+              float joint = max(jf, jy) * (1.0 - smoothstep(0.004, 0.016, aa)), some = 0.19 * smoothstep(0.004, 0.016, aa) * near + 0.19 * (1.0 - near);
+              float wl = dot(wallC, vec3(0.3, 0.55, 0.15));
+              vec3 lime = mix(wallC * 1.3, vec3(0.36, 0.33, 0.28) * mix(0.75, 1.0, smoothstep(0.03, 0.2, wl)), 0.78) * mix(1.0, 0.72, wx);
+              bTint = mix(vec3(1.0), mix(mix(vec3(0.94), bk, near), lime / max(wallC, vec3(0.004)), max(joint, some)), brickT);
+              gBump = near * brickT * 0.9; gBUV = buv;
             }
             vec4 nz = texture2D(uNoise, vec2(x * 0.03 + seed * 7.0, y * 0.05));
             vec3 wc = wallC * bt * bTint * mix(0.9, 1.08, nz.r);
@@ -846,7 +882,8 @@ function buildingMaterial() {
             if (st == 6 && (seed >= 0.2)) {
               float ab = max(fwidth(y / 0.2), 1e-4);
               float lap = 1.0 - smoothstep(0.0, 0.12 + ab, fract(y / 0.2));
-              wc *= 1.0 - 0.22 * lap * (1.0 - smoothstep(0.2, 0.6, ab));
+              wc *= 1.0 - 0.34 * lap * (1.0 - smoothstep(0.2, 0.6, ab));
+              paneSlope.y += 0.10 * (1.0 - smoothstep(0.2, 0.6, ab)) * (1.0 - inside);   // (each board leans out to its foot)
               wc *= mix(1.0, 0.9, wx * nz.g);     // the paint chalks and fades
             }
             if (st == 3) wc *= 1.0 - 0.18 * (step(0.97, fract((y - yb) / storey)) + step(0.985, fract(x / 3.0))) * (1.0 - fade);   // panel joints
@@ -861,8 +898,20 @@ function buildingMaterial() {
             float course = max(quoin * step(fract((y - yb) / storey), 0.028) * step(abs(fl - 1.0), 0.1),          // one band over the ground floor
               band * step(fract((y - yb) / storey) - 0.2, 0.06) * step(0.19, fract((y - yb) / storey)) * step(abs(fl - 2.0), 0.1)) * step(0.7, y);   // or at the third-floor sills
             col = wc;
-            vec3 stone = mix(trim, wc, 0.25);
-            col = mix(col, stone, max(max(sill * 0.85, lintel * 0.7), max(qn, max(coping, course * 0.8))));
+            float dressed = max(max(sill * 0.95, lintel * 0.9), max(qn * 1.6, max(coping, course * 0.9)));
+            // (dressed stone: its own grain close up, not the brick's courses)
+            vec3 stone = mix(trim, wallC, 0.22) * mix(1.0, 0.8 + 0.4 * texture2D(uNoise, vec2(x, y) * 1.9).a, near) * mix(0.92, 1.06, nz.g);
+            col = mix(col, stone, dressed);
+            gBump *= 1.0 - dressed;
+            // what stands out from the wall throws its shadow on it: the sills, the band, the coping
+            if (sd.z > 0.02 && curtain < 0.5) {
+              float dn = sunUp.y, e = aa + 0.004;
+              #define CAST(edge, out1) (smoothstep(0.0, e, (edge) - y) * smoothstep(-e, e, y + dn * (out1) - (edge)))
+              float shade = CAST(H - 0.35, 0.09);
+              if (quoin > 0.5) shade = max(shade, CAST(yb + storey, 0.05));
+              if (stoneSill > 0.5) shade = max(shade, ok * (1.0 - step(winW * 0.5 + 0.1, abs(lx + sunUp.x * 0.05))) * CAST(y - ly - 0.14, 0.05));
+              gSun *= 1.0 - shade * (1.0 - fade);
+            }
             col = mix(col, wc * 0.7, plinth);
             // grime toward the ground
             col *= mix(0.84, 1.0, smoothstep(0.0, 5.0, gy));
@@ -890,28 +939,28 @@ function buildingMaterial() {
             vec3 win = mix(g, frame, max(fr, bar));
             float cover = ww * (a1 - a0) * ok;
             vec3 avgWin = mix(glass * 1.05, frame, 0.18);
-            col = mix(col, win, inside * (1.0 - fade));
+            // (the sides of the opening: stone below, the wall's own stuff at the sides and over it)
+            col = mix(col, mix(wallC * mix(0.9, 1.08, nz.r), qy < 0.0 && stoneSill > 0.5 ? stone : st == 6 ? frame : wallC, 0.7) * cheekC, cheek * (1.0 - fade));
+            col = mix(col, win, set * (1.0 - fade));
+            gBump *= 1.0 - inside;
             col = mix(col, mix(col, avgWin, cover), fade);
-            gGlass = inside * (1.0 - max(fr, bar)) * (1.0 - blind) * (1.0 - fade) + cover * fade * 0.8;
+            gGlass = set * (1.0 - max(fr, bar)) * (1.0 - blind) * (1.0 - fade) + cover * fade * 0.8;
             if (st == 7) gGlass = 0.0;
             // Slight bow and mounting differences break up the continuous sky reflection.
-            paneSlope = (vec2(fract(u) - 0.5, ly / max(winH, 0.1) - 0.5)
+            paneSlope += (vec2(fract(u) - 0.5, qy / max(winH, 0.1) - 0.5)
               + vec2(var, fract(var * 53.1)) - 0.5) * (0.034 * gGlass * (1.0 - fade));
             // the room shows through the glass; far away, lit windows at night become an average glow
-            float pane = inside * (1.0 - max(fr, bar));
+            float pane = set * (1.0 - max(fr, bar));
             float lit = litW * uNight * (st == 7 ? 0.25 : 1.0);
             gEmis += room * pane * (1.0 - fade) * mix(vec3(1.0, 0.91, 0.8), mix(vec3(1.0, 0.57, 0.29), vec3(0.82, 0.93, 1.0), home ? var * 0.38 : var), uNight);
             gEmis += S2L(vec3(1.0, 0.76, 0.5)) * 0.9 * lit * cover * 0.55 * fade;
             // the entrance: a door in the middle bay of the main wall, on the ground floor
             if (kind > 0.2) {
-              float mid = floor(nb * 0.5);
               float dw = st == 6 ? 1.0 : min(bayW * 0.8, 2.0), dh = st == 6 ? 2.1 : 2.6;
               // only where the ground floor meets the ground (not over a lower floor out of the slope)
-              float isBay = step(abs(floor(u) - mid), 0.1) * step(abs(fl), 0.5) * step(3.0, len) * step(above, 0.9);
-              float dx2 = max(fwidth(lx), 1e-4), dy2 = max(fwidth(y), 1e-4);
+              float dx2 = max(fwidth(x), 1e-4), dy2 = max(fwidth(y), 1e-4);
               float dm = isBay * (1.0 - smoothstep(dw * 0.5 - dx2, dw * 0.5 + dx2, abs(lx))) * (1.0 - smoothstep(dh - dy2, dh + dy2, y)) * step(0.05, y);
               float dfr = dm * (1.0 - (1.0 - smoothstep(dw * 0.5 - 0.1 - dx2, dw * 0.5 - 0.1 + dx2, abs(lx))) * (1.0 - smoothstep(dh - 0.1 - dy2, dh - 0.1 + dy2, y)));
-              float glassDoor = (st == 4 || st == 5 || st == 10 || st == 3) ? 1.0 : 0.0;
               vec3 leaf = glassDoor > 0.5 ? glass * 0.7 : S2L(vec3(0.24, 0.14, 0.08));
               float transom = (1.0 - glassDoor) * step(dh - 0.6, y);
               leaf = mix(leaf, glass, transom);
@@ -933,7 +982,9 @@ function buildingMaterial() {
               gGlass = mix(gGlass, max(glassDoor,transom) * (1.0 - max(dfr,split)) * (1.0-pull) * (1.0-rail) * 0.8, dm);
               // the door's surround in stone on the older buildings
               float sur = isBay * (1.0 - glassDoor) * step(abs(lx), dw * 0.5 + 0.25) * step(y, dh + 0.3) * (1.0 - dm);
-              col = mix(col, trim, sur * stoneSill * (1.0 - fade));
+              col = mix(col, trim * mix(1.0, 0.82 + 0.36 * texture2D(uNoise, vec2(x, y) * 1.9).a, near), sur * stoneSill * (1.0 - fade));
+              gBump *= 1.0 - max(dm, sur * stoneSill);
+              gEmis *= 1.0 - dm * (1.0 - fade);
             }
           } else if (kind < 1.5 || kind > 3.5) {
             // ------------------------------------------------ flat roofs: membrane, gravel, green or solar
@@ -1046,9 +1097,11 @@ function buildingMaterial() {
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
         metalnessFactor = mix(0.0, 0.55, gGlass);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance += gEmis;`);
+        totalEmissiveRadiance += gEmis;`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        reflectedLight.directDiffuse *= gSun; reflectedLight.directSpecular *= gSun;`);
   };
-  m.customProgramCacheKey = () => 'gt-buildings-15';
+  m.customProgramCacheKey = () => 'gt-buildings-16';
   return m;
 }
 

@@ -8,7 +8,7 @@ Read this first in a new session; it is written so the chat that produced it can
 
 Then cyclists, the crowd in every stand, smooth cars, lamplight and shafts of sun (guidebook 5.37, 5.38; the owner:
 "more like GTA 6 quality"). **Left there**: cars parked in a lane of the widest streets; the van, bus, lorry and
-pre-1950 car still of plain boxes; walls and leaves close up.
+pre-1950 car still of plain boxes; doors still flush with the wall. Walls and trees close up were done after (5.39).
 
 Guidebook 5.35 and 5.36, from the owner's Wrigley recipe. **Left**: how it runs on the owner's phone and computer
 (`?bench`; ask); trees near the eye still show their

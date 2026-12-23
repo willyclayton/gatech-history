@@ -1396,7 +1396,7 @@ class GaTech extends SpotApp {
   // camera collisions or URL changes when comparing two historical views.
   syncYear(year) {
     this.clock.set(year, { quiet: true });
-    updateCells(this.camera, year);
+    updateCells(this.camera, year); this.trees?.userData.close?.(LOD.uEye.value);
     advanceTraffic(0, year, this.sky.hours);
     this.syncLighting();
   }
@@ -1409,7 +1409,7 @@ class GaTech extends SpotApp {
   }
   onFrame(dt) {
     this.lod = LOD;
-    updateCells(this.camera, this.clock?.year ?? 2026);
+    updateCells(this.camera, this.clock?.year ?? 2026); this.trees?.userData.close?.(LOD.uEye.value);
     // (the buildings' fine parts only near the camera: buildings.js, guidebook 8.11)
     if (this.bshown) buildingDetail(this.bshown, this.camera, this.fineFar ??= ({ low: 250, medium: 400 }[this.quality] ?? 800));
     MOVE.uTime.value += dt;

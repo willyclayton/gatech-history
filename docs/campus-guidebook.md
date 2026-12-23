@@ -4641,6 +4641,26 @@ for five seconds after the start on a computer, and on a phone only when someone
 - **Shafts of sunlight** (`post.js`, `sunAt`; `high` only) and a light grade: cooler shade, warmer lights, 8% more colour.
 - **Asphalt**: two sizes of the picture, turned, in place of one whose dark spots came round every 4 m; faint sealed cracks.
 
+### 5.39 Walls and trees close up (23 December 2026)
+
+Walls (`buildingMaterial`, `buildings.js`; all in the shader, no more triangles):
+
+- **Windows stand back in the wall** (`deep`: 6 cm on a house, 12 to 22 cm on masonry; none on curtain walls): the eye's
+  line is followed to the pane (`qx`, `qy`), the opening's sides are drawn on the way, and the sun followed back out leaves
+  the wall's shadow on the glass (`gSun`, which also carries the shadow under sills, the band and the coping). The depths
+  are usual ones, an illustration, not measured.
+- **Brick**: pale joints of their own colour, each brick its own tint, one mean colour far off. The relief is only on brick (`gBump` is
+  taken off glass, stone and doors: until then the courses showed across the panes and blinds).
+- **No window behind a door**; no hair lines between the bays (a pixel's size is taken from `x` and `y`, which run
+  on, never from `lx` and `ly`, which start again at each bay).
+
+Trees (`trees.js`):
+
+- **The nearest trees have a fine form** (`treeGeometry({ fine: true })`, `closeUp`): same lobes, rounder limbs that divide into
+  twigs, a spray at each tip, more and smaller sprays. At most 40 within 48 m (`high`), 18 within 32 m (`medium`), 8 within 22 m (`low`), chosen again
+  every two metres; `uClose` tells both forms where they change over. The shadow stays the full form's.
+- **Bark**: plates and furrows with relief, by the metre (`barkUv`). A limb's end always carries a spray, near or far.
+
 ## 6. Navigation and UX
 
 ### 6.1 Modes
@@ -7851,3 +7871,5 @@ Append newest last, one line per change, with the date.
 - **2026-12-23**: 5.35 real light (linear picture, sky seen by each place, haze, clouds, glow, streets in the sun at last, blades of grass) and 5.36 real bodies for the people near by, from the owner's Wrigley recipe.
 - **2026-12-23**: cyclists that pedal, one spectator to a seat in every stand of every year (5.37); smooth car bodies,
   lamp pools seen on the walks, shafts of sunlight, a light grade, calmer asphalt (5.38).
+- **2026-12-23**: walls and trees close up (5.39): windows set back in the wall with the sun's shadow in them, brick with pale joints,
+  relief on brick only; the nearest trees with twigs, finer leaves and real bark.

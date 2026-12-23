@@ -99,6 +99,7 @@ material goes in as new subsections, never renumbering.
   `app.draw()`, never `renderer.render` to the screen, and pass a colour meant for the screen through `toScene`. People near the camera
   have real bodies (`gatech/js/humans.js`, 5.36); where they walk is worked out twice, in `makeFolk` and `PLACE`: keep them in step.
   The crowd in the stands (`crowd.js`, 5.37) sits by the same rule as the painted one (`stadium.js`): change both. Cars: `carbody.js` (5.38).
+  Walls close up are the shader's (windows set back, brick; `buildings.js`), the nearest trees a fine form (`closeUp`, `trees.js`; both 5.39).
 
 ## Pitfalls worth remembering (details in guidebook 10.2)
 
