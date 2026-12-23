@@ -31,7 +31,7 @@ const full = process.argv.includes('--full') || page;
 const opt = (f) => { try { return JSON.parse(fs.readFileSync(path.join(root, site, 'data', f))); } catch (e) { return null; } };
 const recs = full
   ? buildCatalog(osm, { heightAt: () => 0 }, opt('topo.json'), { survey: opt('atlsurvey.json') || {}, aerial: opt('aerial.json'), lidar: opt('lidar.json'), pitched: process.argv.includes('--no-pitched') ? null : opt('pitched.json'), roofs: opt('roofs.json'), wiki: opt('wiki.json') || {}, factbook: opt('factbook.json'), inventory: process.argv.includes('--inventory') || page ? opt('inventory.json') : null, sanborn: page ? opt('sanborn.json') : null,
-    structures: process.argv.includes('--no-structures') ? null : opt('structures.json') })
+    structures: process.argv.includes('--no-structures') ? null : opt('structures.json'), airread: opt('airread.json') })
   : buildCatalog(osm, { heightAt: () => 0 }, null);
 // --audit: every record as the page builds it, with how it is known (tools/gen_audit.py)
 if (process.argv.includes('--audit')) {

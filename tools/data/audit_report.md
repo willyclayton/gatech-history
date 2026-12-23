@@ -7,12 +7,12 @@ The classes are in the tool's head and in the accuracy plan, section 8. Parts of
 
 | class | records |
 |---|---|
-| picture | 1,002 |
+| picture | 1,103 |
 | dated | 3,893 |
-| seen | 3,126 |
-| today | 81 |
+| seen | 3,117 |
+| today | 78 |
 | rule | 1,447 |
-| all | 9,549 |
+| all | 9,638 |
 
 ## By precinct and era
 
@@ -104,7 +104,7 @@ Records standing at some time in the era (a record counts in every era it stands
 | 1920–1945 | 556 | 2039 | 0 | 0 | 100 |
 | 1946–1969 | 339 | 2617 | 31 | 0 | 100 |
 | 1970–1999 | 96 | 3091 | 42 | 0 | 100 |
-| 2000–2026 | 1 | 3703 | 2991 | 80 | 100 |
+| 2000–2026 | 102 | 3703 | 2982 | 77 | 100 |
 
 ## Map shapes without a name (checked first)
 
@@ -146,7 +146,7 @@ four editions and on the county's photographs of 2000–2022.
 - 1,347 schematic houses of the West Hemphill neighbourhood (pattern and years 1905–1965 from the neighbourhood's history, not from a picture of each house): to be replaced precinct by precinct, as on Sanborn sheet 57.
 - 100 houses of Home Park shown from 1925 (the neighbourhood was built up from 1901); each one's own first evidence is the year the switch "only what a source shows" uses.
 
-Home Park's houses by their own first evidence: 2000: 9, 2003: 7, 2005: 1, 2007: 1, 2014: 82.
+Home Park's houses by their own first evidence: 2000: 10, 2003: 7, 2005: 1, 2007: 1, 2014: 81.
 
 ## Georgia Tech's buildings without a recorded year (34)
 

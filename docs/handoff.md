@@ -6,14 +6,14 @@ Read this first in a new session; it is written so the chat that produced it can
 
 ## Latest: short stories, more sources, 23 December 2026 (evening)
 
-- **Stories** (guidebook 6.41): 75 on 60 buildings, two at most on one, behind one word on the card; written by six
+- **Stories** (guidebook 6.41): 84 on 67 buildings, two at most on one, behind one word on the card; written by six
   agents, checked by others (`docs/agents/README.md`). The owner: **no clutter**.
 - **Sources** (`docs/sources-survey.md`): twenty more, opened and described, with what refused; `tools/find_source.py`.
 - **Corrected by sources**: Techwood's dormitory (1935 to 1993), Clark Howell Homes (Hentz, Adler and Shutze, from
   1940), the Flatiron, Rhodes-Haverty, Southern Bell, Woodruff, Imperial, Colony Square, State Farm Arena, CNN Center,
   Heffernan House; seven undated ones dated from archives; architects for 69 (`gatech/js/data/architects.js`).
-- **Left**: the 1949 survey read building by building (under way: about 500 to show from 1949); 45 townhouses of Atlantic Station
-  shown before they were built; buildings pulled down since 2000; the Rich Computer Center drawn whole from
+- **Left**: the 1949 survey read building by building (under way: about 500 to show from 1949); buildings that no longer stand but are shown (57 found by chance, guidebook 4.29.7: a sweep would find
+  more); when The Varsity moved to North Avenue; the Rich Computer Center drawn whole from
   1955, though most of it is of 1973 (which part is old needs a photograph); the 1965 renewal map traced in
   place of the schematic West Hemphill houses; the county's photographs of 2023 and 2024.
 

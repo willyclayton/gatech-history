@@ -74,7 +74,7 @@ const STORIES = {
   'Kendeda Building for Innovative Sustainable Design': { prio: 2, kind: 'temple', view: { dist: 110, yaw: 160, pitch: 22 } },
   'CODA': { prio: 2, kind: 'temple', view: { dist: 260, yaw: 230, pitch: 18, ty: 40 } },
   'Rodger A. and Helen B. Krone Engineered Biosystems Building': { prio: 3, kind: 'temple' },
-  'The Varsity': { prio: 2, kind: 'feature', group: 'around', desc: 'The drive-in on North Avenue since 1928: “What’ll ya have?”' },
+  'The Varsity': { prio: 2, kind: 'feature', group: 'around', desc: 'The drive-in that opened in 1928 on Luckie Street and moved here as it grew: “What’ll ya have?”' },
   'Bank of America Plaza': { prio: 2, kind: 'feature', group: 'around', view: { dist: 650, yaw: 220, pitch: 12, ty: 150 }, desc: 'Finished in 1992, 312 m: the tallest building in the South, on the skyline of every view of campus since.' },
   'Fox Theatre': { prio: 3, kind: 'feature', group: 'around', desc: 'The movie palace on Peachtree Street, 1929.' },
   'Crum and Forster Building': { prio: 3, kind: 'feature' },
@@ -93,6 +93,7 @@ export function yearText(r) {
   if (r.undated && r.seenHow === 'sanborn' && !r.mapBy) return `not recorded; standing by ${r.seenBy} (Sanborn fire-insurance map)`;
   if (r.undated && r.mapBy) return r.mapAfter ? `not recorded; between ${r.mapAfter} and ${r.mapBy} (USGS maps)` : `not recorded; standing by ${r.mapBy} (USGS map)`;
   if (r.undated && r.seenHow === 'aerial') return `not recorded; standing by ${r.seenBy} (aerial photograph)`;
+  if (r.undated && r.seenHow === 'air49') return 'not recorded; standing by 1949 (aerial survey)';
   if (r.undated && r.seenHow === 'lidar') return 'not recorded; standing by 2018 (lidar survey)';
   if (r.undated && r.seenHow === 'record' && /^the Blue Print/.test(r.src || '')) return `not recorded; standing by ${r.seenBy} (Blue Print yearbook)`;
   if (r.undated && r.seenHow === 'record' && /campus map of 1908/.test(r.src || '')) return `not recorded; standing by ${r.seenBy} (students’ campus map)`;
@@ -124,6 +125,7 @@ export function placeFor(r, terrain) {
   const by = r.mapBy ? `on the USGS map of ${r.mapBy}${r.mapAfter ? `, not on that of ${r.mapAfter}` : ''}`
     : r.seenHow === 'sanborn' ? `on the fire-insurance map of ${r.seenBy}`
     : r.seenHow === 'aerial' ? `on the county’s aerial photograph of ${r.seenBy}`
+    : r.seenHow === 'air49' ? 'on the aerial survey of 1949'
     : r.seenHow === 'lidar' ? 'in the lidar survey of 2018'
     : r.seenHow === 'gt' ? `on Georgia Tech’s map of ${r.seenBy}`
     : r.seenHow !== 'record' && r.seenBy ? `on OpenStreetMap in ${r.seenBy}` : '';

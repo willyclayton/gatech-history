@@ -24,6 +24,30 @@
   "sure": "source says"
  },
  {
+  "at": "lost-heisman",
+  "kind": "history",
+  "y": 1916,
+  "y2": null,
+  "head": "222–0",
+  "text": "John Heisman, for whom this hall was later named, held Cumberland to a 1916 game although it had dropped football. Its scratch team lost 222–0. One reporter called its best play “a 6-yard loss”.",
+  "src": "1916 Cumberland vs. Georgia Tech football game, Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/1916_Cumberland_vs._Georgia_Tech_football_game",
+  "quote": "had discontinued its football program before the season but was not allowed to cancel its game … put together a scrub team … Sportswriter Grantland Rice wrote, \"Cumberland's greatest individual play of the game occurred when fullback Allen circled right end for a 6-yard loss.\"",
+  "sure": "source says"
+ },
+ {
+  "at": "lost-heismanpool",
+  "kind": "history",
+  "y": 1940,
+  "y2": null,
+  "head": "Drownproofing",
+  "text": "This pool was new when Tech began teaching “drownproofing” in 1940. The course, soon required to graduate, had students float with wrists and ankles tied and fetch rings from the bottom with their teeth.",
+  "src": "Drownproofing, Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Drownproofing",
+  "quote": "Drownproofing was developed by swimming coach Fred Lanoue and was first taught in 1940. … Georgia Tech soon made it a requirement for graduation … students learned to stay afloat with their wrists and ankles bound, swim {{convert|50|yd|m}} underwater, and retrieve diving rings from the bottom of the pool using their teeth.",
+  "sure": "source says"
+ },
+ {
   "at": "lost-hightower",
   "kind": "history",
   "y": 1957,
@@ -72,6 +96,18 @@
   "sure": "source says"
  },
  {
+  "at": "r302115",
+  "kind": "lore",
+  "y": 1982,
+  "y2": null,
+  "head": "The Mickey Mouse clock",
+  "text": "Pranksters put a Mickey Mouse clock on the east wall of this building. The 1982 yearbook called it the only clever prank of recent years, and it was still up.",
+  "src": "The Blue Print, 1982 yearbook, Georgia Tech",
+  "url": "https://archive.org/details/blueprint1982geor",
+  "quote": "The only authentically clever prank … the last few years has been the Micke … Mouse clock on the east wall of the Skik … Building. … the wall a few years after being place",
+  "sure": "source says"
+ },
+ {
   "at": "r3178620",
   "kind": "history",
   "y": 2015,
@@ -81,6 +117,18 @@
   "src": "Georgia Tech Library, Wikipedia",
   "url": "https://en.wikipedia.org/wiki/Georgia_Tech_Library",
   "quote": "In 2015, the library moved 99% of its print collections to an off-site service center as part of a partnership with Emory University",
+  "sure": "source says"
+ },
+ {
+  "at": "r3178621",
+  "kind": "lore",
+  "y": 1927,
+  "y2": 1930,
+  "head": "The student who never was",
+  "text": "Sent two enrolment forms by mistake in 1927, Ed Smith used one to invent George P. Burdell, and did all the work twice. Burdell had a degree by 1930, and in 2006 a shop here was named for him.",
+  "src": "George P. Burdell, Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/George_P._Burdell",
+  "quote": "Smith conceived the idea for Burdell when he mistakenly received two Georgia Tech enrollment forms. … Smith would do all schoolwork twice … By 1930, the school had awarded Burdell a bachelor's degree … In 2006, a store in Georgia Tech's student center was named Burdell's.",
   "sure": "source says"
  },
  {
@@ -132,15 +180,15 @@
   "sure": "source says"
  },
  {
-  "at": "stadium",
+  "at": "russchandler",
   "kind": "lore",
-  "y": 1928,
+  "y": 1911,
   "y2": null,
-  "head": "A stone from the field of Marathon",
-  "text": "On a trip to Greece in 1928 President Brittain had a slab of marble cut at the battlefield of Marathon. It was set at the west side of this field, where the track races finished.",
-  "src": "M. L. Brittain, “The Story of Georgia Tech” (University of North Carolina Press, 1948)",
-  "url": "https://archive.org/stream/in.ernet.dli.2015.60843/2015.60843.The-Story-Of-Georgia-Tech_djvu.txt",
-  "quote": "Among the personal reminiscenses of this year of 1928 ... hired a cab, and, taking a stone mason, drove out to the ancient battlefield of Marathon ... a slab of the marble, about six feet in length, two feet in width, and six inches thick, was cut from a quarry at the famous site ... He placed it on the west side of the stadium, where the track teams begin and end their races. ... The single word. Marathon, in Greek characters is deeply chiseled in the slab",
+  "head": "Running for cake",
+  "text": "Before sunrise on homecoming day, freshmen race from this ballpark to the stadium to win cakes. It began in 1911 as a cross-country race, at first compulsory for all students.",
+  "src": "Traditions of the Georgia Institute of Technology, Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Traditions_of_the_Georgia_Institute_of_Technology",
+  "quote": "The Freshman Cake Race is a foot race from the Russ Chandler Stadium to Bobby Dodd Stadium that takes place before sunrise … The winners receive cakes … The race began as a cross-country race in 1911. … The race was initially mandatory for all students.",
   "sure": "source says"
  },
  {
@@ -154,6 +202,18 @@
   "url": "https://archive.org/stream/in.ernet.dli.2015.60843/2015.60843.The-Story-Of-Georgia-Tech_djvu.txt",
   "quote": "In 1932 he visited America ... speech, Mr. Churchill invited me to have lunch with him and his daughter, Diana, at the Biltmore ... It was during the prohibition era, and he apologized for the bottle of white wine on the table, saying that it was by his physician’s order. He was impatient with reporters and photographers, and his quick temper was plainly in evidence as he kicked violently at one of the latter obstructing his passage during the walk to the flower-covered stand placed in the center of the Athletic Field.",
   "sure": "source says"
+ },
+ {
+  "at": "stadium",
+  "kind": "lore",
+  "y": 1929,
+  "y2": 1930,
+  "head": "Bruin the bear",
+  "text": "After the 1929 Rose Bowl, Stumpy Thomason brought home a bear, Bruin. A home movie shows it drinking Coca-Cola. The story goes that it also drank beer, was arrested twice and ended up caged here.",
+  "src": "Traditions of the Georgia Institute of Technology, Wikipedia; Kaliska-Greenblatt home movies, Digital Library of Georgia",
+  "url": "https://en.wikipedia.org/wiki/Traditions_of_the_Georgia_Institute_of_Technology",
+  "quote": "After defeating the California Golden Bears in the 1929 Rose Bowl Game, Tech fullback Jack \"Stumpy\" Thomason acquired a live bear while in California. … Named Bruin, the bear made a habit of drinking too much beer and rummaging through Midtown Atlanta dumpsters. After a lot of complaints and two arrests by local police, Stumpy agreed to cage Bruin in Bobby Dodd Stadium. || https://dlg.usg.edu/record/ugabma_2004-03_kaliska : Mr. Kaliska also filmed Tech football player Stumpy Thomason and the bear \"Bruin\" who is shown drinking a Coca-Cola.",
+  "sure": "legend"
  },
  {
   "at": "techwood",
@@ -408,6 +468,18 @@
   "sure": "source says"
  },
  {
+  "at": "w38977297",
+  "kind": "lore",
+  "y": 2003,
+  "y2": null,
+  "head": "Erby Walker’s line",
+  "text": "Erby Walker came at 15 to sweep floors and was nearly fired the first day. He stayed 45 years, telling the line: “Have your money out and your food on your mind, and I’ll getcha to the game on time!”",
+  "src": "The Varsity (restaurant), Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/The_Varsity_(restaurant)",
+  "quote": "One of the best-known employees at the Varsity was Erby Walker, who worked there for 45 years until he died in 2008. He started at the Varsity at the age of 15 sweeping floors, and was nearly fired on the first day … His signature catchphrase was, \"Have your money out and your food on your mind, and I'll getcha to the game on time!\" He retired in 2003, but came back three weeks later.",
+  "sure": "source says"
+ },
+ {
   "at": "w39448231",
   "kind": "lore",
   "y": 1985,
@@ -530,18 +602,6 @@
  {
   "at": "w42706709",
   "kind": "history",
-  "y": 1905,
-  "y2": null,
-  "head": "The president shakes every hand",
-  "text": "President Theodore Roosevelt spoke to five hundred students from these steps in October 1905. Then he stopped, called out “Boys, I want to shake hands with all of you”, came down and did.",
-  "src": "M. L. Brittain, “The Story of Georgia Tech” (University of North Carolina Press, 1948)",
-  "url": "https://archive.org/stream/in.ernet.dli.2015.60843/2015.60843.The-Story-Of-Georgia-Tech_djvu.txt",
-  "quote": "On October 20, 1905, he came to Georgia ... Mr. Roosevelt spoke to the five hundred students from the steps of the Academic Building ... After this short address, he suddenly stopped and exclaimed, “Boys, I want to shake hands with all of you,” and descending the steps he greeted each one of the throng personally.",
-  "sure": "source says"
- },
- {
-  "at": "w42706709",
-  "kind": "history",
   "y": 1941,
   "y2": null,
   "head": "“Rambling Wreck from Talmadge Tech”",
@@ -549,6 +609,18 @@
   "src": "M. L. Brittain, “The Story of Georgia Tech” (University of North Carolina Press, 1948)",
   "url": "https://archive.org/stream/in.ernet.dli.2015.60843/2015.60843.The-Story-Of-Georgia-Tech_djvu.txt",
   "quote": "The Atlanta Constitution on May 30, 1941, printed an account ... to protest the proposed appointment of David I. (Red) Barron as Vice-President of the institution but police halted the demonstration after it had gone two blocks. ... with such inscriptions as ‘I’m a Rambling Wreck from Talmadge Tech.’ ... The storm followed reports that the Board of Regents planned to make Barron Vice- President. ... one of the most popular and noted of Georgia Tech athletes ... football fans ... He was a close friend of Governor Talmadge",
+  "sure": "source says"
+ },
+ {
+  "at": "w42706709",
+  "kind": "lore",
+  "y": 1969,
+  "y2": null,
+  "head": "The first stolen T",
+  "text": "In April 1969 students calling themselves the Magnificent Seven stole a T from the tower to mark President Harrison’s retirement. It came back days later, by helicopter.",
+  "src": "Traditions of the Georgia Institute of Technology, Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Traditions_of_the_Georgia_Institute_of_Technology",
+  "quote": "The 'T' was first stolen in April 1969 by a secret group of Georgia Tech students calling themselves the \"Magnificent Seven.\" … planned the theft as a means of commemorating Institute President Edwin D. Harrison's retirement. The 'T' was returned several days later via helicopter",
   "sure": "source says"
  },
  {
@@ -601,6 +673,18 @@
  },
  {
   "at": "w42706747",
+  "kind": "lore",
+  "y": 1945,
+  "y2": 1947,
+  "head": "Sideways the dog",
+  "text": "Thrown from a car near campus, this terrier walked crooked ever after. Students called her Sideways, this hall fed her, and she slept through lectures. She is buried by Tech Tower.",
+  "src": "Traditions of the Georgia Institute of Technology, Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Traditions_of_the_Georgia_Institute_of_Technology",
+  "quote": "was a black and white female terrier who was thrown from a car near the Georgia Tech campus. Her injuries left the front and rear portions of her body out of alignment … often slept in a different dorm room every night, being fed through the generosity of the student body and Brittain Dining Hall. She would also accompany students to class and sleep during lectures. … is buried on the grounds near the southeast corner of Tech Tower",
+  "sure": "source says"
+ },
+ {
+  "at": "w42706747",
   "kind": "architecture",
   "y": 1928,
   "y2": null,
@@ -624,6 +708,18 @@
   "sure": "source says"
  },
  {
+  "at": "w42706762",
+  "kind": "lore",
+  "y": 1960,
+  "y2": 1961,
+  "head": "A note on a windshield",
+  "text": "In 1960 Dean James Dull, who lived here, saw a polished 1930 Ford outside and left a note on its windshield offering to buy it. The owner, a Delta pilot, agreed. It became the Ramblin’ Wreck.",
+  "src": "Ramblin' Wreck, Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Ramblin%27_Wreck",
+  "quote": "Dean Dull spotted a polished 1930 Ford Model A outside of his apartment located in Towers Dormitory. … he found a note from Dean Dull attached to his windshield. Dull's note offered to purchase the car to serve as Georgia Tech's official mascot. … The Ramblin' Wreck was officially transferred to the Athletic Association on May 26, 1961.",
+  "sure": "source says"
+ },
+ {
   "at": "w42706770",
   "kind": "lore",
   "y": 1888,
@@ -633,6 +729,18 @@
   "src": "M. L. Brittain, “The Story of Georgia Tech” (University of North Carolina Press, 1948)",
   "url": "https://archive.org/stream/in.ernet.dli.2015.60843/2015.60843.The-Story-Of-Georgia-Tech_djvu.txt",
   "quote": "a member of the legislature actually introduced a resolution, even though it may have been intended as humor, to make a present of the school to Dr. Hopkins, rather than to make an appropriation to it.",
+  "sure": "source says"
+ },
+ {
+  "at": "w42726641",
+  "kind": "lore",
+  "y": 2015,
+  "y2": null,
+  "head": "Obama and the missing student",
+  "text": "In March 2015 President Obama told the crowd here that George P. Burdell was supposed to introduce him, but nobody could find him. Burdell is Tech’s invented student.",
+  "src": "George P. Burdell, Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/George_P._Burdell",
+  "quote": "George P. Burdell is a fictitious student … During a speech made by US President Barack Obama held at Georgia Tech in the McCamish Pavilion on March 10, 2015, the president jokingly indicated that he was supposed to be introduced by George P. Burdell, but no one could find him.",
   "sure": "source says"
  },
  {

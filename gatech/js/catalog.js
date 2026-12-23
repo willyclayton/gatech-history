@@ -170,6 +170,10 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   const TAX = more.structures?.b || {}, TAXST = more.structures?.storeys || {}, REPLACED = new Set(more.structures?.replaced || []);
   const CITY = new Set(more.structures?.p || []);     // (years from the city's parcel map, 4.29.5)
   const aerial = { ...(more.aerial?.seen || {}) };
+  // photographs read by eye by two readers (data/airread.json, tools/gen_airread.py, guidebook 4.29.7):
+  // the first of the county's that shows a building where the automatic reading fails, those that
+  // stood on 1 March 1949, and those that no longer stand
+  const READ = more.airread || {}, S49 = new Set(READ.s49 || []);
   const traced = more.aerial?.extra || [];
   for (const e of traced) aerial[e.id] = e.seen;
   // the 2018 lidar survey: each building's measured roof heights, roof levels and pitched roofs
@@ -198,7 +202,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   const INV = more.inventory || {};
   // (the Congress Center is in OpenStreetMap twice, one outline on the other: the relation stays;
   // so are two pieces of Saint Luke's Church, inside its outline)
-  const DROP = new Set([...(INV.drop || []), 'w1163746274', 'w1456370767', 'w1456370773']), LIDAR18 = new Set(INV.lidar2018 || []), OFFICIAL = INV.names || {};
+  const DROP = new Set([...(INV.drop || []), ...(more.airread?.none || []), 'w1163746274', 'w1456370767', 'w1456370773']), LIDAR18 = new Set(INV.lidar2018 || []), OFFICIAL = INV.names || {};
   // (an outline the survey shows displaced is moved as a whole, and the card says so: OUTLINE_MOVE)
   const blds = osm.buildings.filter((b) => !DROP.has(b.id)).map((b) => {
     const M = OUTLINE_MOVE[b.id], polys = conv(b.polys);
@@ -288,8 +292,11 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     if (undated && H?.by && (!seenBy || H.by < seenBy)) { seenBy = H.by; seenHow = 'record'; }
     // [first photograph showing it, the one before it]; `air` on the history entry corrects a
     // reading of gen_aerial.py that the photographs, looked at, do not bear out
-    const AY = undated ? (H?.air || aerial[b.id]) : null;
+    // (a mapping's year before a photograph of the empty ground was another building's)
+    if (undated && seenHow === 'osm' && READ.first?.[b.id]?.[1] >= seenBy) { seenBy = null; seenHow = ''; }
+    const AY = undated ? (H?.air || READ.first?.[b.id] || aerial[b.id]) : null;
     if (AY && (!seenBy || AY[0] < seenBy)) { seenBy = AY[0]; seenHow = 'aerial'; }
+    if (undated && S49.has(b.id) && (!seenBy || seenBy > 1949)) { seenBy = 1949; seenHow = 'air49'; }
     const sbBy = undated ? SBSEEN[b.id] : null;     // on a Sanborn map (1899, 1911)
     if (sbBy && (!seenBy || sbBy < seenBy)) { seenBy = sbBy; seenHow = 'sanborn'; }
     // [first edition showing it, last edition clearly without it]; `noMap` on the history entry sets
@@ -320,11 +327,11 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     if (!campus && undated && look === 'house' && inRect(HOME_PARK, b.cx, b.cz)) { nbhd = 'homepark'; }
     out.push({
       id: b.id, outlineOn: b.outlineOn, name: H?.nm || b.short || tidy(b.name) || SV?.[1] || OFFICIAL[b.id] || '', fullName: tidy(b.name) || SV?.[1] || OFFICIAL[b.id] || '', was: H?.was || null, address: SV?.[2] || '', num: b.num || '', campus,
-      built: nbhd ? 1925 : built, gone: H?.g ?? FOREVER, approx, undated, tax: !!TX, seenBy: nbhd ? 1925 : seenBy, nbhd, yt: H?.yt || '',
+      built: nbhd ? 1925 : built, gone: H?.g ?? READ.gone?.[b.id]?.[1] ?? FOREVER, ...(READ.gone?.[b.id] && !H?.g ? { goneText: `between ${READ.gone[b.id][0]} and ${READ.gone[b.id][1]} (aerial photographs)` } : null), approx, undated, tax: !!TX, seenBy: nbhd ? 1925 : seenBy, nbhd, yt: H?.yt || '',
       seenOwn: nbhd ? seenBy || TODAY : 0,       // (the house's own first evidence: the switch "only what a source shows" goes by it)
       mapBy: nbhd ? null : mapBy, mapAfter: mapBy && !nbhd ? ms[1] : 0, seenHow: nbhd ? '' : seenHow,
       airAfter: seenHow === 'aerial' ? AY[1] : 0,
-      src: (seenHow === 'sanborn' && !H?.y ? `Sanborn fire-insurance map of ${seenBy} (Library of Congress)` : mapBy && !H?.y ? 'USGS topographic maps' : H?.src) || (H?.y && WIKI[b.id]?.[0] === H.y ? `Wikipedia: ${WIKI[b.id][1]}` : '')
+      src: (seenHow === 'air49' ? 'Aerial survey of Atlanta, 1 March 1949 (Georgia State University Library)' : seenHow === 'sanborn' && !H?.y ? `Sanborn fire-insurance map of ${seenBy} (Library of Congress)` : mapBy && !H?.y ? 'USGS topographic maps' : H?.src) || (H?.y && WIKI[b.id]?.[0] === H.y ? `Wikipedia: ${WIKI[b.id][1]}` : '')
         || (H?.y && campus ? 'Georgia Tech’s histories (the National Register nomination of 1978, the preservation plans, the Archives, Georgia Tech News)' : '') || (WK ? `Wikipedia: ${WK[1]}` : SV ? 'City of Atlanta survey of historic buildings (2005–2006)' : TX ? (CITY.has(b.id) ? CITY_SRC : TAX_SRC) : b.year && !H?.y ? 'OpenStreetMap (start date)' : nbhd ? '' : seenHow === 'aerial' ? 'Fulton County aerial photographs' : seenHow === 'lidar' ? 'USGS lidar survey (2018)' : seenHow === 'gt' ? 'Georgia Tech’s building data (in OpenStreetMap, 2009)' : seenBy ? 'first mapped in OpenStreetMap' : ''), polys, minH: b.minH ?? (b.minLevel ? b.minLevel * storey : 0), h,
       levels: lv, storey, look: look2, roof: roof || 'flat', note: H?.note || '', arch: H?.arch || '', from: 'osm', type: b.type, crown: H?.crown || '',
       cx: b.cx, cz: b.cz, area: b.area, base: 0, ...extra,
@@ -393,7 +400,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
 
   // buildings demolished since about 2000: outlines Microsoft's model traced that stand on the
   // county's photographs for a run of years and then no longer
-  for (const g of more.aerial?.gone || []) {
+  for (const g of [...(more.aerial?.gone || []), ...(READ.lost || [])]) {
     const ring = g.ring.map(([x, z]) => [x, z]);
     const [cx, cz] = centroid(ring);
     const lv = g.h && g.h > 2.5 ? Math.max(1, Math.round(g.h / 3.8)) : 2;
@@ -401,7 +408,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       id: 'air-' + g.id, name: 'Building', fullName: '', num: '', campus: false, built: g.first, gone: g.goneBy, approx: false, undated: true,
       seenBy: g.first, seenHow: 'aerial', airAfter: g.before || 0, goneText: `between ${g.last} and ${g.goneBy} (aerial photographs)`, yt: '',
       src: 'Fulton County aerial photographs', polys: [[ring]], minH: 0, h: g.h && g.h > 2.5 ? g.h : lv * 3.8 + 1.2, levels: lv, storey: 3.8,
-      look: 'brick', roof: 'flat', note: `A building on Fulton County’s aerial photographs from ${g.first} to ${g.last}, gone by ${g.goneBy}; its outline was traced from aerial imagery by Microsoft’s building model (published by Overture Maps). Its name and the years it was built and pulled down are not recorded here.`,
+      look: 'brick', roof: 'flat', note: '', outlineOn: g.osm ? 'OpenStreetMap, which marks it demolished' : 'Microsoft’s building model (Overture Maps)',
       arch: '', from: 'aerial', lost: true, maplost: true, cx, cz, area: Math.abs(ringArea(ring)), base: 0,
     });
   }

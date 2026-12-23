@@ -3747,6 +3747,24 @@ left out. Blocked from here, and the likeliest to date the Atlanta University Ce
 
 Result of both: undated buildings standing today 3,866 to 3,330, those with a name 622 to 499.
 
+#### 4.29.7 The photographs read by two people (`tools/gen_airread.py`, `data/airread.json`)
+
+`gen_aerial.py` finds the first photograph with a building by comparing edges. It fails on narrow
+units and small houses: it keeps the best of 81 shifts, which on empty ground scores nearly as well as
+on a roof. Rows of townhouses at Atlantic Station came up two to seven years before they were built. So
+the doubtful ones were read by eye on all twelve county photographs, then read again by someone who saw neither
+the answers nor the list's purpose, with sound buildings mixed in. **Only what both say is used**; where their
+years overlap, the wider interval. Both readings are kept in `tools/data/airread_readings.json`.
+
+- **First photograph** (`first`): 285 read twice, 274 the same to the photograph, 10 contradict (left as they were).
+- **Gone** (`gone`): outlines OpenStreetMap still had that no longer stand; 12 with no building on any photograph since 2000 are not
+  drawn (`none`). An automatic check for these does not exist: they were met by chance, and there are more.
+- **Lost** (`lost`): buildings OpenStreetMap tags `demolished:building`, which `gen_osm.py` drops: 109 read, 101 agreed.
+- A photograph of the bare ground beats OpenStreetMap's own mapping year (an outline is redrawn for the next building).
+
+How to read them: the photograph of 2000 is in leaf, that of 2003 is blurred and up to 8 m off, those of 2015 to 2022 have long shadows, 2010
+is the best. Bare earth looks like a roof: look for its shadow. A roofless shell stands; a slab does not.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -7731,3 +7749,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-22**: 4.29 the county's structures map: 2,828 buildings off campus get a year from its tax records, 9 a predecessor's year put right, 144 houses no longer as tall as their trees. Phone heap 190.1 MB.
 - **2026-12-23**: 4.29.5 and 4.29.6 years by the parcel (457 buildings, each looked at on the photographs) and from Wikipedia's lists and campus articles (77): 3,330 still undated; the change tested by five agents (`docs/agents/README.md`).
 - **2026-12-23**: 6.41 few words on the cards, and 75 short stories behind one word on 60 of them, each checked by a second reader; a survey of new sources (`docs/sources-survey.md`, `tools/find_source.py`); eight wrong years, seven missing ones and seventy-odd architects from sources that name the building.
+- **2026-12-23**: 4.29.7 the photographs read twice by eye: 285 first years, 57 buildings that no longer stand, 101 demolished ones added; 84 stories; The Varsity opened on Luckie Street.

@@ -640,6 +640,8 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 117. **OpenStreetMap's `start_date` can be the start of the works** (State Farm Arena 1997 for 1999) or a wrong
     year (Woodruff 1965 for 1968), and it goes before `wiki.json`: where the two differ, look.
 118. **A search hit is a lead.** archive.org's snippets join two stories; a "Tech dormitory" contract was for a hospital ward.
+119. **Read photographs twice, the second time blind and with decoys** (guidebook 4.29.7). It costs one agent five minutes
+    and shows at once whether a question can be answered by eye at all (first photograph: 274 of 285 the same).
 
 ## 9. Outstanding work, and which model it suits
 
