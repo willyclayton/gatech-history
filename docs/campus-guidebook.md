@@ -4571,6 +4571,49 @@ The rest of survey item 1.4 (`tools/gen_far.py`, `data/far.png`, `site.js` `FARM
   25 km off and the haze ends the view at about 8); the trees past the rim stand in every year
   from their rule's years, like the canopy's tone.
 
+### 5.35 Real light: one linear picture, the sky each place sees, haze, clouds, glow (23 December 2026)
+
+The owner's recipe from his model of Wrigley Field ("Making a three.js scene look real"), ported to
+plain JavaScript and three.js r170. `shared/engine/light.js`, `skyvis.js`, `post.js`, `sky.js`,
+`atmosphere.js`, `gatech/js/clouds.js`.
+
+- **One linear picture** (`post.js`): the scene is drawn as light into a half-float buffer with four
+  samples a pixel and tone-mapped once, at the end. A shader that paints a colour meant for the
+  screen (lamp halos, headlights, route dots, the sky's low glow) passes it through `toScene`.
+  Without half-float buffers, or with `?hdr=0`, the old way is still there.
+- **The sky's light** (`skyvis.js`): how much of the sky each place sees, in a volume of 420 m (1,300 m
+  from high up) round the place looked at, worked out from 32 directions, one a frame. So it is dark
+  under trees and between walls with nothing placed by hand. `?skyvis=0` turns it off.
+- **Contact shading** and a second, wide shadow map (900 m) on a computer at `high` only.
+- **Clouds** are marched once into a round map when the sun has moved 1.5 degrees, and light the ground too.
+- **Haze** is a plain exponential, mixed as light. **Glow** is 4.5%; an eye adjusts slowly.
+- **Streets had never been in the sun**: their triangles were wound downwards and `DoubleSide` turned
+  the normals (`roads.js`, `faceUp`). Found because the sky's light made them black.
+- **Leaves** let light through; the atlas has smaller, ragged leaves; lone cards above a crown are gone.
+- **Grass** (`grass.js`) is single blades in the lawn's own colour, no longer crossed cards.
+- **Bad pixels**: a triangle seen almost edge on is sampled outside itself, and a soft shadow's alpha there was
+  in the hundreds. The screen's range used to hide it; in half floats one pixel lit up everything
+  round it. Alpha, colour and light are clamped in the shared chunks (`light.js`).
+- **Cost**, on a machine without a graphics card, old and new side by side: a phone's frame (`medium`) 1 to 8%
+  more, a computer's (`high`, 640 x 360) 1 to 17% more; a full-size `high` frame costs more than that and
+  could not be timed here. Phone heap 195.8 MB (192.0 before). No real phone or graphics card was measured.
+- **A slow machine** (`lighten`): contact shading goes first, then all shadows and the sky's volume, then most detailed people.
+
+### 5.36 People seen close have real bodies (23 December 2026)
+
+`gatech/js/humans.js`, `gatech/data/people/` (1.9 MB: `people.bin`, `color.webp`, `normal.webp`), asked
+for five seconds after the start on a computer, and on a phone only when someone is near.
+
+- **Whose they are**: MakeHuman's body, clothes and hair, CC0 (Data Collection AB, Joel Palmius,
+  Jonas Hauquier; Margaret Toigo, Elvaerwyn, culturalibre, RehmanPolanski, aethelraed, mindfront,
+  wdg), built by `scripts/people/build.py` in the owner's Wrigley repository. No face is a real person's.
+- **The same walkers**: `makeFolk` (`people.js`) says where each one is by the same sums as the shader
+  (`PLACE`); keep the two in step. Those within `uHum` of the eye are left out of the plain figures.
+  Reach and number: 45 m and 110 (`high`), 28 m and 48 (`medium`), 16 m and 24 (`low`, phones). Cyclists stay plain.
+- **Dress is a rule, not a record** (`dress`): suits, hats and shirtsleeves before 1946, shirts to 1970,
+  skirts from the 1952 style on, then T-shirts, jeans and shorts; the share of women since 1970 rises in outline only.
+- **The reduced shapes have no calves** where the leg is bare: shorts and skirts always use the full one (`BARE`).
+
 ## 6. Navigation and UX
 
 ### 6.1 Modes
@@ -7778,3 +7821,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-23**: 6.41 few words on the cards, and 75 short stories behind one word on 60 of them, each checked by a second reader; a survey of new sources (`docs/sources-survey.md`, `tools/find_source.py`); eight wrong years, seven missing ones and seventy-odd architects from sources that name the building.
 - **2026-12-23**: 4.29.7 the photographs read twice by eye: 285 first years, 57 buildings that no longer stand, 101 demolished ones added; 84 stories; The Varsity opened on Luckie Street.
 - **2026-12-23**: 4.29.8 and 4.29.9: 51 years and 23 architects from archives that name the building; 234 buildings shown from the aerial survey of 1949, each read twice.
+- **2026-12-23**: 5.35 real light (linear picture, sky seen by each place, haze, clouds, glow, streets in the sun at last, blades of grass) and 5.36 real bodies for the people near by, from the owner's Wrigley recipe.

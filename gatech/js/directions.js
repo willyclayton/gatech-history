@@ -3,6 +3,7 @@
 // worked out on the campus walks and street sidewalks, drawn on the ground,
 // and you can take it in street view at a brisk pace, looking round as you go.
 import * as THREE from 'three';
+import { TO_SCENE } from '../../shared/engine/light.js';
 import { standing } from './catalog.js';
 import { RIDES, GOES } from './scooter.js';
 
@@ -379,7 +380,7 @@ export class Directions {
           vUv = uv;
           gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
         }`,
-      fragmentShader: `uniform float uTime; varying vec2 vUv; varying float vW;
+      fragmentShader: `uniform float uTime; varying vec2 vUv; varying float vW; ${TO_SCENE}
         void main() {
           float gap = 2.6;
           float u = (fract(vUv.x / (vW * gap) - uTime * 0.35) - 0.5) * gap;
@@ -392,7 +393,7 @@ export class Directions {
           float band = (1.0 - smoothstep(0.35, 0.45, abs(vUv.y))) * 0.35;
           float a = max(dotA, band);
           if (a < 0.02) discard;
-          gl_FragColor = vec4(mix(vec3(0.1, 0.45, 0.98), c, step(band, dotA)), a);
+          gl_FragColor = vec4(toScene(mix(vec3(0.1, 0.45, 0.98), c, step(band, dotA))), a);
         }`,
     });
     this.line = new THREE.Mesh(g, m);

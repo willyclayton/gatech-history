@@ -1,33 +1,26 @@
-// Grass blades round the viewer at street level: clumps of crossed cards
-// with a blade texture, on a grid that follows the camera, kept only where
+// Grass blades round the viewer at street level: tufts of single blades on a grid that follows the camera, kept only where
 // the land-cover map says lawn (not on walks, streets, plazas or water). Far
 // away the lawn is the ground's own texture; within ~35 m these give it depth.
 import * as THREE from 'three';
 import { BUILD } from './buildings.js';
 import { TEX } from '../../shared/engine/materials.js';
 
-// a card of grass blades, drawn once on a canvas (alpha)
-function bladeTexture() {
-  const W = 256, H = 256;
-  const c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d');
-  g.clearRect(0, 0, W, H);
-  let s = 7;
-  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-  for (let i = 0; i < 140; i++) {
-    const x = rnd() * W, h = H * (0.35 + rnd() * 0.65), lean = (rnd() - 0.5) * 50, wB = 2.2 + rnd() * 3.2;
-    const shade = 0.55 + rnd() * 0.45;
-    const r = Math.round(70 * shade + rnd() * 30), gg = Math.round(120 * shade + rnd() * 40), b = Math.round(40 * shade);
-    g.fillStyle = `rgb(${r},${gg},${b})`;
-    g.beginPath();
-    g.moveTo(x - wB, H);
-    g.quadraticCurveTo(x + lean * 0.3, H - h * 0.6, x + lean, H - h);
-    g.quadraticCurveTo(x + lean * 0.3 + wB * 0.3, H - h * 0.6, x + wB, H);
-    g.closePath(); g.fill();
+// one tuft of mown lawn: single blades about one root, each its own way, height and lean, 0.3 m across
+// (until 23 December 2026 three crossed cards with a picture of blades: once the light was right
+// they read as dark stars laid on the lawn)
+function tuft(blades) {
+  let s = 4242;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647), pos = [], nrm = [], tip = [];
+  for (let b = 0; b < blades; b++) {
+    const a = rnd() * Math.PI * 2, x = (rnd() - 0.5) * 0.32, z = (rnd() - 0.5) * 0.32, w = 0.0035 + rnd() * 0.0025, h = 0.055 * (0.65 + rnd() * 0.6), lean = h * (0.25 + rnd() * 0.75), la = rnd() * Math.PI * 2;
+    const c = Math.cos(a) * w, q = Math.sin(a) * w, lx = Math.cos(la) * lean, lz = Math.sin(la) * lean;
+    pos.push(x - c, 0, z - q, x + c, 0, z + q, x + lx, h, z + lz); tip.push(0, 0, 1);
+    const n = new THREE.Vector3(lx * 6, 0.6, lz * 6).normalize();
+    for (let k = 0; k < 3; k++) nrm.push(n.x, n.y, n.z);
   }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4;
-  return t;
+  const g = new THREE.InstancedBufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); g.setAttribute('aTip', new THREE.Float32BufferAttribute(tip, 1));
+  return g;
 }
 
 export class Grass {
@@ -38,62 +31,49 @@ export class Grass {
     this.step = quality === 'low' ? 0.5 : quality === 'medium' ? 0.36 : 0.3;   // spacing (m)
     const n = Math.ceil((this.R * 2) / this.step);
     this.n = n;
-    // one clump of mown lawn: three cards crossed at 60 degrees, 0.32 m wide, 0.12 m tall (until
-    // 9 December 2026 0.48 m wide every 0.42 m, all one height and three shades: from eye height
-    // the lawn was rows of the same flat star)
-    const geo = new THREE.BufferGeometry();
-    const pos = [], uv = [], nrm = [];
-    for (let k = 0; k < 3; k++) {
-      const a = (k / 3) * Math.PI, cx = Math.cos(a) * 0.16, cz = Math.sin(a) * 0.16;
-      const H = 0.12;
-      const quad = [[-cx, 0, -cz, 0, 0], [cx, 0, cz, 1, 0], [cx, H, cz, 1, 1], [-cx, 0, -cz, 0, 0], [cx, H, cz, 1, 1], [-cx, H, -cz, 0, 1]];
-      for (const [x, y, z, u, v] of quad) { pos.push(x, y, z); uv.push(u, v); nrm.push(0, 1, 0); }
-    }
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-    geo.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
     const count = n * n;
     this.offs = new Float32Array(count * 4);         // x, y, z, seed
-    const ig = new THREE.InstancedBufferGeometry().copy(geo);
+    const ig = tuft(quality === 'high' ? 9 : 6);
     ig.instanceCount = count;
     this.attr = new THREE.InstancedBufferAttribute(this.offs, 4);
     this.attr.setUsage(THREE.DynamicDrawUsage);
     ig.setAttribute('aOff', this.attr);
-    const mat = new THREE.MeshStandardMaterial({ map: bladeTexture(), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.9 });
-    const U = { uBreeze: breeze, tLand: { value: land }, tWalk: { value: walks }, uNoiseG: { value: TEX.noise }, uLand: { value: landFrame }, uCam: { value: new THREE.Vector3() }, uR: { value: this.R }, uYear: BUILD.uYear };
+    const mat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.8 });
+    const U = { uBreeze: breeze, tLand: { value: land }, tWalk: { value: walks }, uNoiseG: { value: TEX.noise }, tLawn: { value: TEX.lawn || TEX.grass }, uLand: { value: landFrame }, uCam: { value: new THREE.Vector3() }, uR: { value: this.R }, uYear: BUILD.uYear };
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', `#include <common>
-          attribute vec4 aOff; uniform float uBreeze; uniform sampler2D tLand, tWalk, uNoiseG; uniform vec3 uLand; uniform vec3 uCam; uniform float uR, uYear; varying float vShade; varying vec3 vTintG;`)
+          attribute vec4 aOff; attribute float aTip; uniform float uBreeze; uniform sampler2D tLand, tWalk, uNoiseG, tLawn; uniform vec3 uLand; uniform vec3 uCam; uniform float uR, uYear;
+          varying float vTip; flat out vec3 vBlade; flat out vec3 vLean;`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           vec2 luv = (aOff.xz - uLand.xy) / uLand.z;
           vec4 L = texture2D(tLand, luv), W = texture2D(tWalk, luv);
           // lawn and yards: not on streets, lots, plazas or walks
           float lawn = (1.0 - smoothstep(0.15, 0.4, L.r)) * (1.0 - smoothstep(0.15, 0.4, L.b)) * (1.0 - smoothstep(0.08, 0.3, W.g)) * step(luv.x, 1.0) * step(0.0, luv.x) * step(luv.y, 1.0) * step(0.0, luv.y);
           float d = length(aOff.xz - uCam.xz);
-          float k = lawn * (1.0 - smoothstep(uR * 0.6, uR, d)) * step(1925.0, uYear);
-          float s = (0.6 + fract(aOff.w * 3.7) * 0.9) * k;
-          float a = aOff.w * 6.2831;
-          mat2 rot = mat2(cos(a), -sin(a), sin(a), cos(a));
-          transformed.xz = rot * transformed.xz;
-          transformed *= vec3(s, k * (0.55 + fract(aOff.w * 7.3) * fract(aOff.w * 7.3) * 1.3), s);
-          // (the blades lean a little, each clump its own way)
-          transformed.xz += (vec2(fract(aOff.w * 11.9), fract(aOff.w * 23.3)) - 0.5) * 0.12 * uv.y * k;
-          // Gusts pass across adjacent clumps. Keep the roots planted.
-          float gust = sin(dot(aOff.xz, vec2(0.68, 0.34)) - uBreeze * 1.8);
-          transformed.xz += vec2(0.038, 0.012) * gust * uv.y * uv.y * k;
+          float k = lawn * (1.0 - smoothstep(uR * 0.45, uR, d)) * step(1925.0, uYear);
+          transformed.xz = mat2(gC, -gS, gS, gC) * transformed.xz * step(0.02, k);
+          transformed.y *= k * (0.75 + 0.6 * fract(aOff.w * 7.3));
+          // Gusts pass across adjacent tufts. Keep the roots planted.
+          transformed.xz += vec2(0.012, 0.004) * sin(dot(aOff.xz, vec2(0.68, 0.34)) - uBreeze * 1.8) * aTip * k;
           transformed += aOff.xyz;
-          vShade = (0.78 + 0.34 * uv.y) * (0.85 + fract(aOff.w * 17.1) * 0.3);
-          // the lawn's own patchiness (greener and drier patches), as the ground beneath has
-          vec4 nzl = texture2D(uNoiseG, aOff.xz / 17.0 + 0.61);
-          vTintG = mix(vec3(1.0), vec3(1.12, 1.04, 0.72), smoothstep(0.55, 0.8, nzl.r) * 0.55) * mix(vec3(1.0), vec3(0.82, 0.95, 0.8), smoothstep(0.5, 0.75, nzl.g) * 0.45);`)
-        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n  objectNormal = vec3(0.0, 1.0, 0.0);');
+          vTip = aTip;
+          // the colour is the lawn's own under it (ground.js: its picture, its greener and drier patches)
+          vec4 nz = textureLod(uNoiseG, aOff.xz / 300.0, 0.0), nzl = textureLod(uNoiseG, aOff.xz / 17.0 + 0.61, 0.0);
+          vBlade = textureLod(tLawn, aOff.xz / 3.0, 3.0).rgb * vec3(1.22, 1.02, 0.95) * 1.05 * mix(0.85, 1.05, nz.g)
+            * mix(vec3(1.0), vec3(1.12, 1.04, 0.72), smoothstep(0.55, 0.8, nzl.r) * 0.55) * mix(vec3(1.0), vec3(0.82, 0.95, 0.8), smoothstep(0.5, 0.75, nzl.g) * 0.45)
+            * mix(vec3(1.0), vec3(1.16, 1.06, 0.78), fract(aOff.w * 17.1) * 0.7);`)
+        .replace('#include <beginnormal_vertex>', `float gA = aOff.w * 6.2831, gC = cos(gA), gS = sin(gA);
+          vec3 objectNormal = normal; objectNormal.xz = mat2(gC, -gS, gS, gC) * objectNormal.xz; vLean = normalMatrix * objectNormal;`);
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying float vShade; varying vec3 vTintG;')
-        .replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb = vec3(0.16, 0.25, 0.07) * vShade * vTintG * (0.7 + 0.6 * dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) / 0.35);');
+        .replace('#include <common>', '#include <common>\nvarying float vTip; flat in vec3 vBlade; flat in vec3 vLean;')
+        .replace('#include <map_fragment>', 'diffuseColor.rgb = vBlade * mix(0.72, 1.4, clamp(vTip, 0.0, 1.0));')
+        // (one direction for the whole blade, both faces: on a blade thinner than a pixel anything
+        // blended along it can land far outside its ends)
+        .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vLean); vec3 nonPerturbedNormal = normal;');
     };
-    mat.customProgramCacheKey = () => 'gt-grass';
+    mat.customProgramCacheKey = () => 'gt-grass-2';
     this.U = U;
     this.mesh = new THREE.Mesh(ig, mat);
     this.mesh.frustumCulled = false;
@@ -122,7 +102,7 @@ export class Grass {
         const r1 = Math.abs(Math.sin(gx * 12.9898 + gz * 78.233) * 43758.5453) % 1;
         const r2 = Math.abs(Math.sin(gx * 39.346 + gz * 11.135) * 24634.6345) % 1;
         const x = (gx + r1 - 0.5) * this.step, z = (gz + r2 - 0.5) * this.step;
-        o[i++] = x; o[i++] = this.terrain.heightAt(x, z) - 0.02; o[i++] = z; o[i++] = (r1 * 7.13 + r2) % 1;
+        o[i++] = x; o[i++] = this.terrain.heightAt(x, z); o[i++] = z; o[i++] = (r1 * 7.13 + r2) % 1;
       }
     }
     this.attr.needsUpdate = true;

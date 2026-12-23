@@ -103,7 +103,7 @@ def main(spot):
     # textures (a texture of a new layout with the old code, or the old with the new, draws wrong:
     # the leaf cards became an atlas on 4 December 2026)
     dv = {}
-    for sub, exts in (('data', ('.json', '.png')), ('textures', ('.png', '.jpg'))):
+    for sub, exts in (('data', ('.json', '.png')), ('data/people', ('.bin', '.webp')), ('textures', ('.png', '.jpg'))):
         ddir = os.path.join(base, sub)
         if os.path.isdir(ddir):
             for f in sorted(os.listdir(ddir)):

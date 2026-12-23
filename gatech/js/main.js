@@ -21,6 +21,9 @@ import { Scooter } from './scooter.js';
 import { Wreck } from './wreck.js';
 import { StreetView } from './streetview.js';
 import { buildClouds } from './clouds.js';
+import { HDR, SKYVIS } from '../../shared/engine/light.js';
+import { Humans, loadHumans } from './humans.js';
+import { SkyVis } from '../../shared/engine/skyvis.js';
 import { buildStars } from './stars.js';
 import { Directions } from './directions.js';
 import { buildBuildings, buildSkirts, buildingDetail, quickRays, freeAfterUpload, BUILD, obb, sourceYear } from './buildings.js';
@@ -377,12 +380,21 @@ class GaTech extends SpotApp {
     this.traffic = buildTraffic({ osm, terrain, quality, until: sbUntil, signals });
     scene.add(this.people, this.traffic);
     for (const g of [this.people, this.traffic]) if (g.userData.routes) this.renderer.initTexture(g.userData.routes);
+    // the people near the camera, with real bodies (humans.js): how far, how many, the full form's reach
+    if (this.params.get('humans') !== '0' && this.people.userData.folk) {
+      const h = this.fine ? [45, 110, 12] : this.coarse ? [16, 24, 8] : quality === 'low' ? [16, 24, 8] : [28, 48, 8];
+      this.humans = new Humans(this.people.userData.folk, { radius: h[0], cap: h[1], close: h[2], shadow: !this.coarse, small: this.coarse });
+      scene.add(this.humans.group);
+      if (!this.coarse) setTimeout(() => loadHumans(), 5000);   // (a phone asks for them when someone is near)
+    }
     // grass blades round the viewer at street level
     this.grass = new Grass({ breeze: CROWD.uBreeze, terrain, land: terrain.land1, walks: terrain.land3, landFrame: new THREE.Vector3(LAND.x0, LAND.z0, LAND.size), quality });
     scene.add(this.grass.mesh);
     // fair-weather clouds
-    this.clouds = buildClouds();
+    this.clouds = buildClouds(this.renderer, this.sky, this.quality === 'high' && !this.STILL ? 1024 : 512);
     scene.add(this.clouds.mesh);
+    // how much of the sky each place sees (shared/engine/skyvis.js)
+    if (HDR && this.params.get('skyvis') !== '0') this.skyvis = new SkyVis(this.renderer, scene, { small: !this.fine || !!this.STILL, casters: () => this.skyCasters(), ground: (x, z) => terrain.heightAt(x, z, false) });
     scene.add(buildStars());
 
     // places
@@ -1333,7 +1345,26 @@ class GaTech extends SpotApp {
     let k = this.clock?.year ?? 0;
     const near = (o) => { if (!o?.visible) return; const f = this.sky.sun.target.position, d = Math.hypot(o.position.x - f.x, o.position.z - f.z); if (d < 250) k += o.position.x * 1.37 + o.position.z * 2.11; };
     near(this.wreck?.car); near(this.scooter?.mesh);
+    // (the people near by walk, and their shadows with them: a computer's only)
+    if (this.fine && this.humans?.count) k += MOVE.uTime.value * 1e-3;
     return k;
+  }
+  // what stands, for the light of the sky and the wide shadows: the year alone
+  skyKey() { return Math.round((this.clock?.year ?? 0) * 4) + (this.cityHidden ? 1e5 : 0); }
+  // what keeps the sky from a point: the buildings, the stands, the bridges. Not trees, cars,
+  // people or the small instanced things
+  skyCasters() {
+    const out = [], no = new Set([this.trees, this.people, this.traffic, this.cars, this.lampPosts]);
+    const go = (o) => {
+      if (no.has(o) || /tree|car|crowd|fan|wreck|scooter|buzz|grass/i.test(o.name)) return;
+      if (o.isMesh && o.castShadow && !o.isInstancedMesh) {
+        const m = Array.isArray(o.material) ? null : o.material;
+        if (m && !m.transparent && !(m.alphaTest > 0)) out.push(o);
+      }
+      for (const c of o.children) go(c);
+    };
+    go(this.scene);
+    return out;
   }
   syncLighting() {
     this.landmarks.fans.update(this.camera.position, this.clock.year, (this.govLevel || 0) < 2);
@@ -1368,7 +1399,9 @@ class GaTech extends SpotApp {
   renderYear(year, camera) {
     this.syncYear(year);
     this.renderer.shadowMap.needsUpdate = true;
-    this.renderer.render(this.scene, camera);
+    this.skyvis?.update(this.controls.target, camera.position.y - this.terrain.heightAt(this.controls.target.x, this.controls.target.z, false), this.skyKey(), { now: true });
+    this.sky.fitWide(this.controls.target, this.skyKey());
+    this.draw(camera);
   }
   onFrame(dt) {
     this.lod = LOD;
@@ -1377,6 +1410,7 @@ class GaTech extends SpotApp {
     if (this.bshown) buildingDetail(this.bshown, this.camera, this.fineFar ??= ({ low: 250, medium: 400 }[this.quality] ?? 800));
     MOVE.uTime.value += dt;
     if (!this.reducedMotion.matches) CROWD.uBreeze.value += dt;
+    if (this.people?.visible) this.humans?.update(MOVE.uTime.value, this.clock?.year ?? 2026, LOD.uEye.value);
     advanceTraffic(dt, this.clock?.year ?? 2026, this.sky?.hours ?? 15.5);
     this.streetNames?.update(dt);
     if (this.years && !this.years.label) this.years.ensureLabel();
@@ -1387,7 +1421,7 @@ class GaTech extends SpotApp {
     this.updateAim(dt);
     this.stepFace(dt);
     this.grass?.update(this.camera, !this.blueprint?.active);
-    this.clouds?.update(dt, this.camera, this.sky.sunDir);
+    this.clouds?.update(!!this.STILL);
     // Buzz and street view (once the walker exists)
     if (!this.streetView && this.walk) this.streetView = new StreetView(this);
     // (Show me around: tutorial.js; made once the corner button it points at exists)
@@ -1480,7 +1514,7 @@ class GaTech extends SpotApp {
       { name: 'shadows', set: (off) => { sun.castShadow = !off; } },
       { name: 'two thirds of the pixels', set: (off) => R.setPixelRatio(off ? base * 0.58 : base) },
       hide('trees', this.trees), hide('parked cars', this.cars), hide('lamp posts', this.lampPosts),
-      hide('traffic', this.traffic), hide('people', this.people), hide('grass', this.grass?.mesh),
+      hide('traffic', this.traffic), hide('people', this.people, this.humans?.group), hide('grass', this.grass?.mesh),
       hide('buildings', this.scene.getObjectByName('buildings')), hide('streets', this.roads),
       hide('ground', this.groundShown, this.skirt),
       { name: 'names', set: (off) => this.setLabels(!off) },
@@ -1520,13 +1554,15 @@ class GaTech extends SpotApp {
   lighten(G, quiet = false) {
     G.level++; G.wait = quiet ? 0 : 2.5;
     const R = this.renderer;
+    if (G.level === 1 && this.post) this.post.ao = false;   // (the contact shading goes with the first pixels)
     if (G.level === 1) R.setPixelRatio(Math.max(1, G.base * 0.7));
-    else if (G.level === 2) { R.setPixelRatio(Math.min(1, G.base)); this.sky.sun.castShadow = false; }
+    else if (G.level === 2) { R.setPixelRatio(Math.min(1, G.base)); this.sky.sun.castShadow = false; if (this.sky.sunWide) this.sky.sunWide.castShadow = false; this.skyvis = null; SKYVIS.uSkyK.value.z = 0; }
     else if (G.level === 3) {
       // Preserve pedestrians within walking distance, including cells created later.
       for (const c of LOD.meshes) if (c.parent === this.people) c.far = Math.min(c.far, 75);
       for (const m of [this.traffic, this.grass?.mesh]) if (m) m.visible = false;
       this.grass = null;
+      if (this.humans) { this.humans.radius = 14; this.humans.cap = 16; this.humans.close = 0; }
     }
     else if (G.level === 4) R.setPixelRatio(0.7);
     this.govLevel = G.level;

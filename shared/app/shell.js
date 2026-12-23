@@ -45,6 +45,8 @@ import { WalkController } from '../engine/walk.js';
 import { FlyController } from '../engine/fly.js';
 import { WalkWorld } from '../engine/walkworld.js';
 import { installAtmosphere } from '../engine/atmosphere.js';
+import { HDR } from '../engine/light.js';
+import { Post } from '../engine/post.js';
 import { createUI } from './ui.js';
 import { createTour } from './tour.js';
 import { Back, watchLayers, swipeToClose } from './back.js';
@@ -56,11 +58,13 @@ const $ = (id) => document.getElementById(id);
 export class SpotApp {
   constructor(cfg) {
     this.cfg = cfg;
-    installAtmosphere(cfg.atmosphere);
     const params = this.params = new URLSearchParams(location.search);
     this.coarse = matchMedia('(pointer: coarse)').matches;
     const storedQ = (() => { try { return localStorage.getItem(`${cfg.id}-quality`); } catch (e) { return null; } })();
     const quality = this.quality = params.get('q') || storedQ || (this.coarse || innerWidth < 900 ? 'medium' : 'high');
+    // (the sun's wide shadow map and the contact shading: a computer's, guidebook 5.35)
+    this.fine = quality === 'high' && !this.coarse;
+    installAtmosphere({ ...cfg.atmosphere, wide: this.fine });
     this.STILL = parseInt(params.get('still') || '0', 10);
     this.places = cfg.places;
     this.groups = cfg.groups;
@@ -68,7 +72,7 @@ export class SpotApp {
     const container = this.container = $('app');
     let renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({ antialias: !HDR, powerPreference: 'high-performance' });
     } catch (e) {
       $('loadMsg').textContent = 'Sorry — this map needs WebGL, which is not available in this browser.';
       throw e;
@@ -84,6 +88,7 @@ export class SpotApp {
     renderer.localClippingEnabled = true;
     container.appendChild(renderer.domElement);
     this.renderer = renderer;
+    this.post = HDR ? new Post({ ao: this.fine, samples: 4, mips: this.fine ? 6 : 5 }) : null;
 
     const scene = this.scene = new THREE.Scene();
     const camera = this.camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.5, 40000);
@@ -105,7 +110,7 @@ export class SpotApp {
     controls._customWheelEvent = (e) => { const n = wheelEv(e); if (this.reverseWheel && !e.ctrlKey) n.deltaY = -n.deltaY; return n; };
 
     const { lat, lon, utcOffset, timeZone } = cfg.site;
-    this.sky = new SkySystem(renderer, scene, { lat, lon, utcOffset, timeZone, shadowSize: quality === 'high' ? 4096 : 2048 });
+    this.sky = new SkySystem(renderer, scene, { lat, lon, utcOffset, timeZone, shadowSize: quality === 'high' ? 4096 : 2048, wide: this.fine });
     if (cfg.fogDensity) this.sky.fog.density = cfg.fogDensity;
 
     this.state = {
@@ -198,6 +203,15 @@ export class SpotApp {
   onFrame(dt) {}                                                   // eslint-disable-line no-unused-vars
   // the guided tour: return a list of stops (see shared/app/tour.js)
   tourStops(h) { return []; }                                      // eslint-disable-line no-unused-vars
+
+  // what stands (the year): the sky's light is worked out again when it changes (skyvis.js)
+  skyKey() { return 0; }
+  // the picture: through the post pipeline (shared/engine/post.js), or straight to the screen
+  draw(camera = this.camera, opt = {}) {
+    if (!this.post) { this.renderer.render(this.scene, camera); return; }
+    this.post.night = 1 - THREE.MathUtils.smoothstep(this.sky.sunDir.y, -0.1, 0.12);
+    this.post.render(this.renderer, this.scene, camera, opt);
+  }
 
   // --------------------------------------------------------------- start --
   progress(p, msg) { window.__setProgress?.(p, msg); }
@@ -1032,14 +1046,15 @@ export class SpotApp {
         camera.updateProjectionMatrix();
         focus = controls.target; radius = Math.max(40, dist * 0.85);
       }
-      if (this.shadowDue(focus, radius, dt)) { this.sky.fitShadow(focus, radius); renderer.shadowMap.needsUpdate = true; }
+      if (this.shadowDue(focus, radius, dt)) { this.sky.fitShadow(focus, radius); this.sky.fitWide(focus, this.skyKey()); renderer.shadowMap.needsUpdate = true; }
       this.tour.tick(dt);
       this.onFrame(dt);
       this.applyViewOffset(this.STILL ? 1 : dt);
       this.updateLights(dt);
       envTimer += dt;
       if (envTimer > 0.25) { envTimer = 0; this.sky.updateEnvironment(); }
-      renderer.render(scene, camera);
+      this.skyvis?.update(focus, camera.position.y - this.terrain.heightAt(focus.x, focus.z, false), this.skyKey(), { busy: (this.coarse && !!this.touchMap?.busy) || !!this.clock?.playing, now: !!this.STILL });
+      this.draw(camera, { dt: this.STILL ? 0 : dt });
       if (state.labels) this.labels.update(container.clientWidth, container.clientHeight, dt);
       this.ui.updateCompass(camera);
       frames++;

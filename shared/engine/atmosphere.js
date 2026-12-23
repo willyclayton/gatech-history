@@ -9,8 +9,10 @@
 //  * Film grade: ACES with a touch more saturation, a gentle S-curve and a
 //    slightly warm balance (use renderer.toneMapping = THREE.CustomToneMapping).
 import * as THREE from 'three';
+import { HDR, installLight } from './light.js';
 
-export function installAtmosphere({ groundY = -45, scaleHeight = 320, sunGlow = 0.55 } = {}) {
+export function installAtmosphere({ groundY = -45, scaleHeight = 320, sunGlow = 0.55, sky = true, wide = false } = {}) {
+  installLight({ sky, wide });
   const C = THREE.ShaderChunk;
   C.fog_pars_vertex = `#ifdef USE_FOG
     varying float vFogDepth;
@@ -44,7 +46,7 @@ export function installAtmosphere({ groundY = -45, scaleHeight = 320, sunGlow = 
       float fDyH = fy1 - fy0;
       float fAvg = abs( fDyH ) > 0.5 ? ${scaleHeight.toFixed(1)} * ( fe0 - fe1 ) / fDyH : fe0;
       fAvg = 0.25 + 0.75 * clamp( fAvg, 0.0, 1.0 );
-      float fogFactor = 1.0 - exp( - pow( fogDensity * fDist * fAvg * 1.45, 1.45 ) );
+      ${HDR ? '// (mixed as light, before the tone curve: the plain exponential of real haze)\n      float fogFactor = 1.0 - exp( - fogDensity * fDist * fAvg * 0.42 );' : 'float fogFactor = 1.0 - exp( - pow( fogDensity * fDist * fAvg * 1.45, 1.45 ) );'}
     #else
       float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );
     #endif

@@ -16,6 +16,7 @@ import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
 import { mulberry32 } from '../../shared/engine/util.js';
 import { TEX } from '../../shared/engine/materials.js';
 import { BUILD } from './buildings.js';
+import { HDR } from '../../shared/engine/light.js';
 import { inRing } from './catalog.js';
 import { inCore, MAPPED, GRID } from './ground.js';
 import { LOD, DITHER, CELL, byCell, shareGeometry, sphereOf, cell } from './cells.js';
@@ -28,6 +29,17 @@ import { BALLPARKS } from './data/history.js';
 // from the crown's centre with a darkening toward its inside (vertex colour), which is what
 // makes a crown read as round. Each species has several variants (seed), so no two neighbours
 // share a silhouette.
+// The light in a crown (guidebook 5.35): a leaf lets a good part of the sun through it, yellower
+// than it sends it back, and the light goes from leaf to leaf, so the side away from the sun and
+// the inside of a crown are a glowing green, not black; less where the place itself sees little sky.
+// And the greens of the leaf picture brought down to an oak's: less saturated, more olive.
+const LEAF_COLOR = 'diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))), diffuseColor.rgb, 0.78) * vec3(1.32, 1.10, 1.05);';
+const LEAF_LIGHT = `#include <lights_fragment_end>
+  #if NUM_DIR_LIGHTS > 0
+  { float nl = dot(geometryNormal, directionalLights[0].direction);
+    reflectedLight.directDiffuse += directionalLights[0].color * diffuseColor.rgb * vec3(1.15, 1.2, 0.55) * RECIPROCAL_PI * (0.10 + 0.34 * max(-nl, 0.0)) * smoothstep(0.2, 0.75, skyS.x); }
+  #endif`;
+
 function treeGeometry({ trunkH, trunkR, crown, cards, cardSize, branches, seed, flat = 1, kind = 'broad' }) {
   const rnd = mulberry32(seed);
   const bark = [];
@@ -99,7 +111,8 @@ function treeGeometry({ trunkH, trunkR, crown, cards, cardSize, branches, seed, 
   // the leaf cards' atlas (tools/gen_textures.py): a broadleaf spray on the left, a pine's tufts of
   // needles on the right
   const atlasU = kind === 'pine' ? 0.5 : 0;
-  for (let i = 0; i < cards; i++) {
+  const placed = [];
+  for (let i = 0, tries = 0; i < cards && tries < cards * 4; i++, tries++) {
     // a lobe by its size, and a point in it, denser toward the surface
     let k = 0, w = rnd() * tot; while (k < lobes.length - 1 && (w -= vol[k]) > 0) k++;
     const L = lobes[k];
@@ -109,6 +122,10 @@ function treeGeometry({ trunkH, trunkR, crown, cards, cardSize, branches, seed, 
     const depth = p.length();
     o.copy(p).normalize();
     p.set(p.x * L.r, p.y * L.h * (p.y < 0 ? flat : 1), p.z * L.r).add(L.c);
+    // (a card alone in the air above the crown was a flying carpet: the last two thirds of them
+    // go only where there are others)
+    if (i > cards * 0.33 ? placed.reduce((s, r) => s + (r.distanceTo(p) < cardSize * 0.8 ? 1 : 0), 0) < 2 : p.y > crown.y + crown.h * 0.45) { i--; continue; }
+    placed.push(p.clone());
     // the card faces out from its lobe, tilted at random up to about 50 degrees, spun in its plane
     o.x += (rnd() - 0.5) * 1.6; o.y += (rnd() - 0.5) * 1.6; o.z += (rnd() - 0.5) * 1.6; o.normalize();
     q.setFromUnitVectors(z, o); spin.setFromAxisAngle(z, rnd() * Math.PI * 2); q.multiply(spin);
@@ -302,6 +319,7 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
       if (!bark && !m.isMeshDepthMaterial) {
         sh.uniforms.uFoliage = foliage;
         sh.vertexShader = canopyShader + sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n vColor.rgb *= canopyTint();');
+        if (HDR) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', LEAF_LIGHT).replace('#include <roughnessmap_fragment>', LEAF_COLOR + '\n#include <roughnessmap_fragment>');
       }
       // bark: dark grey-brown, furrowed up the trunk (linear albedo about 0.03 in the furrows, 0.1
       // on the ridges, an oak's or a pine's; until 4 December 2026 twice that, and the trunks and
@@ -336,7 +354,7 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
     if (!list.length) continue;
     const [name, vi] = key.split(':');
     const spec = SPECIES[name];
-    const geo = treeGeometry({ ...spec, cards: Math.round(spec.cards * (lowQ ? 0.45 : medQ ? 0.72 : 1)), cardSize: spec.cardSize * (lowQ ? 1.35 : medQ ? 1.12 : 1), seed: name.length * 97 + +vi * 7919 });
+    const geo = treeGeometry({ ...spec, cards: Math.round(spec.cards * (lowQ ? 0.45 : medQ ? 0.72 : 1.55)), cardSize: spec.cardSize * (lowQ ? 1.35 : medQ ? 1.12 : 0.86), seed: name.length * 97 + +vi * 7919 });
     geo.setAttribute('aBuv', geo.attributes.uv);
     geo.computeBoundingBox(); geo.computeBoundingSphere();
     const bb = geo.boundingBox, W = Math.max(-bb.min.x, bb.max.x, -bb.min.z, bb.max.z), H = bb.max.y, shape = shapes.length;
@@ -477,6 +495,7 @@ function standIns(renderer, shapes, trees, leaves, F0, F1) {
       if (!m.isMeshDepthMaterial) {
         sh.uniforms.uFoliage = foliage;
         sh.vertexShader = canopyShader + sh.vertexShader.replace('vTint = aTint;', 'vTint = aTint * canopyTint();');
+        if (HDR) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', LEAF_LIGHT).replace('#include <roughnessmap_fragment>', LEAF_COLOR + '\n#include <roughnessmap_fragment>');
       }
       // (a card is seen from both sides with the one normal, out from the crown)
       if (!m.isMeshDepthMaterial) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n  normal = normalize(vNormal); nonPerturbedNormal = normal;');

@@ -71,7 +71,7 @@ export function bindComparison(app) {
     if (app.blueprint.active) app.toggleBlueprint(false);
     const { renderer, scene, camera } = app;
     const year = Math.floor(app.clock.year);
-    renderer.render(scene, camera);
+    app.draw(camera);
     renderer.domElement.toBlob(blob => {
       if (!blob) return app.ui.toast('Unable to save this view.');
       const link = document.createElement('a');

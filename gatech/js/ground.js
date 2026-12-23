@@ -525,7 +525,7 @@ const ALBEDO = /* glsl */`
   float inside = step(0.0, luv.x) * step(luv.x, 1.0) * step(0.0, luv.y) * step(luv.y, 1.0);
   L1 *= inside; L2 *= inside;
   vec4 nz = texture2D(uNoise, wp / 300.0), nz2 = texture2D(uNoise, wp / 41.0 + 0.37), nz3 = texture2D(uNoise, wp / 7.0);
-  vec3 grass = mix(texture2D(tGrass, wp / 3.0).rgb, texture2D(tGrass, wp / 11.0).rgb, 0.35) * vec3(0.95, 1.0, 0.9) * 1.05;
+  vec3 grass = mix(texture2D(tGrass, wp / 3.0).rgb, texture2D(tGrass, wp / 11.0).rgb, 0.35) * vec3(1.22, 1.02, 0.95) * 1.05;   // (a lawn's green, not a billiard table's)
   vec3 soil = mix(texture2D(tSoil, wp / 3.0).rgb, texture2D(tSoil, wp / 12.0).rgb, 0.4) * vec3(1.08, 0.86, 0.72);   // Georgia red clay
   vec3 asph = texture2D(tAsph, wp / 6.0).rgb * 1.45 * mix(0.85, 1.08, nz2.r);
   vec3 pave = mix(texture2D(tCob, wp / 1.6).rgb * 1.7, vec3(0.72, 0.7, 0.66), 0.55);

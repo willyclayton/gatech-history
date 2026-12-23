@@ -13,13 +13,15 @@ import { byCell, sphereOf, cell, LOD } from './cells.js';
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
 import { inRing } from './catalog.js';
 import { mulberry32 } from '../../shared/engine/util.js';
+import { TO_SCENE } from '../../shared/engine/light.js';
 import { BUILD } from './buildings.js';
 import { inCore } from './ground.js';
 import { MODELS, FAR_MODELS, ERAS, carSurfaces } from './cars.js';
 
 // uDrive: how far the traffic has come, in seconds at full speed (streets, freeway): it runs slower
 // when the roads are full. uDens: the share of the vehicles on the road (streets, freeway).
-export const MOVE = { uTime: { value: 0 }, uDrive: { value: new THREE.Vector2() }, uDens: { value: new THREE.Vector2(1, 1) } };
+export const MOVE = { uTime: { value: 0 }, uDrive: { value: new THREE.Vector2() }, uDens: { value: new THREE.Vector2(1, 1) },
+  uHum: { value: 0 } };   // (within this of the camera a walker is drawn by humans.js)
 
 // How full the roads are, by rule (no traffic counts have been read: a look, like the number of
 // walkers): more vehicles with the years, the freeway fuller sooner than the streets; over the
@@ -321,11 +323,12 @@ function moverMaterial(kind, body, routes, paint = [0.3, 0.15], form = null) {
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uYear: BUILD.uYear, uTime: MOVE.uTime, uDrive: MOVE.uDrive, uDens: MOVE.uDens, uRoutes: routes.uRoutes, uStep: routes.uStep });
     if (form) sh.uniforms.uEye = LOD.uEye;
+    if (kind === 'walk') sh.uniforms.uHum = MOVE.uHum;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         uniform float uYear, uTime, uStep; uniform vec2 uDrive, uDens; uniform highp sampler2D uRoutes; const int uW = ${routes.W};${form ? ' uniform vec3 uEye;' : ''}
         attribute vec2 aRoute, aMove, aYr; attribute float aOff, aKind, aLane;
-        ${kind === 'walk' ? 'attribute float aPart, aSlot; attribute vec3 aTop, aBot, aSkin; varying vec3 vPC;' + ROT : 'attribute vec3 aPaint; varying vec3 vPaint; varying float vBrake;'}`)
+        ${kind === 'walk' ? 'uniform float uHum; attribute float aPart, aSlot; attribute vec3 aTop, aBot, aSkin; varying vec3 vPC;' + ROT : 'attribute vec3 aPaint; varying vec3 vPaint; varying float vBrake;'}`)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
         ${PLACE}
         ${kind === 'walk' ? 'if (aKind < 1.5 || aKind > 3.5) objectNormal = vec3(objectNormal.z, objectNormal.y, -objectNormal.x); else if (aKind > 2.5) objectNormal = vec3(-objectNormal.x, objectNormal.y, -objectNormal.z);' : ''}
@@ -335,7 +338,7 @@ function moverMaterial(kind, body, routes, paint = [0.3, 0.15], form = null) {
         transformed *= grow;
         transformed = vec3(transformed.x * cy + transformed.z * sy, transformed.y, -transformed.x * sy + transformed.z * cy);
         transformed += vec3(p2.x, gy, p2.y);
-        if (hide${form ? ` || distance(uEye, vec3(p2.x, gy, p2.y)) ${form[0] === 'near' ? '>' : '<='} ${form[1].toFixed(1)}` : ''}) transformed = vec3(0.0, -9999.0, 0.0);${kind === 'walk' ? '' : '\n        vBrake = brake;'}`);
+        if (hide${form ? ` || distance(uEye, vec3(p2.x, gy, p2.y)) ${form[0] === 'near' ? '>' : '<='} ${form[1].toFixed(1)}` : ''}${kind === 'walk' && form?.[0] === 'near' ? ' || (aKind < 4.5 && distance(uEye, vec3(p2.x, gy, p2.y)) < uHum)' : ''}) transformed = vec3(0.0, -9999.0, 0.0);${kind === 'walk' ? '' : '\n        vBrake = brake;'}`);
     if (kind === 'walk') {
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPC;')
         .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = vPC;');
@@ -430,6 +433,56 @@ function moverCell(src, inst, from, to, sphere, mat) {
   };
 }
 
+// The walkers on the script's side, for the detailed figures (humans.js): who is within reach of
+// the camera, and where each is now (the same sums as PLACE and WALK_BODY, by the same clock).
+// It reads the cells' own arrays; the routes' samples it keeps (1 to 2 MB, else given up).
+function makeFolk(RT) {
+  const styles = [], cells = [];
+  const at = (i) => { const s = styles.find((q) => i < q.i0 + q.n); return [s, i - s.i0]; };
+  let N = 0;
+  const data = RT.data;
+  return {
+    uHum: MOVE.uHum,
+    add(st, big, exts) {
+      const s = { st, i0: N, n: 0, A: Object.fromEntries(big.map(([k, a]) => [k, a])) };
+      for (const list of exts) {
+        const box = new THREE.Box3(), v = new THREE.Vector3();
+        for (const [a, b] of list) { box.expandByPoint(v.set(...a)); box.expandByPoint(v.set(...b)); }
+        cells.push({ i0: N + s.n, n: list.length, box, from: st.from, to: st.to }); s.n += list.length;
+      }
+      N += s.n; styles.push(s);
+    },
+    // those whose cell is within r of the eye and who are about in the year
+    nearby(eye, r, year, out) {
+      for (const c of cells) {
+        if (year < c.from || year >= c.to || c.box.distanceToPoint(eye) > r) continue;
+        const [s, j0] = at(c.i0), Y = s.A.aYr;
+        for (let j = j0; j < j0 + c.n; j++) if (year >= Y[j * 2] && year < Y[j * 2 + 1]) out.push(s.i0 + j);
+      }
+    },
+    kind(i) { const [s, j] = at(i); return s.A.aKind[j]; },
+    person(i) {
+      const [s, j] = at(i), A = s.A, c = (k) => [A[k][j * 3], A[k][j * 3 + 1], A[k][j * 3 + 2]];
+      return { fig: s.st.fig, top: c('aTop'), bot: c('aBot'), skin: c('aSkin'), h: (A.aMove[j * 2 + 1] + A.aOff[j] * 0.37 + A.aRoute[j * 2] * 0.0137) % 1 + 1 };
+    },
+    place(i, t, o) {
+      const [s, j] = at(i), A = s.A, L = Math.max(0.5, A.aRoute[j * 2 + 1]), kind = A.aKind[j], v = A.aMove[j * 2];
+      let u = t * v / (2 * L) + A.aMove[j * 2 + 1], dir = 1; u -= Math.floor(u);
+      if (u > 0.5) { u = 1 - u; dir = -1; } u *= 2;
+      const last = Math.max(1, Math.floor(L / WALK.step + 0.5)), q = RT.offset(Math.round(A.aRoute[j * 2])), S = u * L / WALK.step, i0 = Math.min(Math.floor(S), last - 1), f = S - i0;
+      const X = (k) => data[(q + k) * 4], Z = (k) => data[(q + k) * 4 + 1], a = Math.max(i0 - 1, 0), b = Math.min(i0 + 2, last);
+      let dx = (X(i0 + 1) - X(a)) * (1 - f) + (X(b) - X(i0)) * f, dz = (Z(i0 + 1) - Z(a)) * (1 - f) + (Z(b) - Z(i0)) * f, l = Math.hypot(dx, dz);
+      if (l < 1e-4) { dx = X(i0 + 1) - X(i0) + 1e-5; dz = Z(i0 + 1) - Z(i0); l = Math.hypot(dx, dz); }
+      dx *= dir / l; dz *= dir / l;
+      const off = A.aOff[j];
+      o.x = X(i0) + (X(i0 + 1) - X(i0)) * f - dz * off; o.z = Z(i0) + (Z(i0 + 1) - Z(i0)) * f + dx * off;
+      o.y = data[(q + i0) * 4 + 2] * (1 - f) + data[(q + i0 + 1) * 4 + 2] * f;
+      if (kind < 1.5 || kind > 3.5) { o.fx = dx; o.fz = dz; } else { const k = kind < 2.5 ? 1 : -1; o.fx = -dz * k; o.fz = dx * k; }
+      o.d = t * v;
+    },
+  };
+}
+
 function instanced(geo, n, mat) {
   const g = new THREE.InstancedBufferGeometry().copy(geo);
   g.instanceCount = n;
@@ -504,6 +557,7 @@ export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, reco
   // a bench's route: from the seat towards its front, one step long (the sitter's place and heading)
   benches.forEach((bn, k) => resample([[bn.x - bn.fx * 0.04, bn.z - bn.fz * 0.04], [bn.x + bn.fx * WALK.step, bn.z + bn.fz * WALK.step]], WALK.step, WALK.W, (x, z) => H(bn.x, bn.z), 0.02, RT.data, RT.offset(k)));
   let id = benches.length;
+  const folk = makeFolk(RT);
   styles.forEach((st, si) => {
     const { n, pairs, sit } = counts[si], N = n + pairs * 2 + sit;
     if (!N) return;
@@ -595,6 +649,7 @@ export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, reco
       for (const list of order) for (const k of list) { for (let c = 0; c < sz; c++) out[j * sz + c] = a.array[k * sz + c]; j++; }
       big.push([name, out, sz]);
     }
+    if (!st.ride) folk.add(st, big, order.map((l) => l.map((k) => ext[k])));
     const src = { index: geo.index, attributes: geo.attributes }, srcFar = { index: plain.index, attributes: plain.attributes };
     let at = 0;
     for (const list of order) {
@@ -607,7 +662,7 @@ export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, reco
   RT.tex.needsUpdate = true;
   // (main.js sends the routes to the GPU at once: in a year when none of the styles is drawn
   // nothing else would, and the samples would stay in memory)
-  group.userData.routes = RT.tex;
+  group.userData.routes = RT.tex; group.userData.folk = folk;
   return group;
 }
 
@@ -892,12 +947,12 @@ function carLights(src, n, routes, era) {
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */`
-      uniform float uNight; varying vec2 vQ; varying float vWhich, vBrake;
+      uniform float uNight; varying vec2 vQ; varying float vWhich, vBrake; ${TO_SCENE}
       void main() {
         float a; vec3 c;
         if (vWhich < 0.5) { float along = (vQ.y + 1.0) * 0.5; a = (1.0 - along) * (1.0 - along) * smoothstep(1.0, 0.3, abs(vQ.x)) * smoothstep(0.0, 0.06, along) * 0.42; c = vec3(1.0, 0.9, 0.68); }
         else { float d = length(vQ); a = pow(max(0.0, 1.0 - d), 2.2); c = vWhich > 1.5 ? vec3(1.0, 0.07, 0.04) : vec3(1.0, 0.93, 0.76); a *= vWhich > 1.5 ? 0.85 + 0.9 * vBrake : 1.3; }
-        gl_FragColor = vec4(c * a * uNight, 1.0);
+        gl_FragColor = vec4(toScene(c * a * uNight), 1.0);
       }`,
   });
   const mesh = new THREE.Mesh(g, mat);

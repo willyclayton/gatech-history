@@ -4,7 +4,13 @@
 
 Read this first in a new session; it is written so the chat that produced it can be cleared.
 
-## Latest: short stories, more sources, 23 December 2026 (evening)
+## Latest: real light and real people, 23 December 2026 (night)
+
+Guidebook 5.35 and 5.36, from the owner's Wrigley recipe. **Left**: how it runs on the owner's phone and computer
+(`?bench`; ask); cyclists and the crowd in the stands are still plain figures; trees near the eye still show their
+leaf cards; facades have no finer surface detail than before; `source_test.js` takes five minutes (it took three).
+
+## Before that: short stories, more sources, 23 December 2026 (evening)
 
 - **Stories** (guidebook 6.41): 84 on 67 buildings, two at most on one, behind one word on the card; written by six
   agents, checked by others (`docs/agents/README.md`). The owner: **no clutter**.

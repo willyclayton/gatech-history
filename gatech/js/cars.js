@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
 import { mulberry32 } from '../../shared/engine/util.js';
+import { TO_SCENE } from '../../shared/engine/light.js';
 import { BUILD, obb } from './buildings.js';
 import { inRing } from './catalog.js';
 import { inCore } from './ground.js';
@@ -535,11 +536,11 @@ function lampLight(pts, terrain) {
       vec4 c = modelViewMatrix * vec4(aAt.x, aAt.y + (uYear < 1966.0 ? 3.85 : 4.02), aAt.z, 1.0);
       c.xy += position.xy * 1.6;
       gl_Position = projectionMatrix * c;
-    }`, `varying vec2 vQ; varying float vK;
+    }`, `varying vec2 vQ; varying float vK; ${TO_SCENE}
     void main() {
       float r2 = dot(vQ, vQ), a = (exp(-r2 * 14.0) * 0.85 + exp(-r2 * 3.5) * 0.22) * vK * (1.0 - smoothstep(0.85, 1.0, r2));
       if (a < 0.004) discard;
-      gl_FragColor = vec4(vec3(1.0, 0.78, 0.5) * a, 1.0);
+      gl_FragColor = vec4(toScene(vec3(1.0, 0.78, 0.5) * a), 1.0);
     }`));
   // the pool, 11 m across
   const pool = new THREE.Mesh(quad(true), mat(`${head} attribute vec4 aH;
@@ -548,11 +549,11 @@ function lampLight(pts, terrain) {
       vec2 p = position.xy, f = p * 0.5 + 0.5;
       float y = mix(mix(aH.x, aH.y, f.x), mix(aH.w, aH.z, f.x), f.y) + 0.08;
       gl_Position = projectionMatrix * modelViewMatrix * vec4(aAt.x + p.x * ${R.toFixed(1)}, y, aAt.z + p.y * ${R.toFixed(1)}, 1.0);
-    }`, `varying vec2 vQ; varying float vK;
+    }`, `varying vec2 vQ; varying float vK; ${TO_SCENE}
     void main() {
       float r2 = dot(vQ, vQ), a = exp(-r2 * 3.2) * 0.2 * vK * (1.0 - smoothstep(0.8, 1.0, r2));
       if (a < 0.003) discard;
-      gl_FragColor = vec4(vec3(1.0, 0.75, 0.45) * a, 1.0);
+      gl_FragColor = vec4(toScene(vec3(1.0, 0.75, 0.45) * a * 1.25), 1.0);
     }`));
   Object.assign(pool.material, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   for (const m of [halo, pool]) { m.frustumCulled = false; m.renderOrder = 3; g.add(m); }

@@ -17,7 +17,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M26 6h12l4 10v42H22V16z' fill='%23b3a369'/%3E%3Cpath d='M22 16h20v6H22z' fill='%23003057'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../shared/ui.css?v=b6543d7ac0">
 <link rel="stylesheet" href="style.css?v=5468fb4160">
-<script id="stamp">window.__dataV={"data/aerial.json":"58134546df","data/airread.json":"0996bf4165","data/atlsurvey.json":"996796ccaa","data/canopy.json":"05adb935fb","data/commons.json":"cb1981f72b","data/cut.json":"c26907a37a","data/factbook.json":"e24f1efe5c","data/far.png":"f2e672c584","data/histphotos.json":"1f49acd83a","data/inventory.json":"f45b657eab","data/lidar.json":"44682cae33","data/lore.json":"de46d91920","data/openverse.json":"f7c9150e90","data/osm.json":"5928bb1cac","data/photos.json":"ecde823952","data/pitched.json":"274ea5c147","data/roofs.json":"4c805cec07","data/sanborn.json":"bca96852db","data/signals.json":"06e55dff9f","data/stadium.json":"4b4c210c47","data/streets.json":"953353e554","data/structures.json":"79c06e1151","data/terrain.png":"7f8f105ed5","data/topo.json":"f9c51c2b3d","data/wiki.json":"061c2721ab","data/yearbook.json":"60f3c271a6","textures/asphalt_albedo.jpg":"39bb0fc695","textures/brick_albedo.jpg":"6a276bcfed","textures/brick_normal.jpg":"817912b88d","textures/cobble_albedo.jpg":"617b3b2cb1","textures/cobble_normal.jpg":"cc472fd5cb","textures/concrete_albedo.jpg":"8f10a55c74","textures/concrete_normal.jpg":"c55cf36574","textures/grass_albedo.jpg":"5fc82dd87d","textures/grass_normal.jpg":"9c6f3e013c","textures/lawn_albedo.jpg":"bf574f3c9a","textures/lawn_normal.jpg":"a4f644da52","textures/leaves.jpg":"c96b437f8f","textures/leaves_alpha.png":"af2af4ba58","textures/oldbrick_albedo.jpg":"31a7ae5b22","textures/oldbrick_normal.jpg":"a1a3de3877","textures/road_albedo.jpg":"c93115386a","textures/road_normal.jpg":"0bd2b76dc3","textures/soil_albedo.jpg":"6e486017b1","textures/soil_normal.jpg":"a3d82a47dd"};(function(){var V="fe21fd1d4578";function check(){try{fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(!v||v===V)return;var k="stamp-reload-"+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.reload()}).catch(function(){})}catch(e){}}check();addEventListener("pageshow",function(e){if(e.persisted)check()})})();</script>
+<script id="stamp">window.__dataV={"data/aerial.json":"58134546df","data/airread.json":"0996bf4165","data/atlsurvey.json":"996796ccaa","data/canopy.json":"05adb935fb","data/commons.json":"cb1981f72b","data/cut.json":"c26907a37a","data/factbook.json":"e24f1efe5c","data/far.png":"f2e672c584","data/histphotos.json":"1f49acd83a","data/inventory.json":"f45b657eab","data/lidar.json":"44682cae33","data/lore.json":"de46d91920","data/openverse.json":"f7c9150e90","data/osm.json":"5928bb1cac","data/photos.json":"ecde823952","data/pitched.json":"274ea5c147","data/roofs.json":"4c805cec07","data/sanborn.json":"bca96852db","data/signals.json":"06e55dff9f","data/stadium.json":"4b4c210c47","data/streets.json":"953353e554","data/structures.json":"79c06e1151","data/terrain.png":"7f8f105ed5","data/topo.json":"f9c51c2b3d","data/wiki.json":"061c2721ab","data/yearbook.json":"60f3c271a6","data/people/color.webp":"d0bb88a003","data/people/normal.webp":"2f889eadbd","data/people/people.bin":"a42fc60d4a","textures/asphalt_albedo.jpg":"39bb0fc695","textures/brick_albedo.jpg":"6a276bcfed","textures/brick_normal.jpg":"817912b88d","textures/cobble_albedo.jpg":"617b3b2cb1","textures/cobble_normal.jpg":"cc472fd5cb","textures/concrete_albedo.jpg":"8f10a55c74","textures/concrete_normal.jpg":"c55cf36574","textures/grass_albedo.jpg":"5fc82dd87d","textures/grass_normal.jpg":"9c6f3e013c","textures/lawn_albedo.jpg":"bf574f3c9a","textures/lawn_normal.jpg":"a4f644da52","textures/leaves.jpg":"544b08eada","textures/leaves_alpha.png":"b2f8df0dc7","textures/oldbrick_albedo.jpg":"31a7ae5b22","textures/oldbrick_normal.jpg":"a1a3de3877","textures/road_albedo.jpg":"c93115386a","textures/road_normal.jpg":"0bd2b76dc3","textures/soil_albedo.jpg":"6e486017b1","textures/soil_normal.jpg":"a3d82a47dd"};(function(){var V="92d20b7f191d";function check(){try{fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(v){v=(v||"").trim();if(!v||v===V)return;var k="stamp-reload-"+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}catch(e){}location.reload()}).catch(function(){})}catch(e){}}check();addEventListener("pageshow",function(e){if(e.persisted)check()})})();</script>
 <script type="importmap">
 { "imports": {
   "three": "../vendor/three/three.module.js",
@@ -25,28 +25,31 @@
   "polygon-clipping": "../vendor/polygon-clipping.js",
   "../shared/app/back.js": "../shared/app/back.js?v=522b65b0d9",
   "../shared/app/fps.js": "../shared/app/fps.js?v=05cbc053a8",
-  "../shared/app/shell.js": "../shared/app/shell.js?v=58893cceae",
+  "../shared/app/shell.js": "../shared/app/shell.js?v=0ab6e435e2",
   "../shared/app/tour.js": "../shared/app/tour.js?v=507014d9c2",
   "../shared/app/ui.js": "../shared/app/ui.js?v=09c4d935fd",
-  "../shared/engine/atmosphere.js": "../shared/engine/atmosphere.js?v=58cce6d212",
+  "../shared/engine/atmosphere.js": "../shared/engine/atmosphere.js?v=24b8e930e7",
   "../shared/engine/fly.js": "../shared/engine/fly.js?v=fc159a51e9",
   "../shared/engine/geo.js": "../shared/engine/geo.js?v=94c399b798",
   "../shared/engine/heightfield.js": "../shared/engine/heightfield.js?v=81718c9880",
   "../shared/engine/labels.js": "../shared/engine/labels.js?v=5e1e712a5e",
+  "../shared/engine/light.js": "../shared/engine/light.js?v=488e64a77d",
   "../shared/engine/materials.js": "../shared/engine/materials.js?v=983818a404",
-  "../shared/engine/sky.js": "../shared/engine/sky.js?v=92a47abeba",
+  "../shared/engine/post.js": "../shared/engine/post.js?v=a115ef04e5",
+  "../shared/engine/sky.js": "../shared/engine/sky.js?v=ca0653be23",
+  "../shared/engine/skyvis.js": "../shared/engine/skyvis.js?v=c74fde850d",
   "../shared/engine/touchmap.js": "../shared/engine/touchmap.js?v=4f58c3be26",
   "../shared/engine/util.js": "../shared/engine/util.js?v=d35b0e4ece",
   "../shared/engine/walk.js": "../shared/engine/walk.js?v=ecfdaed2f7",
   "../shared/engine/walkworld.js": "../shared/engine/walkworld.js?v=2d364d3306",
   "./js/blueprint.js": "./js/blueprint.js?v=67a8c7da78",
   "./js/buildings.js": "./js/buildings.js?v=dc4632dd88",
-  "./js/cars.js": "./js/cars.js?v=b01cb209dd",
+  "./js/cars.js": "./js/cars.js?v=1ffb605a7f",
   "./js/catalog.js": "./js/catalog.js?v=491c0ed65a",
   "./js/cells.js": "./js/cells.js?v=6e3c96bd47",
   "./js/clock.js": "./js/clock.js?v=dfefa90749",
-  "./js/clouds.js": "./js/clouds.js?v=8fda2046c4",
-  "./js/compare.js": "./js/compare.js?v=9aabc63e9a",
+  "./js/clouds.js": "./js/clouds.js?v=d934cc16d1",
+  "./js/compare.js": "./js/compare.js?v=aef4597ebe",
   "./js/data/architects.js": "./js/data/architects.js?v=78931c6357",
   "./js/data/canopy.js": "./js/data/canopy.js?v=6b43fe3fe7",
   "./js/data/clarkhowell.js": "./js/data/clarkhowell.js?v=12e27dbf71",
@@ -61,16 +64,17 @@
   "./js/data/streets.js": "./js/data/streets.js?v=89bdc8df26",
   "./js/data/techwood.js": "./js/data/techwood.js?v=59e7b28cce",
   "./js/data/towers.js": "./js/data/towers.js?v=05e69c3cac",
-  "./js/directions.js": "./js/directions.js?v=95633ebf19",
+  "./js/directions.js": "./js/directions.js?v=9717cd8d29",
   "./js/furniture.js": "./js/furniture.js?v=37e434329d",
-  "./js/grass.js": "./js/grass.js?v=cd46c15ae6",
-  "./js/ground.js": "./js/ground.js?v=870381b18d",
+  "./js/grass.js": "./js/grass.js?v=dfe2a68100",
+  "./js/ground.js": "./js/ground.js?v=7b63753553",
   "./js/grounds.js": "./js/grounds.js?v=c519cdf668",
+  "./js/humans.js": "./js/humans.js?v=17cf1fe5a5",
   "./js/landmarks.js": "./js/landmarks.js?v=e77d98956f",
   "./js/layout.js": "./js/layout.js?v=369cba0236",
-  "./js/main.js": "./js/main.js?v=a60abca859",
-  "./js/people.js": "./js/people.js?v=e7fd5042cb",
-  "./js/roads.js": "./js/roads.js?v=1d9d5166d3",
+  "./js/main.js": "./js/main.js?v=8945b26892",
+  "./js/people.js": "./js/people.js?v=086e9d661e",
+  "./js/roads.js": "./js/roads.js?v=c331bf38c1",
   "./js/scooter.js": "./js/scooter.js?v=b88cc5c67a",
   "./js/stadium.js": "./js/stadium.js?v=f5dbc60b7f",
   "./js/stars.js": "./js/stars.js?v=05f87380eb",
@@ -78,25 +82,28 @@
   "./js/streetnames.js": "./js/streetnames.js?v=eb320019f0",
   "./js/streetview.js": "./js/streetview.js?v=0dbe3250f9",
   "./js/tour.js": "./js/tour.js?v=22ca2680b1",
-  "./js/trees.js": "./js/trees.js?v=a95edd4c64",
+  "./js/trees.js": "./js/trees.js?v=c8164419b8",
   "./js/tutorial.js": "./js/tutorial.js?v=4c270cd64a",
   "./js/wreck.js": "./js/wreck.js?v=5755b564e1",
   "./js/yearbook.js": "./js/yearbook.js?v=4fd38a27fb",
-  "./js/years.js": "./js/years.js?v=61a31a28a1"
+  "./js/years.js": "./js/years.js?v=8fa0cec74a"
 } }
 </script>
 <!-- preload -->
 <link rel="modulepreload" href="../shared/app/back.js?v=522b65b0d9">
 <link rel="modulepreload" href="../shared/app/fps.js?v=05cbc053a8">
-<link rel="modulepreload" href="../shared/app/shell.js?v=58893cceae">
+<link rel="modulepreload" href="../shared/app/shell.js?v=0ab6e435e2">
 <link rel="modulepreload" href="../shared/app/tour.js?v=507014d9c2">
 <link rel="modulepreload" href="../shared/app/ui.js?v=09c4d935fd">
-<link rel="modulepreload" href="../shared/engine/atmosphere.js?v=58cce6d212">
+<link rel="modulepreload" href="../shared/engine/atmosphere.js?v=24b8e930e7">
 <link rel="modulepreload" href="../shared/engine/fly.js?v=fc159a51e9">
 <link rel="modulepreload" href="../shared/engine/heightfield.js?v=81718c9880">
 <link rel="modulepreload" href="../shared/engine/labels.js?v=5e1e712a5e">
+<link rel="modulepreload" href="../shared/engine/light.js?v=488e64a77d">
 <link rel="modulepreload" href="../shared/engine/materials.js?v=983818a404">
-<link rel="modulepreload" href="../shared/engine/sky.js?v=92a47abeba">
+<link rel="modulepreload" href="../shared/engine/post.js?v=a115ef04e5">
+<link rel="modulepreload" href="../shared/engine/sky.js?v=ca0653be23">
+<link rel="modulepreload" href="../shared/engine/skyvis.js?v=c74fde850d">
 <link rel="modulepreload" href="../shared/engine/touchmap.js?v=4f58c3be26">
 <link rel="modulepreload" href="../shared/engine/util.js?v=d35b0e4ece">
 <link rel="modulepreload" href="../shared/engine/walk.js?v=ecfdaed2f7">
@@ -107,12 +114,12 @@
 <link rel="modulepreload" href="../vendor/three/three.module.js">
 <link rel="modulepreload" href="js/blueprint.js?v=67a8c7da78">
 <link rel="modulepreload" href="js/buildings.js?v=dc4632dd88">
-<link rel="modulepreload" href="js/cars.js?v=b01cb209dd">
+<link rel="modulepreload" href="js/cars.js?v=1ffb605a7f">
 <link rel="modulepreload" href="js/catalog.js?v=491c0ed65a">
 <link rel="modulepreload" href="js/cells.js?v=6e3c96bd47">
 <link rel="modulepreload" href="js/clock.js?v=dfefa90749">
-<link rel="modulepreload" href="js/clouds.js?v=8fda2046c4">
-<link rel="modulepreload" href="js/compare.js?v=9aabc63e9a">
+<link rel="modulepreload" href="js/clouds.js?v=d934cc16d1">
+<link rel="modulepreload" href="js/compare.js?v=aef4597ebe">
 <link rel="modulepreload" href="js/data/architects.js?v=78931c6357">
 <link rel="modulepreload" href="js/data/canopy.js?v=6b43fe3fe7">
 <link rel="modulepreload" href="js/data/clarkhowell.js?v=12e27dbf71">
@@ -127,15 +134,16 @@
 <link rel="modulepreload" href="js/data/streets.js?v=89bdc8df26">
 <link rel="modulepreload" href="js/data/techwood.js?v=59e7b28cce">
 <link rel="modulepreload" href="js/data/towers.js?v=05e69c3cac">
-<link rel="modulepreload" href="js/directions.js?v=95633ebf19">
+<link rel="modulepreload" href="js/directions.js?v=9717cd8d29">
 <link rel="modulepreload" href="js/furniture.js?v=37e434329d">
-<link rel="modulepreload" href="js/grass.js?v=cd46c15ae6">
-<link rel="modulepreload" href="js/ground.js?v=870381b18d">
+<link rel="modulepreload" href="js/grass.js?v=dfe2a68100">
+<link rel="modulepreload" href="js/ground.js?v=7b63753553">
 <link rel="modulepreload" href="js/grounds.js?v=c519cdf668">
+<link rel="modulepreload" href="js/humans.js?v=17cf1fe5a5">
 <link rel="modulepreload" href="js/landmarks.js?v=e77d98956f">
 <link rel="modulepreload" href="js/layout.js?v=369cba0236">
-<link rel="modulepreload" href="js/people.js?v=e7fd5042cb">
-<link rel="modulepreload" href="js/roads.js?v=1d9d5166d3">
+<link rel="modulepreload" href="js/people.js?v=086e9d661e">
+<link rel="modulepreload" href="js/roads.js?v=c331bf38c1">
 <link rel="modulepreload" href="js/scooter.js?v=b88cc5c67a">
 <link rel="modulepreload" href="js/stadium.js?v=f5dbc60b7f">
 <link rel="modulepreload" href="js/stars.js?v=05f87380eb">
@@ -143,11 +151,11 @@
 <link rel="modulepreload" href="js/streetnames.js?v=eb320019f0">
 <link rel="modulepreload" href="js/streetview.js?v=0dbe3250f9">
 <link rel="modulepreload" href="js/tour.js?v=22ca2680b1">
-<link rel="modulepreload" href="js/trees.js?v=a95edd4c64">
+<link rel="modulepreload" href="js/trees.js?v=c8164419b8">
 <link rel="modulepreload" href="js/tutorial.js?v=4c270cd64a">
 <link rel="modulepreload" href="js/wreck.js?v=5755b564e1">
 <link rel="modulepreload" href="js/yearbook.js?v=4fd38a27fb">
-<link rel="modulepreload" href="js/years.js?v=61a31a28a1">
+<link rel="modulepreload" href="js/years.js?v=8fa0cec74a">
 <!-- /preload -->
 </head>
 <body>
@@ -538,6 +546,6 @@
     var m = document.getElementById('loadMsg'); if (m && msg) m.textContent = msg;
   };
 </script>
-<script type="module" src="js/main.js?v=a60abca859"></script>
+<script type="module" src="js/main.js?v=8945b26892"></script>
 </body>
 </html>

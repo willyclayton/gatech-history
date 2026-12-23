@@ -230,6 +230,9 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
       idx.push(v, v + 1, v + 2);
     }
   }
+  // (every triangle facing up: until 23 December 2026 most were wound facing down, and a
+  // double-sided material turns the normal of a back face over: the streets had no sun on them)
+  faceUp(pos, idx);
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
@@ -294,6 +297,13 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   if (br) group.add(br);
   group.userData.names = names;
   return group;
+}
+
+function faceUp(pos, idx) {
+  for (let i = 0; i < idx.length; i += 3) {
+    const a = idx[i] * 3, b = idx[i + 1] * 3, c = idx[i + 2] * 3;
+    if ((pos[b + 2] - pos[a + 2]) * (pos[c] - pos[a]) - (pos[b] - pos[a]) * (pos[c + 2] - pos[a + 2]) < 0) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; }
+  }
 }
 
 // The bridges over the freeway (terrain.cut.decks, tools/gen_cut.py): each a slab on the rectangle

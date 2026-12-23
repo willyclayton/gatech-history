@@ -646,6 +646,10 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     its neighbours and with three buildings known to stand on it, before anyone reads anything on it.
 121. **Test one source with another before using either**: the archives' years found the misplaced sheets of 1949, and the
     sheets of 1949 found three of the archives' years to be of an earlier building (4.29.8).
+122. **In a half-float picture nothing clips a bad pixel** (guidebook 5.35): an alpha or colour sampled outside a thin
+     triangle becomes a flare. Read the buffer back and look for values below nothing or far above their neighbours.
+123. **`DoubleSide` hides wrong winding** until something reads the normal: the streets had been unlit since the start.
+124. **Look at a borrowed model's reduced shapes close up** before using them nearer than their maker did (5.36).
 
 ## 9. Outstanding work, and which model it suits
 

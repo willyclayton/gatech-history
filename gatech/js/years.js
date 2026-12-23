@@ -155,7 +155,7 @@ export class TechYears {
   // a picture of the view as it is, with the class year on it (1080 x 1350)
   async shareImage() {
     const app = this.app, W = 1080, H = 1350;
-    app.renderer.render(app.scene, app.camera);
+    app.draw();
     const src = app.renderer.domElement;
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const x = c.getContext('2d');

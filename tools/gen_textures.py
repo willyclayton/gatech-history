@@ -362,23 +362,27 @@ def _broadleaf(n, seed):
              R * rng.uniform(0.6, 0.85), n * 0.007, 2)
     dark, mid, light, warm = col("#1f3317"), col("#3f5e24"), col("#79983f"), col("#9aa94a")
     leaves = []
-    for _ in range(int(n * n * 0.0021)):
-        if rng.random() < 0.55 and tips:
+    # (23 December 2026: leaves two thirds as long, twice as many, most of them on the twigs, thinning
+    # to a ragged edge with sky between the sprays; a close, even disc of them read as broccoli)
+    gap = [(rng.uniform(1.5, 4.5) / n * 2 * np.pi, rng.uniform(0, 2 * np.pi), rng.uniform(0, 2 * np.pi)) for _ in range(5)]
+    for _ in range(int(n * n * 0.0044)):
+        if rng.random() < 0.72 and tips:
             x, y, _a = tips[rng.integers(len(tips))]
             x += rng.normal(0, n * 0.03); y += rng.normal(0, n * 0.03)
         else:
             th = rng.uniform(0, 2 * np.pi); rr = R * np.sqrt(rng.uniform(0.02, 1))
             x, y = c0 + np.cos(th) * rr, c0 + np.sin(th) * rr
         th, rr = np.arctan2(y - c0, x - c0), np.hypot(x - c0, y - c0)
-        if rr > R * rad(th):
+        g = sum(np.sin(f * (x * np.cos(d) + y * np.sin(d)) + ph) for f, d, ph in gap) / 5
+        if rr > R * rad(th) * (1.06 + 0.3 * g) or rng.random() < 0.75 * (rr / (R * rad(th))) ** 3 or g < -0.34:
             continue
         z = np.clip(rng.uniform(0, 1) * 0.7 + (1 - rr / (R * rad(th))) * 0.1 + 0.2 * rng.random(), 0, 1)
         leaves.append((z, x, y, th))
     leaves.sort()
     for z, x, y, th in leaves:
-        L = n * rng.uniform(0.024, 0.036); W = L * rng.uniform(0.42, 0.55)
+        L = n * rng.uniform(0.015, 0.024); W = L * rng.uniform(0.42, 0.55)
         ang = th + rng.normal(0, 0.9)                                     # mostly outward
-        lv = np.clip(0.28 + 0.55 * z + 0.15 * (c0 - y) / R + rng.normal(0, 0.12), 0, 1)
+        lv = np.clip(0.38 + 0.36 * z + 0.08 * (c0 - y) / R + rng.normal(0, 0.12), 0, 1)
         c = dark * (1 - lv) + mid * lv if lv < 0.6 else mid * (1 - (lv - 0.6) / 0.4) + light * (lv - 0.6) / 0.4
         if lv > 0.7 and rng.random() < 0.35:
             c = c * 0.6 + warm * 0.4

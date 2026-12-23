@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { clamp, smoothstep, lerp } from './util.js';
+import { HDR } from './light.js';
 
 const RAD = Math.PI / 180;
 
@@ -53,14 +54,30 @@ export function zoneOffset(timeZone, date) {
   } catch (e) { return null; }
 }
 
+// three's Sky, changed: its light kept within what the picture's buffer holds; as a light on things
+// (`env`) without the sun's disc and the glare close round it (the sun is a light of its own), with
+// ground below the horizon, and a little less blue than it looks, as a camera set for daylight sees it
+function makeSky(env) {
+  const s = new Sky(), m = s.material;
+  m.uniforms.uGround = { value: new THREE.Color(0, 0, 0) };
+  m.fragmentShader = 'uniform vec3 uGround;\n' + m.fragmentShader
+    .replace('L0 += ( vSunE * 19000.0 * Fex ) * sundisk;', env ? '' : '$&')
+    .replace('gl_FragColor = vec4( retColor, 1.0 );', env ? `
+      retColor = min( retColor, vec3( 4.0 ) );
+      retColor = mix( retColor, vec3( dot( retColor, vec3( 0.2126, 0.7152, 0.0722 ) ) ), 0.3 );
+      retColor = mix( retColor, uGround, smoothstep( 0.0, -0.12, direction.y ) );
+      gl_FragColor = vec4( retColor, 1.0 );` : 'gl_FragColor = vec4( min( retColor, vec3( 60.0 ) ), 1.0 );');
+  return s;
+}
+
 export class SkySystem {
   // timeZone (IANA name) sets the clock for each date, daylight saving
   // included; utcOffset is the fallback when the browser cannot tell.
-  constructor(renderer, scene, { lat, lon, utcOffset = 0, timeZone = null, shadowSize = 4096 } = {}) {
+  constructor(renderer, scene, { lat, lon, utcOffset = 0, timeZone = null, shadowSize = 4096, wide = false } = {}) {
     this.renderer = renderer; this.scene = scene;
     this.lat = lat; this.lon = lon; this.utcOffset = utcOffset;
     this.timeZone = timeZone; this.baseOffset = utcOffset;
-    this.sky = new Sky();
+    this.sky = makeSky(false);
     this.sky.scale.setScalar(400000);
     this.sky.frustumCulled = false;
     const u = this.sky.material.uniforms;
@@ -77,6 +94,15 @@ export class SkySystem {
     this.sun.shadow.bias = -0.0002;
     scene.add(this.sun, this.sun.target);
 
+    // the same sun again with a coarse shadow map of the wide surroundings, and no light of its own
+    // (light.js): the first map covers only the place looked at (90 m round a walker)
+    if (wide) {
+      const w = this.sunWide = new THREE.DirectionalLight(0xffffff, 0);
+      w.castShadow = true; w.shadow.mapSize.set(2048, 2048); w.shadow.autoUpdate = false;
+      w.shadow.camera.near = 1;
+      scene.add(w, w.target);
+    }
+
     this.hemi = new THREE.HemisphereLight(0xbfd4ff, 0xb39b78, 0.6);
     scene.add(this.hemi);
     // the night's own light (moon and the city's glow): cool, from above, no shadows. Without it
@@ -91,7 +117,7 @@ export class SkySystem {
     // environment
     this.pmrem = new THREE.PMREMGenerator(renderer);
     this.envScene = new THREE.Scene();
-    this.envSky = new Sky();
+    this.envSky = makeSky(true);
     this.envSky.scale.setScalar(1000);
     this.envScene.add(this.envSky);
     this.envRT = null;
@@ -162,10 +188,12 @@ export class SkySystem {
     // only adds warm light bounced off the sand (upward-facing surfaces get none)
     this.hemiIntensity = lerp(0.05, 0.75, day) * lerp(1, 0.75, low);
     this.hemi.intensity = this.hemiIntensity * (1 - this.interior * 0.97);
-    this.nightIntensity = lerp(1.15, 0, smoothstep(-8, 8, altDeg)) + 0.35 * low * day;   // (and a lift at dusk)
+    this.nightIntensity = (HDR ? 2 : 1) * lerp(1.15, 0, smoothstep(-8, 8, altDeg)) + 0.35 * low * day;   // (and a lift at dusk)
     this.night.intensity = this.nightIntensity * (1 - this.interior * 0.97);
     this.hemi.color.setRGB(0.10, 0.11, 0.13);
-    this.hemi.groundColor.setRGB(0.80, 0.62, 0.42);
+    if (HDR) this.hemi.groundColor.setRGB(0.40, 0.36, 0.27); else this.hemi.groundColor.setRGB(0.80, 0.62, 0.42);
+    // the ground as the sky's light sees it: lit by the sun and the sky
+    { const g = this.sunIntensity * Math.max(0, this.sunDir.y) / Math.PI + 0.4 * day; ue.uGround.value.setRGB(0.20 * g, 0.19 * g, 0.14 * g); }
     this.needsEnv = true;
   }
 
@@ -197,8 +225,8 @@ export class SkySystem {
       r = lerp(0.78, 1.05, low) * day; g = lerp(0.82, 0.72, low) * day; b = lerp(0.88, 0.55, low) * day;
     }
     // the sky shader output is pre-tonemapping radiance; scale into scene units
-    const k = 0.44;
-    this.horizon = new THREE.Color(r * k * 1.08, g * k, b * k);
+    const k = HDR ? 1 : 0.44;
+    this.horizon = HDR ? new THREE.Color(r, g, b) : new THREE.Color(r * k * 1.08, g * k, b * k);
     this.applyFog();
   }
 
@@ -217,11 +245,24 @@ export class SkySystem {
     this.applyFog();
   }
 
+  // The wide map, drawn again only when the sun has moved, the year has changed (key) or the place
+  // looked at has gone a tenth of the map. True if it is to be drawn now.
+  fitWide(center, key) {
+    const w = this.sunWide;
+    if (!w) return false;
+    const L = this._wide ??= { c: new THREE.Vector3(1e9, 0, 0), sun: new THREE.Vector3(), key: NaN };
+    if (L.key === key && this.sunDir.dot(L.sun) > 1 - 1e-6 && L.c.distanceTo(center) < 90) return false;
+    L.c.copy(center); L.sun.copy(this.sunDir); L.key = key;
+    this.fitShadow(center, 900, w);
+    w.shadow.needsUpdate = true;
+    return true;
+  }
+
   // Fit the shadow frustum around a focus point with texel snapping.
-  fitShadow(center, radius) {
-    const cam = this.sun.shadow.camera;
+  fitShadow(center, radius, light = this.sun) {
+    const cam = light.shadow.camera;
     const r = clamp(radius, 25, 1300);
-    const size = this.sun.shadow.mapSize.x;
+    const size = light.shadow.mapSize.x;
     const texel = (2 * r) / size;
     const dir = this.sunDir.y > 0.02 ? this.sunDir : new THREE.Vector3(0.3, 0.02, -0.5).normalize();
     // light basis
@@ -234,13 +275,13 @@ export class SkySystem {
     px = Math.round(px / texel) * texel; py = Math.round(py / texel) * texel;
     const c = xA.clone().multiplyScalar(px).add(yA.clone().multiplyScalar(py)).add(zA.clone().multiplyScalar(pz));
     const dist = Math.max(600, r * 2.5);
-    this.sun.position.copy(c).addScaledVector(dir, dist);
-    this.sun.target.position.copy(c);
-    this.sun.target.updateMatrixWorld();
+    light.position.copy(c).addScaledVector(dir, dist);
+    light.target.position.copy(c);
+    light.target.updateMatrixWorld();
     cam.left = -r; cam.right = r; cam.top = r; cam.bottom = -r;
     cam.near = 1; cam.far = dist + r * 2 + 300;
     cam.updateProjectionMatrix();
-    this.sun.shadow.normalBias = texel * 1.2;
-    this.sun.shadow.bias = -0.00015;
+    light.shadow.normalBias = texel * 1.2;
+    light.shadow.bias = -0.00015;
   }
 }
