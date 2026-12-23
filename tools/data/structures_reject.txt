@@ -1,0 +1,57 @@
+# Matches of tools/gen_structures.py that a look at the county's photographs disproved (22 December
+# 2026): the county's year is not used for these outlines, which keep the date they had (guidebook 4.29.2).
+w269542160  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w270498841  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w269887529  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w270498617  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w269748170  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w269888416  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w269845404  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w270499127  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w270499195  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w270498796  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w269542119  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w270883862  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w269887602  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w270498846  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w270498537  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w270471010  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w270471454  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w270884153  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w269540257  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w270370383  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w269887513  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w269887867  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w270370768  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w269747852  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w269747864  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w218548432  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w269871924  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w270370112  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+ml-6a8dcf13-c6d8-0  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w269845549  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w1567159581  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w996610148  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w1159456709  the building already stands, or may, on the last photograph before the county's year (rebuilt or re-roofed, not new)
+w270369562  open ground on the first photograph after the county's year
+w270498151  the photograph of 2000 shows open ground, trees or a car park here, or another roof than that of 2018
+w1262717727  the photograph of 2000 shows open ground, trees or a car park here, or another roof than that of 2018
+w972180822  the photograph of 2000 shows open ground, trees or a car park here, or another roof than that of 2018
+w972180821  the photograph of 2000 shows open ground, trees or a car park here, or another roof than that of 2018
+w972180820  the photograph of 2000 shows open ground, trees or a car park here, or another roof than that of 2018
+w269541977  the photograph of 2000 shows open ground, trees or a car park here, or another roof than that of 2018
+w270497377  the photograph of 2000 shows open ground, trees or a car park here, or another roof than that of 2018
+w888271238  the photograph of 2000 shows open ground, trees or a car park here, or another roof than that of 2018
+ml-ed171bd7-3054-0  the photograph of 2000 shows open ground, trees or a car park here, or another roof than that of 2018
+w262879647  the photograph of 2000 shows open ground, trees or a car park here, or another roof than that of 2018
+w262879642  the photograph of 2000 shows open ground, trees or a car park here, or another roof than that of 2018
+w262879643  the photograph of 2000 shows open ground, trees or a car park here, or another roof than that of 2018
+w269999040  the photograph of 2000 shows open ground, trees or a car park here, or another roof than that of 2018
+w234888424  the photograph of 2000 shows open ground, trees or a car park here, or another roof than that of 2018
+w234888420  the photograph of 2000 shows open ground, trees or a car park here, or another roof than that of 2018
+w269998830  the photograph of 2000 shows open ground, trees or a car park here, or another roof than that of 2018
+w269998983  the photograph of 2000 shows open ground, trees or a car park here, or another roof than that of 2018
+w269540043  the photograph of 2000 shows open ground, trees or a car park here, or another roof than that of 2018
+w269747357  the photograph of 2000 shows open ground, trees or a car park here, or another roof than that of 2018
+w270356559  the photograph of 2000 does not show it
+w269747408  the photograph of 2000 does not show it

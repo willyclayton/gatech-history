@@ -156,6 +156,7 @@ noticed at Georgia Tech, and what fixed it:
   streets.json                USGS maps: stretches of today's streets first drawn late, or on no edition (gen_streets.py)
   aerial.json                 first aerial photograph showing each building; extra outlines (gen_aerial.py decide)
   atlsurvey.json              city historic survey dates                         (gen_atlsurvey.py)
+  structures.json             years from the county's tax records                (gen_structures.py)
   wiki.json                   Wikipedia infobox years                            (gen_wiki.py)
   lidar.json                  measured roofs, plant, the stadium bowl            (gen_lidar.py zones, stadium)
   canopy.json                 measured trees                                     (gen_lidar.py trees)
@@ -371,6 +372,7 @@ Run the tools with the venv's interpreter from the repository root, e.g.
 | `gen_aerial.py` | the county's ArcGIS server (Georgia Tech: `gismaps.fultoncountyga.gov`) |
 | `gen_topo.py`, `gen_streets.py` | `prd-tnm.s3.amazonaws.com` (the TNM API itself was blocked; the bucket was not) |
 | `gen_atlsurvey.py` | the city's ArcGIS server (`gis.atlantaga.gov`) |
+| `gen_structures.py` | the county's ArcGIS server (`gismaps.fultoncountyga.gov`) |
 | `gen_gtplan.py` | the university facilities site (`facilities.gatech.edu`) |
 | `gen_factbook.py`, `gen_map1972.py` | the university repository (`repository.gatech.edu`, DSpace REST API) |
 | `gen_sanborn.py` | `tile.loc.gov` (IIIF images), `www.loc.gov` (item JSON, to find sheets) |
@@ -384,7 +386,7 @@ The city's open-data Building Footprints layer (`gis.atlantaga.gov`, `OpenDataSe
 10) has a `YEARBUILT` field, but it is empty for all 104,598 footprints (December 2026).
 
 Blocked from the build machine and worth trying first elsewhere: the county assessor's site
-(year built for every parcel), the 2009 and 2023 preservation-plan
+(year built for every parcel; the county's structures map has most of them, 4.29), the 2009 and 2023 preservation-plan
 pages other than the one PDF that downloaded, DuckDB's extension server.
 
 ### 3.4 Caches
@@ -891,7 +893,7 @@ to the footprint it stands in, or the nearest within 12 m; generic names ("vacan
 For another city, find the equivalent layer and change the URL and field names (`NAME`,
 `ADDRESS`, `DATE_`). **Check a field's values, not just its name**: the city's building
 footprint layer has a `YEARBUILT` field that is empty, and the county parcel layer has no
-building years.
+building years (its structures layer has: 4.29).
 
 #### 4.7.6 Wikipedia's articles about the buildings (`gen_wiki.py`)
 
@@ -3653,6 +3655,62 @@ crown's envelope, not its members), and the facade (still the "granite" look of 
 dark glass). A photograph would settle both; Wikimedia answered "too many requests" on this
 day, and `thumb.wikimedia.org` is not a host the environment allows (the same picture under
 `upload.wikimedia.org/.../thumb/...` is).
+
+### 4.29 The county's structures map: years for the city round the campus (`gen_structures.py`, 22 December 2026)
+
+```
+node tools/dump_catalog.mjs gatech --page --no-structures > /tmp/page.json
+python3 tools/gen_structures.py /tmp/page.json    # gatech/data/structures.json, tools/data/structures_report.md
+```
+
+The assessor's own site still refuses this machine, but Fulton County's street base map
+(`gismaps.fultoncountyga.gov`, `Basemap/FultonStreetBaseMap/MapServer/252`, "Structures") draws every
+structure with `YearBuilt` (a string), `Stories`, the land use and the parcel. No service index
+describes it: it was found by listing the fields of every layer the county and the city serve. Only the
+fields in `FIELDS` are asked for: no owners, no addresses (a city layer, `ShortTermRental_Granicus`,
+has the parcels' `YrBlt` beside the owners' names: not used).
+
+#### 4.29.1 How far to trust it
+
+Against 170 buildings off campus dated by another source: within 2 years 119, within 5 127, within 10
+137. Where it is later by more (28) the building was mostly rebuilt or converted, and the year is the
+work's; where earlier (15), a parcel kept an old building's year. **A parcel has one year**: 1,095 of
+1,106 parcels with several structures repeat it. **Old years are round**: two thirds of those before
+1965 end in 0. The card says both, and the year bar says so when 1920's 659 buildings appear.
+
+#### 4.29.2 What is used
+
+Only buildings nothing else dates, off campus, whose outline and the county's overlap by half or more
+(intersection over union), the parcel's main building (not one under half its size), not on public,
+college or vacant land. Evidence wins: a year later than the first map or photograph showing the
+building is dropped, and so is a year before 2000 where the photographs show the place changed after.
+Then the photographs were looked at, before and after the year (`tools/.aerial-cache`): all 265 buildings
+the county puts after 2000 that the photographs had not dated, all 313 older ones over 250 m² likewise,
+and 96 of the 981 smaller ones drawn at random (2 wrong). The 55 struck out are in
+`tools/data/structures_reject.txt`. So about 2 in 100 of the small old houses may still be wrong. An
+outline cut by the edge of the photographs could not be checked.
+
+Result: 2,828 buildings dated; undated ones 6,688 to 3,866; Home Park's houses shown by the rule of
+1925 357 to 110. `r.tax` marks them; their evidence class is `dated`.
+
+#### 4.29.3 Dates that were a predecessor's
+
+The same comparison showed today's building carrying an older one's year. Each was looked at on the
+photographs of 2000, 2005, 2015 and 2022. The city's survey of 2005 had dated the building before in six
+places (`REPLACED`: Mark at West Midtown, Skyline West, the Atlanta Supply, Prager, Figo Pasta and 1050
+Brickworks sites); World of Coca-Cola had the first museum's 1990 (Wikipedia's infobox; today's opened on
+24 May 2007), Technology Enterprise Park the Fact Books' 1963 (open ground in 2005), Parc Vue a 2005 from
+OpenStreetMap (it stands in 2000). Guardian Chemical, Iron-Works and The Patterson, which the county puts
+in 2015 to 2022, are the old buildings renewed: their dates stay.
+
+#### 4.29.4 Houses as tall as their trees
+
+144 houses had their height, or some of their roof levels, from the survey's returns over the leaves (up to 26 m for
+one storey; one of 1920 stood as a tower of five floors). Where
+that height is more than 4 m a storey and 7 m over the county's storeys, the county's storeys are drawn
+(`storeys` in the data; an outbuilding under 40 m² has one) and the survey's roofs left out. Left: 58 houses
+over 12.5 m for which the county gives no storeys (some are real tall townhouses). On 182 houses under 260 m² the survey's
+"rooftop plant" was a crown too, a pale box on the roof: not drawn on a house (`applyLidar`).
 
 ## 5. Rendering realism
 
@@ -7618,3 +7676,5 @@ Append newest last, one line per change, with the date.
 - **2026-12-15**: 8.14 street furniture, signals and stop signs in cells, each kind to its own distance (110 thousand triangles a frame were drawn everywhere).
 - **2026-12-22**: 6.39 a first visit on a phone looked at screen by screen: hints off the year bar, a tapped building closer and from lower, a phone at rest at thirty frames a second.
 - **2026-12-22**: 8.15 walkers beyond 45 m as a plain figure of a third of the triangles; the card's actions one row on a phone.
+- **2026-12-22**: 6.40 the whole experience gone over: Back closes every panel, a walk starts facing open ground, phones held sideways, milestones go to their place (`tests/experience_test.js`).
+- **2026-12-22**: 4.29 the county's structures map: 2,828 buildings off campus get a year from its tax records, 9 a predecessor's year put right, 144 houses no longer as tall as their trees. Phone heap 190.1 MB.

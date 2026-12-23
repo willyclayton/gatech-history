@@ -218,7 +218,7 @@ function waves(records) {
   const m = new Map();
   for (const r of records) {
     if (r.partOf || r.hidden) continue;
-    const key = r.schematic ? 'schematic' : r.nbhd ? 'nbhd:' + r.nbhd : r.undated ? 'src:' + (r.src || '') : null;
+    const key = r.schematic ? 'schematic' : r.nbhd ? 'nbhd:' + r.nbhd : r.undated ? 'src:' + (r.src || '') : r.tax ? 'tax' : null;
     if (!key) continue;
     const y = Math.floor(r.built), k = y + '|' + key;
     if (!m.has(k)) m.set(k, { y, key, src: r.src || '', n: 0 });
@@ -235,8 +235,11 @@ function waveText(w, fwd) {
     ? `${Y}: the West Hemphill neighbourhood appears as a whole (${n} houses, drawn schematically: its street plan and the houses’ dates are not recorded)`
     : `Before ${Y}: the schematic West Hemphill neighbourhood (${n} houses) leaves the map`;
   if (w.key === 'nbhd:homepark') return fwd
-    ? `${Y}: Home Park’s ${n} houses appear together. The neighbourhood was built up from 1901; no house’s own date is recorded`
-    : `Before ${Y}: Home Park’s ${n} houses leave the map. The neighbourhood was built up from 1901, but no house’s own date is recorded`;
+    ? `${Y}: ${n} houses of Home Park appear together. The neighbourhood was built up from 1901; these have no recorded date of their own`
+    : `Before ${Y}: ${n} houses of Home Park leave the map. The neighbourhood was built up from 1901, but these have no recorded date of their own`;
+  if (w.key === 'tax') return fwd
+    ? `${Y}: ${n} buildings appear at once. The county’s tax records give them all this year; for old houses so round a year is often an estimate`
+    : `Before ${Y}: ${n} buildings leave the map. The county’s tax records give them all this year; for old houses so round a year is often an estimate`;
   if (w.src === AERIAL && w.firstAerial) return fwd
     ? `${Y}: ${n} buildings appear at once. Not a building boom: the county’s first aerial photograph, of ${Y}, is the earliest record of them, and many are older`
     : `Before ${Y}: ${n} buildings disappear. Not a clearance: the county’s first aerial photograph, of ${Y}, is the earliest record of them, and many are older`;

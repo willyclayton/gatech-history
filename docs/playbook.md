@@ -610,6 +610,15 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
   it (`git worktree add <dir> <commit>`, the tests serve their own tree). `gallery_test.js` had
   failed since the short card of 4 December.
 
+110. **A blocked source may be served elsewhere by the same office** (22 December, guidebook 4.29): the
+    assessor's site refuses, but the county's street base map carries its year built. List the fields of
+    every layer a server has, not the layers' names; and take only the fields needed (some have owners).
+111. **"Year built" is a parcel's year**: it can be a rebuilding's, a predecessor's or a round guess. Check
+    it against buildings dated otherwise, let maps and photographs overrule it, and look at pairs of
+    photographs (the year before, the year after) on one sheet: a hundred pairs take one look.
+112. **A dated point falls on whatever stands there today**: the city's survey of 2005 gave a 1948 date
+    to flats of 2015. Compare a survey's date with the outline's first photograph.
+
 ## 9. Outstanding work, and which model it suits
 
 "Fable high" = the frontier model at high effort: judgement on evidence, new mechanisms in the

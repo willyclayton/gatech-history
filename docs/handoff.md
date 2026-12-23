@@ -4,7 +4,15 @@
 
 Read this first in a new session; it is written so the chat that produced it can be cleared.
 
-## Latest: the rendering plan's step 1 nearly done, 13 December 2026
+## Latest: years for the city round the campus, 22 December 2026
+
+Guidebook 4.29: Fulton County's structures map gives the tax records' year for 2,828 buildings that had
+none (`tools/gen_structures.py`). Left: 3,866 still undated, of which 836 because the outlines do not
+agree (a look at some with a lower overlap may win more), 1,003 with no year in the layer; the 885
+small old houses not looked at singly (about 2 in 100 may be wrong). Guidebook 6.40: the experience gone
+over; not yet tried on a real phone.
+
+## Before that: the rendering plan's step 1 nearly done, 13 December 2026
 
 (14 December: seven agents, one area each: the opening view and the move to a building (6.34),
 Go somewhere (6.35), the menu (6.36), the Yearbook joined to the map (6.37), the tours (6.38),

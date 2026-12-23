@@ -8,11 +8,11 @@ The classes are in the tool's head and in the accuracy plan, section 8. Parts of
 | class | records |
 |---|---|
 | picture | 1,002 |
-| dated | 548 |
-| seen | 6,191 |
-| today | 109 |
-| rule | 1,750 |
-| all | 9,600 |
+| dated | 3,363 |
+| seen | 3,637 |
+| today | 93 |
+| rule | 1,461 |
+| all | 9,556 |
 
 ## By precinct and era
 
@@ -34,7 +34,7 @@ Records standing at some time in the era (a record counts in every era it stands
 | era | picture | dated | seen | today | rule |
 |---|---|---|---|---|---|
 | 1885–1899 | 11 | 2 | 0 | 0 | 0 |
-| 1900–1919 | 64 | 8 | 1 | 0 | 0 |
+| 1900–1919 | 64 | 8 | 0 | 0 | 0 |
 | 1920–1945 | 45 | 15 | 0 | 0 | 0 |
 | 1946–1969 | 34 | 17 | 0 | 0 | 0 |
 | 1970–1999 | 5 | 18 | 0 | 0 | 0 |
@@ -69,9 +69,9 @@ Records standing at some time in the era (a record counts in every era it stands
 | 1885–1899 | 0 | 0 | 0 | 0 | 0 |
 | 1900–1919 | 0 | 0 | 0 | 0 | 0 |
 | 1920–1945 | 0 | 3 | 0 | 0 | 0 |
-| 1946–1969 | 4 | 8 | 4 | 0 | 0 |
-| 1970–1999 | 7 | 15 | 9 | 0 | 0 |
-| 2000–2026 | 5 | 27 | 49 | 1 | 0 |
+| 1946–1969 | 4 | 9 | 4 | 0 | 0 |
+| 1970–1999 | 7 | 16 | 9 | 0 | 0 |
+| 2000–2026 | 5 | 29 | 47 | 1 | 0 |
 
 ### 6 West of Cherry Street
 
@@ -79,32 +79,32 @@ Records standing at some time in the era (a record counts in every era it stands
 |---|---|---|---|---|---|
 | 1885–1899 | 0 | 0 | 0 | 0 | 0 |
 | 1900–1919 | 148 | 0 | 0 | 0 | 0 |
-| 1920–1945 | 141 | 0 | 0 | 0 | 0 |
-| 1946–1969 | 147 | 13 | 0 | 0 | 0 |
-| 1970–1999 | 8 | 29 | 0 | 0 | 0 |
-| 2000–2026 | 6 | 36 | 19 | 0 | 0 |
+| 1920–1945 | 141 | 1 | 0 | 0 | 0 |
+| 1946–1969 | 142 | 14 | 0 | 0 | 0 |
+| 1970–1999 | 8 | 31 | 0 | 0 | 0 |
+| 2000–2026 | 6 | 38 | 17 | 0 | 0 |
 
 ### 7 West Campus and West Hemphill
 
 | era | picture | dated | seen | today | rule |
 |---|---|---|---|---|---|
-| 1885–1899 | 0 | 0 | 0 | 0 | 0 |
-| 1900–1919 | 2 | 0 | 0 | 0 | 1393 |
-| 1920–1945 | 2 | 2 | 0 | 0 | 1393 |
-| 1946–1969 | 5 | 14 | 2 | 0 | 1393 |
-| 1970–1999 | 5 | 48 | 2 | 0 | 0 |
-| 2000–2026 | 5 | 52 | 67 | 0 | 0 |
+| 1885–1899 | 0 | 1 | 0 | 0 | 0 |
+| 1900–1919 | 2 | 1 | 0 | 0 | 1351 |
+| 1920–1945 | 2 | 11 | 0 | 0 | 1351 |
+| 1946–1969 | 5 | 25 | 2 | 0 | 1351 |
+| 1970–1999 | 5 | 61 | 2 | 0 | 0 |
+| 2000–2026 | 5 | 65 | 54 | 0 | 0 |
 
 ### 8 The city round the campus
 
 | era | picture | dated | seen | today | rule |
 |---|---|---|---|---|---|
-| 1885–1899 | 0 | 17 | 0 | 0 | 0 |
-| 1900–1919 | 472 | 81 | 0 | 0 | 0 |
-| 1920–1945 | 556 | 155 | 0 | 0 | 357 |
-| 1946–1969 | 343 | 219 | 43 | 0 | 357 |
-| 1970–1999 | 96 | 280 | 65 | 0 | 357 |
-| 2000–2026 | 1 | 383 | 6030 | 108 | 357 |
+| 1885–1899 | 0 | 32 | 0 | 0 | 0 |
+| 1900–1919 | 472 | 279 | 0 | 0 | 0 |
+| 1920–1945 | 556 | 1774 | 0 | 0 | 110 |
+| 1946–1969 | 339 | 2291 | 32 | 0 | 110 |
+| 1970–1999 | 96 | 2699 | 44 | 0 | 110 |
+| 2000–2026 | 1 | 3181 | 3494 | 92 | 110 |
 
 ## Map shapes without a name (checked first)
 
@@ -143,18 +143,17 @@ four editions and on the county's photographs of 2000–2022.
 
 ## Shown by a rule
 
-- 1,393 schematic houses of the West Hemphill neighbourhood (pattern and years 1905–1965 from the neighbourhood's history, not from a picture of each house): to be replaced precinct by precinct, as on Sanborn sheet 57.
-- 357 houses of Home Park shown from 1925 (the neighbourhood was built up from 1901); each one's own first evidence is the year the switch "only what a source shows" uses.
+- 1,351 schematic houses of the West Hemphill neighbourhood (pattern and years 1905–1965 from the neighbourhood's history, not from a picture of each house): to be replaced precinct by precinct, as on Sanborn sheet 57.
+- 110 houses of Home Park shown from 1925 (the neighbourhood was built up from 1901); each one's own first evidence is the year the switch "only what a source shows" uses.
 
-Home Park's houses by their own first evidence: 1954: 1, 2000: 69, 2003: 21, 2005: 11, 2007: 2, 2010: 1, 2014: 251, 2017: 1.
+Home Park's houses by their own first evidence: 2000: 9, 2003: 7, 2005: 1, 2007: 1, 2014: 92.
 
-## Georgia Tech's buildings without a recorded year (35)
+## Georgia Tech's buildings without a recorded year (34)
 
 Shown from the first map or photograph that has them; a year from the Fact Books, the plans or the Archives would replace it.
 
 | precinct | id | name | no. | shown from | by |
 |---|---|---|---|---|---|
-| 2 | w42831047~s0 | New Shop Building | 45 | 1911 | sanborn |
 | 4 | w42706662 | ΣΝ | 325 | 1951 | record |
 | 4 | w42706800 | Westminster Christian Fellowship (WCF) | 346 | 2000 | aerial |
 | 4 | w42706815 | ΧΨ | 305 | 2000 | record |

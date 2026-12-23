@@ -15,7 +15,13 @@ import { TOWERS } from './data/towers.js';
 import { TECHWOOD_PLAN, TECHWOOD_GRID } from './data/techwood.js';
 import { CLARK_HOWELL_PLAN } from './data/clarkhowell.js';
 
+const TAX_SRC = 'Fulton County’s structures map (the year in the county’s tax records)';
 const BY_ID = {
+  // today's buildings that other records date by a predecessor or a conversion: each looked at on the
+  // county's aerial photographs of 2000, 2005, 2015 and 2022 (guidebook 4.29.3)
+  w270358205: { y: 2007, src: 'Wikipedia: World of Coca-Cola (this building opened on 24 May 2007); Fulton County aerial photographs', note: 'The museum moved here in 2007 from Underground Atlanta, where the first World of Coca-Cola had opened in 1990. The county’s aerial photograph of 2005 shows its ground still open.' },
+  w42834555: { y: 2007, campus: true, src: TAX_SRC + '; Fulton County aerial photographs', note: 'The county’s aerial photograph of 2005 shows open ground here, and that of 2015 this building. The Fact Books’ year for no. 780, 1963, is an older building’s.' },
+  w269843449: { y: 1960, src: TAX_SRC, note: 'OpenStreetMap gives 2005, but the county’s aerial photograph of 2000 already shows the building.' },
   w234941899: { hide: true, nm: 'The Varsity’s drive-in canopy', note: 'The canopy over the drive-in lanes west of The Varsity: an open flat roof on red posts, its edge in red and white bands (a photograph on Wikimedia Commons), 4.5 m above the lot on the lidar survey of 2018. The posts are placed, not counted.' },
   // Alpha Sigma Phi's house: OpenStreetMap gives it Alpha Gamma Delta's letters and building number
   // (333) as well as its own name (checked 3 December 2026); labelled by its name here
@@ -125,6 +131,10 @@ const tidy = (n) => (n ? n.replace(/(\w)"s\b/g, '$1’s') : n);
 export function buildCatalog(osm, terrain, topo = null, more = {}) {
   const S = osm.scale;
   const survey = more.survey || {};
+  // Fulton County's structures map (tools/gen_structures.py): the year its tax records give a building
+  // (`b`), its storeys where the survey's height over a house is the trees' (`storeys`), and the
+  // outlines whose building replaced the one the city's survey dated (`replaced`)
+  const TAX = more.structures?.b || {}, TAXST = more.structures?.storeys || {}, REPLACED = new Set(more.structures?.replaced || []);
   const aerial = { ...(more.aerial?.seen || {}) };
   const traced = more.aerial?.extra || [];
   for (const e of traced) aerial[e.id] = e.seen;
@@ -228,8 +238,9 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     const campus = !!(b.num || H?.campus || extra.campus);
     // a year only from a source: the history table or the map data; otherwise undated
     const WK = !H?.y && !b.year ? WIKI[b.id] : null;
-    const SV = !H?.y && !b.year && !WK ? survey[b.id] : null;
-    const year = H?.y ?? b.year ?? WK?.[0] ?? SV?.[0] ?? null;
+    const SV = !H?.y && !b.year && !WK && !REPLACED.has(b.id) ? survey[b.id] : null;
+    const TX = !H?.y && !b.year && !WK && !SV && !H?.by ? TAX[b.id] : null;
+    const year = H?.y ?? b.year ?? WK?.[0] ?? SV?.[0] ?? TX ?? null;
     const undated = year === null;
     // no recorded date: shown from the first map that draws it, the USGS maps of 1954–1983 or
     // OpenStreetMap (it stood by then), else only today
@@ -258,29 +269,31 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     // Georgia Tech's newer buildings are red brick with large windows, not glass boxes
     const look2 = campus && look === 'brick' && !undated && built >= 1985 ? 'brickglass' : look;
     // b.hl: the top of the roof measured by USGS lidar, where OSM gives no height or levels
-    const lv = H?.lv ?? b.levels ?? (b.h ? Math.max(1, Math.round(b.h / 3.5)) : b.hl ? Math.max(1, Math.round((b.hl - (look === 'house' ? 2.5 : 0.8)) / (STOREY[look] || 3.6))) : campus ? 3 : look === 'house' ? 2 : 2);
+    const SY = !H?.lv && !b.levels && !b.h ? TAXST[b.id] : 0;    // (the county's storeys, not the trees' height)
+    const lv = H?.lv ?? b.levels ?? (SY ? SY : b.h ? Math.max(1, Math.round(b.h / 3.5)) : b.hl ? Math.max(1, Math.round((b.hl - (look === 'house' ? 2.5 : 0.8)) / (STOREY[look] || 3.6))) : campus ? 3 : look === 'house' ? 2 : 2);
     const storey = H?.storey ?? (STOREY[look] || 3.6);
     const roofTag = b.roof;
     let roof = H?.roof || (roofTag && /gabled|hipped|pyramidal|half-hipped|gambrel|mansard/.test(roofTag) ? (roofTag === 'gabled' ? 'gable' : 'hip') : null);
     if (!roof && look === 'house') roof = (b.cx * 7 + b.cz * 13) % 2 > 1 ? 'gable' : 'hip';
     const pitchedRoof = roof && roof !== 'flat';
-    const h = H?.h ?? b.h ?? (b.hl && !H?.lv ? Math.max(2.8, b.hl - (pitchedRoof ? (look === 'house' ? 2.5 : 3.2) : 0.8)) : lv * storey + (look === 'deck' ? 0.8 : 1.2));
+    const h = H?.h ?? b.h ?? (b.hl && !H?.lv && !SY ? Math.max(2.8, b.hl - (pitchedRoof ? (look === 'house' ? 2.5 : 3.2) : 0.8)) : lv * storey + (look === 'deck' ? 0.8 : 1.2));
     // Home Park's houses: the neighbourhood was built up from 1901 for Atlantic Steel's workers
     // (houses of the 1910s–20s); single houses there have no recorded dates of their own
     let nbhd = '';
     if (!campus && undated && look === 'house' && inRect(HOME_PARK, b.cx, b.cz)) { nbhd = 'homepark'; }
     out.push({
       id: b.id, outlineOn: b.outlineOn, name: H?.nm || b.short || tidy(b.name) || SV?.[1] || OFFICIAL[b.id] || '', fullName: tidy(b.name) || SV?.[1] || OFFICIAL[b.id] || '', was: H?.was || null, address: SV?.[2] || '', num: b.num || '', campus,
-      built: nbhd ? 1925 : built, gone: H?.g ?? FOREVER, approx, undated, seenBy: nbhd ? 1925 : seenBy, nbhd, yt: H?.yt || '',
+      built: nbhd ? 1925 : built, gone: H?.g ?? FOREVER, approx, undated, tax: !!TX, seenBy: nbhd ? 1925 : seenBy, nbhd, yt: H?.yt || '',
       seenOwn: nbhd ? seenBy || TODAY : 0,       // (the house's own first evidence: the switch "only what a source shows" goes by it)
       mapBy: nbhd ? null : mapBy, mapAfter: mapBy && !nbhd ? ms[1] : 0, seenHow: nbhd ? '' : seenHow,
       airAfter: seenHow === 'aerial' ? AY[1] : 0,
       src: (seenHow === 'sanborn' && !H?.y ? `Sanborn fire-insurance map of ${seenBy} (Library of Congress)` : mapBy && !H?.y ? 'USGS topographic maps' : H?.src) || (H?.y && WIKI[b.id]?.[0] === H.y ? `Wikipedia: ${WIKI[b.id][1]}` : '')
-        || (H?.y && campus ? 'Georgia Tech’s histories (the National Register nomination of 1978, the preservation plans, the Archives, Georgia Tech News)' : '') || (WK ? `Wikipedia: ${WK[1]}` : SV ? 'City of Atlanta survey of historic buildings (2005–2006)' : b.year && !H?.y ? 'OpenStreetMap (start date)' : nbhd ? '' : seenHow === 'aerial' ? 'Fulton County aerial photographs' : seenHow === 'lidar' ? 'USGS lidar survey (2018)' : seenHow === 'gt' ? 'Georgia Tech’s building data (in OpenStreetMap, 2009)' : seenBy ? 'first mapped in OpenStreetMap' : ''), polys, minH: b.minH ?? (b.minLevel ? b.minLevel * storey : 0), h,
+        || (H?.y && campus ? 'Georgia Tech’s histories (the National Register nomination of 1978, the preservation plans, the Archives, Georgia Tech News)' : '') || (WK ? `Wikipedia: ${WK[1]}` : SV ? 'City of Atlanta survey of historic buildings (2005–2006)' : TX ? TAX_SRC : b.year && !H?.y ? 'OpenStreetMap (start date)' : nbhd ? '' : seenHow === 'aerial' ? 'Fulton County aerial photographs' : seenHow === 'lidar' ? 'USGS lidar survey (2018)' : seenHow === 'gt' ? 'Georgia Tech’s building data (in OpenStreetMap, 2009)' : seenBy ? 'first mapped in OpenStreetMap' : ''), polys, minH: b.minH ?? (b.minLevel ? b.minLevel * storey : 0), h,
       levels: lv, storey, look: look2, roof: roof || 'flat', note: H?.note || '', arch: H?.arch || '', from: 'osm', type: b.type, crown: H?.crown || '',
       cx: b.cx, cz: b.cz, area: b.area, base: 0, ...extra,
       // measured by lidar, unless the history table gives this building's height or shape itself
-      lid: LID[b.id] && !H?.h && !H?.roof && !PIT[b.id] ? LID[b.id] : null,
+      // (nor where its height over the county's storeys shows it measured the trees)
+      lid: LID[b.id] && !SY && !H?.h && !H?.roof && !PIT[b.id] ? LID[b.id] : null,
       // a roof fitted to the survey takes the place of the survey's flat levels; the table's own
       // height or roof still wins (a building altered since, a roof the survey cannot trace)
       pit: PIT[b.id] && !H?.h && !H?.roof ? PIT[b.id] : null,
@@ -720,7 +733,8 @@ function applyLidar(out, surveyYear) {
     const top = (L.t ?? (L.r ? L.r[2] : Math.max(...(L.z || [[0, 0]]).map((z) => z[3] ?? z[1])))) / 10;
     if ((house || r.area < 260) && top > Math.max(12.5, (r.levels || 2) * 3.6 + 5)) continue;
     r.lidar = true;
-    if (L.m) r.plant = L.m.map(([x, z, w, d, a, t]) => ({ x: x / 10, z: z / 10, w: w / 10, d: d / 10, a: a / 1000, top: t / 10 }));
+    // (a small house has no machinery on its roof: what the survey reads as such there is a tree's crown)
+    if (L.m && !(house && r.area < 260)) r.plant = L.m.map(([x, z, w, d, a, t]) => ({ x: x / 10, z: z / 10, w: w / 10, d: d / 10, a: a / 1000, top: t / 10 }));
     if (L.r) {
       r.roof = L.r[0]; r.h = Math.max(2.4, L.r[1] / 10); r.rise = Math.max(0.8, (L.r[2] - L.r[1]) / 10);
     } else if (L.t !== undefined) {

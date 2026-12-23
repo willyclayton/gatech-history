@@ -99,6 +99,7 @@ export function yearText(r) {
   if (r.undated && r.seenHow === 'record' && /campus map of 1972/.test(r.src || '')) return `not recorded; standing by ${r.seenBy} (campus map)`;
   if (r.undated && r.seenHow === 'record' && /aerial photograph of/.test(r.src || '')) return `not recorded; standing by ${r.seenBy} (aerial photograph)`;
   if (r.undated) return r.seenBy ? `not recorded; standing by ${r.seenBy}` : 'not confirmed';
+  if (r.tax) return `${r.built} (the county’s tax records)`;
   return r.yt || String(r.built);
 }
 
@@ -139,6 +140,7 @@ export function placeFor(r, terrain) {
     ? `The year this building went up is not recorded; it appears from ${r.seenBy}, when it was first mapped in OpenStreetMap (it stood by then, and may be much older).`
     : 'The year this building went up is not confirmed yet, so it appears only in today’s view.';
   const desc = r.undated ? (r.note ? (r.note + ' ' + undated).trim() : undated)
+    : r.tax ? `${r.note ? r.note + ' ' : ''}Built in ${r.built}, by Fulton County’s tax records. ${r.built < 1965 && r.built % 5 === 0 ? 'So round a year may be the assessor’s estimate' : 'The records can give a rebuilding’s year for an older building'}.`
     : r.note || (r.campus ? `A Georgia Tech building of ${yearText(r)}.` : `Built in ${yearText(r)}.`);
   return {
     id: r.id, name: r.name || 'Building', group: groupFor(r), kind: r.lost || r.techwood || r.clarkhowell ? 'tomb' : 'feature', prio: 3,
