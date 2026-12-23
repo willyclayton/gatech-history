@@ -4660,6 +4660,9 @@ Trees (`trees.js`):
   twigs, a spray at each tip, more and smaller sprays. At most 40 within 48 m (`high`), 18 within 32 m (`medium`), 8 within 22 m (`low`), chosen again
   every two metres; `uClose` tells both forms where they change over. The shadow stays the full form's.
 - **Bark**: plates and furrows with relief, by the metre (`barkUv`). A limb's end always carries a spray, near or far.
+- **Cost** (`c8cf21b` against `a82dae1`, two quiet runs each, software rendering, so only the difference counts): phone within the
+  runs' own scatter; desktop about +6% at street level, about +8% in the overview, none from the air or on the Connector. Heap 197.5 MB
+  (197.4 before). Not measured on a real phone or graphics card.
 
 ## 6. Navigation and UX
 
