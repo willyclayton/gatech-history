@@ -9,10 +9,16 @@ transform is fitted on the blocks that agree (RANSAC), in seven rounds from 90 m
 
   mos49.py --cache DIR fetch  [sheet ...]      the sheets, grey, 0.3 m a pixel (16 requests each)
   mos49.py --cache DIR fit    [sheet ...]      DIR/fit.json: { sheet: {A, median, blocks, used, pts} }
+  mos49.py --cache DIR check                   do neighbouring sheets put the same ground in the same place?
+                                               RUN IT after fit: the first fit of 23, 24, 45 and 64 was 100 to
+                                               260 m off with good-looking medians, and 400 buildings were misread
   mos49.py --cache DIR pairs  cat.json OUT     contact sheets: 1949 | 2000, the outline drawn thin,
                                                40 undated buildings a sheet, and OUT/index.json
                              --years 2000,2010 --ids ids.json: a second look at a few, larger, with
                              2010 as well (no leaves, high sun: the roofs that trees hide in 2000)
+
+The fit that was checked is kept in tools/data/aerial1949_fit.json: copy it to DIR/fit.json instead of
+fitting again. The cache must be made with the same K (scan pixels a cached one) as it is read with.
 
 cat.json: node tools/dump_catalog.mjs gatech --page. A = [a b c d e f]: x = a*px + b*py + c,
 z = d*px + e*py + f, with px, py in pixels of the full scan. The pictures are in copyright (holder
@@ -33,7 +39,7 @@ ITEMS = {18: (10808, 17512, 9619), 19: (10850, 17547, 9567), 20: (10868, 17512, 
          (10813, 17581, 9600), 62: (10771, 17495, 9585), 63: (10835, 17556, 9547), 64: (10842, 17556, 9564), 65:
          (10786, 17625, 9564)}
 SHEETS = [18, 19, 20, 21, 22, 23, 24, 39, 40, 41, 42, 43, 44, 45, 59, 60, 61, 62, 63, 64, 65]
-K = 3                                          # scan pixels in a cached one (0.3 m)
+K = 5                                          # scan pixels in a cached one (0.3 m)
 RES, X0, Z0, W, H = .6, -2100, -2300, 7200, 9600   # the county's photographs, gen_aerial.py
 # the start: sheets 42 and 62 as fitted by hand (guidebook 4.14), the others a step away
 A42 = (0.103040155, -0.00118401459, -1575.08, 0.00079294774, 0.0996820864, -71.97)
@@ -133,6 +139,25 @@ def fit(cache, ns, aerial):
         print('sheet', n, 'median %.2f m' % F[str(n)]['median'], best.sum(), 'of', len(Q), 'blocks', flush=True); json.dump(F, open(fn, 'w'))
 
 
+def check(cache):
+    F = json.load(open(f'{cache}/fit.json')); sf = cv2.SIFT_create(8000); S = {}; app = lambda A, p: p @ np.array(A).reshape(2, 3)[:, :2].T + np.array(A).reshape(2, 3)[:, 2]
+    def feat(n):
+        if n not in S: k, d = sf.detectAndCompute(cv2.imread(f'{cache}/{n}.png', 0), None); S[n] = np.array([p.pt for p in k]) * K + (K - 1) / 2, d
+        return S[n]
+    at = {int(n): app(F[n]['A'], np.array([ITEMS[int(n)][1] / 2, ITEMS[int(n)][2] / 2])) for n in F}
+    for a in sorted(at):
+        for b in sorted(at):
+            # (sheets of one row, or one row apart: by number, not by the fit that is being checked)
+            if not (b == a + 1 or 19 <= b - a <= 22): continue
+            (pa, da), (pb, db) = feat(a), feat(b)
+            g = [(m.queryIdx, m.trainIdx) for m, o in cv2.BFMatcher().knnMatch(da, db, k=2) if m.distance < .75 * o.distance]
+            if len(g) < 15: continue
+            X, Y = pa[[i for i, _ in g]], pb[[j for _, j in g]]; _, ok = cv2.estimateAffine2D(X, Y, ransacReprojThreshold=25)
+            if ok is None or ok.sum() < 15: continue
+            ok = ok.ravel() > 0; d = np.median(app(F[str(a)]['A'], X[ok]) - app(F[str(b)]['A'], Y[ok]), 0)
+            print(a, b, int(ok.sum()), 'points, apart by %.1f m' % np.hypot(*d), 'WRONG' if np.hypot(*d) > 30 else '', flush=True)
+
+
 def local(F, x, z):
     """the shift left round a place, and the share of the blocks within 260 m that agree"""
     a, d = np.array(F['agree']), np.array(F['differ'] or [[1e9] * 4])
@@ -178,8 +203,9 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(); p.add_argument('--cache', default=os.path.join(ROOT, 'tools', '.aerial1949-cache')); p.add_argument('--aerial', default=os.path.join(ROOT, 'tools', '.aerial-cache'))
     p.add_argument('--get', help='a script that fetches: get <url> prints the file')
     p.add_argument('--ids', help='a JSON list of ids for pairs, instead of all the undated'); p.add_argument('--years', default='2000', help='the later photographs beside 1949: 2000,2010')
-    p.add_argument('what', choices=['fetch', 'fit', 'pairs']); p.add_argument('rest', nargs='*'); a = p.parse_args()
-    if a.what == 'pairs':
+    p.add_argument('what', choices=['fetch', 'fit', 'check', 'pairs']); p.add_argument('rest', nargs='*'); a = p.parse_args()
+    if a.what == 'check': check(a.cache)
+    elif a.what == 'pairs':
         ids = set(json.load(open(a.ids))) if a.ids else None; ys = [int(y) for y in a.years.split(',')]
         pairs(a.cache, a.aerial, json.load(open(a.rest[0])), a.rest[1], (lambda r: r['id'] in ids) if ids else (lambda r: r['undated']), ys, *((40, 180, 5) if len(ys) == 1 else (27, 200, 3)))
     else:

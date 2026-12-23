@@ -83,3 +83,7 @@ checked, one folder each; two looked for sources; one went on to the archives ne
 - **What did not.** The first brief asked for 25 to 45 stories a head and got 230; a dozen each was right.
   Two folders told the same tale four times (Fox, Capitol, the Curb Market): give each building to one writer.
 - **The writers' own checks passed everything**: they proved the quotation exists, not that the story follows from it.
+
+Later the same evening five more read aerial photographs, each blind to the others' answers (guidebook 4.29.7 and
+4.29.9). They cost about five minutes each and changed more on the map than all the archives. The most useful sentence of the day came from
+a reader who was asked only for verdicts and wrote "check this first: the fit is wrong for several sheets".

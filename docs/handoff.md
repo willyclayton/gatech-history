@@ -12,18 +12,20 @@ Read this first in a new session; it is written so the chat that produced it can
 - **Corrected by sources**: Techwood's dormitory (1935 to 1993), Clark Howell Homes (Hentz, Adler and Shutze, from
   1940), the Flatiron, Rhodes-Haverty, Southern Bell, Woodruff, Imperial, Colony Square, State Farm Arena, CNN Center,
   Heffernan House; seven undated ones dated from archives; architects for 69 (`gatech/js/data/architects.js`).
-- **Left**: the 1949 survey read building by building (under way: about 500 to show from 1949); buildings that no longer stand but are shown (57 found by chance, guidebook 4.29.7: a sweep would find
-  more); when The Varsity moved to North Avenue; the Rich Computer Center drawn whole from
-  1955, though most of it is of 1973 (which part is old needs a photograph); the 1965 renewal map traced in
-  place of the schematic West Hemphill houses; the county's photographs of 2023 and 2024.
+- **From archives and the survey of 1949** (4.29.8, 4.29.9): 51 years, 23 architects, 234 buildings shown from 1949.
+- **Left**: a sweep for buildings that no longer stand but are shown (57 found by chance, 4.29.7); the
+  130 or so houses and plain roofs of 1949 that one reader doubted; the Greek houses' years (`greek.gatech.edu` is not allowed here; ask);
+  when The Varsity moved to North Avenue; the Rich Computer Center drawn whole from 1955, though most of it is of 1973
+  (which part is old needs a photograph); the 1965 renewal map traced in place of the schematic West Hemphill
+  houses; the county's photographs of 2023 and 2024.
 
 ## Before that: 536 fewer undated buildings, 23 December 2026
 
 Guidebook 4.29.5 and 4.29.6: 457 buildings dated by their parcel (all looked at on the photographs, 78
-struck out) and 77 from Wikipedia's list of tall buildings and campus articles. Left then: 3,330 undated (3,322 now).
+struck out) and 77 from Wikipedia's list of tall buildings and campus articles. Left then: 3,330 undated (3,214 after the evening's work).
 Of those 1,346 are shown only from 2014, when OpenStreetMap first drew them: looking for them on the
 county's photograph of 2000 would show many earlier (evidence, not a date). 499 have a name; the Atlanta
-University Center's halls need `morehouse.edu` and `npgallery.nps.gov`, which this environment refuses.
+University Center's halls were mostly dated that evening (4.29.8).
 
 ## Before that: years for the city round the campus, 22 December 2026
 

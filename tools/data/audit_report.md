@@ -8,11 +8,11 @@ The classes are in the tool's head and in the accuracy plan, section 8. Parts of
 | class | records |
 |---|---|
 | picture | 1,103 |
-| dated | 3,893 |
-| seen | 3,117 |
-| today | 78 |
-| rule | 1,447 |
-| all | 9,638 |
+| dated | 3,932 |
+| seen | 3,079 |
+| today | 77 |
+| rule | 1,442 |
+| all | 9,633 |
 
 ## By precinct and era
 
@@ -69,9 +69,9 @@ Records standing at some time in the era (a record counts in every era it stands
 | 1885–1899 | 0 | 0 | 0 | 0 | 0 |
 | 1900–1919 | 0 | 0 | 0 | 0 | 0 |
 | 1920–1945 | 0 | 4 | 0 | 0 | 0 |
-| 1946–1969 | 4 | 9 | 4 | 0 | 0 |
-| 1970–1999 | 7 | 16 | 9 | 0 | 0 |
-| 2000–2026 | 5 | 29 | 47 | 1 | 0 |
+| 1946–1969 | 4 | 9 | 8 | 0 | 0 |
+| 1970–1999 | 7 | 17 | 10 | 0 | 0 |
+| 2000–2026 | 5 | 30 | 46 | 1 | 0 |
 
 ### 6 West of Cherry Street
 
@@ -88,23 +88,23 @@ Records standing at some time in the era (a record counts in every era it stands
 
 | era | picture | dated | seen | today | rule |
 |---|---|---|---|---|---|
-| 1885–1899 | 0 | 1 | 0 | 0 | 0 |
-| 1900–1919 | 2 | 3 | 0 | 0 | 1347 |
-| 1920–1945 | 2 | 15 | 0 | 0 | 1347 |
-| 1946–1969 | 5 | 30 | 1 | 0 | 1347 |
-| 1970–1999 | 5 | 66 | 1 | 0 | 0 |
-| 2000–2026 | 5 | 72 | 47 | 0 | 0 |
+| 1885–1899 | 0 | 0 | 0 | 0 | 0 |
+| 1900–1919 | 2 | 4 | 0 | 0 | 1342 |
+| 1920–1945 | 2 | 16 | 0 | 0 | 1342 |
+| 1946–1969 | 5 | 31 | 2 | 0 | 1342 |
+| 1970–1999 | 5 | 67 | 2 | 0 | 0 |
+| 2000–2026 | 5 | 73 | 46 | 0 | 0 |
 
 ### 8 The city round the campus
 
 | era | picture | dated | seen | today | rule |
 |---|---|---|---|---|---|
-| 1885–1899 | 0 | 38 | 0 | 0 | 0 |
-| 1900–1919 | 472 | 311 | 0 | 0 | 0 |
-| 1920–1945 | 556 | 2039 | 0 | 0 | 100 |
-| 1946–1969 | 339 | 2617 | 31 | 0 | 100 |
-| 1970–1999 | 96 | 3091 | 42 | 0 | 100 |
-| 2000–2026 | 102 | 3703 | 2982 | 77 | 100 |
+| 1885–1899 | 0 | 41 | 0 | 0 | 0 |
+| 1900–1919 | 472 | 321 | 0 | 0 | 0 |
+| 1920–1945 | 556 | 2057 | 0 | 0 | 100 |
+| 1946–1969 | 339 | 2645 | 250 | 0 | 100 |
+| 1970–1999 | 96 | 3128 | 260 | 0 | 100 |
+| 2000–2026 | 102 | 3740 | 2946 | 76 | 100 |
 
 ## Map shapes without a name (checked first)
 
@@ -143,12 +143,12 @@ four editions and on the county's photographs of 2000–2022.
 
 ## Shown by a rule
 
-- 1,347 schematic houses of the West Hemphill neighbourhood (pattern and years 1905–1965 from the neighbourhood's history, not from a picture of each house): to be replaced precinct by precinct, as on Sanborn sheet 57.
+- 1,342 schematic houses of the West Hemphill neighbourhood (pattern and years 1905–1965 from the neighbourhood's history, not from a picture of each house): to be replaced precinct by precinct, as on Sanborn sheet 57.
 - 100 houses of Home Park shown from 1925 (the neighbourhood was built up from 1901); each one's own first evidence is the year the switch "only what a source shows" uses.
 
-Home Park's houses by their own first evidence: 2000: 10, 2003: 7, 2005: 1, 2007: 1, 2014: 81.
+Home Park's houses by their own first evidence: 1949: 3, 2000: 9, 2003: 7, 2005: 1, 2007: 1, 2014: 79.
 
-## Georgia Tech's buildings without a recorded year (34)
+## Georgia Tech's buildings without a recorded year (33)
 
 Shown from the first map or photograph that has them; a year from the Fact Books, the plans or the Archives would replace it.
 
@@ -158,22 +158,21 @@ Shown from the first map or photograph that has them; a year from the Fact Books
 | 4 | w42706800 | Westminster Christian Fellowship (WCF) | 346 | 2000 | aerial |
 | 4 | w42706815 | ΧΨ | 305 | 2000 | record |
 | 4 | w42706816 | ΑΧΩ | 331 | 2000 | record |
+| 5 | w42706611 | ΑΤΩ | 302 | 1949 | air49 |
+| 5 | w42725972 | ΑΣΦ | 333 | 1949 | air49 |
+| 5 | w42830020 | ΔΤΔ | 308 | 1949 | air49 |
+| 5 | w42830080 | ΣΑΕ | 323 | 1949 | air49 |
 | 5 | r302113 | ΔΣΦ | 307 | 1955 | record |
 | 5 | w42726152 | ΚΣ | 311 | 1960 | record |
 | 5 | w42725913 | ΣΦΕ | 326 | 1967 | record |
-| 5 | w42706611 | ΑΤΩ | 302 | 1972 | record |
 | 5 | w42706787 | ΛΧΑ | 312 | 1972 | record |
 | 5 | w42726125 | ΨΥ | 321 | 1972 | record |
-| 5 | w42830020 | ΔΤΔ | 308 | 1972 | record |
-| 5 | w42830080 | ΣΑΕ | 323 | 1972 | record |
 | 5 | w42706609 | ΠΚΦ | 336 | 2000 | record |
 | 5 | w42706610 | ΦΚΘ | 318 | 2000 | record |
 | 5 | w42706780 | ΘΞ | 329A | 2000 | record |
 | 5 | w42706784 | ΣΧ | 324 | 2000 | record |
-| 5 | w42706813 | Catholic Center | 341 | 2000 | aerial |
 | 5 | w42725899 | ΔΥ | 309 | 2000 | record |
 | 5 | w42725942 | Grace House | 343 | 2000 | aerial |
-| 5 | w42725972 | ΑΣΦ | 333 | 2000 | aerial |
 | 5 | w42726048 | ZBT | 330 | 2000 | aerial |
 | 5 | w42726110 | ΑΞΔ | 322 | 2000 | aerial |
 | 5 | w42726189 | Custodial Services | 33B | 2000 | aerial |

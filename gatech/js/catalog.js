@@ -13,12 +13,14 @@ import { PLAN, PLAN_SRC } from './data/gtplan.js';
 import { PENCIL, pencilShaft, pencilCorners } from './data/pencil.js';
 import { TOWERS } from './data/towers.js';
 import { TECHWOOD_PLAN, TECHWOOD_GRID } from './data/techwood.js';
+import { DATED } from './data/dated.js';
 import { ARCHITECTS } from './data/architects.js';
 import { CLARK_HOWELL_PLAN } from './data/clarkhowell.js';
 
 const TAX_SRC = 'Fulton County’s structures map (the year in the county’s tax records)';
 const CITY_SRC = 'City of Atlanta’s parcel map (the year in the county’s tax records)';
 const BY_ID = {
+  ...DATED,
   // today's buildings that other records date by a predecessor or a conversion: each looked at on the
   // county's aerial photographs of 2000, 2005, 2015 and 2022 (guidebook 4.29.3)
   w270358205: { y: 2007, src: 'Wikipedia: World of Coca-Cola (this building opened on 24 May 2007); Fulton County aerial photographs', note: 'The museum moved here in 2007 from Underground Atlanta, where the first World of Coca-Cola had opened in 1990. The county’s aerial photograph of 2005 shows its ground still open.' },
@@ -42,7 +44,6 @@ const BY_ID = {
   w270497339: { y: 1989, src: 'Digital Library of Georgia, Georgia county courthouses' },
   w270880941: { y: 1958, src: 'Georgia State University, photograph “New Grady Hospital”, July 1958, by the Digital Library of Georgia', note: 'The hospital of 1954–58. The outline includes later wings.' },
   w252608877: { y: 1909, src: 'Atlanta History Center, Atlanta Municipal Auditorium, by the Digital Library of Georgia', note: 'Built in 1909 as the city’s auditorium. Its front is later: it burned in 1940.' },
-  w235006977: { y: 1921, src: 'Central Atlanta Progress, “Development trends in central Atlanta”, 1987, p. 94', note: 'Built in 1921 as the Phoenix Hall flats.' },
   // years a second source corrects (each checked against it, 23 December 2026): the tax year or
   // OpenStreetMap's was a guess, an addition's or the start of the works
   w270497379: { y: 1897, nm: 'Flatiron Building', src: 'Wikipedia: Flatiron Building (Atlanta)' },

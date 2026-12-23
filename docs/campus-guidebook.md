@@ -3765,6 +3765,33 @@ years overlap, the wider interval. Both readings are kept in `tools/data/airread
 How to read them: the photograph of 2000 is in leaf, that of 2003 is blurred and up to 8 m off, those of 2015 to 2022 have long shadows, 2010
 is the best. Bare earth looks like a roof: look for its shadow. A roofless shell stands; a slab does not.
 
+#### 4.29.8 Archives that name the building (`gatech/js/data/dated.js`, `tools/data/dated.json`)
+
+51 years and 23 architects from the National Register nominations (`npgallery.nps.gov`, the text of the PDFs),
+the Atlanta Daily World, Panther, Maroon Tiger and Georgia Bulletin (`gahistoricnewspapers.galileo.usg.edu`,
+its search API) and Wikipedia; the words that give each year are in `dated.json`. The college papers date the Atlanta University Center's halls.
+Every year before 1949 was looked for on the aerial survey of that year, and that threw out three: a church of
+1940 whose place has houses in 1949 (its predecessor stood elsewhere), a hall of 1946 where another shape stood, and
+"500 Means Street, about 1888", today's outline being four buildings of 1949. **A year for a name is not a year for the outline until
+a picture of the time shows it.** Not used: a cornerstone's year, a year of purchase, a photograph's title.
+
+#### 4.29.9 The aerial survey of 1 March 1949, building by building (`tools/mos49.py`)
+
+"Aerial Survey, Atlanta, Georgia, 1949" (Georgia State University Library, Planning Atlanta): 21 prints of
+1:2,400 over the model, each fitted on the county's photograph of 2000. They are in copyright: only what is read
+on them is published, with the credit; the pictures stay in the cache. `air49` on a record: two readers, the
+second blind, both said that the building there today is the one of 1949 (outline **and** roof form).
+
+- **Of 260 the first reader called the same, the second confirmed 184**, contradicted 5 and doubted 71 (houses under
+  trees, plain flat roofs). Only the confirmed are used: a lot keeps its house plan, so "it fits" is not enough.
+- **Four sheets (23, 24, 45, 64) were laid 100 to 260 m off, with good medians** (a grid of streets fits itself one block along). The first
+  reader found 1 building in 400 there and wrote "other" for the rest. Two things found it: the blind reader, and the archives' years
+  (Sale Hall, 1910, "not there in 1949"). `mos49.py check` now compares neighbouring sheets; the checked fit is
+  `tools/data/aerial1949_fit.json`. Two new readers read 314 buildings on them: 53 the same for both, 180 not,
+  and never the same for one and not there for the other; of 20 buildings from after 1955 mixed in, none was called the same.
+- Left out: three of which half the outline is newer (`same, half of it`). In all 234 buildings show from 1949.
+- "Not there in 1949" is not used to date anything.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -7750,3 +7777,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-23**: 4.29.5 and 4.29.6 years by the parcel (457 buildings, each looked at on the photographs) and from Wikipedia's lists and campus articles (77): 3,330 still undated; the change tested by five agents (`docs/agents/README.md`).
 - **2026-12-23**: 6.41 few words on the cards, and 75 short stories behind one word on 60 of them, each checked by a second reader; a survey of new sources (`docs/sources-survey.md`, `tools/find_source.py`); eight wrong years, seven missing ones and seventy-odd architects from sources that name the building.
 - **2026-12-23**: 4.29.7 the photographs read twice by eye: 285 first years, 57 buildings that no longer stand, 101 demolished ones added; 84 stories; The Varsity opened on Luckie Street.
+- **2026-12-23**: 4.29.8 and 4.29.9: 51 years and 23 architects from archives that name the building; 234 buildings shown from the aerial survey of 1949, each read twice.

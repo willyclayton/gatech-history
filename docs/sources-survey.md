@@ -153,7 +153,7 @@ Register forms), `www.nps.gov`, `gahistoricnewspapers.galileo.usg.edu`, `www.wik
 `www.georgiaencyclopedia.org`, `finding-aids.library.gatech.edu`, `news.gatech.edu`, `nique.net`,
 `sah-archipedia.org`. **Allowed, but the site itself refuses** (leave them): `chroniclingamerica.loc.gov` (a
 challenge page), `rosap.ntl.bts.gov` and `www.atlantaga.gov` (access denied), `history.library.gatech.edu` (its
-certificate is another host's). Still not allowed: `www.usmodernist.org` (where `usmodernist.org` leads),
+certificate is another host's). `www.usmodernist.org` answers too (allowed later that day; for Georgia one page, Portman's houses). Still not allowed:
 `books.google.com`, `govinfo.gov`, `services.arcgis.com`.
 
 | Address | Answer |
