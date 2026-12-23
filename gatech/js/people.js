@@ -790,7 +790,8 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0, signals =
   // dozen triangles), drawn while some of it is beyond. From the air only the far ones are
   // drawn; on foot the full ones of the cells about the visitor. The vehicles are put in the
   // cells' order here, so a cell is a run of each attribute's one array.
-  const D = CAR_NEAR[quality] ?? 120, q3 = quality === 'high' ? 1 : 0.7;
+  // (nearer than the parked cars': a motorway has hundreds at once, and each cell in reach is worked out whole)
+  const D = (CAR_NEAR[quality] ?? 120) * 0.6, q3 = quality === 'high' ? 0.7 : 0.6;
   const span = made.map(({ L }, i) => {
     const o = RT.offset(i), m = Math.max(1, Math.round(L / DRIVE.step));
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, y0 = 1e9, y1 = -1e9;

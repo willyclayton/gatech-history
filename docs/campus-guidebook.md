@@ -4633,7 +4633,8 @@ for five seconds after the start on a computer, and on a phone only when someone
 
 - **Cars** (`gatech/js/carbody.js`): today's saloon and taller car and the 1950s to 70s car are one lofted surface each,
   with windows, lamps, grille and wheel arches cut along clean outlines (`BODIES`: the sizes; about 4,500 to 5,000 triangles,
-  fewer on phones). Full models are drawn within `CAR_NEAR` (120, 75, 45 m), the plain ones past it (250, 170, 110 before).
+  fewer on phones). Full models are drawn within `CAR_NEAR` (120, 75, 45 m), the plain ones past it (250, 170, 110 before). The traffic's
+  reach is 0.6 of that, and coarser: the Connector at dusk drew 7.9 million triangles otherwise, against 4.6 before.
   The car before 1950, the van, the bus and the lorry are as they were. A cut must leave a polygon wholly outside its region
   whole, or every cut splits the whole car (9,000 triangles at first).
 - **Lamp posts**: a pool of light 16 m across, drawn 0.45 m nearer the eye, since the walks lie above the ground and hid it.
