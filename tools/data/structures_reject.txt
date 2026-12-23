@@ -55,3 +55,83 @@ w269540043  the photograph of 2000 shows open ground, trees or a car park here, 
 w269747357  the photograph of 2000 shows open ground, trees or a car park here, or another roof than that of 2018
 w270356559  the photograph of 2000 does not show it
 w269747408  the photograph of 2000 does not show it
+# The parcel rule's (23 December 2026, guidebook 4.29.5): every one of its buildings was looked at.
+w270370673  the building already stands on the 2000 photograph, before the parcel's year
+w270499088  the building already stands on the 2000 photograph, before the parcel's year
+w270499206  the building already stands on the 2000 photograph, before the parcel's year
+w270499208  the building already stands on the 2000 photograph, before the parcel's year
+w270499212  the building already stands on the 2000 photograph, before the parcel's year
+w270499085  the building already stands on the 2000 photograph, before the parcel's year
+w270370648  the building already stands on the 2000 photograph, before the parcel's year
+w270499205  the building already stands on the 2000 photograph, before the parcel's year
+w1567159568  the building already stands on the 2000 photograph, before the parcel's year
+w269542284  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w270498721  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w270369805  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w270471635  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w269888107  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w269888354  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w270471049  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w270370114  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w270884006  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w269542015  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w1453493453  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w1008037167  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w885304559  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w1103001627  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w234888045  the photograph of the year after still shows a building site, or no building
+w234888044  the photograph of the year after still shows a building site, or no building
+w791410021  the photograph of the year after still shows a building site, or no building
+w1567159551  the photograph of the year after still shows a building site, or no building
+w1450099049  the photograph of the year after still shows a building site, or no building
+w1296688357  the photograph of the year after still shows a building site, or no building
+w1469757369  the photograph of the year after still shows a building site, or no building
+w1078514010  tennis courts on a deck roofed over between 2020 and 2022, not a new building
+w269888311  the photographs of 2000 and 2018 show different buildings, or none, on this outline; the parcel's year is an earlier building's
+ml-11784d09-782e-0  the photographs of 2000 and 2018 show different buildings, or none, on this outline; the parcel's year is an earlier building's
+w269887994  the photographs of 2000 and 2018 show different buildings, or none, on this outline; the parcel's year is an earlier building's
+w269888131  the photographs of 2000 and 2018 show different buildings, or none, on this outline; the parcel's year is an earlier building's
+w269845886  the photographs of 2000 and 2018 show different buildings, or none, on this outline; the parcel's year is an earlier building's
+w55552713  the photographs of 2000 and 2018 show different buildings, or none, on this outline; the parcel's year is an earlier building's
+w883970289  the photographs of 2000 and 2018 show different buildings, or none, on this outline; the parcel's year is an earlier building's
+w265352602  the photographs of 2000 and 2018 show different buildings, or none, on this outline; the parcel's year is an earlier building's
+w871428781  the photographs of 2000 and 2018 show different buildings, or none, on this outline; the parcel's year is an earlier building's
+w1338425748  the photographs of 2000 and 2018 show different buildings, or none, on this outline; the parcel's year is an earlier building's
+w871428783  the photographs of 2000 and 2018 show different buildings, or none, on this outline; the parcel's year is an earlier building's
+w354881427  the photographs of 2000 and 2018 show different buildings, or none, on this outline; the parcel's year is an earlier building's
+w234733677  the photographs of 2000 and 2018 show different buildings, or none, on this outline; the parcel's year is an earlier building's
+w270880873  the photographs of 2000 and 2018 show different buildings, or none, on this outline; the parcel's year is an earlier building's
+w269541941  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w270469992  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w269843741  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w270369399  the photographs of 2000 and 2018 show different buildings, or none, on this outline; the parcel's year is an earlier building's
+w270369411  the photographs of 2000 and 2018 show different buildings, or none, on this outline; the parcel's year is an earlier building's
+w270370349  the photographs of 2000 and 2018 show different buildings, or none, on this outline; the parcel's year is an earlier building's
+w269748173  the photographs of 2000 and 2018 show different buildings, or none, on this outline; the parcel's year is an earlier building's
+w270470789  the photographs of 2000 and 2018 show different buildings, or none, on this outline; the parcel's year is an earlier building's
+w269887859  the photographs of 2000 and 2018 show different buildings, or none, on this outline; the parcel's year is an earlier building's
+w270471476  the photographs of 2000 and 2018 show different buildings, or none, on this outline; the parcel's year is an earlier building's
+w269845872  the photographs of 2000 and 2018 show different buildings, or none, on this outline; the parcel's year is an earlier building's
+w270370463  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w269888055  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w269888059  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w270371307  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w269887727  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w270371271  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w269845849  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w269748037  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w269747836  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w269542014  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+# found by a second look, by an agent, then checked
+w270370288  the photographs show the building gone, or another on its ground; the parcel's year is not today's building's
+w270370256  the photographs show the building gone, or another on its ground; the parcel's year is not today's building's
+w269887959  the photographs show the building gone, or another on its ground; the parcel's year is not today's building's
+w269747383  the photographs show the building gone, or another on its ground; the parcel's year is not today's building's
+w1008037170  still an excavation on the photograph of 2020, the parcel's year
+w343513439  a car park: the year is that of another building on the parcel
+w841048591  a car park: the year is that of another building on the parcel
+w871408413  a car park: the year is that of another building on the parcel
+w269887597  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w269887605  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w269843362  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked
+w270369263  no building can be made out on this outline on the photographs, so the parcel's year cannot be checked

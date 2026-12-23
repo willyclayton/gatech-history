@@ -618,6 +618,11 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     photographs (the year before, the year after) on one sheet: a hundred pairs take one look.
 112. **A dated point falls on whatever stands there today**: the city's survey of 2005 gave a 1948 date
     to flats of 2015. Compare a survey's date with the outline's first photograph.
+113. **A parcel's year is only as good as its photograph.** One in eight of the parcel rule's years was
+    wrong when looked at: the parcel keeps an old building's year after it is pulled down, or a complex
+    finished in 2001 has blocks that stood in 2000. Sheets of before/after crops, 60 to 90 a picture,
+    make looking at all of them a matter of minutes. An outline may also be true only from its last phase
+    (the World Congress Center): look before giving a building of phases its first year.
 
 ## 9. Outstanding work, and which model it suits
 

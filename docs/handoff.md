@@ -4,7 +4,15 @@
 
 Read this first in a new session; it is written so the chat that produced it can be cleared.
 
-## Latest: years for the city round the campus, 22 December 2026
+## Latest: 536 fewer undated buildings, 23 December 2026
+
+Guidebook 4.29.5 and 4.29.6: 457 buildings dated by their parcel (all looked at on the photographs, 78
+struck out) and 77 from Wikipedia's list of tall buildings and campus articles. Left: 3,330 undated.
+Of those 1,346 are shown only from 2014, when OpenStreetMap first drew them: looking for them on the
+county's photograph of 2000 would show many earlier (evidence, not a date). 499 have a name; the Atlanta
+University Center's halls need `morehouse.edu` and `npgallery.nps.gov`, which this environment refuses.
+
+## Before that: years for the city round the campus, 22 December 2026
 
 Guidebook 4.29: Fulton County's structures map gives the tax records' year for 2,828 buildings that had
 none (`tools/gen_structures.py`). Left: 3,866 still undated, of which 836 because the outlines do not

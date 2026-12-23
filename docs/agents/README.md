@@ -50,3 +50,22 @@ All ended without an error or a failure: `stamp_test`, `tour_test main tour`, `t
 7. On a phone the tutorial's first card sits over Tech Tower in the new opening view.
 8. `evidence/ramblin-wreck/rear-2005.jpg` is CC BY-NC-ND, kept unaltered with its credit; it
    shows students on the car.
+
+# Five agents testing one change, 23 December 2026
+
+The owner asked for "multiple agents to test everything" on the dating of 546 buildings (guidebook 4.29.5,
+4.29.6). All read the same uncommitted tree and none wrote to it; the fixes waited until the last had
+reported, so that all tested one version. Three browser slots were shared through `flock` (a script that
+runs a command in the first free slot, `--alone` holding all three for the timing tests): no crash, where
+two batches at once had lost a tab the day before.
+
+| Agent | Found |
+|---|---|
+| Years against the articles and photographs, blind | The Glenn Building's year on a namesake 1.1 km away; 12 parcel years the photographs contradict or cannot support; a filter that never fired (a field that says "Fulton" on every parcel) |
+| Code review, dumps compared field by field | 19 cards naming the wrong source; Ascent Peachtree 9 m tall; a report's misleading count |
+| Cards and views in the browser | Half of the Nunn Center missing before 2020; Saint Luke's drawn twice; the same Ascent Peachtree |
+| The test suite, two halves | 25 scripts, no failure; frame times and heap as before |
+
+**What it taught.** The scripts passed throughout: every real fault was found by a reader, not by a test. The
+one who checks must not be told the answer. The person who made a list misses about 2 in 100 of its errors
+at contact-sheet size. Say in the brief what is already known, and ask for what was *not* checked.

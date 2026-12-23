@@ -22,12 +22,12 @@ File:2008-03-14 Debris on Park Ave 3.jpg	w40711971	Embassy Suites: traffic on th
 File:2008-03-14 Debris on Park Ave 4.jpg	w40711971	Embassy Suites: tornado debris on the street, the building not identifiable
 File:Atlanta - CNN Center - panoramio.jpg	w40711971	Embassy Suites: a view of CNN Center taken from it, not the building
 File:Atlanta - View from the Hyatt - panoramio.jpg	w40711971	Embassy Suites: a view of the city taken from the Hyatt, not the building
-File:GMC Terrain Natural Gas.jpg	w1163746274	Georgia World Congress Center: a car at a show, not the building
-File:Lion Fish (8627292432).jpg	w1163746274	Georgia World Congress Center: a fish, not the building
-File:Pool at Sunset (9342697382).jpg	w1163746274	Georgia World Congress Center: water at sunset, not the building
-File:Alphonso A'Qen-Aten Jackson as Lucas Bishop.jpg	w1163746274	Georgia World Congress Center: portraits of people at an event, not the building
-File:Michael Traynor (actor).jpg	w1163746274	Georgia World Congress Center: a portrait of a person, not the building
-File:Tom Payne 2016.jpg	w1163746274	Georgia World Congress Center: a portrait of a person, not the building
+File:GMC Terrain Natural Gas.jpg	r7692012	Georgia World Congress Center: a car at a show, not the building
+File:Lion Fish (8627292432).jpg	r7692012	Georgia World Congress Center: a fish, not the building
+File:Pool at Sunset (9342697382).jpg	r7692012	Georgia World Congress Center: water at sunset, not the building
+File:Alphonso A'Qen-Aten Jackson as Lucas Bishop.jpg	r7692012	Georgia World Congress Center: portraits of people at an event, not the building
+File:Michael Traynor (actor).jpg	r7692012	Georgia World Congress Center: a portrait of a person, not the building
+File:Tom Payne 2016.jpg	r7692012	Georgia World Congress Center: a portrait of a person, not the building
 File:Bill Richardson at Atlanta's "The Varsity" (1493898821).jpg	w38977297	The Varsity: a portrait of a politician on a campaign stop, not the building
 File:Varsity-Cheatham.jpg	w38977297	The Varsity: a catering truck, not the building
 File:Dessert (3569102802).jpg	w38977297	The Varsity: food on a tray, not the building

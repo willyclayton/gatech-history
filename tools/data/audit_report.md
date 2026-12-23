@@ -8,11 +8,11 @@ The classes are in the tool's head and in the accuracy plan, section 8. Parts of
 | class | records |
 |---|---|
 | picture | 1,002 |
-| dated | 3,363 |
-| seen | 3,637 |
-| today | 93 |
-| rule | 1,461 |
-| all | 9,556 |
+| dated | 3,885 |
+| seen | 3,134 |
+| today | 81 |
+| rule | 1,447 |
+| all | 9,549 |
 
 ## By precinct and era
 
@@ -37,8 +37,8 @@ Records standing at some time in the era (a record counts in every era it stands
 | 1900–1919 | 64 | 8 | 0 | 0 | 0 |
 | 1920–1945 | 45 | 15 | 0 | 0 | 0 |
 | 1946–1969 | 34 | 17 | 0 | 0 | 0 |
-| 1970–1999 | 5 | 18 | 0 | 0 | 0 |
-| 2000–2026 | 2 | 18 | 3 | 0 | 0 |
+| 1970–1999 | 5 | 19 | 0 | 0 | 0 |
+| 2000–2026 | 2 | 19 | 2 | 0 | 0 |
 
 ### 3 East dormitories, Techwood Drive, Techwood and Clark Howell Homes
 
@@ -89,22 +89,22 @@ Records standing at some time in the era (a record counts in every era it stands
 | era | picture | dated | seen | today | rule |
 |---|---|---|---|---|---|
 | 1885–1899 | 0 | 1 | 0 | 0 | 0 |
-| 1900–1919 | 2 | 1 | 0 | 0 | 1351 |
-| 1920–1945 | 2 | 11 | 0 | 0 | 1351 |
-| 1946–1969 | 5 | 25 | 2 | 0 | 1351 |
-| 1970–1999 | 5 | 61 | 2 | 0 | 0 |
-| 2000–2026 | 5 | 65 | 54 | 0 | 0 |
+| 1900–1919 | 2 | 3 | 0 | 0 | 1347 |
+| 1920–1945 | 2 | 15 | 0 | 0 | 1347 |
+| 1946–1969 | 5 | 30 | 1 | 0 | 1347 |
+| 1970–1999 | 5 | 66 | 1 | 0 | 0 |
+| 2000–2026 | 5 | 72 | 47 | 0 | 0 |
 
 ### 8 The city round the campus
 
 | era | picture | dated | seen | today | rule |
 |---|---|---|---|---|---|
-| 1885–1899 | 0 | 32 | 0 | 0 | 0 |
-| 1900–1919 | 472 | 279 | 0 | 0 | 0 |
-| 1920–1945 | 556 | 1774 | 0 | 0 | 110 |
-| 1946–1969 | 339 | 2291 | 32 | 0 | 110 |
-| 1970–1999 | 96 | 2699 | 44 | 0 | 110 |
-| 2000–2026 | 1 | 3181 | 3494 | 92 | 110 |
+| 1885–1899 | 0 | 37 | 0 | 0 | 0 |
+| 1900–1919 | 472 | 309 | 0 | 0 | 0 |
+| 1920–1945 | 556 | 2035 | 0 | 0 | 100 |
+| 1946–1969 | 339 | 2612 | 31 | 0 | 100 |
+| 1970–1999 | 96 | 3083 | 42 | 0 | 100 |
+| 2000–2026 | 1 | 3695 | 2999 | 80 | 100 |
 
 ## Map shapes without a name (checked first)
 
@@ -143,10 +143,10 @@ four editions and on the county's photographs of 2000–2022.
 
 ## Shown by a rule
 
-- 1,351 schematic houses of the West Hemphill neighbourhood (pattern and years 1905–1965 from the neighbourhood's history, not from a picture of each house): to be replaced precinct by precinct, as on Sanborn sheet 57.
-- 110 houses of Home Park shown from 1925 (the neighbourhood was built up from 1901); each one's own first evidence is the year the switch "only what a source shows" uses.
+- 1,347 schematic houses of the West Hemphill neighbourhood (pattern and years 1905–1965 from the neighbourhood's history, not from a picture of each house): to be replaced precinct by precinct, as on Sanborn sheet 57.
+- 100 houses of Home Park shown from 1925 (the neighbourhood was built up from 1901); each one's own first evidence is the year the switch "only what a source shows" uses.
 
-Home Park's houses by their own first evidence: 2000: 9, 2003: 7, 2005: 1, 2007: 1, 2014: 92.
+Home Park's houses by their own first evidence: 2000: 9, 2003: 7, 2005: 1, 2007: 1, 2014: 82.
 
 ## Georgia Tech's buildings without a recorded year (34)
 

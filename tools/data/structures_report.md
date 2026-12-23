@@ -2,28 +2,29 @@
 
 Written by `tools/gen_structures.py` (guidebook 4.29).
 
-- 2828 buildings dated; 144 houses given the county's storeys in place of a height that is the trees'.
-- Against 170 buildings off campus that another source dates: the same within 2 years 119 of 170, within 5 127 of 170, within 10 137 of 170; the county later by more than 5 years: 28 (mostly rebuildings), earlier: 15.
-- Round years: 1325 of the 2030 before 1965 end in 0 (the assessor's estimates).
+- 3284 buildings dated; 144 houses given the county's storeys in place of a height that is the trees'.
+- Against 177 buildings off campus that another source dates: the same within 2 years 122 of 177, within 5 130 of 177, within 10 141 of 177; the county later by more than 5 years: 29 (mostly rebuildings), earlier: 18.
+- Of the 3284, 457 by their parcel (4.29.5): {'parcel': 293, 'structure': 108, 'structure siblings': 33, 'parcel siblings': 2, 'parcel span': 19, 'span': 2}; 118 that the parcel would date are struck out by the photographs (counted above too where the outlines had matched). The parcel rule against 133 buildings another source dates: within 2 years 95, within 10 105.
+- Round years: 1541 of the 2327 before 1965 end in 0 (the assessor's estimates).
 
 ## The undated buildings
 
 | result | buildings |
 |---|---|
-| dated | 2822 |
-| no year in the layer | 1003 |
-| the outlines do not agree (overlap under half) | 836 |
-| a lesser building on its parcel (the year is the main one's) | 639 |
-| an earlier map or photograph already shows it | 276 |
-| the photographs show its place changed after 2000 | 205 |
-| a parcel of many buildings (campus, public or vacant land) | 166 |
-| a look at the photographs disproves it | 55 |
+| dated | 2821 |
+| no year in the layer | 964 |
+| the outlines do not agree (overlap under half) | 771 |
+| a lesser building on its parcel (the year is the main one's) | 635 |
+| an earlier map or photograph already shows it | 274 |
+| the photographs show its place changed after 2000 | 197 |
+| a parcel of many buildings (campus, public or vacant land) | 153 |
+| a look at the photographs disproves it | 116 |
 
 ## What dated them before
 
 | source | buildings |
 |---|---|
-| first mapped in OpenStreetMap | 1389 |
+| first mapped in OpenStreetMap | 1388 |
 | Fulton County aerial photographs | 1149 |
 | Home Park, shown from 1925 | 246 |
 | USGS topographic maps | 22 |
@@ -31,13 +32,16 @@ Written by `tools/gen_structures.py` (guidebook 4.29).
 
 ## Commonest years
 
-1920: 659, 1930: 247, 1940: 180, 1935: 100, 1950: 97, 1925: 71, 2005: 63, 2006: 53, 1910: 53, 1960: 49, 1955: 48, 1945: 46, 2007: 38, 1928: 35, 2000: 33, 1900: 30, 1948: 29, 2004: 29, 1962: 28, 1996: 27
+1920: 777, 1930: 295, 1940: 200, 1935: 115, 1950: 112, 1925: 87, 2005: 74, 2006: 64, 1910: 58, 2007: 57, 1960: 53, 1955: 51, 1945: 48, 2004: 40, 2000: 38, 1928: 36, 1900: 36, 1948: 32, 1962: 31, 2002: 28
 
 ## Where another source differs by more than 5 years
 
 | building | that source | county | id |
 |---|---|---|---|
+| Otis Moss Jr. Suites | 2003, Wikipedia: Morehouse College | 1920 | w270498709 |
+| Otis Moss Jr. Suites | 2003, Wikipedia: Morehouse College | 1920 | w270499032 |
 | Piedmont Crest | 2006, OpenStreetMap (start date) | 1930 | w218548418 |
+| Sam Nunn Atlanta Federal Center | 1997, Wikipedia: Sam Nunn Atlanta Federal Center | 1922 | w884920955 |
 | (no name) | 1930, City of Atlanta survey of historic buildings (2005–2006) | 1900 | w269748282 |
 | Capital Corporate Gifts | 1969, City of Atlanta survey of historic buildings (2005–2006) | 1945 | w269639922 |
 | Ten Peachtree Place | 1989, Ten Peachtree Place, Wikipedia | 1965 | w164876035 |
@@ -53,6 +57,7 @@ Written by `tools/gen_structures.py` (guidebook 4.29).
 | The Lofts at Centennial Yards South | 1912, OpenStreetMap (start date) | 1905 | w270497337 |
 | Electric Saturation | 2024, OpenStreetMap (start date) | 2017 | w269843688 |
 | 1075 Peachtree | 2009, OpenStreetMap (start date) | 2015 | w234935278 |
+| Glenn Hotel, Autograph Collection | 1923, Wikipedia: Glenn Building | 1930 | w680241799 |
 | Equitable Building | 1968, Wikipedia: Equitable Building (Atlanta) | 1975 | w1389861153 |
 | (no name) | 1892, OpenStreetMap (start date) | 1900 | w270497358 |
 | (no name) | 1920, OpenStreetMap (start date) | 1930 | w1261992487 |

@@ -154,6 +154,10 @@ def main():
         y, f, gone = infobox_year(texts.get(t, ''))
         if y and not gone and 1800 <= y <= 2027:
             out[oid] = [y, t, f]
+    # buildings dated by an article about a campus or by a list, read by hand (guidebook 4.29.6)
+    more = os.path.join(ROOT, 'tools', 'data', 'wiki_more.json')
+    if site == 'gatech' and os.path.exists(more):
+        for oid, (y, t, _) in json.load(open(more)).items(): out[oid] = [y, t, 'read']
     fn = os.path.join(ROOT, site, 'data', 'wiki.json')
     json.dump(out, open(fn, 'w'), ensure_ascii=False, separators=(',', ':'))
     print(f'wrote {fn}: {len(out)} buildings dated')

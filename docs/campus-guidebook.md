@@ -372,7 +372,7 @@ Run the tools with the venv's interpreter from the repository root, e.g.
 | `gen_aerial.py` | the county's ArcGIS server (Georgia Tech: `gismaps.fultoncountyga.gov`) |
 | `gen_topo.py`, `gen_streets.py` | `prd-tnm.s3.amazonaws.com` (the TNM API itself was blocked; the bucket was not) |
 | `gen_atlsurvey.py` | the city's ArcGIS server (`gis.atlantaga.gov`) |
-| `gen_structures.py` | the county's ArcGIS server (`gismaps.fultoncountyga.gov`) |
+| `gen_structures.py` | the county's and the city's ArcGIS servers (`gismaps.fultoncountyga.gov`, `gis.atlantaga.gov`) |
 | `gen_gtplan.py` | the university facilities site (`facilities.gatech.edu`) |
 | `gen_factbook.py`, `gen_map1972.py` | the university repository (`repository.gatech.edu`, DSpace REST API) |
 | `gen_sanborn.py` | `tile.loc.gov` (IIIF images), `www.loc.gov` (item JSON, to find sheets) |
@@ -3667,8 +3667,7 @@ The assessor's own site still refuses this machine, but Fulton County's street b
 (`gismaps.fultoncountyga.gov`, `Basemap/FultonStreetBaseMap/MapServer/252`, "Structures") draws every
 structure with `YearBuilt` (a string), `Stories`, the land use and the parcel. No service index
 describes it: it was found by listing the fields of every layer the county and the city serve. Only the
-fields in `FIELDS` are asked for: no owners, no addresses (a city layer, `ShortTermRental_Granicus`,
-has the parcels' `YrBlt` beside the owners' names: not used).
+fields in `FIELDS` are asked for: no owners, no addresses (nor from the city's parcel layer, 4.29.5).
 
 #### 4.29.1 How far to trust it
 
@@ -3711,6 +3710,42 @@ that height is more than 4 m a storey and 7 m over the county's storeys, the cou
 (`storeys` in the data; an outbuilding under 40 m² has one) and the survey's roofs left out. Left: 58 houses
 over 12.5 m for which the county gives no storeys (some are real tall townhouses). On 182 houses under 260 m² the survey's
 "rooftop plant" was a crown too, a pale box on the roof: not drawn on a house (`applyLidar`).
+
+#### 4.29.5 Years by the parcel (23 December 2026)
+
+Where the structure's outline did not settle it, `parcels()` in `gen_structures.py` asks the parcel: a
+building at least 70% inside one parcel, its main building, takes the parcel's one year, from the city's
+parcel layer (`gis.atlantaga.gov`, `dpcd/.../ShortTermRental_Granicus`, layer 0: `YrBlt`, tax year 2023,
+residential) or else the county's structures on it; so does one lying across parcels that all have the
+same year (a row of townhouses). **The layer also holds owners' names and addresses: only `PFIELDS` are
+asked for, never more.** Left out: a parcel with several years; a building with one as large beside it
+(only used after 2000, where the photographs can tell; before, 19 of 39 agreed with another source);
+floor area over storeys not between 0.3 and 2.6 of the outline; a year after the first evidence. The rule
+of 4.29.2 on places the photographs show changed is not applied here: every one was looked at instead.
+Against 133 buildings another source dates: within 2 years 95, within 10 105.
+
+Every one of the 536 left was looked at on the photographs before and after its year (2000 and 2018 for
+the older). 66 were struck out: a car park in 2000 where the parcel says 1967, a block of flats standing
+in 2000 with the year 2001, tennis courts on a deck roofed over. **A second look by someone who had not
+made the list found 12 more** (houses pulled down since, car parks with the neighbour's year), about 2 in
+100 of what the first look let through. 457 are dated so. `p` in the data lists those with the city's year; their source line names it.
+
+#### 4.29.6 Wikipedia's lists and campus articles (`tools/data/wiki_more.json`)
+
+`gen_wiki.py` reads the infobox of an article about one building. `wiki_more.json` adds 77 read by hand,
+each with the words that give the year: 35 towers of "List of tallest buildings in Atlanta" (it
+has coordinates and heights: matched by the point in the outline, then height and name), Georgia State
+University's halls, churches, museums. Not used: an article on a firm that only shares the name (Burger
+King, Truist), "facilities completed in 1961" for four seminaries at once, Signia and The Legacy at
+Centennial (no outline of the tower), Ascent Peachtree (the outline is the garage's that stood there: dated
+2020 it lost the survey's height and stood 9 m tall). **The same name is not the same building**: the Glenn
+Building of the article is the Glenn Hotel, 1.1 km from the outline so named by Grady; the article's own point
+settles it. The Omni, the Aquarium and the Nunn Center have a note on what of the outline is older or newer. The Georgia World Congress Center is shown whole from 2002, when its
+last hall stood (the photograph of 2000 shows its ground bare), and its second copy in OpenStreetMap is
+left out. Blocked from here, and the likeliest to date the Atlanta University Center's halls: `morehouse.edu`,
+`npgallery.nps.gov` (National Register nomination 76000621). `catalog.archives.gov` answers with a page only.
+
+Result of both: undated buildings standing today 3,866 to 3,330, those with a name 622 to 499.
 
 ## 5. Rendering realism
 
@@ -7678,3 +7713,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-22**: 8.15 walkers beyond 45 m as a plain figure of a third of the triangles; the card's actions one row on a phone.
 - **2026-12-22**: 6.40 the whole experience gone over: Back closes every panel, a walk starts facing open ground, phones held sideways, milestones go to their place (`tests/experience_test.js`).
 - **2026-12-22**: 4.29 the county's structures map: 2,828 buildings off campus get a year from its tax records, 9 a predecessor's year put right, 144 houses no longer as tall as their trees. Phone heap 190.1 MB.
+- **2026-12-23**: 4.29.5 and 4.29.6 years by the parcel (457 buildings, each looked at on the photographs) and from Wikipedia's lists and campus articles (77): 3,330 still undated; the change tested by five agents (`docs/agents/README.md`).

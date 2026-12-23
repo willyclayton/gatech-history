@@ -16,6 +16,7 @@ import { TECHWOOD_PLAN, TECHWOOD_GRID } from './data/techwood.js';
 import { CLARK_HOWELL_PLAN } from './data/clarkhowell.js';
 
 const TAX_SRC = 'Fulton County’s structures map (the year in the county’s tax records)';
+const CITY_SRC = 'City of Atlanta’s parcel map (the year in the county’s tax records)';
 const BY_ID = {
   // today's buildings that other records date by a predecessor or a conversion: each looked at on the
   // county's aerial photographs of 2000, 2005, 2015 and 2022 (guidebook 4.29.3)
@@ -23,6 +24,16 @@ const BY_ID = {
   w42834555: { y: 2007, campus: true, src: TAX_SRC + '; Fulton County aerial photographs', note: 'The county’s aerial photograph of 2005 shows open ground here, and that of 2015 this building. The Fact Books’ year for no. 780, 1963, is an older building’s.' },
   w269843449: { y: 1960, src: TAX_SRC, note: 'OpenStreetMap gives 2005, but the county’s aerial photograph of 2000 already shows the building.' },
   w234941899: { hide: true, nm: 'The Varsity’s drive-in canopy', note: 'The canopy over the drive-in lanes west of The Varsity: an open flat roof on red posts, its edge in red and white bands (a photograph on Wikimedia Commons), 4.5 m above the lot on the lidar survey of 2018. The posts are placed, not counted.' },
+  // buildings of several phases, dated by Wikipedia (data/wiki.json, guidebook 4.29.6); the photograph of
+  // 2000 shows the west hall of the Congress Center as a building site, so its outline is that of 2002
+  r7692012: { note: 'The first hall opened in September 1976 and more followed in 1985, 1992 and 2002. The map has only today’s outline, so it shows the center once the last hall was built; the county’s aerial photograph of 2000 shows that hall’s ground as a building site.' },
+  w28961738: { note: 'The building by Richard Meier of 1983. Today’s outline, drawn from that year, also takes in wings by Renzo Piano of 2005.' },
+  w40741532: { note: 'The year is that of the northern tower. The southern part is older: it already stands on the county’s aerial photograph of 2000, but the map has one outline for both.' },
+  w28912103: { note: 'Opened in November 2005. Today’s outline, drawn from that year, also takes in the west wing, which is not yet on the county’s aerial photograph of 2008.' },
+  w884920955: { note: 'One part of this complex is older: the former main building of Rich’s department store, opened in 1924. The map shows the whole from 1997, when the center was completed.' },
+  w252608887: { note: 'Opened with two floors in 1966; three more were added in 1968.' },
+  w536691261: { note: 'Wikipedia’s articles do not agree on the year. The map uses 1972, from its list of tall buildings; its article on Peachtree Center says 1976.' },
+  w536737549: { note: 'Completed in 1973, according to Wikipedia’s list of tall buildings; its article on Colony Square says it opened in 1975.' },
   // Alpha Sigma Phi's house: OpenStreetMap gives it Alpha Gamma Delta's letters and building number
   // (333) as well as its own name (checked 3 December 2026); labelled by its name here
   w42725972: { lv: 2, look: 'house', roof: 'hip', nm: 'ΑΣΦ' },
@@ -53,6 +64,9 @@ const BY_ID = {
   // 1280 West: first mapped in OpenStreetMap in 2017, but the tower and the pool on its podium's
   // roof are on the county's photograph of 2000 (gen_aerial.py did not read it) (guidebook 4.23.4)
   w536719882: { air: [2000, 0] },
+  // Big Bethel's car park, round the apartment tower: on every photograph from 2000 (so the survey of
+  // 2018 measured it, 2.4 m; without that it stood as a block of 46 m) (guidebook 4.29.5)
+  w841048591: { air: [2000, 0] },
   w42726485: { h: 2.1, lv: 1, note: 'The first-base dugout of Mewborn Field. First on the county’s aerial photograph of 2010, with the field.' },
   w43332687: { air: [2010, 2008], h: 2.1, lv: 1, note: 'The third-base dugout of Mewborn Field. The county’s aerial photographs of 2000–2008 show a car park on its ground; it is first on that of 2010, with the field.' },
   r4578449: { y: 1955, lv: 2, look: 'buff', fac: { ww: 1, sill: 0.35, head: 0.72, top: 'flat', on: 'photographs of 1955 and 1956' }, nm: 'Rich Computer Center', note: 'The Rich Electronic Computer Center, dedicated in 1955 as a wing of the Hinman building; the first of its kind in the South.', src: 'Georgia Tech Archives; GTRI history' },
@@ -135,6 +149,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   // (`b`), its storeys where the survey's height over a house is the trees' (`storeys`), and the
   // outlines whose building replaced the one the city's survey dated (`replaced`)
   const TAX = more.structures?.b || {}, TAXST = more.structures?.storeys || {}, REPLACED = new Set(more.structures?.replaced || []);
+  const CITY = new Set(more.structures?.p || []);     // (years from the city's parcel map, 4.29.5)
   const aerial = { ...(more.aerial?.seen || {}) };
   const traced = more.aerial?.extra || [];
   for (const e of traced) aerial[e.id] = e.seen;
@@ -162,7 +177,9 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   // the inventory (tools/gen_inventory.py): outlines with no building under them dropped,
   // official names, and buildings the 2018 lidar shows standing
   const INV = more.inventory || {};
-  const DROP = new Set(INV.drop || []), LIDAR18 = new Set(INV.lidar2018 || []), OFFICIAL = INV.names || {};
+  // (the Congress Center is in OpenStreetMap twice, one outline on the other: the relation stays;
+  // so are two pieces of Saint Luke's Church, inside its outline)
+  const DROP = new Set([...(INV.drop || []), 'w1163746274', 'w1456370767', 'w1456370773']), LIDAR18 = new Set(INV.lidar2018 || []), OFFICIAL = INV.names || {};
   // (an outline the survey shows displaced is moved as a whole, and the card says so: OUTLINE_MOVE)
   const blds = osm.buildings.filter((b) => !DROP.has(b.id)).map((b) => {
     const M = OUTLINE_MOVE[b.id], polys = conv(b.polys);
@@ -179,6 +196,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   }
   const loose = [];
   for (const p of osm.parts) {
+    if (DROP.has(p.id)) continue;
     const polys = conv(p.polys);
     const [cx, cz] = centroid(polys[0][0]);
     const host = blds.filter((b) => cx > b.bb[0] && cx < b.bb[1] && cz > b.bb[2] && cz < b.bb[3] && inPolys(b.polys, cx, cz))
@@ -288,7 +306,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       mapBy: nbhd ? null : mapBy, mapAfter: mapBy && !nbhd ? ms[1] : 0, seenHow: nbhd ? '' : seenHow,
       airAfter: seenHow === 'aerial' ? AY[1] : 0,
       src: (seenHow === 'sanborn' && !H?.y ? `Sanborn fire-insurance map of ${seenBy} (Library of Congress)` : mapBy && !H?.y ? 'USGS topographic maps' : H?.src) || (H?.y && WIKI[b.id]?.[0] === H.y ? `Wikipedia: ${WIKI[b.id][1]}` : '')
-        || (H?.y && campus ? 'Georgia Tech’s histories (the National Register nomination of 1978, the preservation plans, the Archives, Georgia Tech News)' : '') || (WK ? `Wikipedia: ${WK[1]}` : SV ? 'City of Atlanta survey of historic buildings (2005–2006)' : TX ? TAX_SRC : b.year && !H?.y ? 'OpenStreetMap (start date)' : nbhd ? '' : seenHow === 'aerial' ? 'Fulton County aerial photographs' : seenHow === 'lidar' ? 'USGS lidar survey (2018)' : seenHow === 'gt' ? 'Georgia Tech’s building data (in OpenStreetMap, 2009)' : seenBy ? 'first mapped in OpenStreetMap' : ''), polys, minH: b.minH ?? (b.minLevel ? b.minLevel * storey : 0), h,
+        || (H?.y && campus ? 'Georgia Tech’s histories (the National Register nomination of 1978, the preservation plans, the Archives, Georgia Tech News)' : '') || (WK ? `Wikipedia: ${WK[1]}` : SV ? 'City of Atlanta survey of historic buildings (2005–2006)' : TX ? (CITY.has(b.id) ? CITY_SRC : TAX_SRC) : b.year && !H?.y ? 'OpenStreetMap (start date)' : nbhd ? '' : seenHow === 'aerial' ? 'Fulton County aerial photographs' : seenHow === 'lidar' ? 'USGS lidar survey (2018)' : seenHow === 'gt' ? 'Georgia Tech’s building data (in OpenStreetMap, 2009)' : seenBy ? 'first mapped in OpenStreetMap' : ''), polys, minH: b.minH ?? (b.minLevel ? b.minLevel * storey : 0), h,
       levels: lv, storey, look: look2, roof: roof || 'flat', note: H?.note || '', arch: H?.arch || '', from: 'osm', type: b.type, crown: H?.crown || '',
       cx: b.cx, cz: b.cz, area: b.area, base: 0, ...extra,
       // measured by lidar, unless the history table gives this building's height or shape itself
