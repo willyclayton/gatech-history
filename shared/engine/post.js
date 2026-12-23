@@ -73,23 +73,33 @@ export class Post {
           s += log(0.004 + dot(texture2D(t, u).rgb, vec3(0.2126, 0.7152, 0.0722))) * g; w += g; }
         gl_FragColor = vec4(mix(texture2D(was, vec2(0.5)).r, s / w, k), 0.0, 0.0, 1.0); }`, { t: V(null), was: V(null), k: V(1) });
     this.mEnd = pass(/* glsl */`
-      varying vec2 uv0; uniform sampler2D t, aoT, glowT, eyeT; uniform float glow, aoK, night, aspect, eyeK;
+      varying vec2 uv0; uniform sampler2D t, aoT, glowT, eyeT; uniform float glow, aoK, night, aspect, eyeK; uniform sampler2D farT; uniform vec4 sunAt;
       ${IGN}
       void main() {
         vec3 c = min(texture2D(t, uv0).rgb, vec3(400.0));
         // (worked out at half size; shade the light, warm in the crease rather than black)
         float a = mix(1.0, texture2D(aoT, uv0).r, aoK); c *= mix(vec3(a), pow(vec3(a), vec3(0.82, 0.95, 1.05)), 0.6);
         c = mix(c, texture2D(glowT, uv0).rgb, glow);
+        // the sun's light in the haze, between the leaves and roofs that stand before it (sunAt: where it is
+        // on the screen, how much; the sky's own brightness drawn out from it)
+        if (sunAt.z > 0.001) {
+          vec2 to = (sunAt.xy - uv0) * 0.075, q = uv0 + to * ign(gl_FragCoord.xy); float s = 0.0, w = 1.0, W = 0.0;
+          for (int i = 0; i < 12; i++) { q += to; w *= 0.88; W += w; vec2 in01 = step(vec2(0.0), q) * step(q, vec2(1.0)); s += w * in01.x * in01.y * smoothstep(1.2, 5.0, dot(texture2D(farT, q).rgb, vec3(0.3333))); }
+          vec2 d = (sunAt.xy - uv0) * vec2(aspect, 1.0); c += vec3(1.0, 0.8, 0.55) * s / W * sunAt.z * exp(-dot(d, d) * 1.6);
+        }
         float seen = exp(texture2D(eyeT, vec2(0.5)).r), want = mix(0.42, 0.13, night);
         c *= mix(1.0, clamp(pow(want / max(seen, 0.002), 0.42), 0.88, mix(1.9, 1.7, night)), eyeK);
         // a little more contrast about middle grey
         float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = max(c, 0.0); c *= pow(max(l, 1e-4) / 0.45, 0.045);
+        // a film's grade, lightly: the shade a little cooler, the lights a little warmer, the colours fuller
+        l = dot(c, vec3(0.2126, 0.7152, 0.0722)); float hi = l / (l + 0.35);
+        c = max(mix(vec3(l), c, 1.08), 0.0) * mix(vec3(0.955, 0.995, 1.05), vec3(1.03, 1.0, 0.955), hi);
         vec2 v = (uv0 - 0.5) * vec2(min(aspect, 1.4), 1.0); c *= 1.0 - 0.2 * smoothstep(0.12, 0.95, dot(v, v));
         c *= 1.0 + (ign(gl_FragCoord.xy) - 0.5) * 0.016;
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
-      }`, { t: V(null), aoT: V(null), glowT: V(null), eyeT: V(null), glow: V(0), aoK: V(1), night: V(0), aspect: V(1), eyeK: V(1) }, { toneMapped: true });
+      }`, { t: V(null), aoT: V(null), glowT: V(null), eyeT: V(null), glow: V(0), aoK: V(1), night: V(0), aspect: V(1), eyeK: V(1), farT: V(null), sunAt: V(new THREE.Vector4()) }, { toneMapped: true });
   }
 
   setSize(w, h) {
@@ -141,6 +151,11 @@ export class Post {
     const u = this.mEnd.uniforms;
     u.t.value = this.rt.texture; u.aoT.value = this.ao ? this.aoA.texture : this.white; u.aoK.value = this.ao ? 0.9 : 0;
     u.glowT.value = src.texture; u.eyeT.value = now.texture; u.eyeK.value = eye;
+    u.farT.value = this.mips[Math.min(1, this.nMips - 1)].texture;
+    { // (sun: the direction to it and its strength, set by the page; none by night, or behind the camera)
+      const S = this.sun, a = u.sunAt.value; a.set(0, 0, 0, 0);
+      if (S && S.w > 0) { const p = this._p ??= new THREE.Vector4(); p.set(S.x, S.y, S.z, 0).applyMatrix4(camera.matrixWorldInverse); const f = -p.z; if (f > 0.05) { p.applyMatrix4(camera.projectionMatrix); a.set(p.x / p.w * 0.5 + 0.5, p.y / p.w * 0.5 + 0.5, S.w * Math.min(1, f * 1.5), 0); } }
+    }
     u.glow.value = this.glow + 0.05 * this.night; u.night.value = this.night; u.aspect.value = this.w / this.h;
     this.draw(r, this.mEnd, null);
     r.shadowMap.needsUpdate = need; r.autoClear = auto; I.render.calls = calls; I.render.triangles = tris;

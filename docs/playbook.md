@@ -650,6 +650,9 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
      triangle becomes a flare. Read the buffer back and look for values below nothing or far above their neighbours.
 123. **`DoubleSide` hides wrong winding** until something reads the normal: the streets had been unlit since the start.
 124. **Look at a borrowed model's reduced shapes close up** before using them nearer than their maker did (5.36).
+125. **A painted thing and the solid one it stands for need one rule** (5.37): the crowd's seats, dress and hats come from the
+     same hash and table in the shader and in the script, or people change clothes as one walks up.
+126. **Something laid on the ground may lie under the walks** (5.38): draw it nearer the eye, not higher.
 
 ## 9. Outstanding work, and which model it suits
 

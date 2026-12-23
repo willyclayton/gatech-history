@@ -16,7 +16,7 @@ import { mulberry32 } from '../../shared/engine/util.js';
 import { TO_SCENE } from '../../shared/engine/light.js';
 import { BUILD } from './buildings.js';
 import { inCore } from './ground.js';
-import { MODELS, FAR_MODELS, ERAS, carSurfaces } from './cars.js';
+import { MODELS, FAR_MODELS, ERAS, CAR_NEAR, carSurfaces } from './cars.js';
 
 // uDrive: how far the traffic has come, in seconds at full speed (streets, freeway): it runs slower
 // when the roads are full. uDens: the share of the vehicles on the road (streets, freeway).
@@ -338,7 +338,7 @@ function moverMaterial(kind, body, routes, paint = [0.3, 0.15], form = null) {
         transformed *= grow;
         transformed = vec3(transformed.x * cy + transformed.z * sy, transformed.y, -transformed.x * sy + transformed.z * cy);
         transformed += vec3(p2.x, gy, p2.y);
-        if (hide${form ? ` || distance(uEye, vec3(p2.x, gy, p2.y)) ${form[0] === 'near' ? '>' : '<='} ${form[1].toFixed(1)}` : ''}${kind === 'walk' && form?.[0] === 'near' ? ' || (aKind < 4.5 && distance(uEye, vec3(p2.x, gy, p2.y)) < uHum)' : ''}) transformed = vec3(0.0, -9999.0, 0.0);${kind === 'walk' ? '' : '\n        vBrake = brake;'}`);
+        if (hide${form ? ` || distance(uEye, vec3(p2.x, gy, p2.y)) ${form[0] === 'near' ? '>' : '<='} ${form[1].toFixed(1)}` : ''}${kind === 'walk' && form?.[0] === 'near' ? ' || (distance(uEye, vec3(p2.x, gy, p2.y)) < uHum)' : ''}) transformed = vec3(0.0, -9999.0, 0.0);${kind === 'walk' ? '' : '\n        vBrake = brake;'}`);
     if (kind === 'walk') {
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPC;')
         .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = vPC;');
@@ -649,7 +649,7 @@ export function buildPeople({ osm, terrain, quality, nearYear = () => 1900, reco
       for (const list of order) for (const k of list) { for (let c = 0; c < sz; c++) out[j * sz + c] = a.array[k * sz + c]; j++; }
       big.push([name, out, sz]);
     }
-    if (!st.ride) folk.add(st, big, order.map((l) => l.map((k) => ext[k])));
+    folk.add(st, big, order.map((l) => l.map((k) => ext[k])));
     const src = { index: geo.index, attributes: geo.attributes }, srcFar = { index: plain.index, attributes: plain.attributes };
     let at = 0;
     for (const list of order) {
@@ -790,7 +790,7 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0, signals =
   // dozen triangles), drawn while some of it is beyond. From the air only the far ones are
   // drawn; on foot the full ones of the cells about the visitor. The vehicles are put in the
   // cells' order here, so a cell is a run of each attribute's one array.
-  const D = quality === 'low' ? 110 : quality === 'medium' ? 170 : 250;
+  const D = CAR_NEAR[quality] ?? 120, q3 = quality === 'high' ? 1 : 0.7;
   const span = made.map(({ L }, i) => {
     const o = RT.offset(i), m = Math.max(1, Math.round(L / DRIVE.step));
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, y0 = 1e9, y1 = -1e9;
@@ -858,7 +858,7 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0, signals =
     return [col.r, col.g, col.b];
   };
   for (const era of ERAS) {
-    const geo = MODELS[era.model]();
+    const geo = MODELS[era.model](q3);
     // (this mesh is not drawn: its geometry holds the era's attributes for the cells and the lights)
     const mesh = instanced(geo, n, null);
     const g = mesh.geometry;
@@ -883,7 +883,7 @@ export function buildTraffic({ osm, terrain, quality, until = () => 0, signals =
   KINDS.forEach((K, ki) => {
     const idx = []; kindOf.forEach((k, i) => { if (k === ki) idx.push(i); });
     const m = idx.length; if (!m) return;
-    const mesh = instanced(MODELS[K.model](), m, null);
+    const mesh = instanced(MODELS[K.model](q3), m, null);
     const g = mesh.geometry;
     attrs(g, m, [['aRoute', 2], ['aOff', 1], ['aKind', 1], ['aLane', 1], ['aMove', 2], ['aYr', 2], ['aPaint', 3]]);
     const A = (k) => g.attributes[k].array;

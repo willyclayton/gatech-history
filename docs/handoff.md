@@ -6,8 +6,12 @@ Read this first in a new session; it is written so the chat that produced it can
 
 ## Latest: real light and real people, 23 December 2026 (night)
 
+Then cyclists, the crowd in every stand, smooth cars, lamplight and shafts of sun (guidebook 5.37, 5.38; the owner:
+"more like GTA 6 quality"). **Left there**: cars parked in a lane of the widest streets; the van, bus, lorry and
+pre-1950 car still of plain boxes; walls and leaves close up.
+
 Guidebook 5.35 and 5.36, from the owner's Wrigley recipe. **Left**: how it runs on the owner's phone and computer
-(`?bench`; ask); cyclists and the crowd in the stands are still plain figures; trees near the eye still show their
+(`?bench`; ask); trees near the eye still show their
 leaf cards; facades have no finer surface detail than before; `source_test.js` takes five minutes (it took three).
 
 ## Before that: short stories, more sources, 23 December 2026 (evening)

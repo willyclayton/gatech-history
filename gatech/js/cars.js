@@ -10,6 +10,7 @@ import { TO_SCENE } from '../../shared/engine/light.js';
 import { BUILD, obb } from './buildings.js';
 import { inRing } from './catalog.js';
 import { inCore } from './ground.js';
+import { carBody, BODIES } from './carbody.js';
 import { LOD, CELL, byCell, shareGeometry, sphereOf, cell } from './cells.js';
 
 // vertex colour 1 = paint (instance colour), 0.86 = a bus's or trailer's white, 0.04 = black, 0.55 = chrome, 0.7 = alloy wheels, 0.08 = glass,
@@ -74,79 +75,13 @@ export const MODELS = {
     }
     return partsGeometry(parts);
   },
-  // a 1950s–70s car: long, low and wide, from a side profile extruded and rounded: a long flat
-  // bonnet and boot, the wheels in arches, a glasshouse under a thin roof with a broad rear pillar,
-  // chrome bumpers and hub caps, a dark grille, lamps front and back (until 4 December 2026 three
-  // boxes on two black blocks as wide as the car)
-  mid: () => {
-    const ext = (pts, depth, bevel = 0) => new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))),
-      { depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 1 }).translate(0, 0, -depth / 2);
-    // a wheel arch round (cx, 0.36), 0.42 across the wheel's 0.36, from the sill (0.3) up
-    const arch = (cx, dir) => [[-0.42, 0.3], [-0.42, 0.4], [-0.36, 0.57], [-0.21, 0.72], [0, 0.78], [0.21, 0.72], [0.36, 0.57], [0.42, 0.4], [0.42, 0.3]]
-      .map(([x, y]) => [cx + x * dir, y]);
-    const body = ext([[-2.62, 0.3], ...arch(-1.62, 1), ...arch(1.62, 1), [2.62, 0.3], [2.66, 0.52], [2.6, 0.86], [1.0, 0.9], [-1.75, 0.92], [-2.6, 0.9], [-2.66, 0.55]], 1.9, 0.05);
-    const cabin = ext([[0.85, 0.9], [0.3, 1.36], [-1.05, 1.38], [-1.7, 0.92]], 1.72);
-    const roof = ext([[0.34, 1.35], [0.28, 1.42], [-1.05, 1.44], [-1.11, 1.37]], 1.76, 0.02);
-    const bPillar = ext([[-0.3, 0.92], [-0.3, 1.38], [-0.38, 1.38], [-0.38, 0.92]], 1.74);
-    const cPillar = ext([[-1.25, 0.92], [-0.88, 1.39], [-1.07, 1.39], [-1.62, 0.92]], 1.74);
-    const parts = [
-      [body, 1], [cabin, 0.08], [roof, 1], [bPillar, 1], [cPillar, 1],
-      [box(0.14, 0.17, 1.96, 2.68, 0.42, 0), 0.55], [box(0.14, 0.17, 1.96, -2.7, 0.45, 0), 0.55],   // bumpers
-      // (the body's rounding puts its face 0.05 out: the grille and lamps stand proud of it, or they
-      // were inside it and the car had no face)
-      [box(0.04, 0.2, 1.08, 2.69, 0.66, 0), 0.04],                                                  // grille
-      [box(0.05, 0.18, 0.26, 2.7, 0.68, 0.68), 0.95], [box(0.05, 0.18, 0.26, 2.7, 0.68, -0.68), 0.95],     // head lamps
-      [box(0.05, 0.12, 0.34, -2.7, 0.72, 0.62), 0.3], [box(0.05, 0.12, 0.34, -2.7, 0.72, -0.62), 0.3],     // tail lamps
-      [box(5.1, 0.025, 2.02, 0, 0.845, 0), 0.55],                                                   // the chrome strip along the sides
-    ];
-    for (const x of [1.62, -1.62]) for (const z of [0.8, -0.8]) {
-      parts.push([new THREE.CylinderGeometry(0.36, 0.36, 0.22, 16).rotateX(Math.PI / 2).translate(x, 0.36, z), 0.04]);
-      parts.push([new THREE.CylinderGeometry(0.2, 0.2, 0.02, 14).rotateX(Math.PI / 2).translate(x, 0.36, z + Math.sign(z) * 0.115), 0.7]);   // wheel covers (as chrome they mirrored the sky: white discs)
-    }
-    return partsGeometry(parts);
-  },
-  // today's car: a side profile extruded and rounded (bonnet, windscreen, roof, boot), the cabin's
-  // glass under a painted roof and pillars, wheels with hubs, lamps front and back
-  now: () => {
-    const ext = (pts, depth, bevel = 0) => {
-      const sh = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
-      return new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 1 }).translate(0, 0, -depth / 2);
-    };
-    const body = ext([[-2.22, 0.34], [2.22, 0.34], [2.3, 0.6], [2.12, 0.8], [0.95, 0.94], [-1.62, 0.99], [-2.2, 0.93], [-2.3, 0.62]], 1.62, 0.07);
-    const cabin = ext([[0.92, 0.95], [0.26, 1.38], [-0.98, 1.4], [-1.62, 0.99]], 1.48);
-    const roof = ext([[0.3, 1.36], [0.24, 1.42], [-0.98, 1.44], [-1.05, 1.38]], 1.52, 0.03);
-    const pillar = (x0, x1, y1) => ext([[x0, 0.96], [x1, y1], [x1 - 0.07, y1], [x0 - 0.07, 0.96]], 1.51);
-    const tyre = (x, z) => new THREE.CylinderGeometry(0.33, 0.33, 0.22, 16).rotateX(Math.PI / 2).translate(x, 0.33, z);
-    const hub = (x, z) => new THREE.CylinderGeometry(0.19, 0.19, 0.02, 12).rotateX(Math.PI / 2).translate(x, 0.33, z);
-    return partsGeometry([
-      [body, 1], [cabin, 0.08], [roof, 1],
-      [pillar(-0.3, -0.3, 1.41), 1], [pillar(-1.5, -1.0, 1.39), 1],                       // B and C pillars
-      [tyre(1.42, 0.8), 0.04], [tyre(1.42, -0.8), 0.04], [tyre(-1.42, 0.8), 0.04], [tyre(-1.42, -0.8), 0.04],
-      [hub(1.42, 0.915), 0.7], [hub(1.42, -0.915), 0.7], [hub(-1.42, 0.915), 0.7], [hub(-1.42, -0.915), 0.7],   // alloy wheels
-      [box(0.06, 0.12, 0.34, 2.3, 0.7, 0.58), 0.95], [box(0.06, 0.12, 0.34, 2.3, 0.7, -0.58), 0.95],   // headlamps
-      [box(0.06, 0.1, 0.36, -2.33, 0.78, 0.58), 0.3], [box(0.06, 0.1, 0.36, -2.33, 0.78, -0.58), 0.3], // tail lamps
-      [box(0.08, 0.16, 1.5, 2.33, 0.42, 0), 0.04], [box(0.08, 0.16, 1.5, -2.35, 0.42, 0), 0.04],      // bumpers' black strips
-    ]);
-  },
+  // the 1950s–70s car, today's saloon and today's taller car: smooth bodies (carbody.js; until 23 December
+  // 2026 side profiles extruded, flat as slabs). q: how finely (1, or less for a phone)
+  mid: (q) => partsGeometry(carBody(BODIES.mid, q)),
+  now: (q) => partsGeometry(carBody(BODIES.now, q)),
   // Other kinds of vehicle in the traffic (people.js: KINDS). Generic shapes at real sizes, like
   // the cars: no one maker's.
-  // today's taller car (a sport utility): the 'now' car's plan, a higher body and a squarer tail
-  suv: () => {
-    const ext = (pts, depth, bevel = 0) => new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))),
-      { depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 1 }).translate(0, 0, -depth / 2);
-    const body = ext([[-2.28, 0.42], [2.28, 0.42], [2.36, 0.72], [2.2, 1.0], [1.05, 1.12], [-2.3, 1.14], [-2.38, 0.8]], 1.7, 0.07);
-    const cabin = ext([[1.0, 1.13], [0.42, 1.66], [-2.05, 1.68], [-2.3, 1.14]], 1.56);
-    const roof = ext([[0.46, 1.64], [0.4, 1.71], [-2.05, 1.73], [-2.12, 1.66]], 1.6, 0.03);
-    const pillar = (x0, x1) => ext([[x0, 1.13], [x1, 1.68], [x1 - 0.08, 1.68], [x0 - 0.08, 1.13]], 1.59);
-    const tyre = (x, z) => new THREE.CylinderGeometry(0.38, 0.38, 0.24, 16).rotateX(Math.PI / 2).translate(x, 0.38, z);
-    const hub = (x, z) => new THREE.CylinderGeometry(0.22, 0.22, 0.02, 12).rotateX(Math.PI / 2).translate(x, 0.38, z);
-    const parts = [[body, 1], [cabin, 0.08], [roof, 1], [pillar(-0.15, -0.15), 1], [pillar(-1.2, -1.2), 1], [pillar(-2.2, -2.0), 1],
-      [box(0.06, 0.14, 0.36, 2.36, 0.9, 0.6), 0.95], [box(0.06, 0.14, 0.36, 2.36, 0.9, -0.6), 0.95],
-      [box(0.06, 0.3, 0.16, -2.41, 1.0, 0.72), 0.3], [box(0.06, 0.3, 0.16, -2.41, 1.0, -0.72), 0.3],
-      [box(0.08, 0.2, 1.6, 2.39, 0.5, 0), 0.04], [box(0.08, 0.2, 1.6, -2.41, 0.5, 0), 0.04], [box(0.04, 0.2, 0.9, 2.4, 0.86, 0), 0.04]];
-    for (const x of [1.45, -1.45]) for (const z of [0.82, -0.82]) parts.push([tyre(x, z), 0.04], [hub(x, z + Math.sign(z) * 0.125), 0.7]);
-    return partsGeometry(parts);
-  },
+  suv: (q) => partsGeometry(carBody(BODIES.suv, q)),
   // a delivery van: a short bonnet, a tall box of a body with no side windows behind the cab
   van: () => {
     const ext = (pts, depth, bevel = 0) => new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))),
@@ -260,12 +195,14 @@ export const FAR_MODELS = {
     [box(15.2, 1.0, 2.4, -0.2, 0.5, 0), 0.04],
   ]),
 };
+// how near the camera a car is its full model (m)
+export const CAR_NEAR = { low: 45, medium: 75, high: 120 };
 export const ERAS = [
   // horse-drawn, fewer: bays, chestnuts, greys and blacks (the paint colour is the horse's)
   { model: 'buggy', from: 1885, to: 1917, share: 0.35, paint: [0.78, 0], palette: [[0.32, 0.18, 0.1, 40], [0.45, 0.24, 0.1, 25], [0.08, 0.06, 0.05, 15], [0.62, 0.6, 0.56, 10], [0.2, 0.12, 0.08, 10]] },
   { model: 'old', from: 1915, to: 1950, paint: [0.34, 0.05], palette: [[0.04, 0.04, 0.05, 60], [0.1, 0.16, 0.1, 10], [0.2, 0.08, 0.07, 10], [0.12, 0.13, 0.2, 10], [0.3, 0.28, 0.24, 6]] },
-  { model: 'mid', from: 1950, to: 1985, paint: [0.3, 0.12], palette: [[0.45, 0.72, 0.7, 10], [0.9, 0.87, 0.76, 14], [0.66, 0.1, 0.1, 12], [0.06, 0.06, 0.07, 14], [0.95, 0.95, 0.93, 12], [0.25, 0.35, 0.6, 12], [0.5, 0.55, 0.35, 8], [0.75, 0.55, 0.2, 8], [0.55, 0.56, 0.58, 10]] },
-  { model: 'now', from: 1985, to: 99999, paint: [0.26, 0.2], palette: [[0.92, 0.92, 0.92, 26], [0.08, 0.08, 0.09, 22], [0.62, 0.63, 0.65, 18], [0.36, 0.37, 0.39, 14], [0.55, 0.08, 0.07, 7], [0.1, 0.2, 0.42, 8], [0.3, 0.42, 0.55, 3], [0.82, 0.78, 0.66, 2]] },
+  { model: 'mid', from: 1950, to: 1985, paint: [0.16, 0.1], palette: [[0.45, 0.72, 0.7, 10], [0.9, 0.87, 0.76, 14], [0.66, 0.1, 0.1, 12], [0.06, 0.06, 0.07, 14], [0.95, 0.95, 0.93, 12], [0.25, 0.35, 0.6, 12], [0.5, 0.55, 0.35, 8], [0.75, 0.55, 0.2, 8], [0.55, 0.56, 0.58, 10]] },
+  { model: 'now', from: 1985, to: 99999, paint: [0.13, 0.22], palette: [[0.92, 0.92, 0.92, 26], [0.08, 0.08, 0.09, 22], [0.62, 0.63, 0.65, 18], [0.36, 0.37, 0.39, 14], [0.55, 0.08, 0.07, 7], [0.1, 0.2, 0.42, 8], [0.3, 0.42, 0.55, 3], [0.82, 0.78, 0.66, 2]] },
 ];
 
 // Each part of a car its own surface, told by its vertex colour (partsGeometry): the paint takes its
@@ -390,9 +327,9 @@ export function buildCars({ osm, terrain, blocked, quality, nearYear = () => 195
   const group = new THREE.Group(); group.name = 'cars';
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), sc = new THREE.Vector3(), col = new THREE.Color();
   // a car is its full model within D metres of the camera, the far one beyond (low quality: nearer)
-  const D = quality === 'low' ? 110 : quality === 'medium' ? 170 : 250;
+  const D = CAR_NEAR[quality] ?? 120, q3 = quality === 'high' ? 1 : 0.7;
   for (const era of ERAS) {
-    const geo = MODELS[era.model](), farGeo = FAR_MODELS[era.model]();
+    const geo = MODELS[era.model](q3), farGeo = FAR_MODELS[era.model]();
     geo.computeBoundingSphere(); farGeo.computeBoundingSphere();
     const near = eraMaterial(era.from, era.to, '', true, era.paint, ['near', D]), far = eraMaterial(era.from, era.to, '', true, era.paint, ['far', D]);
     const total = era.palette.reduce((s, c) => s + c[3], 0);
@@ -508,7 +445,7 @@ export function buildLamps({ osm, terrain, blocked, nearYear = () => 1900, stree
 function lampLight(pts, terrain) {
   const n = pts.length, g = new THREE.Group(); g.name = 'lamp-light';
   if (!n) return g;
-  const R = 5.5;                                  // the pool's half-width (m)
+  const R = 8;                                  // the pool's half-width (m)
   const at = new Float32Array(n * 4), hs = new Float32Array(n * 4);
   pts.forEach(([x, z, y0], i) => {
     at.set([x, terrain.heightAt(x, z), z, y0], i * 4);
@@ -542,16 +479,19 @@ function lampLight(pts, terrain) {
       if (a < 0.004) discard;
       gl_FragColor = vec4(toScene(vec3(1.0, 0.78, 0.5) * a), 1.0);
     }`));
-  // the pool, 11 m across
+  // the pool, 16 m across
   const pool = new THREE.Mesh(quad(true), mat(`${head} attribute vec4 aH;
     void main() {
       ${off}
       vec2 p = position.xy, f = p * 0.5 + 0.5;
       float y = mix(mix(aH.x, aH.y, f.x), mix(aH.w, aH.z, f.x), f.y) + 0.08;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(aAt.x + p.x * ${R.toFixed(1)}, y, aAt.z + p.y * ${R.toFixed(1)}, 1.0);
+      vec4 mv = modelViewMatrix * vec4(aAt.x + p.x * ${R.toFixed(1)}, y, aAt.z + p.y * ${R.toFixed(1)}, 1.0);
+      // (drawn a hand's breadth nearer the eye: the walks lie higher than the ground and hid it)
+      mv.xyz *= 1.0 - min(0.45 / max(length(mv.xyz), 0.5), 0.5);
+      gl_Position = projectionMatrix * mv;
     }`, `varying vec2 vQ; varying float vK; ${TO_SCENE}
     void main() {
-      float r2 = dot(vQ, vQ), a = exp(-r2 * 3.2) * 0.2 * vK * (1.0 - smoothstep(0.8, 1.0, r2));
+      float r2 = dot(vQ, vQ), a = (exp(-r2 * 9.0) * 0.34 + exp(-r2 * 2.6) * 0.2) * vK * (1.0 - smoothstep(0.8, 1.0, r2));
       if (a < 0.003) discard;
       gl_FragColor = vec4(toScene(vec3(1.0, 0.75, 0.45) * a * 1.25), 1.0);
     }`));

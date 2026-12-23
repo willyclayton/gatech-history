@@ -209,6 +209,8 @@ export class SpotApp {
   // the picture: through the post pipeline (shared/engine/post.js), or straight to the screen
   draw(camera = this.camera, opt = {}) {
     if (!this.post) { this.renderer.render(this.scene, camera); return; }
+    // (shafts of sunlight, on the better screens: strongest with the sun low)
+    if (this.fine) { const S = this.sky.sunDir, up = THREE.MathUtils.smoothstep(S.y, 0.0, 0.08); (this.post.sun ??= new THREE.Vector4()).set(S.x, S.y, S.z, up * THREE.MathUtils.lerp(1.1, 0.25, THREE.MathUtils.smoothstep(S.y, 0.1, 0.6)) * (1 - this.sky.interior)); }
     this.post.night = 1 - THREE.MathUtils.smoothstep(this.sky.sunDir.y, -0.1, 0.12);
     this.post.render(this.renderer, this.scene, camera, opt);
   }

@@ -98,6 +98,7 @@ material goes in as new subsections, never renumbering.
 - Light, sky, haze and glow are one linear picture (`shared/engine/light.js`, `skyvis.js`, `post.js`, guidebook 5.35): draw through
   `app.draw()`, never `renderer.render` to the screen, and pass a colour meant for the screen through `toScene`. People near the camera
   have real bodies (`gatech/js/humans.js`, 5.36); where they walk is worked out twice, in `makeFolk` and `PLACE`: keep them in step.
+  The crowd in the stands (`crowd.js`, 5.37) sits by the same rule as the painted one (`stadium.js`): change both. Cars: `carbody.js` (5.38).
 
 ## Pitfalls worth remembering (details in guidebook 10.2)
 

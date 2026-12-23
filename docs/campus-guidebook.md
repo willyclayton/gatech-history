@@ -4609,10 +4609,36 @@ for five seconds after the start on a computer, and on a phone only when someone
   wdg), built by `scripts/people/build.py` in the owner's Wrigley repository. No face is a real person's.
 - **The same walkers**: `makeFolk` (`people.js`) says where each one is by the same sums as the shader
   (`PLACE`); keep the two in step. Those within `uHum` of the eye are left out of the plain figures.
-  Reach and number: 45 m and 110 (`high`), 28 m and 48 (`medium`), 16 m and 24 (`low`, phones). Cyclists stay plain.
+  Reach and number: 45 m and 110 (`high`), 28 m and 48 (`medium`), 16 m and 24 (`low`, phones). Cyclists too since 5.37.
 - **Dress is a rule, not a record** (`dress`): suits, hats and shirtsleeves before 1946, shirts to 1970,
   skirts from the 1952 style on, then T-shirts, jeans and shorts; the share of women since 1970 rises in outline only.
 - **The reduced shapes have no calves** where the leg is bare: shorts and skirts always use the full one (`BARE`).
+
+### 5.37 Cyclists and the crowd at Grant Field (23 December 2026)
+
+`tools/gen_people.py` (needs `numpy`, `fast-simplification`) reads `people.bin` and writes `data/people/more.bin` (33 KB).
+
+- **Cyclists**: sixteen poses a sex of one turn of the pedals, solved for the bicycle in the tool's `BIKE`; `Bikes` in
+  `humans.js` draws the same bicycle (crank, saddle and grips at the same points: change both). The wheels and the
+  crank turn by the distance ridden. A plain figure still stands for a cyclist far off.
+- **The crowd** (`gatech/js/crowd.js`, on game day): one spectator to a seat in every stand of every year, 37,000 seats
+  today, about 15,000 in 1926. The seats are read off the stand's own steps by the rule its shader paints them with (`seatsOf` and
+  `seatsMaterial`: same cell, same hash, same aisles and tunnels; **keep them in step**). By distance: real bodies,
+  bodies cut to about 500 triangles, a figure of 56, then the paint. Reach (m) and most real bodies: 18/42/300 and
+  240 (`high`), 13/30/160 and 100 (`medium`), 9/20/70 and 40 (`low`, phones). `CROWD.uFan` tells every form where it ends.
+- **Dress is a rule by year, not a record**, and one table (`TOPS`, `LEGS`, `CAPS`...) serves the bodies, the lighter
+  figures and the paint (`LOOK`). Nine seats in ten are filled: no attendance is claimed.
+
+### 5.38 Cars, lamplight, shafts of sun, asphalt (23 December 2026)
+
+- **Cars** (`gatech/js/carbody.js`): today's saloon and taller car and the 1950s to 70s car are one lofted surface each,
+  with windows, lamps, grille and wheel arches cut along clean outlines (`BODIES`: the sizes; about 4,500 to 5,000 triangles,
+  fewer on phones). Full models are drawn within `CAR_NEAR` (120, 75, 45 m), the plain ones past it (250, 170, 110 before).
+  The car before 1950, the van, the bus and the lorry are as they were. A cut must leave a polygon wholly outside its region
+  whole, or every cut splits the whole car (9,000 triangles at first).
+- **Lamp posts**: a pool of light 16 m across, drawn 0.45 m nearer the eye, since the walks lie above the ground and hid it.
+- **Shafts of sunlight** (`post.js`, `sunAt`; `high` only) and a light grade: cooler shade, warmer lights, 8% more colour.
+- **Asphalt**: two sizes of the picture, turned, in place of one whose dark spots came round every 4 m; faint sealed cracks.
 
 ## 6. Navigation and UX
 
@@ -7822,3 +7848,5 @@ Append newest last, one line per change, with the date.
 - **2026-12-23**: 4.29.7 the photographs read twice by eye: 285 first years, 57 buildings that no longer stand, 101 demolished ones added; 84 stories; The Varsity opened on Luckie Street.
 - **2026-12-23**: 4.29.8 and 4.29.9: 51 years and 23 architects from archives that name the building; 234 buildings shown from the aerial survey of 1949, each read twice.
 - **2026-12-23**: 5.35 real light (linear picture, sky seen by each place, haze, clouds, glow, streets in the sun at last, blades of grass) and 5.36 real bodies for the people near by, from the owner's Wrigley recipe.
+- **2026-12-23**: cyclists that pedal, one spectator to a seat in every stand of every year (5.37); smooth car bodies,
+  lamp pools seen on the walks, shafts of sunlight, a light grade, calmer asphalt (5.38).

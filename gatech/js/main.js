@@ -23,6 +23,7 @@ import { StreetView } from './streetview.js';
 import { buildClouds } from './clouds.js';
 import { HDR, SKYVIS } from '../../shared/engine/light.js';
 import { Humans, loadHumans } from './humans.js';
+import { Crowd } from './crowd.js';
 import { SkyVis } from '../../shared/engine/skyvis.js';
 import { buildStars } from './stars.js';
 import { Directions } from './directions.js';
@@ -387,6 +388,9 @@ class GaTech extends SpotApp {
       scene.add(this.humans.group);
       if (!this.coarse) setTimeout(() => loadHumans(), 5000);   // (a phone asks for them when someone is near)
     }
+    // the stands' crowd on game day (crowd.js)
+    this.crowd = new Crowd(this.landmarks.group, this.landmarks.painted, { ...(this.fine ? { reach: [18, 42, 300], cap: 240 } : this.coarse || quality === 'low' ? { reach: [9, 20, 70], cap: 40 } : { reach: [13, 30, 160], cap: 100 }), shadow: this.fine, small: this.coarse });
+    scene.add(this.crowd.group);
     // grass blades round the viewer at street level
     this.grass = new Grass({ breeze: CROWD.uBreeze, terrain, land: terrain.land1, walks: terrain.land3, landFrame: new THREE.Vector3(LAND.x0, LAND.z0, LAND.size), quality });
     scene.add(this.grass.mesh);
@@ -1367,7 +1371,7 @@ class GaTech extends SpotApp {
     return out;
   }
   syncLighting() {
-    this.landmarks.fans.update(this.camera.position, this.clock.year, (this.govLevel || 0) < 2);
+    this.crowd?.update(LOD.uEye.value, this.clock.year, (this.govLevel || 0) < 2);
     // lights come on in the windows at dusk
     const sunY = this.sky.sunDir?.y ?? 0.5;
     BUILD.uNight.value = THREE.MathUtils.clamp((0.1 - sunY) / 0.16, 0, 1);

@@ -6,11 +6,13 @@
 // every stand there has been; what differs is data: the line, the rows, the rake, what the back is
 // (an arcade on the street, a wall, a steel frame, a bank of earth), and the years it stood.
 import * as THREE from 'three';
-import { mulberry32 } from '../../shared/engine/util.js';
 import { BUILD } from './buildings.js';
+import { LOD } from './cells.js';
+import { LOOK } from './crowd.js';
 
 // game day: the stands full (1 = full), drawn in the seats' own shader (no geometry)
-export const CROWD = { uBreeze: { value: 0 }, uCrowd: { value: 0 } };
+export const CROWD = { uBreeze: { value: 0 }, uCrowd: { value: 0 },
+  uFan: { value: new THREE.Vector3() } };   // (crowd.js: metres from the eye to the real bodies' end, the lighter figures', all figures'; beyond, the paint)
 
 // seat tones (aLook.x): 0 aluminium benches (today), 1 concrete tiers with plank benches,
 //                       2 timber bleachers, 3 concrete tiers with dark-painted seat boards
@@ -24,11 +26,11 @@ export const BACK = { frame: 0, arcade: 1, wall: 2, steel: 3, boards: 4, pressbo
 export const seatsMaterial = ({ painted = true } = {}) => {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uBreeze = CROWD.uBreeze; sh.uniforms.uCrowd = painted ? CROWD.uCrowd : { value: 0 }; sh.uniforms.uGT = BUILD.uGT;
+    sh.uniforms.uBreeze = CROWD.uBreeze; sh.uniforms.uCrowd = painted ? CROWD.uCrowd : { value: 0 }; sh.uniforms.uGT = BUILD.uGT; sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uEye = LOD.uEye; sh.uniforms.uFan = CROWD.uFan;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aRow; attribute float aAlong; attribute vec4 aLook; attribute vec4 aPlan; varying vec2 vRow; varying vec3 vSW; varying float vAlong; varying vec4 vLook; varying vec4 vPlan;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRow = aRow; vAlong = aAlong; vLook = aLook; vPlan = aPlan;')
       .replace('#include <fog_vertex>', '#include <fog_vertex>\nvSW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uBreeze, uCrowd, uGT; varying vec2 vRow; varying vec3 vSW; varying float vAlong; varying vec4 vLook; varying vec4 vPlan;\nfloat hCrowd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uYear; uniform vec3 uEye, uFan;' + LOOK + '\nuniform float uBreeze, uCrowd, uGT; varying vec2 vRow; varying vec3 vSW; varying float vAlong; varying vec4 vLook; varying vec4 vPlan;\nfloat hCrowd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }')
       .replace('#include <map_fragment>', `#include <map_fragment>
         {
           vec3 c;
@@ -193,7 +195,7 @@ export const seatsMaterial = ({ painted = true } = {}) => {
           // that stands over that riser. Shirts in the school's gold, white and navy; hair, caps and
           // skins of several tones; the aisles clear. (Until 9 December 2026 a square of shirt and
           // a square of head on the tread alone, the risers striped with shirts of row 0.)
-          if (uCrowd > 0.0 && seating && !(vRow.y > 0.4 && vRow.y < 0.5)) {
+          if (uCrowd > 0.0 && seating && distance(uEye, vSW) > uFan.z && !(vRow.y > 0.4 && vRow.y < 0.5)) {
             bool onTread = vRow.y > 0.5;
             float rid = floor(vRow.x - 0.0005), rr = vRow.x - rid;
             bool below = !onTread || rr < 0.3;                 // (the one sitting a row down)
@@ -205,11 +207,10 @@ export const seatsMaterial = ({ painted = true } = {}) => {
             bool tunnel = vPlan.w > 0.5 && own >= vPlan.y && own < vPlan.y + vPlan.z
               && abs(fract(vAlong / max(vPlan.w, 0.1) + 0.5) - 0.5) * vPlan.w < 1.5;
             if (!tunnel && own > -0.5 && al < 1.0 - 1.26 / aisleEvery && h < uCrowd * 0.92) {
-              vec3 shirt = h2 < 0.5 ? vec3(0.70, 0.64, 0.41) : h2 < 0.8 ? vec3(0.93, 0.93, 0.9) : h2 < 0.95 ? vec3(0.1, 0.16, 0.3) : vec3(0.3, 0.3, 0.32);
-              shirt *= 0.9 + 0.2 * h4;
-              vec3 skin = h3 < 0.3 ? vec3(0.78, 0.6, 0.48) : h3 < 0.6 ? vec3(0.66, 0.47, 0.35) : h3 < 0.8 ? vec3(0.45, 0.3, 0.22) : vec3(0.3, 0.2, 0.15);
-              vec3 hair = h4 < 0.3 ? vec3(0.1, 0.08, 0.07) : h4 < 0.55 ? vec3(0.28, 0.19, 0.12) : h4 < 0.7 ? vec3(0.62, 0.5, 0.3) : h4 < 0.8 ? vec3(0.55, 0.55, 0.55) : h4 < 0.92 ? vec3(0.70, 0.64, 0.41) : vec3(0.92, 0.92, 0.9);
-              vec3 legs = h3 < 0.5 ? vec3(0.16, 0.2, 0.3) : h3 < 0.8 ? vec3(0.6, 0.53, 0.4) : vec3(0.12, 0.12, 0.13);
+              vec4 own4 = vec4(h2, h3, h4, hCrowd(cell + 67.0));
+              #define PAINTED(q) pow((q) / 1.6, vec3(1.0 / 2.2))
+              vec3 shirt = PAINTED(fanTop(own4)), skin = PAINTED(fanSkin(own4)), legs = PAINTED(fanLegs(own4));
+              vec3 hair = own4.w < fanHat() ? PAINTED(fanCap(own4)) : PAINTED(fanHair(own4));
               // Small asynchronous shifts in the rows, filtered out from afar.
               float sway = 0.052 * sin(uBreeze * (1.2 + h2) + h * 38.0) * near;
               float sx = abs(fract(vAlong / 0.5) - 0.5 + sway) + (h4 - 0.5) * 0.04;   // (from the seat's middle; nobody sits dead centre)
@@ -238,7 +239,7 @@ export const seatsMaterial = ({ painted = true } = {}) => {
           diffuseColor.rgb *= pow(c, vec3(2.2)) * 1.6;
         }`);
   };
-  m.customProgramCacheKey = () => 'gt-seats13';
+  m.customProgramCacheKey = () => 'gt-seats14';
   return m;
 };
 
@@ -820,93 +821,4 @@ function rack(h, mat, lampMat, [bw, bh] = [5.4, 2.4]) {
   const bank = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 0.5), lampMat); bank.position.y = h + 0.6 + (bh - 2.4) / 2;
   g.add(bank); g.userData.bank = bank;
   return g;
-}
-
-// A seated crowd for the modern bowl. One instanced draw per deck. Build it
-// only when the visitor approaches on game day. Coordinates are stand-local,
-// facing -z. The figures are illustrative, not an attendance estimate.
-function fanGeometry() {
-  const position = [], colors = [], triangles = [];
-  function section(y0, z0, w0, d0, y1, z1, w1, d1, tone) {
-    const base = position.length / 3;
-    for (const [y,z,w,d] of [[y0,z0,w0,d0], [y1,z1,w1,d1]]) {
-      for (let i = 0; i < 6; i++) {
-        const a = i * Math.PI / 3;
-        position.push(w * Math.cos(a), y, z + d * Math.sin(a));
-        colors.push(...tone);
-      }
-    }
-    for (let i = 0; i < 6; i++) {
-      const a = base + i, b = base + (i + 1) % 6;
-      triangles.push(a, a + 6, b, b, a + 6, b + 6);
-    }
-    for (let i = 1; i < 5; i++) triangles.push(base + 6, base + 7 + i, base + 6 + i);
-  }
-  section(0.06, -0.32, 0.15, 0.1, 0.48, -0.28, 0.17, 0.11, [0.04,0.06,0.09]);
-  section(0.35, -0.12, 0.17, 0.28, 0.51, -0.12, 0.18, 0.28, [0.06,0.08,0.13]);
-  section(0.46, 0, 0.18, 0.15, 0.96, -0.07, 0.235, 0.16, [1,1,1]);
-  section(0.94, -0.09, 0.085, 0.105, 1.15, -0.1, 0.122, 0.135, [0.52,0.29,0.16]);
-  section(1.11, -0.1, 0.124, 0.14, 1.22, -0.1, 0.078, 0.09, [0.05,0.03,0.02]);
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  g.setIndex(triangles);
-  g.computeVertexNormals();
-  return g;
-}
-
-export function modernCrowd() {
-  const decks = [];
-  let model, material;
-  function fill(s) {
-    if (!model) {
-      model = fanGeometry();
-      material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
-      material.onBeforeCompile = sh => {
-        sh.uniforms.uMotion = CROWD.uBreeze;
-        sh.vertexShader = 'uniform float uMotion;\n' + sh.vertexShader
-          .replace('#include <color_vertex>', `#include <color_vertex>
-            float seed = fract(dot(instanceMatrix[3].xz, vec2(0.743, 0.138)));
-            if (color.r < 0.99) vColor.rgb = color * (0.45 + seed);
-            if (position.y > 1.1 && color.r < 0.1 && seed > 0.66) vColor.rgb = instanceColor;`)
-          .replace('#include <begin_vertex>', `#include <begin_vertex>
-            transformed.x += 0.046 * smoothstep(0.5, 1.1, position.y) * sin(seed * 31.0 + uMotion * (1.3 + seed));`);
-      };
-    }
-    const matrices = [], palette = [0xd7b762,0xc09944,0xece6d8,0xffffff,0x172d4c,0x102647];
-    const random = mulberry32(s.rows * 101 + s.len);
-    for (let row = 0; row < s.rows; row++) {
-      const half = s.len / 2 + (s.mitre || 0) * row * s.tread;
-      for (let x = -half + 0.3; x < half - 0.25; x += 0.53) {
-        // Same aisles as the seat shader.
-        if (Math.abs(x - Math.round(x / 14) * 14) > 6.36 || random() > 0.91) continue;
-        matrices.push([x, (s.y0 || 0) + 1.1 + (row + 1) * s.riser, s.out + (row + 0.68) * s.tread]);
-      }
-    }
-    const mesh = new THREE.InstancedMesh(model, material, matrices.length);
-    const matrix = new THREE.Matrix4(), color = new THREE.Color();
-    matrices.forEach(([x,y,z],i) => {
-      matrix.makeScale(0.9 + 0.16 * random(), 0.85 + 0.24 * random(), 1);
-      matrix.setPosition(x, y, z);
-      mesh.setMatrixAt(i, matrix);
-      mesh.setColorAt(i, color.set(palette[Math.floor(random() * palette.length)]).multiplyScalar(0.55 + 0.4 * random()));
-    });
-    mesh.receiveShadow = true;
-    return mesh;
-  }
-  const bare = seatsMaterial({ painted: false });
-  return {
-    register(stand, spec) { decks.push({ stand, spec, original: stand.material }); },
-    update(eye, year, detailed = true) {
-      for (const d of decks) {
-        const near = detailed && CROWD.uCrowd.value && year >= d.spec.y && Math.hypot(eye.x - 180, eye.y + 18, eye.z - 25) < 145;
-        if (near && !d.mesh) {
-          d.mesh = fill(d.spec);
-          d.stand.add(d.mesh);
-        }
-        if (d.mesh) d.mesh.visible = !!near;
-        d.stand.material = near ? bare : d.original;
-      }
-    },
-  };
 }

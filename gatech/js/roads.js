@@ -454,7 +454,9 @@ function roadMaterial(cutYear) {
           // every street was new tar, near black in the sun), mottled over some metres, the stone
           // showing close up, and darker where it was patched or sealed later
           float fine = texture2D(uNoise, wp * 3.1).r, patchy = texture2D(uNoise, wp / 23.0 + 0.37).b;
-          vec3 asph = texture2D(tRoad, wp / 4.0).rgb * 2.7 * mix(0.88, 1.12, nz.r) * mix(0.9, 1.1, fine);
+          // (the picture's own dark spots came round every 4 m as stains: two sizes of it, turned, evened out)
+          vec3 as1 = texture2D(tRoad, wp / 4.0).rgb, as2 = texture2D(tRoad, mat2(0.8, 0.6, -0.6, 0.8) * wp / 9.7).rgb, asM = textureLod(tRoad, vec2(0.5), 12.0).rgb;
+          vec3 asph = mix(asM, (as1 + as2) * 0.5, 0.62) * 2.7 * mix(0.88, 1.12, nz.r) * mix(0.9, 1.1, fine);
           asph *= mix(1.0, 0.74, smoothstep(0.6, 0.72, patchy));
           vec3 conc = texture2D(tConc, wp / 2.0).rgb;
           vec3 dirt = S2Lr(vec3(0.62, 0.47, 0.36)) * mix(0.85, 1.1, nz.g);
@@ -477,6 +479,11 @@ function roadMaterial(cutYear) {
               float lv = mod(abs(v), lw0) - lw0 * 0.5, tr = (abs(lv) - 0.85) / 0.38, dr = lv / 0.28;
               float inl = step(abs(v), hw - 0.6) * step(2.6, lw0);
               top *= 1.0 - inl * (0.13 * exp(-tr * tr) + 0.07 * exp(-dr * dr)) * mix(0.6, 1.2, nz.b);
+            }
+            if (sf < 0.5) {
+              // cracks sealed with tar: thin wandering lines, old streets only here and there
+              float cr = texture2D(uNoise, wp / 17.0).g + 0.12 * texture2D(uNoise, wp / 2.3).r - 0.56, cw = fwidth(cr);
+              top *= 1.0 - 0.2 * (1.0 - smoothstep(cw * 0.5, cw * 1.5 + 0.002, abs(cr))) * smoothstep(0.012, 0.004, cw) * smoothstep(0.45, 0.6, texture2D(uNoise, wp / 71.0).b);
             }
             col = mix(dirt, top, max(paved, 0.0));
             // gutter and curb at the edges

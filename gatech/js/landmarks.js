@@ -12,7 +12,7 @@ import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js'
 import { STADIUM, BALLPARKS } from './data/history.js';
 import { GRANT_FIELD } from './data/stadium.js';
 import { PENCIL, pencilOct } from './data/pencil.js';
-import { CROWD, modernCrowd, seatsMaterial, stand, buildGrantField } from './stadium.js';
+import { CROWD, seatsMaterial, stand, buildGrantField } from './stadium.js';
 export { CROWD };
 import { obb } from './buildings.js';
 
@@ -27,14 +27,14 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
   let stadiumOutlines = [], stadiumLit = [];
 
   // ------------------------------------------------------------ Grant Field
-  const fans = modernCrowd();
+  const painted = [];   // (the stands' materials: crowd.js finds the seats by them)
   const F = ground.field;
   if (F) {
     const gy = terrain.heightAt(F.cx, F.cz) - 0.3;
     const yaw = Math.atan2(-F.ez, F.ex);            // the field's long axis
     const frame = new THREE.Group(); frame.position.set(F.cx, gy, F.cz); frame.rotation.y = yaw;
     group.add(frame);
-    const seats = seatsMaterial();
+    const seats = seatsMaterial(); painted.push(seats);
     // (the pieces from the photographs and maps are set in the world's own axes, not the pitch's)
     const world = new THREE.Group(); world.position.set(F.cx, gy, F.cz); group.add(world);
     // the field's paint, sharp at any distance: lines and numbers from 1913 (with the mower's
@@ -154,7 +154,6 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
       const st = stand(s.len ?? sp.len, s.rows, o);
       if (!upper) { lower[s.key || side] = st; if (!lower[side]) lower[side] = st; }
       const m = new THREE.Mesh(st.geo, seats);
-      fans.register(m, s);
       m.rotation.y = Math.PI / 2;                 // the stand's outward axis to the holder's +x
       if (s.shift) m.position.z = -s.shift;       // along the stand, toward the north end (+) or the south
       const holder = new THREE.Group(); holder.rotation.y = sp.a; holder.add(m);
@@ -176,7 +175,7 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
   // its years are shown and let go once it is on the graphics card), the walls, the seating
   // rakes, the halls, the light towers, and the schematic stands of the years before the
   // photographs.
-  const seatsBP = seatsMaterial();
+  const seatsBP = seatsMaterial(); painted.push(seatsBP);
   const bpMat = {
     pad: new THREE.MeshStandardMaterial({ color: 0x1d2a2c, roughness: 0.85 }),
     brick: new THREE.MeshStandardMaterial({ color: 0x8a4a37, roughness: 0.92, side: THREE.DoubleSide }),
@@ -849,5 +848,5 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
       t.obj.scale.y = Math.max(0.001, k) * t.sy;
     }
   }
-  return { group, update, fans, signs: signsMat, crownMat, litMats: [...litMats, ...stadiumLit], stadiumOutlines };
+  return { group, update, painted, signs: signsMat, crownMat, litMats: [...litMats, ...stadiumLit], stadiumOutlines };
 }

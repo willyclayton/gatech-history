@@ -15,7 +15,8 @@
 import * as THREE from 'three';
 import { stamped } from '../../shared/engine/materials.js';
 
-const FT = 0.3048, STRIDE = 4.1;   // (the figures are in feet; a full stride of their walk)
+export const FT = 0.3048;
+const STRIDE = 4.1;   // (the figures are in feet; a full stride of their walk)
 const BARE = new Set(['mShorts', 'fShorts', 'fSkirt', 'fDress', 'fDay']);
 const HAIR = 4, CUP = 6;   // (regions of a figure: 0 cloth, 1 skin, 2 hat, 3 trousers, 5 as painted, 7 shoes)
 let data = null, asked = null;
@@ -30,13 +31,18 @@ export function loadHumans(small = false) {
         const im = small ? await createImageBitmap(full, { resizeWidth: full.width / 2, resizeHeight: full.height / 2, premultiplyAlpha: 'none', resizeQuality: 'high' }) : full;
         const t = new THREE.Texture(im); t.flipY = false; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = small ? 2 : 4; t.needsUpdate = true; return t;
       };
-      const [raw, color, normal] = await Promise.all([get('people.bin').then((r) => new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), pic('color.webp', true), pic('normal.webp', false)]);
+      const bin = (f) => get(f).then((r) => new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+      const [raw, extra, color, normal] = await Promise.all([bin('people.bin'), bin('more.bin'), pic('color.webp', true), pic('normal.webp', false)]);
       const n = new DataView(raw).getUint32(4, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 8, n))), base = 8 + n;
-      const names = head.sexes.m.poses, W = head.bones.length * 3, H = names.length * 2, px = new Float32Array(W * H * 4), row = { m: 0, f: names.length };
-      for (const s of ['m', 'f']) px.set(new Float32Array(raw, base + head.sexes[s].at, W * names.length * 4), row[s] * W * 4);
+      const names = head.sexes.m.poses, W = head.bones.length * 3, each = names.length + 16, H = each * 2, px = new Float32Array(W * H * 4), row = { m: 0, f: each };   // (sixteen more: a turn of a bicycle's pedals)
+      const n2 = new DataView(extra).getUint32(0, true), more = { head: JSON.parse(new TextDecoder().decode(new Uint8Array(extra, 4, n2))), base: 4 + n2, buf: extra };
+      for (const s of ['m', 'f']) {
+        px.set(new Float32Array(raw, base + head.sexes[s].at, W * names.length * 4), row[s] * W * 4);
+        px.set(new Float32Array(extra, more.base + more.head.ride[s], W * 16 * 4), (row[s] + names.length) * W * 4);
+      }
       const bones = new THREE.DataTexture(px, W, H, THREE.RGBAFormat, THREE.FloatType);
       bones.minFilter = bones.magFilter = THREE.NearestFilter; bones.needsUpdate = true;
-      data = { head, buf: raw, base, bones, pose: Object.fromEntries(names.map((k, i) => [k, i])), color, normal };
+      data = { head, buf: raw, base, more, each, ride: names.length - names.indexOf('walk00'), bones, pose: Object.fromEntries(names.map((k, i) => [k, i])), color, normal };
       return true;
     } catch (e) { console.info('detailed figures not loaded; the plain ones stay', e); return false; }
   })();
@@ -90,9 +96,11 @@ void human(inout vec3 p, inout vec3 n) {
     q.yz = vec2(cb * q.y - sb * q.z, sb * q.y + cb * q.z); n.yz = vec2(cb * n.y - sb * n.z, sb * n.y + cb * n.z);
     q.xz = vec2(c * q.x + s * q.z, c * q.z - s * q.x); n.xz = vec2(c * n.x + s * n.z, c * n.z - s * n.x); p = q + vec3(0.0, J.x, J.y);
   }
-  // walking (iGait: how far through a stride, 1), or one of two poses, shifted between
-  float o = base * ${d.head.sexes.m.poses.length}.0, w = iGait.y, fr = fract(iGait.x) * 16.0, a0 = floor(fr), a1 = mod(a0 + 1.0, 16.0), k = fr - a0;
-  float kAB = iPose.y == iPose.x ? 0.0 : smoothstep(0.35, 0.8, sin(0.42 * uT + sd * 6.2831853));
+  // walking (iGait: how far through a stride, 1; ${d.ride} on: through a turn of the pedals), or one of two
+  // poses, shifted between (iGait.z below nothing: quickly, a clap or a cheer, by fits)
+  float o = base * ${d.each}.0, w = iGait.y, fr = fract(iGait.x) * 16.0, a0 = floor(fr), a1 = mod(a0 + 1.0, 16.0), k = fr - a0;
+  float kAB = iPose.y == iPose.x ? 0.0 : iGait.z < -0.5 ? smoothstep(-0.5, 0.5, sin(-iGait.z * (0.9 + 0.2 * sd) * uT + sd * 40.0)) * smoothstep(-0.3, 0.1, sin(0.5 * uT + sd * 17.0)) : smoothstep(0.35, 0.8, sin(0.42 * uT + sd * 6.2831853));
+  if (w > 0.5) o += iGait.z;
   row(o + ${id('walk00')}.0 + a0, w * (1.0 - k)); row(o + ${id('walk00')}.0 + a1, w * k);
   row(o + iPose.x, (1.0 - w) * (1.0 - kAB)); row(o + iPose.y, (1.0 - w) * kAB);
   if (reg > ${CUP - 0.5} && reg < ${CUP + 0.5}) { hA = hB = hC = vec4(0.0); }
@@ -130,10 +138,10 @@ function materials() {
       // (a little more from round about than from the sky alone: a sunlit walk lights a face from below)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nfloat hAo = clamp(vHu.x * 1.12, 0.0, 1.0); reflectedLight.indirectDiffuse *= mix(0.18, 1.0, hAo) * (vHu.y > 0.5 && vHu.y < 1.5 ? 1.6 : 1.15); reflectedLight.indirectSpecular *= hAo; reflectedLight.directDiffuse *= mix(0.62, 1.0, hAo);');
   };
-  look.customProgramCacheKey = () => 'gt-human-1';
+  look.customProgramCacheKey = () => 'gt-human-2';
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   depth.onBeforeCompile = (sh) => { uni(sh); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + vh).replace('#include <begin_vertex>', 'vec3 transformed = position, hn = vec3(0.0, 1.0, 0.0); human(transformed, hn);'); };
-  depth.customProgramCacheKey = () => 'gt-human-depth-1';
+  depth.customProgramCacheKey = () => 'gt-human-depth-2';
   // a rucksack, its pocket and straps: worn, so placed with its bearer (metres)
   const bag = new THREE.MeshStandardMaterial({ roughness: 0.9 });
   // the soft dark under each one, where no shadow map shows it (a phone's comes twice a second)
@@ -188,11 +196,12 @@ export function dress(w, y) {
   const hair = tone < 0.2 ? HAIRS[1] : HAIRS[d < 0.45 ? 0 : d < 0.68 ? 1 : d < 0.87 ? 2 : 3];
   return { sex, body, head, hat, early: y < 1966, cloth, skin: w.skin, pants, hatC, hair, bag: !!fig.bag, h };
 }
-const POSES = { stand: [['stand', 'stand'], ['pockets', 'pockets'], ['foldarms', 'foldarms'], ['stand', 'pockets'], ['stand', 'foldarms']], sit: [['lap', 'lap2'], ['lean', 'lean'], ['legover', 'legover'], ['chin', 'lean'], ['lap', 'lap']] };
+export const peopleData = () => data;
+export const POSES = { stand: [['stand', 'stand'], ['pockets', 'pockets'], ['foldarms', 'foldarms'], ['stand', 'pockets'], ['stand', 'foldarms']], sit: [['lap', 'lap2'], ['lean', 'lean'], ['legover', 'legover'], ['chin', 'lean'], ['lap', 'lap']] };
 
 // ---- the pools: one instanced mesh a piece and level of detail, filled afresh each frame
 const nothing = () => {};
-class Pools {
+export class Pools {
   constructor(parent, shadow) { this.parent = parent; this.shadow = shadow; this.pools = new Map(); }
   pool(key, piece, lod, cap, old) {
     const g = new THREE.BufferGeometry(), s = shape(piece, lod), mk = (n) => { const x = new THREE.InstancedBufferAttribute(new Float32Array(cap * n), n); x.setUsage(THREE.DynamicDrawUsage); return x; };
@@ -230,6 +239,56 @@ class Pools {
   }
 }
 
+// ---- bicycles (metres; the crank, saddle and grips where gen_people.py's riders expect them)
+const PEDAL = 4.6, WHEEL = 0.34;                  // (metres to a turn of the pedals, the wheel's radius)
+const LEANT = new THREE.Matrix4().makeTranslation(0, 1.05, -0.08).multiply(new THREE.Matrix4().makeRotationX(0.6)).multiply(new THREE.Matrix4().makeTranslation(0, -0.95, 0));
+const PAINT = [0x9c1f1c, 0x15325c, 0x1c1d20, 0xc9ccd0, 0x2c6e6a, 0xb3a369, 0x5a6068];
+function parts(list) {
+  const pos = [], nrm = [], col = [], idx = [];
+  for (const [g, c] of list) {
+    const b = pos.length / 3; for (const v of g.attributes.position.array) pos.push(v); for (const v of g.attributes.normal.array) nrm.push(v);
+    for (let i = 0; i < g.attributes.position.count; i++) col.push(...c); for (const i of g.index.array) idx.push(i + b);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
+  return g;
+}
+function bicycle() {
+  const Y = new THREE.Vector3(0, 1, 0), P = [1, 1, 1], K = [0.025, 0.025, 0.028], S = [0.5, 0.5, 0.52];
+  const tube = (a, b, r, n = 7) => { const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), L = d.length(); return new THREE.CylinderGeometry(r, r, L, n).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(Y, d.normalize())).translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); };
+  const bb = [0, 0.29, 0.16], top = [0, 0.80, -0.035], hd = [0, 0.885, 0.445], hl = [0, 0.75, 0.49], F = [];
+  F.push([tube(bb, top, 0.016), P], [tube([0, 0.78, -0.03], [0, 0.865, 0.45], 0.015), P], [tube(bb, hl, 0.019), P], [tube(hl, hd, 0.02), P]);
+  for (const x of [-0.055, 0.055]) F.push([tube([x * 0.7, 0.29, 0.13], [x, WHEEL, -0.36], 0.009, 5), P], [tube([x * 0.3, 0.79, -0.035], [x, WHEEL, -0.36], 0.008, 5), P], [tube([x * 0.8, 0.735, 0.495], [x, WHEEL, 0.64], 0.012, 6), P]);
+  F.push([tube([-0.05, 0.735, 0.495], [0.05, 0.735, 0.495], 0.016), P], [tube(top, [0, 0.935, -0.08], 0.013), S], [tube(hd, [0, 0.99, 0.42], 0.014), S], [tube([0, 0.985, 0.42], [0, 1.03, 0.49], 0.015), S], [tube([-0.3, 1.03, 0.49], [0.3, 1.03, 0.49], 0.012), S]);
+  for (const x of [-1, 1]) F.push([tube([x * 0.2, 1.03, 0.49], [x * 0.31, 1.03, 0.49], 0.017), K], [tube([x * 0.19, 1.02, 0.52], [x * 0.27, 0.99, 0.55], 0.005, 4), S]);
+  const sad = new THREE.SphereGeometry(1, 12, 8), p = sad.attributes.position;
+  for (let i = 0; i < p.count; i++) { const z = p.getZ(i); p.setXYZ(i, p.getX(i) * (z < 0 ? 0.075 : 0.075 - 0.055 * Math.min(1, z * 1.4)), 0.945 + p.getY(i) * 0.024, -0.09 + z * 0.135); }
+  sad.computeVertexNormals(); F.push([sad, K]);
+  const W = [[new THREE.TorusGeometry(WHEEL - 0.014, 0.014, 6, 32).rotateY(Math.PI / 2), K], [new THREE.TorusGeometry(WHEEL - 0.032, 0.009, 5, 32).rotateY(Math.PI / 2), S], [new THREE.CylinderGeometry(0.018, 0.018, 0.09, 8).rotateZ(Math.PI / 2), S]];
+  for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, t = a + (i % 2 ? 0.35 : -0.35); W.push([tube([(i % 4 < 2 ? 1 : -1) * 0.03, Math.cos(t) * 0.018, Math.sin(t) * 0.018], [0, Math.cos(a) * (WHEEL - 0.035), Math.sin(a) * (WHEEL - 0.035)], 0.0014, 3), S]); }
+  // (the crank at rest: the left foot's straight up, as the riders' first pose has it)
+  const C = [[new THREE.TorusGeometry(0.088, 0.006, 4, 24).rotateY(Math.PI / 2).translate(-0.045, 0, 0), S]];
+  for (const s of [1, -1]) C.push([tube([s * 0.06, 0, 0], [s * 0.075, s * 0.17, 0], 0.011, 6), S], [tube([s * 0.08, s * 0.17, 0], [s * 0.16, s * 0.17, 0], 0.017, 6), K]);
+  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; C.push([tube([-0.045, 0, 0], [-0.045, Math.cos(a) * 0.085, Math.sin(a) * 0.085], 0.006, 4), S]); }
+  return [parts(F), parts(W), parts(C)];
+}
+class Bikes {
+  constructor(group, n, shadow) { Object.assign(this, { group, length: n, shadow }); this.b = new THREE.Matrix4(); this.r = new THREE.Matrix4(); this.c = new THREE.Color(); }
+  make() {
+    const mt = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.35 }), n = this.length;
+    this.m = bicycle().map((g, i) => { const m = new THREE.InstancedMesh(g, mt, i === 1 ? n * 2 : n); m.frustumCulled = false; m.raycast = nothing; m.matrixAutoUpdate = false; m.name = 'human'; m.castShadow = this.shadow; m.receiveShadow = true; this.group.add(m); return m; });
+    this.m[0].setColorAt(0, this.c.set(0xffffff));
+  }
+  set(i, px, py, pz, fx, fz, dist, turn, h) {
+    if (!this.m) this.make();
+    const [F, W, C] = this.m, b = this.b.set(fz, 0, fx, px, 0, 1, 0, py, -fx, 0, fz, pz, 0, 0, 0, 1), r = this.r, roll = dist / WHEEL % (Math.PI * 2);
+    F.setMatrixAt(i, b); F.setColorAt(i, this.c.set(PAINT[Math.floor(rnd(h, 11) * PAINT.length)]));
+    [-0.36, 0.64].forEach((z, k) => W.setMatrixAt(i * 2 + k, r.makeRotationX(roll).setPosition(0, WHEEL, z).premultiply(b)));
+    C.setMatrixAt(i, r.makeRotationX(turn * Math.PI * 2).setPosition(0, 0.29, 0.16).premultiply(b));
+  }
+  end(n) { this.m?.forEach((m, i) => { m.count = i === 1 ? n * 2 : n; m.visible = n > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }); }
+}
+
 /** The people near the camera. `folk`: people.js's walkers (place(i, t, out) says where one is). */
 export class Humans {
   constructor(folk, { radius, cap, close, shadow, small }) {
@@ -260,28 +319,34 @@ export class Humans {
     if (!at.length && !this.shown) return;
     this.shown = at.length;
     this.pools.begin();
-    let bags = 0; const x = this.extra(), M = this.m;
+    let bags = 0, bikes = 0; const x = this.extra(), M = this.m;
     at.forEach(([d, i, px, py, pz, fx, fz, dist], j) => {
-      const k = F.kind(i), P = this.person(i, year), lod = d < this.close ? 0 : 1, sit = k === 4;
-      const s = FT * (P.sex === 'f' ? 0.985 : 1.0) * (0.95 + 0.1 * rnd(P.h, 7)), y = py + (sit ? 0.43 : 2.93 * s);
+      const k = F.kind(i), P = this.person(i, year), lod = d < this.close ? 0 : 1, sit = k === 4, ride = k === 5;
+      const s = FT * (P.sex === 'f' ? 0.985 : 1.0) * (0.95 + 0.1 * rnd(P.h, 7)) * (ride ? 1 / (0.95 + 0.1 * rnd(P.h, 7)) / (P.sex === 'f' ? 0.985 : 1) : 1), y = py + (sit ? 0.43 : 2.93 * s);
       M.set([fz * s, 0, -fx * s, 0, 0, s, 0, 0, fx * s, 0, fz * s, 0, px, y, pz, 1]);
       const set = POSES[sit ? 'sit' : 'stand'], [a, b] = set[Math.floor(rnd(P.h, 5) * set.length)];
       const pose = [data.pose[a], data.pose[b], (P.hat ? 1 : 0) + (P.early ? 4 : 0) + (P.sex === 'f' ? 8 : 0), rnd(P.h, 9)];
-      const gait = [fr(dist / (STRIDE * s) + P.h), k === 1 ? 1 : 0, 0];
+      const gait = ride ? [fr(dist / PEDAL + P.h), 1, data.ride] : [fr(dist / (STRIDE * s) + P.h), k === 1 ? 1 : 0, 0];
       // (the reduced shapes lost their calves where the leg is bare: those keep the full one)
       this.pools.put('body.' + P.body, BARE.has(P.body) ? 0 : lod, M, P.cloth, P, pose, gait);
       this.pools.put('head.' + P.head, lod, M, P.hair, P, pose, gait);
       if (P.hat) this.pools.put(`hat.${P.sex}.${P.hat}`, lod, M, P.hatC, P, pose, gait);
       const g = s / FT;
-      if (P.bag && !sit) {
+      if (ride && bikes < x.bikes.length) x.bikes.set(bikes++, px, py, pz, fx, fz, dist, gait[0], P.h);
+      if (ride && P.bag) {
+        // (on a back bent forward over the bars)
+        x.m.set(fz, 0, fx, px, 0, 1, 0, py, -fx, 0, fz, pz, 0, 0, 0, 1).multiply(LEANT);
+        x.bag.setMatrixAt(bags, x.m); x.bag.setColorAt(bags++, x.c.setRGB(P.pants[0] * 0.6 + 0.01, P.pants[1] * 0.6 + 0.01, P.pants[2] * 0.6 + 0.01));
+      } else if (P.bag && !sit) {
         // (it rises and falls with the step)
         const bob = k === 1 ? -0.017 * Math.cos(4 * Math.PI * gait[0]) - 0.026 : 0;
-        x.m.set(fz * g, 0, fx * g, px, 0, g, 0, py + bob, -fx * g, 0, fz * g, pz, 0, 0, 0, 1);
+        const back = P.sex === 'f' ? 0.085 : 0.055;   // (against the back: hers is slighter)
+        x.m.set(fz * g, 0, fx * g, px + fx * back, 0, g, 0, py + bob, -fx * g, 0, fz * g, pz + fz * back, 0, 0, 0, 1);
         x.bag.setMatrixAt(bags, x.m); x.bag.setColorAt(bags++, x.c.setRGB(P.pants[0] * 0.6 + 0.01, P.pants[1] * 0.6 + 0.01, P.pants[2] * 0.6 + 0.01));
       }
       x.m.set(0.42, 0, 0, px, 0, 1, 0, py + 0.015, 0, 0, 0.42, pz, 0, 0, 0, 1); x.blob.setMatrixAt(j, x.m);
     });
-    this.pools.end();
+    this.pools.end(); x.bikes.end(bikes);
     x.bag.count = bags; x.bag.visible = bags > 0; x.blob.count = at.length; x.blob.visible = at.length > 0;
     x.bag.instanceMatrix.needsUpdate = x.blob.instanceMatrix.needsUpdate = true; if (x.bag.instanceColor) x.bag.instanceColor.needsUpdate = true;
   }
@@ -301,6 +366,6 @@ export class Humans {
     bag.castShadow = this.pools.shadow; bag.receiveShadow = true;
     for (const o of [bag, blob]) { o.frustumCulled = false; o.raycast = nothing; o.matrixAutoUpdate = false; o.name = 'human'; this.group.add(o); }
     blob.renderOrder = 2;
-    return (this.x = { bag, blob, m: new THREE.Matrix4(), c: new THREE.Color() });
+    return (this.x = { bag, blob, bikes: new Bikes(this.group, this.small ? 8 : 24, this.pools.shadow), m: new THREE.Matrix4(), c: new THREE.Color() });
   }
 }
