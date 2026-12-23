@@ -26,14 +26,14 @@ const BY_ID = {
   w234941899: { hide: true, nm: 'The Varsity’s drive-in canopy', note: 'The canopy over the drive-in lanes west of The Varsity: an open flat roof on red posts, its edge in red and white bands (a photograph on Wikimedia Commons), 4.5 m above the lot on the lidar survey of 2018. The posts are placed, not counted.' },
   // buildings of several phases, dated by Wikipedia (data/wiki.json, guidebook 4.29.6); the photograph of
   // 2000 shows the west hall of the Congress Center as a building site, so its outline is that of 2002
-  r7692012: { note: 'The first hall opened in September 1976 and more followed in 1985, 1992 and 2002. The map has only today’s outline, so it shows the center once the last hall was built; the county’s aerial photograph of 2000 shows that hall’s ground as a building site.' },
-  w28961738: { note: 'The building by Richard Meier of 1983. Today’s outline, drawn from that year, also takes in wings by Renzo Piano of 2005.' },
-  w40741532: { note: 'The year is that of the northern tower. The southern part is older: it already stands on the county’s aerial photograph of 2000, but the map has one outline for both.' },
-  w28912103: { note: 'Opened in November 2005. Today’s outline, drawn from that year, also takes in the west wing, which is not yet on the county’s aerial photograph of 2008.' },
-  w884920955: { note: 'One part of this complex is older: the former main building of Rich’s department store, opened in 1924. The map shows the whole from 1997, when the center was completed.' },
-  w252608887: { note: 'Opened with two floors in 1966; three more were added in 1968.' },
-  w536691261: { note: 'Wikipedia’s articles do not agree on the year. The map uses 1972, from its list of tall buildings; its article on Peachtree Center says 1976.' },
-  w536737549: { note: 'Completed in 1973, according to Wikipedia’s list of tall buildings; its article on Colony Square says it opened in 1975.' },
+  r7692012: { note: 'First hall opened in 1976, later ones in 1985, 1992 and 2002. Drawn as it was in 2002.' },
+  w28961738: { note: 'Richard Meier’s building of 1983. The outline includes Renzo Piano’s wings of 2005.' },
+  w40741532: { note: 'The year is the northern tower’s. The southern part is older.' },
+  w28912103: { note: 'Opened in November 2005. The outline includes a later west wing.' },
+  w884920955: { note: 'Part of it is older: the Rich’s department store of 1924.' },
+  w252608887: { note: 'Two floors in 1966; three more in 1968.' },
+  w536691261: { note: 'Dated 1972 in Wikipedia’s list of tall buildings. Its article on Peachtree Center differs.' },
+  w536737549: { note: 'Completed in 1973; another Wikipedia article says 1975.' },
   // Alpha Sigma Phi's house: OpenStreetMap gives it Alpha Gamma Delta's letters and building number
   // (333) as well as its own name (checked 3 December 2026); labelled by its name here
   w42725972: { lv: 2, look: 'house', roof: 'hip', nm: 'ΑΣΦ' },

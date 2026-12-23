@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { SpotApp } from '../../shared/app/shell.js';
 import { loadTextures, stamped } from '../../shared/engine/materials.js';
+import { Stories } from './stories.js';
 import { SITE, HEIGHTMAP, YEAR0, YEAR1, MILESTONES } from './data/site.js';
 import { STREET_FROM, OLD_STREETS, STREET_FIX, GROUND_FROM, OLD_GROUND, WALK_FROM, AREA_FROM, BALLPARKS } from './data/history.js';
 import { GROUPS, makePlaces, placeFor, yearText } from './data/places.js';
@@ -441,6 +442,9 @@ class GaTech extends SpotApp {
     this.clock.onNote = (t) => { if (!this.tour?.active) this.ui.toast?.(t, 6500, 'wide'); };
     // a click on a milestone's dot: its story, in a note
     this.clock.onStory = (m) => { if (!this.tour?.active) this.ui.toast?.(`${m.y} · ${m.text}`, 9000, 'wide'); };
+    // the stories, fetched once the page is up (guidebook 6.41)
+    this.stories = new Stories(this, stamped('data/lore.json'));
+    this.onInfo = (p) => this.stories.card(p);
     this.BUILD = BUILD;   // (the buildings' uniforms, for tests)
     const p = this.params;
     // a link to the Yearbook (?yearbook=1950): it opens at that year once the page is ready, over

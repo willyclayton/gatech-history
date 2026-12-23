@@ -1104,6 +1104,20 @@ body.map-dragging, body.map-dragging * { cursor: grabbing !important; }
   background: var(--glass-strong); color: white; border: 1px solid var(--line);
   box-shadow: var(--shadow); overscroll-behavior: contain;
 }
+/* a building's stories: one quiet word on the card, opened by a tap (js/stories.js, guidebook 6.41) */
+#infoStories { display: none; }
+#info.stories-open #infoStories:not([hidden]) { display: block; }
+.stories-btn { margin: 0 0 8px 16px; padding: 6px 0; border: 0; background: none; color: var(--accent-hi); font: 600 13.5px var(--sans); cursor: pointer; }
+#infoReadMore[hidden] + .stories-btn { margin-left: 0; }
+.story { padding: 10px 0; border-top: 1px solid var(--line); }
+.story h3 { margin: 0 0 4px; font: 650 15px/1.3 var(--sans); color: #fff; }
+.story h3 span { margin-right: 8px; color: var(--accent); font-variant-numeric: tabular-nums; }
+#info .story p { margin: 0; line-height: 1.45; }
+.story a { color: #b9c6d6; font-size: 12.5px; }
+@media (max-width: 860px) {
+  #info:not(.full) #infoStories { display: none !important; }
+  .stories-btn { margin: 0; min-height: 32px; }
+}
 .campus-pop:popover-open { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
 .campus-pop strong { grid-column: 1/-1; padding: 5px 8px 11px; color: var(--accent-hi); font: 650 15px var(--sans); }
 #viewsPanel button, #storiesPanel button {

@@ -129,6 +129,7 @@ export function createUI(app, act) {
     if (out.length < 70 && parts[1]) out += parts[1];
     return out.trim();
   };
+  let shownP = null;
   function showInfo(p) {
     $('toast')?.classList.remove('on');      // (a passing note would sit over the card)
     for (const { b } of items.values()) b.classList.remove('sel');
@@ -244,7 +245,9 @@ export function createUI(app, act) {
       else navigator.clipboard?.writeText(u.toString()).then(() => toast('Link copied'), () => toast(u.toString()));
     }, 'share', 'act-icon');
     sh.title = 'Share a link to this place'; sh.setAttribute('aria-label', 'Share a link to this place');
-    info.classList.remove('expanded', 'full');
+    shownP = p;
+    app.onInfo?.(p);                    // (a spot's own part of the card: the stories, guidebook 6.41)
+    info.classList.remove('expanded', 'full', 'stories-open');
     info.scrollTop = 0;
     info.classList.remove('hidden');
     if (innerWidth <= 860) togglePlaces(false);
@@ -264,7 +267,7 @@ export function createUI(app, act) {
   function shrinkInfo() {
     const info = $('info');
     if (!info.classList.contains('full')) return false;
-    info.classList.remove('full', 'expanded');
+    info.classList.remove('full', 'expanded', 'stories-open');
     const rm = $('infoReadMore'); if (rm) rm.textContent = 'Read more';
     info.scrollTop = 0;
     return true;
@@ -537,7 +540,7 @@ export function createUI(app, act) {
       if (on) syncSectionBar();
     },
     syncLabels(on) { press('labelsBtn', on); $('labelsChk').checked = on; },
-    hideInfo, growInfo, shrinkInfo,
+    hideInfo, growInfo, shrinkInfo, shown: () => shownP,
     // pixels at the bottom of the screen covered by a sheet (used to re-centre the view)
     bottomCover() {
       let c = 0;

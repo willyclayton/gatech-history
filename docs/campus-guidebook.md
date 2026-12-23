@@ -6105,6 +6105,22 @@ looked at on a phone, sideways too (667x375, 844x390, 932x430), and on a desktop
 
 `tests/experience_test.js phone|desktop` holds most of this. Not tried on a real phone.
 
+### 6.41 Few words, and the stories (23 December 2026)
+
+The owner, on seeing longer cards and a panel of 148 stories being built: *"Do not clutter the app with text
+and slop."* What that became:
+
+- **A card without a recorded year says so in one line**: "Year not recorded. First seen on the county's
+  aerial photograph of 2000." (`placeFor`, `places.js`; it was three sentences with two brackets, on 3,330
+  cards). Whose word it is stays, by the rule on dates; the reasoning is here and in the audit.
+- **A tax year**: "Built in 1920, by county tax records (may be an estimate)."
+- **Stories** (`js/stories.js`, `data/lore.json`): at most two on a building, 220 characters each, behind the
+  one word "Stories" on its card, each with its year and a link to its source. `tools/gen_lore.py` refuses
+  the whole set if a story is longer, has no source or quotation, or is the third on a building. The
+  words each rests on (`quote`) stay in `tools/data/lore.json`.
+- **Built and thrown away**: a Stories panel with tabs and filters, coloured labels for history, architecture
+  and lore, and a count on the button. A visitor who wants a story is looking at a building.
+
 ## 7. Testing
 
 The scripts are in `tests/` (see its README): run them from a scratch folder.

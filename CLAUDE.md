@@ -35,6 +35,10 @@ material goes in as new subsections, never renumbering.
 - Git: work on the session's branch; the user has authorized pushing to `main` too. No PRs
   unless asked. Commit messages end with the session's attribution lines.
 
+- **Do not clutter the app with text and slop** (the owner, 23 December 2026). A card opens with one or two
+  short sentences; the evidence goes in its facts, behind Read more. At most two stories on a building,
+  220 characters each, behind one word (guidebook 6.41). No new panel, tab, badge or list for them.
+
 ## Working on gatech
 
 - Frame: x east, z south, metres from Tech Tower. Records come from `buildCatalog`

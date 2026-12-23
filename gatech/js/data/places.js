@@ -120,27 +120,19 @@ export function placeFor(r, terrain) {
     : r.roofOn ? `pitched, as on ${r.roofOn}; drawn where the lidar survey of 2018 measures the pitch, at its eaves and ridge` : 'pitched, as the lidar survey of 2018 measured it']);
   if (r.lidar) facts.push(['Height', `${Math.round(r.zoneTop ?? r.h + (r.rise || 0))} m to the top of the roof, measured by USGS lidar (2018)`]);
   if (r.towerTop) facts.push(['Tower', `${Math.round(r.towerWalls)} m to the top of its walls, ${Math.round(r.towerTop)} m to the tip of the spire, measured by USGS lidar (2018); the top stage’s dormers and turrets as on a close photograph (Wikimedia Commons), at the heights the survey measured (to 29.6 m)`]);
-  const undated = r.nbhd === 'homepark'
-    ? 'A house in Home Park, the neighbourhood laid out from 1901 for the workers of the Atlantic Steel mill (incorporated 1909; its school opened in 1911; bungalows and cottages of the 1910s–20s). This house’s own date is not recorded; it is shown from 1925.'
-    : r.maplost
-    ? ''
-    : r.mapBy
-    ? `The year this building went up is not recorded. It is on the USGS topographic map of ${r.mapBy}${r.mapAfter ? ` but not on that of ${r.mapAfter}, so it went up between those years` : ' (it stood by then, and may be older)'}; it appears from ${r.mapBy}.`
-    : r.seenHow === 'sanborn'
-    ? `The year this building went up is not recorded. It is on the Sanborn fire-insurance map of ${r.seenBy}, which drew every building in the city's built-up blocks for the fire insurers (it stood by then, and may be older); it appears from ${r.seenBy}.`
-    : r.seenHow === 'aerial'
-    ? `The year this building went up is not recorded. It is on Fulton County’s aerial photograph of ${r.seenBy}${r.seenBy <= 2000 ? ', the earliest the county has' : ', the first on which it can be made out'} (it stood by then, and may be much older); it appears from ${r.seenBy}. (Where a site was rebuilt, the photographs cannot always tell the building from an earlier one in the same place.)`
-    : r.seenHow === 'lidar'
-    ? 'The year this building went up is not recorded. It is in the USGS lidar survey of 2018 (it stood by then, and may be much older); it appears from 2018.'
-    : r.seenHow === 'record'
-    ? `The year this building went up is not recorded; it appears from ${r.seenBy}, when it is known to have stood.`
-    : r.seenHow === 'gt'
-    ? `The year this building went up is not recorded; it appears from ${r.seenBy}, when Georgia Tech’s own map of its buildings, which shows it, was added to OpenStreetMap (it stood by then, and may be much older).`
-    : r.seenBy
-    ? `The year this building went up is not recorded; it appears from ${r.seenBy}, when it was first mapped in OpenStreetMap (it stood by then, and may be much older).`
-    : 'The year this building went up is not confirmed yet, so it appears only in today’s view.';
+  // (one short sentence, and whose word it is: the owner's rule, no walls of text, guidebook 6.41)
+  const by = r.mapBy ? `on the USGS map of ${r.mapBy}${r.mapAfter ? `, not on that of ${r.mapAfter}` : ''}`
+    : r.seenHow === 'sanborn' ? `on the fire-insurance map of ${r.seenBy}`
+    : r.seenHow === 'aerial' ? `on the county’s aerial photograph of ${r.seenBy}`
+    : r.seenHow === 'lidar' ? 'in the lidar survey of 2018'
+    : r.seenHow === 'gt' ? `on Georgia Tech’s map of ${r.seenBy}`
+    : r.seenHow !== 'record' && r.seenBy ? `on OpenStreetMap in ${r.seenBy}` : '';
+  const undated = r.nbhd === 'homepark' ? 'A Home Park house, year not recorded. Shown from 1925.'
+    : r.maplost ? ''
+    : by ? `Year not recorded. First seen ${by}.`
+    : r.seenBy ? `Year not recorded. Standing by ${r.seenBy}.` : 'Year not recorded. Shown only today.';
   const desc = r.undated ? (r.note ? (r.note + ' ' + undated).trim() : undated)
-    : r.tax ? `${r.note ? r.note + ' ' : ''}Built in ${r.built}, by Fulton County’s tax records. ${r.built < 1965 && r.built % 5 === 0 ? 'So round a year may be the assessor’s estimate' : 'The records can give a rebuilding’s year for an older building'}.`
+    : r.tax ? `${r.note ? r.note + ' ' : ''}Built in ${r.built}, by county tax records${r.built < 1965 && r.built % 5 === 0 ? ' (may be an estimate)' : ''}.`
     : r.note || (r.campus ? `A Georgia Tech building of ${yearText(r)}.` : `Built in ${yearText(r)}.`);
   return {
     id: r.id, name: r.name || 'Building', group: groupFor(r), kind: r.lost || r.techwood || r.clarkhowell ? 'tomb' : 'feature', prio: 3,
