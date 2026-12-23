@@ -12,7 +12,7 @@ export const PLAN = {
 "30": {
 "y": 1898,
 "nm": "Aaron French Textile School",
-"arch": "Lockwood, Green & Co.",
+"arch": "Lockwood, Greene & Co.",
 "style": "Romanesque Revival"
 },
 "39": {
@@ -294,7 +294,7 @@ export const PLAN = {
 "86": {
 "y": 1964,
 "nm": "Bunger-Henry Building",
-"arch": "Fince, Alexander, Barnes, Rothschild & Paschal",
+"arch": "Finch, Alexander, Barnes, Rothschild & Paschal",
 "style": "Late Modern"
 },
 "81": {

@@ -69,3 +69,17 @@ two batches at once had lost a tab the day before.
 **What it taught.** The scripts passed throughout: every real fault was found by a reader, not by a test. The
 one who checks must not be told the answer. The person who made a list misses about 2 in 100 of its errors
 at contact-sheet size. Say in the brief what is already known, and ask for what was *not* checked.
+
+# Fifteen agents on history and sources, 23 December 2026
+
+The owner asked for "more history, architecture, lore", then "more sources and documentation", and, seeing
+it come together, for no clutter. Six agents wrote, one part of the city or century each; six others
+checked, one folder each; two looked for sources; one went on to the archives newly allowed.
+
+- **What worked.** One brief in a file, changed in one place when the owner changed the rule. One fetcher for all, with a
+  lock per host and a cache: no site was asked twice for a page, and none refused us for haste except
+  Wikimedia. Quotations cut out of the page by a script, not typed. Checkers told what the writer
+  doubted. Asking each writer for "where the site disagrees with your source": the best corrections of the day came from that.
+- **What did not.** The first brief asked for 25 to 45 stories a head and got 230; a dozen each was right.
+  Two folders told the same tale four times (Fox, Capitol, the Curb Market): give each building to one writer.
+- **The writers' own checks passed everything**: they proved the quotation exists, not that the story follows from it.

@@ -181,7 +181,7 @@ export const BY_NUM = {
   '152': { lv: 2, look: 'house' }, '155': { lv: 2, look: 'house' }, '155B': { lv: 2, look: 'house' },
   '168': { lv: 1, look: 'brick' }, '185': { lv: 1, look: 'shed' }, '189': { lv: 1, look: 'shed' },
   '198': { y: 1941, lv: 2, look: 'oldbrick', roof: 'hip', nm: 'Academy of Medicine', note: 'The Medical Association of Atlanta’s neoclassical hall of 1941, now Georgia Tech’s.' },
-  '720': { lv: 2, look: 'house', roof: 'gable', nm: 'Heffernan House' },
+  '720': { y: 1927, overPlan: true, src: 'Georgia Tech Campus Historic Preservation Plan Update (2023); Georgia Tech Fact Books', note: 'A bungalow of 1927, remade in 1946 by the architect Paul Heffernan as his own modern house. Drawn as remade.', lv: 2, look: 'house', roof: 'gable', nm: 'Heffernan House' },
   // Technology Square, across the Connector
   '170': { y: 2003, lv: 4, look: 'brickglass', nm: 'Global Learning Center' },
   '171': { y: 2003, lv: 8, look: 'brickglass', nm: 'Georgia Tech Hotel' },
@@ -613,7 +613,7 @@ export const LOST = [
       { ring: [[73.9, -13.9], [85.9, -13.9], [85.9, 1], [73.9, 1]], y: 1911, what: 'the dining hall at its north end (on the Sanborn map of 1911, not on that of 1899; its height is not read from the map and is shown as the dormitory’s)' },
       { ring: [[74, 53.5], [85.3, 53.5], [85.3, 62.9], [74, 62.9]], y: 1911, lv: 1, roof: 'flat', what: 'the bath rooms at its south end, one storey (on the Sanborn map of 1911, not on that of 1899)' },
     ],
-    note: 'The first permanent residence hall, finished in September 1897 and named for Clarence Knowles; no electricity or steam heat at first. The Sanborn maps letter its parts: dormitories and a gymnasium in 1899, and by 1911 a dining hall and kitchen at the north end and bath rooms at the south. Offices from 1947; demolished in 1992. The Bill Moore Student Success Center stands on its site.' },
+    note: 'The first permanent residence hall, finished in 1897 and named for Clarence Knowles; no electricity or steam heat at first. The Sanborn maps letter its parts: dormitories and a gymnasium in 1899, and by 1911 a dining hall and kitchen at the north end and bath rooms at the south. Offices from 1947; demolished in 1992. The Bill Moore Student Success Center stands on its site.' },
   // (the four at the north end of Grant Field: outlines traced on the aerial photograph of
   // 1 March 1949, registered to 0.6 m: evidence/grant-field/rectified; map: the USGS shape they replace)
   { id: 'armory', map: 'Naval Armory', nm: 'Naval Armory', y: 1934, g: 1980, h: 11, look: 'brick', roof: 'flat', fac: { bay: 2.45, ww: 0.47, top: 'flat', rows: 2, on: 'photographs of 1946 and 1954' },

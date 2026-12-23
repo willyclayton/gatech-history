@@ -59,7 +59,7 @@ const STORIES = {
     desc: 'The Student Center opened in 1970, 100,000 square feet for a campus of 7,000 students; it was enlarged in the 1980s and for 1996, and renewed and renamed for John Lewis in 2022.' },
   'techwood': { prio: 1, kind: 'tomb', name: 'Techwood Homes', view: { dist: 330, yaw: 150, pitch: 28 } },
   'n:191': { prio: 2, kind: 'temple', name: 'North Avenue Apartments', view: { dist: 240, yaw: 150, pitch: 26 },
-    desc: 'Built for the 1996 Olympic Village, the largest building project in Georgia Tech’s history; the athletes lived on campus, and the halls became student housing after the Games.' },
+    desc: 'Built for the 1996 Olympic Village. The halls became Georgia State University’s first dormitories, and Georgia Tech’s from 2007.' },
   'n:160': { prio: 2, kind: 'temple', view: { dist: 220, yaw: 200, pitch: 24 },
     desc: 'The Aquatic Center was built here for the swimming, diving, synchronized swimming and water polo of the 1996 Olympics; the Campus Recreation Center has grown round it.' },
   'campanile': { prio: 2, kind: 'pyramid', name: 'Kessler Campanile', view: { dist: 80, yaw: 120, pitch: 14, ty: 8 },
@@ -181,15 +181,15 @@ export function makePlaces(records, terrain, extras) {
   if (tw) {
     const cx = (TECHWOOD.x0 + TECHWOOD.x1) / 2, cz = (TECHWOOD.z0 + TECHWOOD.z1) / 2;
     out.push({ id: 'techwood', name: 'Techwood Homes', group: 'lost', kind: 'tomb', prio: 1, world: [cx, terrain.heightAt(cx, cz) + 14, cz], view: story('techwood').view,
-      desc: 'The first federally funded public housing in the United States: 604 homes for white families only (until 1968), built on land cleared of an integrated neighbourhood, Tanyard Bottom or Techwood Flats, between Georgia Tech and downtown. President Franklin Roosevelt dedicated it at Grant Field on 29 November 1935; it was finished on 15 August 1936, with a dormitory for 300 Georgia Tech students. Demolished for the 1996 Olympics; Centennial Place and the North Avenue Apartments stand on the site. The buildings are drawn from the architects’ site plan of 1934 (Burge and Stevens), recorded by the Historic American Buildings Survey.',
-      facts: [['Built', '1935–1936'], ['Homes', '604'], ['Architects', 'Burge and Stevens'], ['Demolished', 'for the 1996 Olympics'], ['Now', 'Centennial Place']], year: 1936, gone: 1996,
+      desc: 'The first federally funded public housing in the United States: 604 homes, for white families only until about 1968. It replaced an integrated neighbourhood, Techwood Flats, and came down for the 1996 Olympics.',
+      facts: [['Built', '1935–1936'], ['Opened', '15 August 1936'], ['Homes', '604'], ['Architects', 'Burge and Stevens'], ['Demolished', 'for the 1996 Olympics'], ['Now', 'Centennial Place']], year: 1936, gone: 1996,
       photos: [HABS.tw.store, HABS.tw.b19, HABS.tw.b16, HABS.tw.play, HABS.tw.pool, HABS.aerial1940, HABS.tw.aerial1981, HABS.tw.street1993, HABS.tw.plan].map(ph) });
   }
   if (records.some((r) => r.clarkhowell)) {
     const cx = 15, cz = 470;
     out.push({ id: 'clarkhowell', name: 'Clark Howell Homes', group: 'lost', kind: 'tomb', prio: 2, world: [cx, terrain.heightAt(cx, cz) + 12, cz], view: { dist: 380, yaw: 200, pitch: 30 },
-      desc: 'Public housing of 630 units, opened about July 1940 and built in 1941 beside Techwood Homes in a less institutional style, between North Avenue, Lovejoy, Mills and Luckie Streets; for white families only until 1968, with an all-Black counterpart at University Homes. It and Techwood were cleared for Centennial Place in the 1990s. The rows are drawn from the architects’ site plan of May 1939 (Hentz, Adler and Shutze), recorded by the Historic American Buildings Survey.',
-      facts: [['Built', '1940–1941'], ['Homes', '630'], ['Now', 'Centennial Place']], year: 1941, gone: 1996,
+      desc: 'Public housing of 630 homes beside Techwood Homes, for white families only until about 1968. Both were cleared for Centennial Place in the 1990s.',
+      facts: [['Built', '1940–1941'], ['Homes', '630'], ['Architects', 'Hentz, Adler and Shutze'], ['Now', 'Centennial Place']], year: 1940, gone: 1996,
       photos: [HABS.ch.street, HABS.ch.opening, HABS.ch.building, HABS.aerial1940, HABS.ch.plan].map(ph) });
   }
   if (records.some((r) => r.schematic)) {

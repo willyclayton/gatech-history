@@ -4,10 +4,23 @@
 
 Read this first in a new session; it is written so the chat that produced it can be cleared.
 
-## Latest: 536 fewer undated buildings, 23 December 2026
+## Latest: short stories, more sources, 23 December 2026 (evening)
+
+- **Stories** (guidebook 6.41): 75 on 60 buildings, two at most on one, behind one word on the card; written by six
+  agents, checked by others (`docs/agents/README.md`). The owner: **no clutter**.
+- **Sources** (`docs/sources-survey.md`): twenty more, opened and described, with what refused; `tools/find_source.py`.
+- **Corrected by sources**: Techwood's dormitory (1935 to 1993), Clark Howell Homes (Hentz, Adler and Shutze, from
+  1940), the Flatiron, Rhodes-Haverty, Southern Bell, Woodruff, Imperial, Colony Square, State Farm Arena, CNN Center,
+  Heffernan House; seven undated ones dated from archives; architects for 69 (`gatech/js/data/architects.js`).
+- **Left**: the 1949 survey read building by building (under way: about 500 to show from 1949); 45 townhouses of Atlantic Station
+  shown before they were built; buildings pulled down since 2000; the Rich Computer Center drawn whole from
+  1955, though most of it is of 1973 (which part is old needs a photograph); the 1965 renewal map traced in
+  place of the schematic West Hemphill houses; the county's photographs of 2023 and 2024.
+
+## Before that: 536 fewer undated buildings, 23 December 2026
 
 Guidebook 4.29.5 and 4.29.6: 457 buildings dated by their parcel (all looked at on the photographs, 78
-struck out) and 77 from Wikipedia's list of tall buildings and campus articles. Left: 3,330 undated.
+struck out) and 77 from Wikipedia's list of tall buildings and campus articles. Left then: 3,330 undated (3,322 now).
 Of those 1,346 are shown only from 2014, when OpenStreetMap first drew them: looking for them on the
 county's photograph of 2000 would show many earlier (evidence, not a date). 499 have a name; the Atlanta
 University Center's halls need `morehouse.edu` and `npgallery.nps.gov`, which this environment refuses.

@@ -13,6 +13,7 @@ import { PLAN, PLAN_SRC } from './data/gtplan.js';
 import { PENCIL, pencilShaft, pencilCorners } from './data/pencil.js';
 import { TOWERS } from './data/towers.js';
 import { TECHWOOD_PLAN, TECHWOOD_GRID } from './data/techwood.js';
+import { ARCHITECTS } from './data/architects.js';
 import { CLARK_HOWELL_PLAN } from './data/clarkhowell.js';
 
 const TAX_SRC = 'Fulton County’s structures map (the year in the county’s tax records)';
@@ -34,6 +35,24 @@ const BY_ID = {
   w252608887: { note: 'Two floors in 1966; three more in 1968.' },
   w536691261: { note: 'Dated 1972 in Wikipedia’s list of tall buildings. Its article on Peachtree Center differs.' },
   w536737549: { note: 'Completed in 1973; another Wikipedia article says 1975.' },
+  // dated by archives' own descriptions of their photographs, and a financial report (docs/sources-survey.md)
+  r6296312: { y: 1955, src: 'University System of Georgia, Annual Financial Report, June 1972 (Georgia State University’s buildings)' },
+  w270499029: { y: 1889, src: 'Atlanta University Center Woodruff Library, by the Digital Library of Georgia', note: 'Morehouse College’s oldest building in Atlanta, of 1889.' },
+  w102162996: { y: 1972, src: 'Atlanta History Center, photograph of the opening, 10 December 1972, by the Digital Library of Georgia' },
+  w270497339: { y: 1989, src: 'Digital Library of Georgia, Georgia county courthouses' },
+  w270880941: { y: 1958, src: 'Georgia State University, photograph “New Grady Hospital”, July 1958, by the Digital Library of Georgia', note: 'The hospital of 1954–58. The outline includes later wings.' },
+  w252608877: { y: 1909, src: 'Atlanta History Center, Atlanta Municipal Auditorium, by the Digital Library of Georgia', note: 'Built in 1909 as the city’s auditorium. Its front is later: it burned in 1940.' },
+  w235006977: { y: 1921, src: 'Central Atlanta Progress, “Development trends in central Atlanta”, 1987, p. 94', note: 'Built in 1921 as the Phoenix Hall flats.' },
+  // years a second source corrects (each checked against it, 23 December 2026): the tax year or
+  // OpenStreetMap's was a guess, an addition's or the start of the works
+  w270497379: { y: 1897, nm: 'Flatiron Building', src: 'Wikipedia: Flatiron Building (Atlanta)' },
+  w270880894: { y: 1929, nm: 'Rhodes-Haverty Building', src: 'Wikipedia: Rhodes–Haverty Building', note: 'An office tower of 1929, a hotel since 1996.' },
+  w28961767: { y: 1968, src: 'Wikipedia: Woodruff Arts Center' },
+  w270880880: { y: 1929, nm: 'Southern Bell Building', src: 'Wikipedia: Southern Bell Telephone Company Building', note: 'Six storeys in 1929, fourteen since 1963. Drawn as it is today.' },
+  w270470189: { y: 1910, src: 'Wikipedia: Imperial Hotel (Atlanta)' },
+  w536737548: { y: 1970, src: 'Wikipedia: Colony Square' },
+  w25312494: { y: 1999, src: 'Wikipedia: State Farm Arena' },
+  w41439893: { y: 1976, src: 'Wikipedia: CNN Center', note: 'Opened in 1976 as the Omni complex, later CNN Center.' },
   // Alpha Sigma Phi's house: OpenStreetMap gives it Alpha Gamma Delta's letters and building number
   // (333) as well as its own name (checked 3 December 2026); labelled by its name here
   w42725972: { lv: 2, look: 'house', roof: 'hip', nm: 'ΑΣΦ' },
@@ -54,7 +73,7 @@ const BY_ID = {
         { y: 1939, boxes: [[-51, -251, -13.05, -206]] },
         { y: 1947, nm: 'Calculator Building', full: 'Calculator (Georgia Tech Fact Books, building 51B)', boxes: [[-17.5, -275, 10.5, -261.05]],
           src: 'Georgia Tech Fact Books (building 51B, “Calculator”, 1947)',
-          what: 'The Fact Books list a building “Calculator” of 1947 with the Hinman group (51B): the year Georgia Power gave the school its Westinghouse network calculator. It is taken to be the building that stands apart north of the Hinman laboratory on the aerial photograph of 1 March 1949: the group’s only other building that still stood when the Fact Books listed it. Drawn as that part of today’s outline, which the photograph’s roof matches.',
+          what: 'Built in 1947 for the network calculator, a working model of a power grid, paid for mostly by Georgia Power. Which building it was is read from the aerial photograph of 1 March 1949.',
           later: 'not gone: joined to the Hinman Research Building by the connector addition of 1951' },
       ] } },
   // the softball field's dugouts: gen_aerial.py read the third-base one on the photograph of 2000,
@@ -608,9 +627,9 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     const KIND = {
       apts: { levels: 3, storey: 2.75, look: 'brick30s', what: 'A three-storey apartment building' },
       dorm: { levels: 3, storey: 2.75, look: 'brick30s', what: 'The Georgia Tech dormitory of Techwood Homes (159 rooms on the plan’s schedule), run by the housing authority for the Institute' },
-      rows: { levels: 2, storey: 2.75, look: 'brick30s', what: 'Two-storey row houses (the plan’s Type B, of five and six rooms)' },
-      store: { levels: 1, storey: 4.2, look: 'brickglass', what: 'The store and administration building: six shops and eight offices on the plan, with the office and clinic' },
-      garage: { levels: 1, storey: 2.7, look: 'brick30s', what: 'A row of garages (189 of the homes had one)' },
+      rows: { levels: 2, storey: 2.75, look: 'brick30s', what: 'Two-storey row houses' },
+      store: { levels: 1, storey: 4.2, look: 'brickglass', what: 'The shops, offices and clinic' },
+      garage: { levels: 1, storey: 2.7, look: 'brick30s', what: 'One of eleven garage buildings' },
     };
     // the first blocks cleared, after the HABS survey of 1993, for the Olympic Village
     const north = new Set([111, 101, 102]);
@@ -623,12 +642,14 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       const name = b.habs && b.kind !== 'garage' ? `Techwood Homes, ${b.habs}` : 'Techwood Homes';
       const n = north.has(b.group);
       out.push({
-        id: 'techwood-' + k, name, fullName: name, num: '', campus: false, built: T.y, gone: n ? T.gNorth : T.g, approx: false, yt: '1935–1936',
-        goneText: n ? 'after the survey of 1993 (HABS), for the Olympic Village' : 'in 1996, before the Olympics',
+        id: 'techwood-' + k, name, fullName: name, num: '', campus: false, built: b.kind === 'dorm' ? 1935 : T.y, gone: b.kind === 'dorm' ? 1993.8 : n ? T.gNorth : T.g, approx: false, yt: b.kind === 'dorm' ? '1935' : '1935–1936',
+        goneText: b.kind === 'dorm' ? 'in the autumn of 1993 (HABS)' : n ? 'after the survey of 1993 (HABS), for the Olympic Village' : 'in 1996, before the Olympics',
         polys: [[ring]], minH: 0, h, levels: K.levels, storey: K.storey, look: K.look, roof: 'flat', from: 'techwood', techwood: true, period: true, habs: b.habs,
         plant: b.stacks.map(([x, z]) => ({ x, z, w: 0.9, d: 0.6, a: TECHWOOD_GRID, top: h + 1.0, look: 'chimney' })),
         src: 'Burge and Stevens, site plan of Techwood Homes, November 1934 (HABS GA-2257, Library of Congress)',
-        note: `${K.what}${b.addr ? ', at ' + b.addr : ''}, group ${b.group} of Techwood Homes, the first federally funded public housing in the United States: dedicated by President Franklin Roosevelt at Grant Field on 29 November 1935 and finished on 15 August 1936, for white families only until 1968. Drawn from the architects’ site plan of November 1934, recorded by the Historic American Buildings Survey (GA-2257) before demolition; the blocks as built may differ in detail. Centennial Place stands on the site.`,
+        note: b.kind === 'dorm' ? 'Georgia Tech’s dormitory in Techwood Homes, the first building finished, in September 1935.'
+          : `${K.what}${b.addr ? ', at ' + b.addr : ''}, of Techwood Homes, the first federally funded public housing in the United States. It opened in August 1936, for white families only until about 1968.`,
+        outlineOn: 'the architects’ site plan of November 1934 (HABS GA-2257); as built it may differ in detail',
         cx, cz, area: Math.abs(ringArea(ring)), base: 0,
       });
     });
@@ -642,13 +663,14 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     if (ringArea(ring) > 0) ring.reverse();
     const [cx, cz] = centroid(ring);
     out.push({
-      id: 'clarkhowell-' + k, name: 'Clark Howell Homes', fullName: 'Clark Howell Homes', num: '', campus: false, built: 1941, gone: 1996, approx: false, yt: '1940–1941',
+      id: 'clarkhowell-' + k, name: 'Clark Howell Homes', fullName: 'Clark Howell Homes', num: '', campus: false, built: 1940, gone: 1996, approx: false, yt: '1940–1941',
       goneText: 'for Centennial Place in the 1990s (the year is not recorded here)',
       polys: [[ring]], minH: 0, h: 2 * 2.8 + 0.3, levels: 2, storey: 2.8, look: 'brick30s', roof: 'gable', rise: 2.3, from: 'clarkhowell', clarkhowell: true, period: true,
       // light brick under clay-tile roofs (HABS photograph GA-2309-3)
       wallC: hex('b08a70'), roofC: hex('93583f'),
       src: 'Hentz, Adler and Shutze, site plan of Clark Howell Homes, May 1939 (HABS GA-2309, Library of Congress)',
-      note: 'A row of homes in Clark Howell Homes, public housing of 630 units beside Techwood Homes, in a less institutional style (architect A. Ten Eyck Brown): opened to the public about July 1940 (HABS photograph) and built in 1941 (Wikipedia); for white families only until 1968. Drawn from the architects’ site plan of May 1939, recorded by the Historic American Buildings Survey (GA-2309); the rows as built may differ in detail. Centennial Place stands on the site.',
+      note: 'Public housing, opened in November 1940, for white families only until about 1968.', arch: 'Hentz, Adler and Shutze',
+      outlineOn: 'the architects’ site plan of May 1939 (HABS GA-2309); as built it may differ in detail',
       cx, cz, area: Math.abs(ringArea(ring)), base: 0,
     });
   });
@@ -729,6 +751,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       if (!r.note) r.note = 'An open roof: OpenStreetMap maps it as a roof without walls.' + (r.openRoof ? ' Its posts are placed at the corners; the map does not have them.' : '');
     }
   }
+  for (const r of out) if (!r.arch && ARCHITECTS[r.id]) r.arch = ARCHITECTS[r.id];
   return out;
 }
 

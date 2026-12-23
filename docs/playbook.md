@@ -88,6 +88,9 @@ Renders run one at a time (a render started in a background subshell gets killed
 render of any view: `tests/probe.js 'gatech/?still=2&year=YYYY&ui=0' out.png "<js>" W H`, the
 js setting `app.camera.position`, `app.controls.target`, `app.state.labels=false`.
 
+- Search the archives: `python3 tools/find_source.py paper|items|dlg|gsu|get ...` (what each holds: `docs/sources-survey.md`).
+- Stories on the cards: write in `tools/data/lore.json`, then `python3 tools/gen_lore.py gatech page.json` (guidebook 6.41).
+
 ## 4. Where a fact goes in the data
 
 All in `gatech/js/data/history.js` unless said otherwise. Records are made by `buildCatalog`
@@ -623,6 +626,20 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
     finished in 2001 has blocks that stood in 2000. Sheets of before/after crops, 60 to 90 a picture,
     make looking at all of them a matter of minutes. An outline may also be true only from its last phase
     (the World Congress Center): look before giving a building of phases its first year.
+114. **A story has to be checked by someone who did not write it** (guidebook 6.41). Of 233 stories written
+    by five agents, each with its quotation, the checkers, who read the page before and after it, dropped 31
+    and corrected 109. The quotations were real; what was wrong was what the text made of them: a year of the source given
+    as the event's, two events run together, "stood here" for "near here", a memoir's claim told as fact, a
+    building chosen because the source named none.
+115. **Few words.** The owner stopped a panel of 148 stories: "Do not clutter the app with text and slop".
+    Write the short version first (220 characters), and ask whether a visitor would retell it.
+116. **A source that seems sure can still be wrong about one thing**: Brittain's own chronology contradicts his own
+    chapters (Knowles, the east stand); a leasing guide's years fail on a neighbour; Wikipedia's stadium article has
+    Morehouse born in the wrong church. Take a year from the source closest to the building, and test a list
+    against buildings already dated before using any of it.
+117. **OpenStreetMap's `start_date` can be the start of the works** (State Farm Arena 1997 for 1999) or a wrong
+    year (Woodruff 1965 for 1968), and it goes before `wiki.json`: where the two differ, look.
+118. **A search hit is a lead.** archive.org's snippets join two stories; a "Tech dormitory" contract was for a hospital ward.
 
 ## 9. Outstanding work, and which model it suits
 

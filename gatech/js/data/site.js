@@ -27,7 +27,7 @@ export const MILESTONES = [
   { y: 1885, label: 'Chartered', text: '13 October 1885: the Georgia legislature passes the bill founding a technical school, with $65,000 to build it.' },
   { y: 1888, at: 'w42706709', label: 'Opening', text: 'October 1888: the school opens with two buildings, the Academic Building (Tech Tower) and the Shop, and one degree, in mechanical engineering.' },
   { y: 1892, at: 'lost-shop2', label: 'Shop fire', text: 'The Shop burns, taking the twin of the Academic Building’s tower with it. It is rebuilt the same year, without the spire.' },
-  { y: 1897, at: 'lost-knowles', label: 'Knowles', text: 'Knowles Dormitory, the first permanent residence hall, is finished in September 1897.' },
+  { y: 1897, at: 'lost-knowles', label: 'Knowles', text: 'Knowles Dormitory, the first permanent residence hall, is finished in 1897.' },
   { y: 1898, at: 'w42706702', label: 'Textiles', text: 'The building for the A. French Textile School goes up; the school opens in 1899.' },
   { y: 1907, at: 'w42706710', label: 'Library', text: 'Andrew Carnegie pays for the first library: the Carnegie Building, the campus library until 1953.' },
   { y: 1913, at: 'stadium', label: 'Grant Field', text: 'John W. Grant pays for concrete stands on the west side of the new field. Within six years the stadium holds 25,000.' },

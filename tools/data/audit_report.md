@@ -8,8 +8,8 @@ The classes are in the tool's head and in the accuracy plan, section 8. Parts of
 | class | records |
 |---|---|
 | picture | 1,002 |
-| dated | 3,885 |
-| seen | 3,134 |
+| dated | 3,893 |
+| seen | 3,126 |
 | today | 81 |
 | rule | 1,447 |
 | all | 9,549 |
@@ -68,7 +68,7 @@ Records standing at some time in the era (a record counts in every era it stands
 |---|---|---|---|---|---|
 | 1885–1899 | 0 | 0 | 0 | 0 | 0 |
 | 1900–1919 | 0 | 0 | 0 | 0 | 0 |
-| 1920–1945 | 0 | 3 | 0 | 0 | 0 |
+| 1920–1945 | 0 | 4 | 0 | 0 | 0 |
 | 1946–1969 | 4 | 9 | 4 | 0 | 0 |
 | 1970–1999 | 7 | 16 | 9 | 0 | 0 |
 | 2000–2026 | 5 | 29 | 47 | 1 | 0 |
@@ -99,12 +99,12 @@ Records standing at some time in the era (a record counts in every era it stands
 
 | era | picture | dated | seen | today | rule |
 |---|---|---|---|---|---|
-| 1885–1899 | 0 | 37 | 0 | 0 | 0 |
-| 1900–1919 | 472 | 309 | 0 | 0 | 0 |
-| 1920–1945 | 556 | 2035 | 0 | 0 | 100 |
-| 1946–1969 | 339 | 2612 | 31 | 0 | 100 |
-| 1970–1999 | 96 | 3083 | 42 | 0 | 100 |
-| 2000–2026 | 1 | 3695 | 2999 | 80 | 100 |
+| 1885–1899 | 0 | 38 | 0 | 0 | 0 |
+| 1900–1919 | 472 | 311 | 0 | 0 | 0 |
+| 1920–1945 | 556 | 2039 | 0 | 0 | 100 |
+| 1946–1969 | 339 | 2617 | 31 | 0 | 100 |
+| 1970–1999 | 96 | 3091 | 42 | 0 | 100 |
+| 2000–2026 | 1 | 3703 | 2991 | 80 | 100 |
 
 ## Map shapes without a name (checked first)
 
