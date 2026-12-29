@@ -1,5 +1,7 @@
 # Rendering plan: detail where the camera is (11 December 2026)
 
+> Replaced on 29 December 2026 by `docs/game-plan.md`, phases 1 to 3. Kept for its figures.
+
 Asked for by the owner: a better experience for the visitor; detail matters only where the camera
 is close, and close up it must look very real. Nothing here is built yet. Each step names what it
 changes, how it is checked, and which model it suits. When a step is done, write it into the

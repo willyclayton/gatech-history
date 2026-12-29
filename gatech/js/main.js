@@ -364,7 +364,7 @@ class GaTech extends SpotApp {
     progress(0.78, 'Planting the oaks'); await this.nextFrame();
     // the streets as drawn, old ones too: no trunk or lamp post stands in one
     const streets = streetIndex(osm, { streets: oldStreets, ground: oldGround });
-    this.trees = buildTrees({ breeze: CROWD.uBreeze, osm, terrain, quality, renderer: this.renderer, canopy, streets, blocked: (x, z) => this.anyFootprint(x, z), leaves: await leafTex });
+    this.trees = buildTrees({ breeze: CROWD.uSway, osm, terrain, quality, renderer: this.renderer, canopy, streets, blocked: (x, z) => this.anyFootprint(x, z), leaves: await leafTex });
     terrain.far = null;   // (the far land's samples: the ring is built and the trees past the rim stand)
     scene.add(this.trees);
     // (a stall of an old car park is free until a building goes up on it)
@@ -1413,7 +1413,8 @@ class GaTech extends SpotApp {
     // (the buildings' fine parts only near the camera: buildings.js, guidebook 8.11)
     if (this.bshown) buildingDetail(this.bshown, this.camera, this.fineFar ??= ({ low: 250, medium: 400 }[this.quality] ?? 800));
     MOVE.uTime.value += dt;
-    if (!this.reducedMotion.matches) CROWD.uBreeze.value += dt;
+    // (uSway: the breeze of what is kept while the picture stands still, keepStill: it waits with it)
+    if (!this.reducedMotion.matches) { CROWD.uBreeze.value += dt; if (!this.keeping) CROWD.uSway.value += dt; }
     if (this.people?.visible) this.humans?.update(MOVE.uTime.value, this.clock?.year ?? 2026, LOD.uEye.value);
     advanceTraffic(dt, this.clock?.year ?? 2026, this.sky?.hours ?? 15.5);
     this.streetNames?.update(dt);
@@ -1525,6 +1526,57 @@ class GaTech extends SpotApp {
     ];
   }
 
+  // A picture that stands still is kept, and only what moves is drawn over it (post.js, layers; docs/learnings.md 3.1): always on a
+  // phone, which slows itself to a third some 15 s into any drawing; and on a computer whose graphics cannot keep up (15 of 20
+  // pictures at over 50 ms), there with the contact shading and the moving shadows, at 1.5 pixels to a point at most. While the
+  // view moves the scene is drawn smaller, and sharp again as soon as it stands. `slow`: for the visit. ?stills=0: none of it; ?stills=1: at once
+  feelSlow(gap) {
+    if (this.coarse || this.slow || this.STILL || !this.post?.stills) return;
+    const set = () => { const R = this.renderer; if (this.slow && R.getPixelRatio() > 1.5) R.setPixelRatio(1.5); };
+    if (this.slow === undefined) { this.slow = this.params.get('stills') === '1'; try { this.slow ||= sessionStorage.getItem('gatech-slow') === '1'; } catch (e) { /* ignore */ } this._gaps = []; return set(); }
+    if (gap > 1500 || document.hidden || this.rest || this.busy()) return;
+    const G = this._gaps; G.push(gap > 50); if (G.length > 20) G.shift();
+    if (G.length === 20 && G.filter(Boolean).length >= 15) { this.slow = true; set(); try { sessionStorage.setItem('gatech-slow', '1'); } catch (e) { /* ignore */ } }
+  }
+  busy() { return !!(this.clock.anim || this.clock.playing); }
+  // what moves by itself: a new thing that does goes here, or it stands still while the view does
+  movers() {
+    const sun = this.sky.sun; this.post.caster = !this.coarse && sun.castShadow && sun.intensity > 0.01 ? sun : null;
+    return [this.people, this.traffic, this.humans?.group, this.crowd?.group, this.grass?.mesh, this.wreck?.car, this.scooter?.mesh, this.streetView?.cursor, this.directions?.line].filter(Boolean);
+  }
+  // everything else that changes the picture: a new such thing goes here, or the picture shows it seconds late
+  stillKey() {
+    let shown = '';
+    for (const o of this.scene.children) if (!this._live?.has(o)) shown += o.visible ? 1 : 0;
+    const S = this.sky, M = this.renderer.info.memory, nums = Object.entries(BUILD).map(([, u]) => u.value).filter((v) => typeof v === 'number');
+    return [this.clock.year, S.hours, S.grey, S.fog.density, this.skyKey(), SKYVIS.uSkyK.value.w, CROWD.uCrowd.value, ...nums, this.bmesh?.userData.recTex?.version, this.quality, JSON.stringify(this.state.toggles), this.state.xray, this.state.section,
+      shown, M.geometries, M.textures, innerWidth, innerHeight, this.renderer.getPixelRatio(), S.sun.castShadow, this.post.ao].join();
+  }
+  keepStill() {
+    if (!this.post?.stills || (this.STILL && !this.params.has('stills')) || ['parts', 'foot'].includes(this.params.get('bench'))) return null;
+    const K = this._keep ??= { cam: new Float64Array(32), key: '', same: 0, last: 0, taken: 0, n: 0, sum: 0, slow: 0 }, now = performance.now(), gap = now - K.last, c = this.camera;
+    K.last = now; this.feelSlow(gap);
+    if (!this.coarse && !this.slow) return null;
+    c.updateMatrixWorld();
+    const far = this.state.mode === 'orbit' ? c.position.distanceTo(this.controls.target) : 1, was = K.cam;
+    let calm = !this.fly;
+    for (let i = 0; i < 16 && calm; i++) calm = Math.abs(c.matrixWorld.elements[i] - was[i]) < (i > 11 ? 1e-4 * far : 1e-4) && Math.abs(c.projectionMatrix.elements[i] - was[16 + i]) < 1e-4;
+    this._live = new Set(this.movers());
+    const key = calm ? this.stillKey() : '', same = calm && key === K.key && !this.busy();
+    K.calm = calm ? (K.calm || 0) + 1 : 0;
+    if (same) K.same++; else { K.same = 0; K.key = key; was.set(c.matrixWorld.elements); was.set(c.projectionMatrix.elements, 16); }
+    if (K.same < 6) {
+      if (this.post.scale > 0.7 && gap < 400) { K.sum += gap; if (++K.n >= 8) { if (K.sum / K.n > 50) K.slow = now + 45000; K.n = K.sum = 0; } }
+      this.post.scale = K.calm >= 3 ? 1 : !this.coarse ? Math.max(0.5, Math.min(0.75, 1 / this.renderer.getPixelRatio())) : now < K.slow ? 0.62 : 0.75;
+      return null;
+    }
+    this.post.scale = 1; K.n = K.sum = 0;
+    // (the sky's light, worked out anew over some forty frames, and the horizon's colour come all at once: one picture each)
+    const light = `${this.skyvis?.made},${this.sky.horizon?.r}`;
+    if (K.same === 6 || light !== K.light || now - K.taken > (this.coarse ? 8000 : 60000)) { K.taken = now; K.light = light; return 'take'; }
+    return 'use';
+  }
+
   // A slow machine (a few frames a second at the chosen quality) gets a lighter picture by
   // itself, a step at a time until it moves: fewer pixels first, then no shadows, then no
   // distant pedestrians, traffic or grass. Measured on the wall clock over three seconds of frames; never
@@ -1543,13 +1595,13 @@ class GaTech extends SpotApp {
     const gap = G.last ? (now - G.last) / 1000 : 0;
     G.last = now;
     const b = document.body.classList;
-    if (!gap || gap > 1.5 || document.hidden || b.contains('yearbook-open') || b.contains('lb-open')) { G.t = 0; G.n = 0; return; }
+    if (!gap || gap > 1.5 || document.hidden || b.contains('yearbook-open') || b.contains('lb-open') || (this.slow && !this.keeping)) { G.t = 0; G.n = 0; return; }
     if (G.wait > 0) { G.wait -= gap; return; }
     G.t += gap; G.n++;
     if (G.t < 3) return;
     const fps = G.n / G.t;
     G.t = 0; G.n = 0;
-    if (fps < 18 && G.level < 4) {
+    if (fps < (this.coarse ? 12 : this.slow ? 5 : 18) && G.level < 4) {
       this.lighten(G);
       try { sessionStorage.setItem('gatech-gov', String(G.level)); } catch (e) { /* ignore */ }
       if (G.level === 1) this.ui.toast?.('This device draws the map slowly: showing it in less detail so that it moves', 5000, 'wide');

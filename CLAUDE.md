@@ -6,6 +6,11 @@ vendored (`vendor/`). The root `index.html` only redirects to `gatech/`. (The si
 "3D Spots" with Giza, the Colosseum, the Eiffel Tower and Petra; they were removed on 2 December
 2026 and are only in the git history. Do not bring them back or read them.)
 
+**The plan in force: `docs/game-plan.md`** (29 December 2026: speed, look, load, accuracy, a simpler page, in that order; keep its log).
+**`docs/learnings.md`**: what The Flats and Wrigley proved, by problem; read its section before starting on one.
+**Pictures**: the private archive `../the-flats-photos` (its `README.md`; `campus/by-building.md`, 1,820 campus pictures) comes before any
+web search; everything found or made goes in it the same day, and nothing from it goes in this public repository without cleared rights.
+
 Read first for gatech: **`docs/playbook.md`** (the step-by-step method, the commands, the
 pitfalls, and which outstanding work suits which model; add to it whenever you learn something),
 **`docs/sources-survey.md`** (archives not yet used, search them with `tools/find_source.py`), then **`docs/campus-guidebook.md`** (the how-to, pitfalls in 10.2, open items in
@@ -72,6 +77,9 @@ material goes in as new subsections, never renumbering.
   anything heavy `perf_phone.js` (phone JS heap: 197.5 MB on its exact line since the walls and trees close up of 23 December (guidebook 5.39); 197.4 after the crowd and the cars of 23 December (guidebook 5.37, 5.38); 195.8 after the real light and bodies that day (5.35, 5.36); 192.0 after the photographs read twice that day; 192.7 after the stories that day; 190.7 after the parcels' years that day; 190.1 after the county's years of 22 December; 185.6 since the contact shadows went into cells on 13 December (guidebook 8.9; their arrays are given up once on the graphics card; 213.8 before, with the cells of that day, 8.7; 212.5 after those of 11 December, 8.5; 207.5 after the far land and the trees past the rim of 10 December; 206.7 after the buses and lorries of 9 December; 206.0 after the Ramblin' Wreck that day; 205.1 after the streets' bed that day; 204.9 after the signals that day; 204.7 after the people that day; 204.4 after the traffic that day; 203.8 after Fifth Street's bridge redone on 8 December; 203.4 after Bank of America Plaza's measured crown that day; 203.1 after the Connector's banks and bridges that day; 203.0 after The Varsity and the open roofs that day; 202.8 after Tech Tower's top stage that day, 202.4 after the roofs measured plane by plane that day, 202.5 after sheet 49 that day, 202.3 after the ground records of 7 December, 202.1 after that day's review, 201.9 after Grant Field's lights of 5 December, 201.6 after Russ Chandler Stadium, 201.0 after the cars, lamps and trees of 4 December, 200.2 after Tech Tower's roof, 200.4 after the work of 3 December evening, 200.0 after the aerial re-run, 199.7 before), with
   Sanborn sheet 57's buildings; the rounded line reads 188 MB, guidebook 10.2; budget 250 MB, 8.3). WebGL screenshots are
   slow: give them 150 s.
+- Speed is measured on the real graphics card with `tests/gpu/` (software WebGL says nothing about it), old and new in turn. A view that
+  stands still is kept and only what moves is drawn over it (`keepStill` in `main.js`, `layers` in `post.js`): **a new thing that moves goes in
+  `movers()`, a new thing that changes the picture in `stillKey()`**; `tests/gpu/stills.mjs` compares kept with whole.
 - How smoothly it runs: `?fps=1`, `?bench` and `tests/perf_frame.js` (guidebook 8.4); trees, parked cars, lamp posts, walkers, traffic and the streets are in cells, most with far forms, and the shadows are drawn only when they change (`gatech/js/cells.js`, 8.5, 8.7: a new kind of many small things goes through `cell()`, never one unculled mesh); the plan for
   detail by distance from the camera is `docs/rendering-plan.md` (hold each step against its figures).
 - Phones: every control must stay tappable at 390 px; panels become compact sheets

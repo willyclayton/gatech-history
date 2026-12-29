@@ -88,7 +88,7 @@ export class SpotApp {
     renderer.localClippingEnabled = true;
     container.appendChild(renderer.domElement);
     this.renderer = renderer;
-    this.post = HDR ? new Post({ ao: this.fine, samples: 4, mips: this.fine ? 6 : 5 }) : null;
+    this.post = HDR ? new Post({ ao: this.fine, samples: 4, mips: this.fine ? 6 : 5, stills: params.get('stills') !== '0' }) : null;
 
     const scene = this.scene = new THREE.Scene();
     const camera = this.camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.5, 40000);
@@ -1048,7 +1048,9 @@ export class SpotApp {
         camera.updateProjectionMatrix();
         focus = controls.target; radius = Math.max(40, dist * 0.85);
       }
-      if (this.shadowDue(focus, radius, dt)) { this.sky.fitShadow(focus, radius); this.sky.fitWide(focus, this.skyKey()); renderer.shadowMap.needsUpdate = true; }
+      // (what stands still is kept from the picture before: keepStill, in the site's main.js)
+      const keep = this.keepStill?.() ?? null; this.keeping = !!keep;
+      if (keep !== 'use' && this.shadowDue(focus, radius, dt)) { this.sky.fitShadow(focus, radius); this.sky.fitWide(focus, this.skyKey()); renderer.shadowMap.needsUpdate = true; }
       this.tour.tick(dt);
       this.onFrame(dt);
       this.applyViewOffset(this.STILL ? 1 : dt);
@@ -1056,7 +1058,7 @@ export class SpotApp {
       envTimer += dt;
       if (envTimer > 0.25) { envTimer = 0; this.sky.updateEnvironment(); }
       this.skyvis?.update(focus, camera.position.y - this.terrain.heightAt(focus.x, focus.z, false), this.skyKey(), { busy: (this.coarse && !!this.touchMap?.busy) || !!this.clock?.playing, now: !!this.STILL });
-      this.draw(camera, { dt: this.STILL ? 0 : dt });
+      this.draw(camera, { dt: this.STILL ? 0 : dt, keep, live: keep ? this.movers() : [] });
       if (state.labels) this.labels.update(container.clientWidth, container.clientHeight, dt);
       this.ui.updateCompass(camera);
       frames++;

@@ -1,0 +1,134 @@
+# Game plan: fast, true, and real
+
+Written 29 December 2026. This is the plan in force. It stands on measurements of that day (`docs/learnings.md`, section 2) and on what The Flats and Wrigley proved.
+`docs/rendering-plan.md` is replaced by phases 1 and 2 here (its figures stay useful); `docs/opus-tasks.md`, `docs/improvement-survey.md` and guidebook 11.1 stay as lists of evidence still owed, and feed phases 4 and 5.
+
+## 1. What is wrong, in one page
+
+| The owner's words | What was found | Cause |
+|---|---|---|
+| **Speed of the site** | First picture after about 20 s; then 4 to 10 pictures a second on the owner's Mac, 9 to 20 at phone size. The Flats: 8 s, and 60 at phone size | Everything is **built in the visitor's browser** on each visit. Every picture is **drawn whole, at full size**, though little moves. The cost is pixels, not triangles |
+| **Overall realism** | White roofs without detail; one orange brick everywhere; violet asphalt; flat green lawns; grey-green haze; brown dusk; black trees | Light and colour, which The Flats has already cured in the same code, and flat surfaces |
+| **Detail in the buildings** | 223 campus buildings that stand today are plain blocks without parts; modern ones share one window grid | Facades were made one by one, by hand. No general routine |
+| **Architectural accuracy** | Of 9,633 audited records 1,103 are checked against a picture, and few of today's buildings from above | No standing check of the whole campus beside the aerial |
+| **Navigation and use** | About sixteen controls at first sight, a tour card over the picture, and a phone page that says "Best viewed on desktop" | Each feature added its own control; none was taken away |
+
+**The main judgement: this campus does not need more things in it. It needs what is there to be made once, drawn less often, lit properly, and checked from above.**
+
+## 2. What "done" means
+
+Measured with `tests/gpu/` on the owner's Mac, old and new in turn, and at the end on a real phone.
+
+| | Now | Goal |
+|---|---|---|
+| First real picture, phone size / desktop | 21.6 / 20.0 s | under 8 s after phase 1; under 4 s after phase 3 |
+| Pictures a second at rest, phone size | 10 to 20 | 60 |
+| ... while turning, phone size | about 9 | 30 or more |
+| ... desktop, at rest / turning | 5 to 10 / 4 | 30 / 15 or more |
+| Longest stall while turning, desktop | 2 s | under 0.3 s |
+| Heap, phone | 206 MB | under 200 MB, and it does not grow over ten year changes |
+| Standing campus buildings checked from above | not counted | all 223 without parts, then the rest |
+| ... with the facade a photograph shows | few | the 60 that visitors walk past first |
+| Controls at first sight | about 16 | 7 or fewer |
+
+A phase is finished when its row is met, or when the reason it cannot be is written here.
+
+## 3. The order, and why
+
+Speed first: the better light costs about a quarter more per picture (The Flats: 40 to 50 ms), and nobody can judge a picture that moves four times a second.
+Look second, because it changes every building at once. Accuracy after that, so each building is checked in its final light. The interface runs beside them.
+
+### Phase 0. Foundations
+
+- [x] Private photo archive, one place, by stadium and campus (`the-flats-photos`).
+- [x] The learnings (`docs/learnings.md`) and this plan.
+- [x] Speed tools that use the real graphics card (`tests/gpu/`).
+- [ ] The owner's phone: `?fps=1` and `?bench` on it, early, late and after a minute's rest. **Only the owner can do this.**
+
+### Phase 1. Speed while looking
+
+1. **Done 29 December 2026.** **Bring over the kept picture** from The Flats (`keepStill`, `movers`, `feelSlow`; `layers`, `layersFine` and `scale` in `post.js`). Ours has more that moves: traffic, buses, walkers, cyclists, the Wreck, water, clouds. Each goes in `movers()` or stops the keeping.
+   *Check:* kept against whole, under 0.6 % of pixels differ; nothing leaves a trail; year, hour and weather changes show at once.
+2. **Done 29 December 2026.** **Draw smaller while moving**, sharp at rest (0.75; 0.62 if hot).
+3. **Cheaper pixels**: shadows cost a third of the overview. Draw them with fewer samples on a phone; fade every pattern out before it is as small as a pixel.
+4. **Shaders ready before they are needed.** *Check:* no new program after the first ten seconds of a walk.
+5. **Try the first picture**: hide what a first view does not need until after it.
+
+*Risk:* The Flats' numbers are of a smaller world. If the whole picture takes 200 ms, keeping it still leaves a stall at each retake. Then the far ring is kept apart from the near one.
+
+### Phase 2. Look
+
+One change at a time, the same ten views before and after (`tests/gpu/survey.mjs`), beside photographs from the archive.
+
+1. **Bring the shared light up to The Flats'**: `light.js`, `sky.js`, `atmosphere.js`, `post.js`, the `skyvis.js` cure. *Keep ours where it is ahead*: guidebook 5.39, walls and trees close up.
+2. **Roofs**: dark enough to show their pattern, the real tone of each roof read from the aerial, parapets with thickness. By year: pale membranes only from 1976.
+3. **Ground**: asphalt without violet, lawns with mowing, wear and variety, walks flush with the grass.
+4. **Brick and windows** from `shared/render`, a tone for each building read from its photographs, not one orange.
+5. **Trees**: far cards made from our own trees; no black crowns, no loose shards.
+6. **Dusk and night**: gold, rose, blue, night; windows lit unevenly.
+
+*Check:* percentiles of brightness against a photograph of the same hour for the overview, Tech Tower, Tech Green, Grant Field and one street. Cost within a quarter of phase 1's.
+
+### Phase 3. Load
+
+1. **Make the geometry once.** Start with one precinct, the Hill: its walls, roofs and ground as one binary file, against today's way. Go on only if it is at least three times faster and looks the same.
+2. Then heights and streets, then the campus by tiles: the opening view first, the rest behind it, old years when asked for.
+3. A finished still of the opening view on the page from the first second.
+
+*Risk:* geometry depends on the year. A tile holds each building's years and the shader hides the rest, as cells do now; the ground is one surface for each period.
+
+### Phase 4. Accuracy and detail, the whole campus by one method
+
+1. **From above, everything**: one contact sheet, each of the 223 standing buildings without parts, model beside aerial, with the difference in outline and height as numbers. Sort by error times nearness to where people walk. **This list decides the work, not memory.**
+2. **Massing by program** from the raw lidar: planes, penthouses, plant, courtyards.
+3. **Facades as data**: bays, floors, window size, bands, door, material. One general routine; the photograph squared up, a few numbers read off. The 60 most walked past first.
+4. **Bring back what The Flats measured**: Grant Field, the Edge and Rice Centers, the halls beside the field.
+5. **By hand**: the Hill's old buildings and those that are gone, from photographs with solved cameras.
+
+*Check:* no difference over 0.5 m from above; each hand-made building beside one photograph through its own camera. A wall no picture shows stays plain.
+
+### Phase 5. The old years
+
+One sheet of nine eras from one camera first; then the periods with the worst faults (1925 shows modern car parks as marks in the grass). The evidence lists named at the top feed this phase.
+
+### Beside them all: a simpler page
+
+- First sight: the picture, the year, the row of years, and three words: **Tour, Walk, Search**. All else behind one menu.
+- The tour card waits until asked. "Best viewed on desktop" goes once phase 1 is met on a real phone.
+- One guided tour, not several entrances to it. Changing the year never moves the view.
+- The saved places are checked from the buttons themselves, at phone size, in nine years.
+- *Kept:* the Yearbook, directions, the Wreck, the link that carries the view, Back closing the last thing opened.
+
+This takes things off the front that the owner asked for at other times, so it is **shown as pictures first and built once the owner agrees**.
+
+## 4. Rules for each step
+
+1. Measure, change one thing, measure again in turn. Write both numbers here.
+2. Look at every picture. Read the console first.
+3. Every photograph, overlay and render goes in the archive's `work/` on the day it is made.
+4. Nothing guessed; what is assumed says so.
+5. `python3 tools/stamp.py gatech` and the usual tests before each commit.
+
+## 5. Not proved yet
+
+- **No figure here is from a real phone.** Safari's memory limit and heat are known only from the other two projects.
+- How much the kept picture gives with this much traffic.
+- That ready-made geometry loads as fast as the profile suggests. Phase 3 starts with a trial for that reason.
+- The number of facades 60 is a judgement of what one sees on foot; the list in phase 4 may change it.
+
+## 6. Log
+
+- 29 December 2026: measured, surveyed, planned. Archive: `the-flats-photos/work/`.
+- 29 December 2026, phase 1, steps 1 and 2 (the kept picture; smaller while moving). `tests/gpu/turn.mjs`, old and new in turn, twice each, middle values:
+
+  | | Old | New |
+  |---|---|---|
+  | Phone size, at rest | 83 and 100 ms | 16.7 and 16.7 ms (60 a second) |
+  | Phone size, turning | 133 and 117 ms | 67 and 67 ms (15 a second; goal 30) |
+  | Desktop, at rest | 217 and 200 ms | 50 and 50 ms (20 a second; goal 30) |
+  | Desktop, turning | 250 and 233 ms | 183 and 183 ms (5 a second; goal 15) |
+
+  Kept against whole: at most 0.05 % of pixels differ. Phone heap 197.6 MB (197.5 before). Not measured: graphics memory on a real phone; keeping needs one more full-size buffer.
+  Known: on a phone the Ramblin' Wreck's shadow goes while the view stands still, and trees do not sway then.
+  Tried and taken out, no gain: letting the walkers' shadows lag while turning on a slow computer.
+  Next: turning is all shader cost, so step 3.

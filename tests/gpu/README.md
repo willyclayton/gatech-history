@@ -1,0 +1,13 @@
+# Timing and pictures on the real graphics card
+
+The other tests here draw in software, which says nothing about speed. These drive the Mac's own Chrome, with a throwaway profile and nothing to install.
+Serve the site first (`python3 -m http.server 8461 --bind 127.0.0.1` in the repository), and run them from a scratch folder, **one at a time**, with nothing else running.
+
+| Script | Gives |
+|---|---|
+| `run.mjs 'http://127.0.0.1:8461/gatech/?bench' phone NAME 300` | time to the first picture, files, the page's own table, heap (`?bench=parts`: cost by part) |
+| `turn.mjs 8461 NAME phone` | pictures a second at rest and while turning (`prof` as a last word: where the load goes) |
+| `stills.mjs phone`, `stale.mjs phone` | the kept picture against a whole one at one moment; and that a change (year, hour, a building chosen...) shows |
+| `survey.mjs desktop` | the same ten views each time, for before and after |
+
+`phone` is a phone's size and pixels on this computer, not a phone. Compare old and new in turn, twice: figures move in steps of 16.7 ms.

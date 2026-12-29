@@ -5,6 +5,7 @@
 //  - the eye adjusting: a dark place opens up and what is bright beyond it burns out a little;
 //  - a slight fall-off to the corners, and grain too fine to see, which keeps the sky free of bands;
 //  - the tone curve (atmosphere.js) and the screen's colours, once, last.
+// A picture that stands still can be kept, and only what moves drawn over it (layers; docs/learnings.md 3.1).
 import * as THREE from 'three';
 
 const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -16,13 +17,46 @@ const V = (v) => ({ value: v });
 
 export class Post {
   // ao: contact shading (it needs the depth as a texture); mips: how many halvings the glow has
-  constructor({ ao = true, samples = 4, mips = 6 } = {}) {
+  constructor({ ao = true, samples = 4, mips = 6, stills = false } = {}) {
+    this.stills = stills; this.scale = 1;     // (scale: the scene drawn smaller than the screen)
     this.ao = ao; this.samples = samples; this.nMips = mips;
     this.glow = 0.045; this.night = 0;
     this.w = this.h = 0;
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.quad.frustumCulled = false;
     this.scene = new THREE.Scene(); this.scene.add(this.quad);
     this.white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); this.white.needsUpdate = true;
+    this.eye = [half(1, 1), half(1, 1)]; this.eyeI = 0; this.fresh = true;
+    // a kept picture laid down again with its depth (layers), and on a computer
+    this.mLay = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: 'varying vec2 uv0; uniform sampler2D t; uniform highp sampler2D d; void main() { gl_FragColor = texture2D(t, uv0); gl_FragDepth = texture2D(d, uv0).r; }',
+      uniforms: { t: V(null), d: V(null) }, depthFunc: THREE.AlwaysDepth, toneMapped: false });
+    // the same on a computer, in the scene itself: the kept picture behind what moves, with the shadows of what moves on it
+    // (dark: the picture without the sun; was, now: the sun's map of what stands, and of all), and what stands put
+    // back into the sun's map, so that only what moves is drawn into it again
+    this.mBack = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: /* glsl */`
+      varying vec2 uv0; uniform sampler2D t, dark, was, now; uniform highp sampler2D d; uniform mat4 out1, sunM; uniform vec4 sh; uniform float shade;
+      #include <packing>
+      #include <shadowmap_pars_fragment>
+      bool same(vec2 p) { return all(equal(textureLod(was, p, 0.0), textureLod(now, p, 0.0))); }
+      void main() {
+        vec4 c = texture2D(t, uv0); float z = texture2D(d, uv0).r; gl_FragDepth = z;
+        if (shade > 0.5 && z < 1.0) {
+          vec3 D = texture2D(dark, uv0).rgb, S = c.rgb - D;
+          if (max(S.r, max(S.g, S.b)) > 0.0005) {
+            vec4 P = out1 * vec4(uv0 * 2.0 - 1.0, z * 2.0 - 1.0, 1.0); P /= P.w; P.y += sh.y;
+            vec4 q = sunM * P; vec2 e = vec2(1.0 / sh.x);
+            if (all(greaterThan(q.xyz, vec3(0.0))) && all(lessThan(q.xyz, vec3(1.0))) && !(same(q.xy) && same(q.xy + e) && same(q.xy - e) && same(q.xy + vec2(e.x, -e.y)) && same(q.xy + vec2(-e.x, e.y)))) {
+              float a = getShadow(was, vec2(sh.x), 1.0, sh.z, sh.w, q), b = getShadow(now, vec2(sh.x), 1.0, sh.z, sh.w, q);
+              vec2 ed = smoothstep(vec2(0.0), vec2(0.06), q.xy) * smoothstep(vec2(0.0), vec2(0.06), 1.0 - q.xy);
+              if (a > 0.01) c.rgb = D + S * mix(1.0, clamp(b / a, 0.0, 1.0), ed.x * ed.y);
+            }
+          }
+        }
+        gl_FragColor = c;
+      }`, uniforms: { t: V(null), d: V(null), dark: V(null), was: V(null), now: V(null), out1: V(new THREE.Matrix4()), sunM: V(new THREE.Matrix4()), sh: V(new THREE.Vector4()), shade: V(0) }, depthFunc: THREE.AlwaysDepth, toneMapped: false });
+    this.mBack.shadowSide = THREE.DoubleSide;
+    this.back = new THREE.Mesh(this.quad.geometry, this.mBack); this.back.frustumCulled = false; this.back.renderOrder = -1e9; this.back.raycast = () => {};
+    this.back.customDepthMaterial = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: '#include <packing>\nuniform highp sampler2D t; void main() { vec4 c = texelFetch(t, ivec2(gl_FragCoord.xy), 0); gl_FragColor = c; gl_FragDepth = min(unpackRGBAToDepth(c), 1.0); }', uniforms: { t: V(null) }, depthFunc: THREE.AlwaysDepth });
+    this.mSee = pass('varying vec2 uv0; uniform highp sampler2D d; void main() { float q = texture2D(d, vec2(uv0.x, 0.3)).r; gl_FragColor = vec4(q > 0.0 && q < 1.0 ? 1.0 : 0.0); }', { d: V(null) });
     this.eye = [half(1, 1), half(1, 1)]; this.eyeI = 0; this.fresh = true;
     this.mAO = pass(/* glsl */`
       varying vec2 uv0; uniform highp sampler2D depthT; uniform vec4 proj; uniform vec2 px, nf; uniform float radius;
@@ -103,10 +137,12 @@ export class Post {
   }
 
   setSize(w, h) {
+    w = Math.round(w * this.scale); h = Math.round(h * this.scale);
     if (w === this.w && h === this.h) return;
     this.w = w; this.h = h;
-    this.rt?.depthTexture?.dispose(); this.rt?.dispose();
-    const depthTexture = this.ao ? new THREE.DepthTexture(w, h, THREE.UnsignedIntType) : null;
+    this.rt?.depthTexture?.dispose(); this.rt?.dispose(); this.over?.dispose(); this.over = null; this.kept = false;
+    this.still?.depthTexture.dispose(); this.still?.dispose(); this.dark?.dispose(); this.still = this.dark = null;
+    const depthTexture = this.ao || this.stills ? new THREE.DepthTexture(w, h, THREE.UnsignedIntType) : null;
     this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: this.samples, depthTexture, depthBuffer: true, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
     if (this.ao) {
       this.aoA ??= half(1, 1); this.aoB ??= half(1, 1);
@@ -123,12 +159,86 @@ export class Post {
   cut() { this.fresh = true; }
   draw(r, m, to) { this.quad.material = m; r.setRenderTarget(to); r.render(this.scene, quadCam); }
 
+  // the same with the contact shading and the sun's shadows of what moves (a computer too slow to draw all of it each time). What is kept
+  // is copied out, so that the one large buffer serves for both. `caster`: the sun, where something that moves stands in it
+  layersFine(r, scene, camera, keep, live) {
+    const off = [], hide = (o) => { if (o.visible && !o.isLight && !o.isCamera) { off.push(o); o.visible = false; } }, show = () => { for (const o of off) o.visible = true; off.length = 0; };
+    const sun = this.caster, S = r.shadowMap, u = this.mBack.uniforms, auto = r.autoClear, target = () => new THREE.WebGLRenderTarget(this.w, this.h, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    this.rt.resolveDepthBuffer = true;
+    const whole = () => { r.setRenderTarget(this.rt); r.clear(); r.render(scene, camera); };
+    const copy = (to) => { this.mLay.uniforms.t.value = this.rt.texture; this.mLay.uniforms.d.value = this.rt.depthTexture; const need = S.needsUpdate; S.needsUpdate = false; this.draw(r, this.mLay, to); S.needsUpdate = need; };
+    if (keep === 'take') {
+      for (const o of live) hide(o);
+      if (sun) {
+        const k = sun.intensity; S.needsUpdate = true; sun.intensity = 0; whole(); sun.intensity = k;
+        copy(this.dark ??= target());
+      }
+      whole();
+      if (!this.still) { this.still = target(); this.still.depthBuffer = true; this.still.depthTexture = new THREE.DepthTexture(this.w, this.h, THREE.UnsignedIntType); }
+      copy(this.still); show(); this.kept = true;
+      if (sun) { const s = sun.shadow; this.map2 ??= s.map.clone(); [s.map, this.map2] = [this.map2, s.map]; }
+      if (this.sees === undefined) this.sees = this.depthReads(r);
+      if (!this.sees) { this.stills = this.kept = false; S.needsUpdate = true; whole(); return this.rt; }
+    }
+    u.t.value = this.still.texture; u.d.value = this.still.depthTexture; u.shade.value = sun ? 1 : 0;
+    if (sun) {
+      const s = sun.shadow; u.dark.value = this.dark.texture; u.was.value = this.back.customDepthMaterial.uniforms.t.value = this.map2.texture; u.now.value = s.map.texture;
+      u.out1.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse); u.sunM.value.copy(s.matrix); u.sh.value.set(s.mapSize.x, s.normalBias, s.bias, 1);
+    }
+    const set = new Set(live), mw = scene.matrixWorldAutoUpdate, need = S.needsUpdate;
+    for (const o of scene.children) if (!set.has(o)) hide(o);
+    for (const o of live) if (o.visible) o.updateMatrixWorld();
+    // (first among them: the sun's map is drawn in this order)
+    this.back.castShadow = !!sun; scene.children.unshift(this.back); scene.matrixWorldAutoUpdate = false; S.needsUpdate = !!sun; r.autoClear = true;
+    whole();
+    scene.children.shift(); scene.matrixWorldAutoUpdate = mw; S.needsUpdate = need; r.autoClear = auto; show();
+    return this.rt;
+  }
+
+  layers(r, scene, camera, keep, live) {
+    if (this.ao) return this.layersFine(r, scene, camera, keep, live);
+    const off = [], hide = (o) => { if (o.visible && !o.isLight && !o.isCamera) { off.push(o); o.visible = false; } }, back = () => { for (const o of off) o.visible = true; off.length = 0; };
+    if (keep === 'take') {
+      // (of a moving thing, the children marked `still` are kept as well)
+      for (const o of live) { const part = o.children.filter((c) => c.userData.still); if (part.length) o.children.forEach((c) => { if (!c.userData.still) hide(c); }); else hide(o); }
+      this.rt.resolveDepthBuffer = true; r.setRenderTarget(this.rt); r.clear(); r.render(scene, camera);
+      back(); this.kept = true;
+      if (this.sees === undefined) this.sees = this.depthReads(r);
+      // (a card that does not give the depth back: all of it drawn each time, as before)
+      if (!this.sees) { this.stills = this.kept = false; r.setRenderTarget(this.rt); r.clear(); r.render(scene, camera); return this.rt; }
+    }
+    this.over ??= new THREE.WebGLRenderTarget(this.w, this.h, { type: THREE.HalfFloatType, samples: this.samples, depthBuffer: true, resolveDepthBuffer: false, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    const auto = r.autoClear, need = r.shadowMap.needsUpdate, set = new Set(live), mw = scene.matrixWorldAutoUpdate;
+    r.autoClear = false; r.shadowMap.needsUpdate = false;
+    r.setRenderTarget(this.over); r.clear();
+    { const u = this.mLay.uniforms; u.t.value = this.rt.texture; u.d.value = this.rt.depthTexture; this.draw(r, this.mLay, this.over); }
+    for (const o of scene.children) if (!set.has(o)) hide(o);
+    for (const o of live) for (const c of o.children) if (c.userData.still) hide(c);
+    for (const o of live) if (o.visible) o.updateMatrixWorld();
+    scene.matrixWorldAutoUpdate = false;
+    r.render(scene, camera);
+    scene.matrixWorldAutoUpdate = mw; back();
+    r.autoClear = auto; r.shadowMap.needsUpdate = need;
+    return this.over;
+  }
+  // whether the depth kept can be read: some of a row across the picture must be neither nothing nor everything
+  depthReads(r) {
+    const t = new THREE.WebGLRenderTarget(16, 1, { depthBuffer: false }), px = new Uint8Array(64);
+    this.mSee.uniforms.d.value = this.rt.depthTexture; this.draw(r, this.mSee, t); r.readRenderTargetPixels(t, 0, 0, 16, 1, px); t.dispose();
+    return px.some((v) => v > 128);
+  }
+
+  // keep: 'take' draws all and keeps what does not move (`live`: the scene's own children that do), 'use' draws the live ones
+  // over what was kept
   // dt: seconds since the last picture (0: the eye adjusts at once); hold: keep the brightness the
   // last one settled on (the second half of a comparison); eye: 0 leaves the eye out
-  render(r, scene, camera, { dt = 0, hold = false, eye = 1 } = {}) {
+  render(r, scene, camera, { dt = 0, hold = false, eye = 1, keep = null, live = [] } = {}) {
     const size = this._s ??= new THREE.Vector2(); r.getDrawingBufferSize(size);
     this.setSize(size.x, size.y);
-    r.setRenderTarget(this.rt); r.clear(); r.render(scene, camera);
+    if (keep && !this.stills) keep = null;
+    if (keep === 'use' && !this.kept) keep = 'take';
+    const main = keep ? this.layers(r, scene, camera, keep, live) : this.rt;
+    if (!keep) { this.kept = false; this.rt.resolveDepthBuffer = this.ao; r.setRenderTarget(this.rt); r.clear(); r.render(scene, camera); }
     const I = r.info, calls = I.render.calls, tris = I.render.triangles, need = r.shadowMap.needsUpdate, auto = r.autoClear;
     r.shadowMap.needsUpdate = false; r.autoClear = false;
     if (this.ao) {
@@ -139,7 +249,7 @@ export class Post {
       b.t.value = this.aoA.texture; b.step1.value.set(1 / this.aoA.width, 0); this.draw(r, this.mBlur, this.aoB);
       b.t.value = this.aoB.texture; b.step1.value.set(0, 1 / this.aoA.height); this.draw(r, this.mBlur, this.aoA);
     }
-    let src = this.rt;
+    let src = main;
     this.mips.forEach((m, i) => { const u = this.mDown.uniforms; u.t.value = src.texture; u.px.value.set(1 / src.width, 1 / src.height); u.first.value = i ? 0 : 1; this.draw(r, this.mDown, m); src = m; });
     const old = this.eye[this.eyeI]; let now = old;
     if (!hold) {
@@ -149,7 +259,7 @@ export class Post {
     }
     for (let i = this.nMips - 2; i >= 0; i--) { const u = this.mUp.uniforms; u.t.value = src.texture; u.px.value.set(1 / src.width, 1 / src.height); u.big.value = this.mips[i].texture; this.draw(r, this.mUp, this.ups[i]); src = this.ups[i]; }
     const u = this.mEnd.uniforms;
-    u.t.value = this.rt.texture; u.aoT.value = this.ao ? this.aoA.texture : this.white; u.aoK.value = this.ao ? 0.9 : 0;
+    u.t.value = main.texture; u.aoT.value = this.ao ? this.aoA.texture : this.white; u.aoK.value = this.ao ? 0.9 : 0;
     u.glowT.value = src.texture; u.eyeT.value = now.texture; u.eyeK.value = eye;
     u.farT.value = this.mips[Math.min(1, this.nMips - 1)].texture;
     { // (sun: the direction to it and its strength, set by the page; none by night, or behind the camera)

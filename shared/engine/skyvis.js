@@ -31,6 +31,7 @@ export class SkyVis {
     this.tile = small ? 256 : 512; this.n = small ? 128 : 224;
     const vol = () => {
       const t = new THREE.WebGL3DRenderTarget(this.n, this.n, L, { type: THREE.UnsignedByteType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, generateMipmaps: false });
+      t.texture.minFilter = t.texture.magFilter = THREE.LinearFilter;   // (r170 loses the options of a 3D target: unset, the light changed by whole cells)
       return t;
     };
     this.vol = vol(); this.next = vol();
@@ -113,7 +114,7 @@ export class SkyVis {
       const c = this.size / this.n, h = (this.hi.y - this.lo.y) / L;
       Object.assign(SKYVIS.uSkyLo.value, { x: this.lo.x, y: this.lo.y, z: this.lo.z }); Object.assign(SKYVIS.uSkyHi.value, { x: this.hi.x, y: this.hi.y, z: this.hi.z });
       Object.assign(SKYVIS.uSkyK.value, { x: c, y: h, z: 1 });
-      this.ready = true; this.step = -1;
+      this.ready = true; this.step = -1; this.made = (this.made || 0) + 1;
     }
     r.setRenderTarget(keep.rt); r.autoClear = keep.auto; r.shadowMap.needsUpdate = keep.need; r.info.render.calls = keep.calls; r.info.render.triangles = keep.tris;
   }

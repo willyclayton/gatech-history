@@ -661,6 +661,8 @@ pass: fixed-size year bar, quick and full tours, toolbar order, Fly without mous
 
 ## Next steps, most useful first
 
+**Since 29 December 2026 the order of work is `docs/game-plan.md`**; the lists below are the evidence still owed, which its phases 4 and 5 draw on.
+
 **For the visitor (from the review, not done yet)**
 
 A. **Check the changes on a real phone**: the opening (1885 playback and its note), the closer

@@ -6812,6 +6812,13 @@ bench three metres away are whole; walkers at 60 to 150 m read as before.
 Also that day: the card's actions on a phone are one row again (with a two-figure count of
 photographs the share button had fallen to a row of its own, 40 px of map under every card).
 
+### 8.16 The kept picture (29 December 2026)
+
+From The Flats. When nothing but walkers and traffic changes, the picture is drawn once and kept with its depth, and only what moves is drawn over it
+(`keepStill`, `movers`, `stillKey` in `gatech/js/main.js`; `layers`, `layersFine` in `shared/engine/post.js`). Always on a phone; on a computer when 15 of 20 pictures
+take over 50 ms (`feelSlow`, for the visit). While the view moves it is drawn at 0.75 of its size, 0.62 on a phone already slowed. `?stills=0` turns it off, `?stills=1` on.
+**What moves by itself goes in `movers()`; what else changes the picture goes in `stillKey()`.** Checks: `tests/gpu/stills.mjs`, `stale.mjs`. Figures: the log in `docs/game-plan.md`.
+
 ## 9. Verification
 
 Measured, not assumed (Georgia Tech, November 2026).
