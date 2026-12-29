@@ -493,20 +493,20 @@ export function buildBuildings(records, terrain = null) {
   flush();
   B.side = null;
   const n = B.count;
-  const recA = new Float32Array(n);
-  for (const rg of ranges) recA.fill(rg.rec, rg.start, rg.end);
+  const { index, count: nv, ids } = shareCorners(B, ranges, n);
   const g = new THREE.BufferGeometry();
   // (the positions stay in memory for picking: a copy of their exact size, not a view that
   // would keep the whole doubled buffer alive)
-  g.setAttribute('position', new THREE.BufferAttribute(B.pos.slice(0, n * 3), 3));
+  g.setAttribute('position', new THREE.BufferAttribute(B.pos.slice(0, nv * 3), 3));
   B.pos = null;
-  g.setAttribute('aWall', new THREE.BufferAttribute(B.wall.subarray(0, n * 4), 4));
-  g.setAttribute('aGround', new THREE.BufferAttribute(B.gnd.subarray(0, n), 1));
-  g.setAttribute('aMisc', new THREE.BufferAttribute(B.misc.subarray(0, n * 2), 2));
-  g.setAttribute('aRec', new THREE.BufferAttribute(recA, 1));
+  g.setAttribute('aWall', new THREE.BufferAttribute(B.wall.slice(0, nv * 4), 4)); B.wall = null;
+  g.setAttribute('aGround', new THREE.BufferAttribute(B.gnd.slice(0, nv), 1));
+  g.setAttribute('aTop', new THREE.BufferAttribute(B.misc, 1)); B.misc = null;
+  g.setAttribute('aId', new THREE.BufferAttribute(ids, 2));
+  g.setIndex(new THREE.BufferAttribute(index, 1));
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 1e5);
   // once on the graphics card, the browser need not keep its own copy (positions stay, for picking)
-  for (const k of ['aWall', 'aGround', 'aMisc', 'aRec']) freeAfterUpload(g.attributes[k]);
+  for (const k of ['aWall', 'aGround', 'aTop', 'aId']) freeAfterUpload(g.attributes[k]);
   const tex = new THREE.DataTexture(data, W, rows, THREE.RGBAFormat, THREE.FloatType);
   tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.needsUpdate = true;
   REC.tRec.value = tex;
@@ -533,9 +533,10 @@ export function buildBuildings(records, terrain = null) {
       if (c.end === c.start) continue;
       const cg = new THREE.BufferGeometry();
       for (const k in g.attributes) cg.setAttribute(k, g.attributes[k]);
+      cg.setIndex(g.index);
       cg.setDrawRange(c.start, c.end - c.start);
       box.makeEmpty();
-      for (let q = c.start * 3; q < c.end * 3; q += 3) box.expandByPoint(v.set(P[q], P[q + 1], P[q + 2]));
+      for (let k = c.start; k < c.end; k++) { const q = index[k] * 3; box.expandByPoint(v.set(P[q], P[q + 1], P[q + 2])); }
       cg.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); cg.boundingSphere.radius += 6;
       const m = new THREE.Mesh(cg, mat);
       m.castShadow = true; m.receiveShadow = true; m.customDepthMaterial = mesh.customDepthMaterial;
@@ -548,6 +549,40 @@ export function buildBuildings(records, terrain = null) {
   for (const rg of ranges) triRec.fill(rg.rec, rg.start / 3, rg.end / 3);
   shown.userData.fine = cellSpans.reduce((a, c) => a + (c.end - c.mid), 0) / 3; shown.userData.all = n / 3;
   return { mesh, triRec, shown };
+}
+
+// The corners a record's triangles share, kept once, and an index to them (29 December 2026): 37 in a hundred of those
+// written differ, and as written they took 201 MB of a phone's graphics memory. The order of the triangles stays, so the runs of the
+// cells and the triangle's record do too. The arrays of `B` are gathered in place (a corner never moves back)
+function shareCorners(B, ranges, n) {
+  const index = new Uint32Array(n), P = B.pos, W = B.wall, G = B.gnd, M = B.misc, bits = (a) => new Uint32Array(a.buffer, a.byteOffset, a.length), p = bits(P), w = bits(W), m = bits(M), gd = bits(G);
+  const ids = new Uint16Array(n * 2), top = new Float32Array(n);
+  let table = new Int32Array(1 << 12), u = 0, at = 0;
+  for (const { start, end, rec } of ranges) {
+    if (start !== at) throw new Error('buildings: runs out of order'); at = end;
+    let size = table.length; while (size < (end - start) * 2) size *= 2;
+    if (size !== table.length) table = new Int32Array(size);
+    const mask = size - 1, first = u, used = [];
+    for (let v = start; v < end; v++) {
+      const a = p[v * 3], b = p[v * 3 + 1], c = p[v * 3 + 2], d = w[v * 4], e = w[v * 4 + 1], f = w[v * 4 + 2], k = w[v * 4 + 3], h1 = m[v * 2], h2 = m[v * 2 + 1], gr = gd[v];
+      let h = Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791) ^ Math.imul(d, 50331653) ^ Math.imul(e, 25165843) ^ Math.imul(f, 12582917); h = (h ^ (h >>> 15)) & mask;
+      let q;
+      while ((q = table[h]) !== 0) {
+        q = first + q - 1;
+        if (p[q * 3] === a && p[q * 3 + 1] === b && p[q * 3 + 2] === c && w[q * 4] === d && w[q * 4 + 1] === e && w[q * 4 + 2] === f && w[q * 4 + 3] === k && m[q * 2] === h1 && m[q * 2 + 1] === h2 && gd[q] === gr) break;
+        h = (h + 1) & mask;
+      }
+      if (table[h] === 0) {
+        q = u++; table[h] = q - first + 1; used.push(h);
+        ids[q * 2] = rec; ids[q * 2 + 1] = M[v * 2 + 1] + 1; top[q] = M[v * 2];
+        p[q * 3] = a; p[q * 3 + 1] = b; p[q * 3 + 2] = c; w[q * 4] = d; w[q * 4 + 1] = e; w[q * 4 + 2] = f; w[q * 4 + 3] = k; m[q * 2] = h1; m[q * 2 + 1] = h2; gd[q] = gr;
+      }
+      index[v] = q;
+    }
+    for (const h of used) table[h] = 0;
+  }
+  B.misc = top.slice(0, u);
+  return { index, count: u, ids: ids.slice(0, u * 2) };
 }
 
 // drop an attribute's array once it is uploaded (it is never read again on the CPU)
@@ -565,7 +600,9 @@ export const BUILD = { uYear: { value: 2026 }, uSel: { value: -1 }, uDim: { valu
 // the per-building texture, and reading it in a vertex shader
 const REC = { tRec: { value: null }, tFac: { value: null }, uGrowT: { value: 0.85 } };   // (uGrowT: how long a building takes to go up, in years)
 const REC_GLSL = /* glsl */`
-  attribute float aRec; attribute vec2 aMisc;
+  attribute vec2 aId; attribute float aTop;   // (aId: the record, and the style of its roof's plant + 1; aTop: the height of the wall)
+  #define aRec aId.x
+  #define aMisc vec2(aTop, aId.y - 1.0)
   uniform highp sampler2D tRec; uniform float uGrowT;
   vec4 recT(int k) { int i = int(aRec + 0.5) * 4 + k; return texelFetch(tRec, ivec2(i % 1024, i / 1024), 0); }
 `;

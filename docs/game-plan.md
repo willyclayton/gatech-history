@@ -17,7 +17,7 @@ Written 29 December 2026. This is the plan in force. It stands on measurements o
 
 ## 2. What "done" means
 
-Measured with `tests/gpu/` on the owner's Mac, old and new in turn, and at the end on a real phone.
+Measured with `tests/gpu/` on the owner's Mac, old and new in turn, with the phone stood in for on the Mac.
 
 | | Now | Goal |
 |---|---|---|
@@ -26,6 +26,7 @@ Measured with `tests/gpu/` on the owner's Mac, old and new in turn, and at the e
 | ... while turning, phone size | about 9 | 30 or more |
 | ... desktop, at rest / turning | 5 to 10 / 4 | 30 / 15 or more |
 | Longest stall while turning, desktop | 2 s | under 0.3 s |
+| Graphics memory, Safari's engine at phone size, settled / after four years | 587 / 734 MB (The Flats 228 / 285, counted the same way) | under 300 / 350 MB |
 | Heap, phone | 206 MB | under 200 MB, and it does not grow over ten year changes |
 | Standing campus buildings checked from above | not counted | all 223 without parts, then the rest |
 | ... with the facade a photograph shows | few | the 60 that visitors walk past first |
@@ -43,7 +44,7 @@ Look second, because it changes every building at once. Accuracy after that, so 
 - [x] Private photo archive, one place, by stadium and campus (`the-flats-photos`).
 - [x] The learnings (`docs/learnings.md`) and this plan.
 - [x] Speed tools that use the real graphics card (`tests/gpu/`).
-- [ ] The owner's phone: `?fps=1` and `?bench` on it, early, late and after a minute's rest. **Only the owner can do this.**
+- [x] A stand-in for the iPhone on the Mac (`tests/gpu/safari.cjs`): Safari's engine, and graphics memory counted. **The owner does not test on a phone** (29 December 2026): never ask.
 
 ### Phase 1. Speed while looking
 
@@ -94,7 +95,7 @@ One sheet of nine eras from one camera first; then the periods with the worst fa
 ### Beside them all: a simpler page
 
 - First sight: the picture, the year, the row of years, and three words: **Tour, Walk, Search**. All else behind one menu.
-- The tour card waits until asked. "Best viewed on desktop" goes once phase 1 is met on a real phone.
+- The tour card waits until asked. "Best viewed on desktop" goes once phase 1 is met at phone size and in Safari's engine.
 - One guided tour, not several entrances to it. Changing the year never moves the view.
 - The saved places are checked from the buttons themselves, at phone size, in nine years.
 - *Kept:* the Yearbook, directions, the Wreck, the link that carries the view, Back closing the last thing opened.
@@ -128,7 +129,18 @@ This takes things off the front that the owner asked for at other times, so it i
   | Desktop, at rest | 217 and 200 ms | 50 and 50 ms (20 a second; goal 30) |
   | Desktop, turning | 250 and 233 ms | 183 and 183 ms (5 a second; goal 15) |
 
-  Kept against whole: at most 0.05 % of pixels differ. Phone heap 197.6 MB (197.5 before). Not measured: graphics memory on a real phone; keeping needs one more full-size buffer.
+  Kept against whole: at most 0.05 % of pixels differ. Phone heap 197.6 MB (197.5 before). Keeping needs one more full-size buffer.
   Known: on a phone the Ramblin' Wreck's shadow goes while the view stands still, and trees do not sway then.
   Tried and taken out, no gain: letting the walkers' shadows lag while turning on a slow computer.
   Next: turning is all shader cost, so step 3.
+- 29 December 2026, phase 1, **graphics memory** (new: found by counting it in Safari's engine, `tests/gpu/safari.cjs`; Chrome had hidden it).
+  The buildings' corners are kept once, with an index (`shareCorners`, `buildings.js`): only 37 in a hundred were distinct. Edges on touch screens are smoothed 2 times, not 4, as in The Flats.
+
+  | | Before | After |
+  |---|---|---|
+  | Settled / after four years (before the edges' change) | 587 / 734 MB | 472 / 540 MB |
+  | Phone heap | 197.6 MB | 181.7 MB |
+  | Phone size, turning (Chrome, twice each) | 67 ms | 50 ms (20 a second) |
+
+  The corners change no pixel in eight views (`tests/gpu/same.mjs`) and cost 0.3 s of loading at most. Still the largest: three land maps of 22 MB each, streets 94 MB, contact shadows 40 MB.
+  **A warning on timings in Safari's engine here**: pictures sometimes took seconds, then the same page ran at 85 ms. The Mac has 8 GB and was short of it. Trust the memory count; time only in Chrome, or after several steady runs.

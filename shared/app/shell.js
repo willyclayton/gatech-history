@@ -88,7 +88,7 @@ export class SpotApp {
     renderer.localClippingEnabled = true;
     container.appendChild(renderer.domElement);
     this.renderer = renderer;
-    this.post = HDR ? new Post({ ao: this.fine, samples: 4, mips: this.fine ? 6 : 5, stills: params.get('stills') !== '0' }) : null;
+    this.post = HDR ? new Post({ ao: this.fine, samples: this.coarse ? 2 : 4, mips: this.fine ? 6 : 5, stills: params.get('stills') !== '0' }) : null;
 
     const scene = this.scene = new THREE.Scene();
     const camera = this.camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.5, 40000);

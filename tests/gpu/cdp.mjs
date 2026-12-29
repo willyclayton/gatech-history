@@ -12,12 +12,13 @@ export async function open(port, { w, h, dpr, mobile }) {
     else if (d.method === 'Runtime.exceptionThrown') logs.push('EXC ' + (d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text).slice(0, 300));
     else if (d.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(d.params.type)) logs.push(d.params.type + ' ' + d.params.args.map(a => a.value ?? a.description).join(' ').slice(0, 300));
     else if (d.method === 'Network.loadingFinished') { net.bytes += d.params.encodedDataLength; net.n++; } };
+  ws.onclose = () => { for (const [, j] of wait.values()) j(new Error('the browser closed')); wait.clear(); };
   const send = (method, params = {}) => new Promise((r, j) => { wait.set(++id, [r, j]); ws.send(JSON.stringify({ id, method, params })); });
   for (const d of ['Page', 'Runtime', 'Network']) await send(d + '.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: dpr, mobile: !!mobile });
   if (mobile) { await send('Emulation.setTouchEmulationEnabled', { enabled: true }); await send('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' }); }
   const ev = async (e) => { const r = await send('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
   const shot = async (f) => writeFileSync(f, Buffer.from((await send('Page.captureScreenshot', { format: 'jpeg', quality: 85 })).data, 'base64'));
-  const close = async () => { try { await send('Browser.close'); } catch {} await sleep(500); ch.kill(); try { rmSync(prof, { recursive: true, force: true }); } catch {} };
+  const close = async () => { ws.onclose = null; try { await Promise.race([send('Browser.close'), sleep(3000)]); } catch {} await sleep(500); ch.kill(); try { rmSync(prof, { recursive: true, force: true }); } catch {} };
   return { send, ev, shot, logs, net, close };
 }

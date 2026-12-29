@@ -11,3 +11,9 @@ Serve the site first (`python3 -m http.server 8461 --bind 127.0.0.1` in the repo
 | `survey.mjs desktop` | the same ten views each time, for before and after |
 
 `phone` is a phone's size and pixels on this computer, not a phone. Compare old and new in turn, twice: figures move in steps of 16.7 ms.
+
+`same.mjs OLD NEW phone`: two versions side by side, eight views, for a change that must not change the picture (serve the old one from `git archive HEAD | tar -x` on another port).
+
+`safari.cjs`: Safari's engine as an iPhone 13, its graphics memory counted (`LIST=1`: what is largest). On macOS 13 it needs an older Playwright, in a scratch folder:
+`npm i playwright-core@1.53.0`, then `PLAYWRIGHT_BROWSERS_PATH=$PWD/browsers node node_modules/playwright-core/cli.js install webkit`; run with that variable and `NODE_PATH=$PWD/node_modules`.
+The tests in the folder above need only `playwright-core` and a small `playwright` module that launches it with `channel: 'chrome'`.
