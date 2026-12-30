@@ -1146,7 +1146,7 @@ function buildingMaterial() {
 // A soft dark band on the ground round each building's foot, on the
 // building's own dates (the ground does not know which buildings stand).
 export function buildSkirts(records, terrain) {
-  const pos = [], life = [], alpha = [];
+  const pos = [], life = [], alpha = [], idx = [];
   const W = 2.6;
   for (const r of records) {
     if (r.hidden || r.minH > 0.5 || r.look === 'deck' && r.minH > 0) continue;
@@ -1162,13 +1162,12 @@ export function buildSkirts(records, terrain) {
         if (len < 0.3) continue;
         const nx = ((b[1] - a[1]) / len) * o, nz = (-(b[0] - a[0]) / len) * o;
         const steps = Math.max(1, Math.ceil(len / 6));
-        for (let k = 0; k < steps; k++) {
-          const t0 = k / steps, t1 = (k + 1) / steps;
-          const p0 = [a[0] + (b[0] - a[0]) * t0, a[1] + (b[1] - a[1]) * t0], p1 = [a[0] + (b[0] - a[0]) * t1, a[1] + (b[1] - a[1]) * t1];
-          const q0 = [p0[0] + nx * W, p0[1] + nz * W], q1 = [p1[0] + nx * W, p1[1] + nz * W];
-          const Y = (p) => terrain.heightAt(p[0], p[1]) + 0.05;
-          const v = [[p0, 1], [p1, 1], [q1, 0], [p0, 1], [q1, 0], [q0, 0]];
-          for (const [p, al] of v) { pos.push(p[0], Y(p), p[1]); life.push(...L); alpha.push(al); }
+        // (a pair of corners a step, the wall's foot and W out: each once, with an index)
+        for (let k = 0; k <= steps; k++) {
+          const t = k / steps, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t, v = alpha.length;
+          pos.push(x, terrain.heightAt(x, z) + 0.05, z, x + nx * W, terrain.heightAt(x + nx * W, z + nz * W) + 0.05, z + nz * W);
+          life.push(...L, ...L); alpha.push(1, 0);
+          if (k) idx.push(v - 2, v, v + 1, v - 2, v + 1, v - 1);
         }
       }
     }
@@ -1177,6 +1176,7 @@ export function buildSkirts(records, terrain) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('aLife', new THREE.Float32BufferAttribute(life, 4));
   g.setAttribute('aA', new THREE.Float32BufferAttribute(alpha, 1));
+  g.setIndex(idx);
   const m = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uSource = BUILD.uSource;

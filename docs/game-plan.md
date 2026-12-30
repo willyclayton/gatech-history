@@ -144,3 +144,5 @@ This takes things off the front that the owner asked for at other times, so it i
 
   The corners change no pixel in eight views (`tests/gpu/same.mjs`) and cost 0.3 s of loading at most. Still the largest: three land maps of 22 MB each, streets 94 MB, contact shadows 40 MB.
   **A warning on timings in Safari's engine here**: pictures sometimes took seconds, then the same page ran at 85 ms. The Mac has 8 GB and was short of it. Trust the memory count; time only in Chrome, or after several steady runs.
+- 29 December 2026, phase 1, **contact shadows** (`buildSkirts`, `buildings.js`): their corners shared too, two a step instead of six, each ground height worked out once.
+  No pixel changes in eight views (`same.mjs`). Graphics memory, settled, 440 MB (472 before this and the edges' change). Phone heap 181.6 MB.
