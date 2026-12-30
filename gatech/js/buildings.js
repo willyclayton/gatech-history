@@ -231,7 +231,16 @@ function skelRoof(B, r, poly, y1, life, look) {
     const { ring, top, thick } = S.over, lf = [life[0], life[1], life[2], b0 + Math.max(...top)], P = ring.map(([x, z], i) => [x, b0 + top[i], z]), D = P.map(([x, y, z]) => [x, y - thick, z]), n = P.length;
     const [mx, mz] = ring.reduce((a, q) => [a[0] + q[0] / n, a[1] + q[1] / n], [0, 0]);
     flatCap(B, poly, y1, KIND.flat, life, look);
-    for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(ring.map((q) => new THREE.Vector2(q[0], q[1])), [])) {
+    const plain = (Q, no) => { const L = Math.hypot(Q[1][0] - Q[0][0], Q[1][2] - Q[0][2]), w = (u, q) => [u, q[1] - b0, 0.5, 0.02]; tri(B, Q[0], Q[1], Q[2], w(0, Q[0]), w(L, Q[1]), w(L, Q[2]), lf, look, no); tri(B, Q[0], Q[2], Q[3], w(0, Q[0]), w(L, Q[2]), w(0, Q[3]), lf, look, no); };
+    if (S.over.slats) {      // open slats in a frame, `at` degrees from east toward south, `pitch` apart, `wide` across; the braces under them
+      const { at, pitch, wide, braces = [] } = S.over.slats, a = (at * Math.PI) / 180, d = [Math.cos(a), Math.sin(a)], m = [-d[1], d[0]], y = b0 + top[0] - 0.08, K = ring.map((q) => q[0] * m[0] + q[1] * m[1]);
+      for (let k = Math.min(...K) + pitch / 2; k < Math.max(...K); k += pitch) {
+        const T = []; for (let i = 0; i < n; i++) { const j = (i + 1) % n; if (K[i] > k !== K[j] > k) { const f = (k - K[i]) / (K[j] - K[i]); T.push((ring[i][0] + (ring[j][0] - ring[i][0]) * f) * d[0] + (ring[i][1] + (ring[j][1] - ring[i][1]) * f) * d[1]); } }
+        T.sort((p, q) => p - q);
+        for (let i = 0; i + 1 < T.length; i += 2) { const P4 = [[T[i], k - wide / 2], [T[i + 1], k - wide / 2], [T[i + 1], k + wide / 2], [T[i], k + wide / 2]].map(([u, v], q) => [u * d[0] + v * m[0], y - (q > 1 ? 0.1 : 0), u * d[1] + v * m[1]]); plain(P4, [0, 1, 0]); }
+      }
+      for (const [x0, z0, x1, z1] of braces) { const L = Math.hypot(x1 - x0, z1 - z0), ex = (-(z1 - z0) / L) * 0.09, ez = ((x1 - x0) / L) * 0.09, Y = y - 0.12, V = y - 0.36; for (const g of [-1, 1]) plain([[x0 + g * ex, V, z0 + g * ez], [x1 + g * ex, V, z1 + g * ez], [x1 + g * ex, Y, z1 + g * ez], [x0 + g * ex, Y, z0 + g * ez]], [g * ex * 11, 0, g * ez * 11]); plain([[x0 - ex, V, z0 - ez], [x1 - ex, V, z1 - ez], [x1 + ex, V, z1 + ez], [x0 + ex, V, z0 + ez]], [0, -1, 0]); }
+    } else for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(ring.map((q) => new THREE.Vector2(q[0], q[1])), [])) {
       tri(B, P[i], P[j], P[k], ...[i, j, k].map((q) => [P[q][0], P[q][2], 1, KIND.flat]), lf, look, [0, 1, 0]); tri(B, D[i], D[j], D[k], ...[i, j, k].map((q) => [P[q][0], P[q][2], 0, KIND.under]), lf, look, [0, -1, 0]);
     }
     for (let i = 0; i < n; i++) {

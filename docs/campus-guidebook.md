@@ -3904,6 +3904,11 @@ from Fifth and Spring Streets: its camera is solved on the architects' south ele
 - The Student Center's wing was redrawn from a view from above (facilities.gatech.edu, camera solved): its columns are **upright**; they had been drawn leaning after a wide-angle picture.
 - `facilities.gatech.edu/projects/completed` has a photograph of each finished project. **Read a site's robots file before the first download**: gpb.org refuses AI readers; two of its pictures were fetched before that was read, and were deleted unused.
 
+**The Caddell Building** (`w42706130`) was still its brick-and-window default of 1955. It was rebuilt in glass under a canopy of steel slats (dedicated in April 2015; the photograph of 2012 shows the plain hall, the survey of 2019 the canopy). The survey gives
+the canopy's outline and its height (8.8 m, level) and the hall's roof (8.1 m), which lies 2 to 3 m west of OpenStreetMap's outline (`OUTLINE_MOVE`). The slats' direction is the photograph's: two vanishing points give the camera, and lines that stay
+level in the picture run square to its view, here at 45 degrees to the hall; their spacing (0.38 m) is counted against the height. `over.slats` draws them (`at`, `pitch`, `wide`, `braces`); `of` makes a traced piece part of a building. A front with `from` keeps the
+first entry's walls: cover them with a panel (`cadDark`). Not seen, and drawn plain: the north and west walls; the braces' exact pattern.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -8064,3 +8069,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-30** (later that night): nineteen halls drawn from photographs, among them Carnegie, Lyman, Swann, Guggenheim, D. M. Smith, Coon, Hinman, the O'Keefe Building and gymnasium, Daniel, the Academy of Medicine, Chapin, the old Y.M.C.A. and Holland; roofs of Hinman, O'Keefe, Daniel and the Academy from the survey (4.31.2; what each picture shows: `evidence/facades/group-d.md`). Fitted roofs no longer switch off a building's stages: Coon from 1911, Hinman from 1939 and the recreation center from 1996 stand in their parts again; Daniel's gable from 1994 (4.31.3).
 - **2026-12-30**: Peterson Hall from its floor plans, and sixteen buildings drawn from the Housing office's and other new pictures: Zbar, Nelson-Shell, Maulding, the Fourth Street houses, Tenth and Home, Molecular Science, Stamps Health, the Student Center's wing and its plaza side since 2021, North Avenue's recreation center and gatehouse, Alpha Delta Chi (4.32).
 - **2026-12-30**: Technology Square's two towers of 2026, 75 Fifth Street and Centergy One's tower (2003), the Reck Garage and the Veterans Resource Center drawn; the Student Center's wing redrawn; blinds differ window by window (4.33).
+- **2026-12-30**: the Caddell Building's glass and slatted canopy of 2015, its outline set on the survey (4.33).

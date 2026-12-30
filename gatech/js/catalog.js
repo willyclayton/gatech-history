@@ -531,6 +531,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       cx, cz, area: Math.abs(ringArea(ring)), base: 0, hidden: !!T.hide, fac: T.fac || null, ridge: T.ridge || '', domeRise: T.domeRise || 0, wallC: T.wall ? hex(T.wall) : null, domeC: T.domeC ? hex(T.domeC) : null,
     };
     if (T.over) { rec.roof = 'hip'; rec.rise = Math.max(0.1, Math.max(...T.over.top) - rec.h); rec.skel = { over: T.over, e: rec.h, eave: [], f: [], g: [] }; }
+    if (T.of) { rec.partOf = T.of; rec.wing = true; }
     out.push(rec);
     (T.parts || []).forEach((p, k) => {
       const pr = p.ring.map(([x, z]) => [x, z]);

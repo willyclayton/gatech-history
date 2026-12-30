@@ -190,4 +190,4 @@ Pictures are in the private archive under the ids given. "Carried": the seen sid
 | Reck Garage (2023) | east end and north side, Georgia Tech and Gilbane | the west end (doors at both ends, says the builder); the south side from the panels' return |
 | Veterans Resource Center (there in 2007) | south corner, Georgia Tech | north and east |
 | John Lewis Student Center, wing | from above, Georgia Tech; replaces the first reading (its columns are upright) | |
-
+| Caddell Building (rebuilt 2015) | east and south, Georgia Tech; canopy on the survey of 2019 | north and west plain; before 2015 the hall's windows are the style's |

@@ -189,4 +189,6 @@ This takes things off the front that the owner asked for at other times, so it i
   Molecular Science, Stamps Health, the Student Center's wing, North Avenue's recreation center and Alpha Delta Chi drawn.
   **Not finished**: buildings with no picture (end of `evidence/facades/group-d.md`); sides carried from those seen; wrong heights on some decks.
 - 30 December 2026, phase 4, **step 11** (guidebook 4.33): George and Scheller Towers with their base, 75 Fifth Street, the Reck Garage, the Veterans Resource Center; the Student Center's wing redrawn with upright columns; Champions Hall in brick; blinds that differ from window to window.
+  The Caddell Building of 2015 with its canopy, slat by slat.
   Open: the raised walk by the Veterans Resource Center, Champions Hall's glazed corner tower.
+  `tests/gpu/stills.mjs` run after step 11: desktop under 0.05%; phone 1.0% (overview) and 3.5% (North Avenue) of pixels differ by over 12 of 255, 0.3% at most by over 40, the same before the step: open.
