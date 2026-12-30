@@ -661,6 +661,11 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 130. **`laspy` wants a newer Python than macOS's**: a venv of python3.12 with `laspy[lazrs] shapely scipy matplotlib` runs `gen_roofs.py`.
 131. **A long job prints nothing if its output is buffered** (`python -u`), and one slow building hides the rest: one process a building, each with a time limit.
 132. **A fitted roof can lack a wall under its edge**: the facade raises the wall itself (`'#'` in `facades.js`), but a wall standing free means a bad fit: drop it.
+133. **A good misfit does not prove a whole roof**: `gen_roofs.py` cut a gable's overhang along the wall's whole line, which took the roof off every wing beyond it (Center Street from 3 December, Maulding and
+    Eighth Street from 30 December), and only measured the returns it still covered, 1 dm of misfit. Check that the faces cover the outline (`[faces: (1.0, ...)]`), and look at every fitted roof from the air.
+134. **A height off a sliver triangle is metres out** once corners are rounded to a decimetre: take a face's plane from its largest triangle (`skelAt`).
+135. **An outline can take in the ground under another building** (the dining hall under North Avenue Apartments): the survey's zones then draw the upper roof twice. Set `lid` in the history table.
+136. **A roof colour under about 0x3d is a shadow**, not a roof (`sunlit` in `catalog.js`; some 250 of 6,759 readings).
 
 ## 9. Outstanding work, and which model it suits
 

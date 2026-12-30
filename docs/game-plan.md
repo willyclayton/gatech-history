@@ -174,3 +174,4 @@ This takes things off the front that the owner asked for at other times, so it i
 - 30 December 2026, phase 4, **step 5: the rest of the campus, first 82 buildings** (guidebook 4.30; `evidence/facades/group-d.md`). Library, Clough, Klaus, Tech Square, the dormitories,
   the laboratories, Kendeda, Marcus, the recreation center, and the fraternity houses with roofs from the survey. Phone heap 226 MB (224 before; 8.19).
   Building the model takes some 2 s longer. **Not finished**: buildings with no picture yet are listed at the end of `group-d.md`; most walls no picture shows are carried from those seen.
+- 30 December 2026, later: every fitted roof checked for gaps, four found cut short and refitted; the Baptist centre added from ten dated photographs in the archive (guidebook 4.30.1, playbook 133 to 136).

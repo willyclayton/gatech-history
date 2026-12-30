@@ -23,6 +23,12 @@ const TAX_SRC = 'Fulton County’s structures map (the year in the county’s ta
 const CITY_SRC = 'City of Atlanta’s parcel map (the year in the county’s tax records)';
 const BY_ID = {
   ...DATED,
+  // the Baptist centre on Techwood Drive: the traced outline had no name, no year before 2000 and no end. Its wall line stands 1.1 m inside
+  // the roof's edge on the survey of 2018; its twelve pyramids are fitted to it (5 cm; evidence/facades/group-d.md)
+  'ml-ed171bd7-3054-0': { y: 1970, g: 2025.7, gt: 'being demolished on 26 September 2025 (photographs)', nm: 'Baptist Collegiate Ministry', campus: true, look: 'modern', lv: 1,
+    src: 'Georgia Tech Archives, construction photographs dated February 1969 to April 1970 (uac375, VA-0102 to VA-0111)',
+    note: 'The Baptist Student Center at 740 Techwood Drive, one storey to the street and two to the alley, with twelve white pyramids on its roof.',
+    ring: [[215.1, -254.2], [243.2, -253.9], [242.4, -219.5], [222.1, -219.7], [222.4, -241.2], [214.9, -241.4]], lid: { z: [[[2151, -2542, 2432, -2539, 2424, -2195, 2221, -2197, 2224, -2412, 2149, -2414], 51], [[2335, -2524, 2420, -2524, 2420, -2457, 2335, -2457], 62], [[2165, -2533, 2202, -2533, 2201, -2495, 2164, -2496], 62, 'hip', 76], [[2164, -2496, 2201, -2495, 2200, -2458, 2164, -2459], 62, 'hip', 76], [[2164, -2459, 2200, -2458, 2199, -2421, 2163, -2421], 62, 'hip', 76], [[2202, -2533, 2238, -2532, 2238, -2495, 2201, -2495], 62, 'hip', 76], [[2201, -2495, 2238, -2495, 2237, -2457, 2200, -2458], 62, 'hip', 76], [[2200, -2458, 2237, -2457, 2236, -2420, 2199, -2421], 62, 'hip', 76], [[2238, -2532, 2275, -2531, 2274, -2494, 2238, -2495], 62, 'hip', 76], [[2238, -2495, 2274, -2494, 2273, -2456, 2237, -2457], 62, 'hip', 76], [[2237, -2457, 2273, -2456, 2273, -2419, 2236, -2420], 62, 'hip', 76], [[2275, -2531, 2311, -2530, 2311, -2493, 2274, -2494], 62, 'hip', 76], [[2274, -2494, 2311, -2493, 2310, -2456, 2273, -2456], 62, 'hip', 76], [[2273, -2456, 2310, -2456, 2309, -2418, 2273, -2419], 62, 'hip', 76]] } },
   // today's buildings that other records date by a predecessor or a conversion: each looked at on the
   // county's aerial photographs of 2000, 2005, 2015 and 2022 (guidebook 4.29.3)
   w270358205: { y: 2007, src: 'Wikipedia: World of Coca-Cola (this building opened on 24 May 2007); Fulton County aerial photographs', note: 'The museum moved here in 2007 from Underground Atlanta, where the first World of Coca-Cola had opened in 1990. The county’s aerial photograph of 2005 shows its ground still open.' },
@@ -204,6 +210,8 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   const ROOFC = more.roofs?.c || {};
   // years from Wikipedia articles about the buildings (completed or opened)
   const WIKI = more.wiki || {};
+  // a roof colour sampled darker than the blackest roofing in daylight (some 4% of the light) is a shadow's, or the photograph's own contrast
+  const sunlit = (c) => (Math.max(...c) < 0.24 ? [0.24, 0.24, 0.24] : c);
   const hex = (h) => [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255];
   const mapSeen = topo?.seen || {};
   const mapLost = topo?.lost || [];
@@ -348,7 +356,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     if (!campus && undated && look === 'house' && inRect(HOME_PARK, b.cx, b.cz)) { nbhd = 'homepark'; }
     out.push({
       id: b.id, outlineOn: b.outlineOn, name: H?.nm || b.short || tidy(b.name) || SV?.[1] || OFFICIAL[b.id] || '', fullName: tidy(b.name) || SV?.[1] || OFFICIAL[b.id] || '', was: H?.was || null, address: SV?.[2] || '', num: b.num || '', campus,
-      built: nbhd ? 1925 : built, gone: H?.g ?? READ.gone?.[b.id]?.[1] ?? FOREVER, ...(READ.gone?.[b.id] && !H?.g ? { goneText: `between ${READ.gone[b.id][0]} and ${READ.gone[b.id][1]} (aerial photographs)` } : null), approx, undated, tax: !!TX, seenBy: nbhd ? 1925 : seenBy, nbhd, yt: H?.yt || '',
+      built: nbhd ? 1925 : built, gone: H?.g ?? READ.gone?.[b.id]?.[1] ?? FOREVER, ...(READ.gone?.[b.id] && !H?.g ? { goneText: `between ${READ.gone[b.id][0]} and ${READ.gone[b.id][1]} (aerial photographs)` } : H?.gt ? { goneText: H.gt } : null), approx, undated, tax: !!TX, seenBy: nbhd ? 1925 : seenBy, nbhd, yt: H?.yt || '',
       seenOwn: nbhd ? seenBy || TODAY : 0,       // (the house's own first evidence: the switch "only what a source shows" goes by it)
       mapBy: nbhd ? null : mapBy, mapAfter: mapBy && !nbhd ? ms[1] : 0, seenHow: nbhd ? '' : seenHow,
       airAfter: seenHow === 'aerial' ? AY[1] : 0,
@@ -359,13 +367,13 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       // measured by lidar, unless the history table gives this building's height or shape itself
       // (nor where its height over the county's storeys shows it measured the trees)
       // (nor the halls fitted block by block: data/halls.js, below)
-      lid: LID[b.id] && !SY && !H?.h && (!H?.roof || H.roof === 'green') && !PIT[b.id] && !HALLS[b.id] ? LID[b.id] : null,
+      lid: H?.lid ? H.lid : LID[b.id] && !SY && !H?.h && (!H?.roof || H.roof === 'green') && !PIT[b.id] && !HALLS[b.id] ? LID[b.id] : null,
       // a roof fitted to the survey takes the place of the survey's flat levels; the table's own
       // height or roof still wins (a building altered since, a roof the survey cannot trace)
       // (a house's `hip` in the table is only a style, and the measured roof is the better one)
       pit: PIT[b.id] && !H?.h && (!H?.roof || H.look === 'house') && !HALLS[b.id] ? PIT[b.id] : null,
       // (a colour the table gives, where the latest photograph has the roof in shadow, wins)
-      roofC: H?.roofC ? hex(H.roofC) : ROOFC[b.id] && !H?.crown ? hex(ROOFC[b.id]) : null,
+      roofC: H?.roofC ? hex(H.roofC) : ROOFC[b.id] && !H?.crown ? sunlit(hex(ROOFC[b.id])) : null,
       pyr: H?.pyr || null, wallC: H?.wall ? hex(H.wall) : null, glassC: H?.glass ? hex(H.glass) : null, domeC: H?.domeC ? hex(H.domeC) : null, about: H?.about || '', fac: H?.fac || null,
       stages: H?.stages || null,
     });
@@ -415,10 +423,10 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   // Overture Maps) that stand plainly on Fulton County's photographs
   for (const e of traced) {
     if (DROP.has(e.id)) continue;            // (the inventory: no building under it in the 2018 lidar)
-    const ring = e.ring.map(([x, z]) => [x, z]);
+    const ring = (BY_ID[e.id]?.ring || e.ring).map(([x, z]) => [x, z]);
     const [cx, cz] = centroid(ring);
     push({ id: e.id, type: 'yes', h: e.h && e.h > 2.5 ? e.h : undefined, cx, cz, area: Math.abs(ringArea(ring)) },
-      { note: 'Not in OpenStreetMap: its outline was traced from aerial imagery by Microsoft’s building model (published by Overture Maps), and it stands on Fulton County’s aerial photographs.' }, [[ring]]);
+      { note: 'Not in OpenStreetMap: its outline was traced from aerial imagery by Microsoft’s building model (published by Overture Maps), and it stands on Fulton County’s aerial photographs.', ...BY_ID[e.id] }, [[ring]]);
   }
 
   // buildings demolished since about 2000: outlines Microsoft's model traced that stand on the

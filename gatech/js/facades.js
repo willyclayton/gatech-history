@@ -60,10 +60,10 @@ function skelAt(S, x, z) {
   for (const F of S.f) {
     let hit = false; for (let i = 0, j = F.length - 1; i < F.length; j = i++) if ((F[i][2] > z) !== (F[j][2] > z) && x < F[i][0] + (z - F[i][2]) * (F[j][0] - F[i][0]) / (F[j][2] - F[i][2])) hit = !hit;
     if (!hit) continue;
-    const a = F[0]; for (let k = 1; k + 1 < F.length; k++) {
-      const b = F[k], c = F[k + 1], d = (b[0] - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (b[2] - a[2]); if (Math.abs(d) < 0.5) continue;
-      const u = ((x - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (z - a[2])) / d, v = ((b[0] - a[0]) * (z - a[2]) - (x - a[0]) * (b[2] - a[2])) / d; h = Math.max(h, a[1] + u * (b[1] - a[1]) + v * (c[1] - a[1])); break;
-    }
+    // (its plane by its largest triangle: from a sliver, corners rounded to a decimetre throw it metres out)
+    const a = F[0]; let d = 0, b, c; for (let k = 1; k + 1 < F.length; k++) for (let m = k + 1; m < F.length; m++) { const p = F[k], q = F[m], e = (p[0] - a[0]) * (q[2] - a[2]) - (q[0] - a[0]) * (p[2] - a[2]); if (Math.abs(e) > Math.abs(d)) { d = e; b = p; c = q; } }
+    if (Math.abs(d) < 0.5) continue;
+    const u = ((x - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (z - a[2])) / d, v = ((b[0] - a[0]) * (z - a[2]) - (x - a[0]) * (b[2] - a[2])) / d; h = Math.max(h, a[1] + u * (b[1] - a[1]) + v * (c[1] - a[1]));
   }
   return h;
 }

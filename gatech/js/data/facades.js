@@ -5,6 +5,7 @@
 //  all(L, w): the pieces of every wall no side covers, w: { top, peak (a gable's), foot (the roof it stands on), x, z: its middle, n: its way out, bend: a curve }   min: the shortest wall drawn so   parts: { 2: { wall, look } }: a part (zone) of another colour
 //    ['^material', u0, u1, y0, y1, out]: a gable
 //  eave: [[material, y0, y1, out]]: bands all round the outline   plain: the walls no side covers have no windows (as photographed)
+//  flush: the roof has no parapet over its eave
 //  from, to: years, where a front was changed later (an array of fronts then)
 const each = (n, f) => Array.from({ length: n }, (_, i) => f(i)).flat();
 const along = (a, b, n, f) => each(n, (i) => f(a + ((b - a) * i) / n, a + ((b - a) * (i + 1)) / n, i));   // n equal stretches from a to b
@@ -219,6 +220,15 @@ const villageAll = (L, w) => w.foot > 0 || L < 5 ? [] : [['mint', 0.6, L - 0.6, 
 // a house whose roof the survey measured and no picture shows: the usual rows of windows, each wall up to its own eaves
 export const HOUSE = { sides: [], all: manor(), min: 1.7 };
 
+// the Baptist centre, 1970: a deep white eave leaning out over white panels between ribs; five great windows, the door up its steps, the sign's bay and a narrow window to Techwood Drive
+const bcmRibs = (u) => u.flatMap((a) => [['+pale', a - 0.17, a + 0.17, -4, 3.8, 0.5]]);
+const bcmEast = (L) => { const w = (L - 1.2) / 8, a = (i) => 0.6 + i * w; return [...bcmRibs([0.17, ...Array.from({ length: 9 }, (_, i) => a(i)), L - 0.17]), ...each(5, (i) => [['big', a(i) + 0.2, a(i + 1) - 0.2, 1.3, 3.1], ['+conc', a(i), a(i + 1), 3.1, 3.8, 0.3], ['+conc', a(i), a(i + 1), 0, 0.9, 0.25]]),
+  ['dark', a(5) + 0.35, a(6) - 0.35, 0.95, 3.1], ['+conc', a(5), a(6), 3.1, 3.8, 0.3], ...each(5, (i) => [['+pale', a(5) - 0.1, a(6) + 0.1, i * 0.19, (i + 1) * 0.19, 2.6 - i * 0.32]]), ...[6, 7].flatMap((i) => [['+conc', a(i), a(i + 1), 3.1, 3.8, 0.3]]), ['dark1', a(7) + 1.5, a(7) + 2.35, 1.3, 2.95]]; };
+const bcmSouth = (L) => [['+brickm', 0.3, L - 0.8, 0.8, 3.8, 0.03], ['+conc', 0, L, -6, 0.8, 0.1], ['+pale', L - 0.8, L, -6, 3.8, 0.2], ...[4.5, 7.1, 9.9].flatMap((d) => [['slit', L - d - 0.22, L - d + 0.22, 1.35, 3.4]])];
+const bcmNorth = (L) => [...bcmRibs([12.1, 16, 20, 24, L - 0.17]), ['dark', 7.6, 9.6, 0, 2.3], ['dark', 16.4, 19.6, 0, 2.6], ...[[12.1, 16], [16, 20], [20, 24], [24, L]].map(([a, b]) => ['+conc', a, b, 3.1, 3.8, 0.3])];
+const bcmCourt = (L) => [...bcmRibs([0.17, L / 2, L - 0.17]), ...along(0.17, L - 0.17, 2, (a, b) => [['big', a + 0.2, b - 0.2, 1.1, 3.1], ['open', a + 0.2, b - 0.2, -5, -0.7]]), ['+conc', 0, L, 3.1, 3.8, 0.3], ['+conc', 0, L, -0.7, 0, 0.2]];
+const bcmWest = (L) => [...bcmRibs(Array.from({ length: Math.round(L / 4.2) + 1 }, (_, i, n = Math.round(L / 4.2)) => 0.17 + ((L - 0.34) * i) / n)), ['+conc', 0, L, 3.1, 3.8, 0.3]];
+
 export const FRONTS = {
   r302115: { look: 'brick', wall: '96573f', bare: 1, sides: [
     { p: [-95, -135.5, -117.6, -135.7], q: skiles(0) }, { p: [-119.7, -135.7, -179, -136.3], q: skiles(1) },
@@ -307,5 +317,7 @@ export const FRONTS = {
   w977377065: { look: 'modern', wall: 'a37f4c', bare: 1, sides: [{ p: [-470, -643.5, -424, -643.5], q: kendedaCanopy }, { p: [-437.6, -647.7, -424.3, -647.7], q: (L) => [['+umber', 0, L, -3, 9.6, 0.1], ['ribs', L * 0.66, L - 0.3, 0.5, 8.6, 0.16]] }, { p: [-424.3, -647.7, -424.3, -682.3], q: (L) => [['+umber', 0, L, -3, 9.2, 0.1]] }], all: kendeda, min: 5 },
   w179224195: { look: 'modern', wall: 'bfc3c4', bare: 1, sides: [], all: recreation, min: 3 },
   r4578449: { look: 'brick', wall: '94402f', bare: 1, plain: 1, sides: [], parts: { 1: { look: 'modern', wall: '3c4043' } } },
+  'ml-ed171bd7-3054-0': { look: 'modern', wall: 'd6d2c7', bare: 1, plain: 1, flush: 1, eave: [['white', 3.8, 5.25, 1.1]], sides: [{ p: [242.4, -219.5, 243.2, -253.9], q: bcmEast }, { p: [243.2, -253.9, 215.1, -254.2], q: bcmNorth }, { p: [222.1, -219.7, 242.4, -219.5], q: bcmSouth },
+    { p: [214.9, -241.4, 222.4, -241.2], q: bcmCourt }, { p: [215.1, -254.2, 214.9, -241.4], q: bcmWest }, { p: [222.4, -241.2, 222.1, -219.7], q: bcmWest }] },
   w516716114: { look: 'modern', wall: 'b4b7b6', bare: 1, sides: [{ p: [-881.4, -734.6, -911, -735.4], q: village }], all: villageAll, min: 5 },
 };

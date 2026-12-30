@@ -117,11 +117,14 @@ class Roof:
             p = _meet(self.la[j], self.t[j], self.la[i], self.t[i])
             ext.append(tuple(p) if p is not None else tuple(self.la[i]))
         P = Polygon(R)
-        big = 1000.0
         E = P.buffer(OVERHANG, join_style=2, mitre_limit=5)
         for i in self.gables:
             a, t, nr = self.a[i], self.t[i], self.nrm[i]
-            E = E.intersection(Polygon([a - t * big, a + t * big, a + t * big + nr * big, a - t * big + nr * big]))
+            # (only the overhang before this wall: cut along its whole line, a wing's gable took the roof
+            # off every other wing that reaches past it, Center Street's and Maulding Hall's)
+            p, q, o = a - t * OVERHANG * 2, self.b[i] + t * OVERHANG * 2, nr * OVERHANG * 2.5
+            E = E.difference(Polygon([p, q, q - o, p - o]).difference(P))
+        if E.geom_type != 'Polygon': E = max(E.geoms, key=lambda g: g.area)
         self.eave_poly = E
         Q = Polygon(ext).buffer(0)
         if Q.geom_type != 'Polygon': Q = max(Q.geoms, key=lambda g: g.area)

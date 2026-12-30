@@ -361,7 +361,7 @@ function addRecord(B, r, idx, look) {
         B.fine = false;
       }
       // a parapet round the roof: the outer wall carried up, faced inside too
-      if (r.look !== 'house' && r.area > 60 && !r.pitchHost && r.crown !== 'pencil') {
+      if (r.look !== 'house' && r.area > 60 && !r.front?.flush && !r.pitchHost && r.crown !== 'pencil') {
         const para = r.look === 'deck' ? 1.1 : 0.9;
         const lifeP = [life[0], life[1], life[2], y1 + para];
         B.fine = true; B.edging = r.h;

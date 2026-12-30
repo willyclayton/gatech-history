@@ -194,7 +194,7 @@ export const BY_NUM = {
   '176': { lv: 14, look: 'glass', nm: 'Centergy One' },
   '190': { y: 1996, lv: 5, look: 'deck' },
   '191': { y: 1996, look: 'brick', nm: 'North Avenue Apartments', note: 'Built as part of the 1996 Olympic Village.' },
-  '191A': { y: 1996, lv: 2, look: 'brick', nm: 'North Avenue Dining Hall' },
+  '191A': { y: 1996, lv: 2, look: 'brick', nm: 'North Avenue Dining Hall', lid: { t: 50 } },   // (lid: its outline takes in the ground under the apartments' north wing, whose roof the survey's zones had given it a second time)
 };
 
 // Greek houses and campus ministries: the look for all; years only where a source gives one

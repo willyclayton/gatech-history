@@ -3807,6 +3807,11 @@ second blind, both said that the building there today is the one of 1949 (outlin
   Not taken: roofs under trees (ΧΦ, ΣΑΕ), and fits that leave a wall without a roof (ΤΚΕ, ΚΑ).
 - **Levels**: `tools/square_zones.py` squares the survey's levels to the building's own walls.
 
+#### 4.30.1 A record's own outline and roof levels (30 December 2026)
+
+A `BY_ID` entry may give `ring` (a traced record's true wall line, where the outline is the roof's edge), `lid` (roof levels as `lidar.json` writes them, in decimetres: `{ z: [[ring, height, 'hip', ridge], ...] }` or `{ t }`)
+and `gt` (how the end is known). They win over the made files, so a rerun of the tools does not lose them. `flush` on a facade entry: no parapet over its eave. First used for the Baptist Collegiate Ministry.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -7960,3 +7965,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-23**: walls and trees close up (5.39): windows set back in the wall with the sun's shadow in them, brick with pale joints,
   relief on brick only; the nearest trees with twigs, finer leaves and real bark.
 - **2026-12-30**: 4.30 measured walls for 82 buildings and measured roofs for the houses (`facades.js`, `gen_roofs.py` quicker); 8.19 the buildings' positions kept small.
+- **2026-12-30** (later): the Baptist Collegiate Ministry named, dated (1970 to 2025) and drawn; roofs that stopped halfway put right (Maulding, Eighth Street, both Center Street halls); North Avenue's north wing freed of the dining hall's second roof; roofs sampled in shadow no longer black.

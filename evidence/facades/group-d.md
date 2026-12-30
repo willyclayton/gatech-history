@@ -115,12 +115,23 @@ carry the bays of those it does show; that is a reading, not a sight. Where it d
 | r4578449 | Rich Computer Center | none | plain, without windows | survey levels or table |
 | w516716114 | West Village | 1 | carried from the seen sides | survey levels or table |
 
+## The Baptist Collegiate Ministry, 740 Techwood Drive (1970 to 2025)
+
+Record `ml-ed171bd7-3054-0`, until 30 December 2026 an unnamed outline known only from the aerial photograph of 2000.
+
+- **Years**: ten construction photographs, Georgia Tech Archives uac375 VA-0102 to VA-0111, each dated on its mount (20 February 1969 to 21 April 1970, the last two finished): built 1970.
+  Commons photographs of 26 and 30 September 2025 show it being pulled down.
+- **Roof**: the 2018 survey. One flat roof (the "court" doubted in `evidence/east-dorms/rectified/differences.md` is roof), twelve pyramids in a grid of 3.66 by 3.74 m fitted to 5 cm, a raised square light beside them.
+- **Walls seen**: east (March and April 1970, two undated), north (October 1969, March 1970), south (August 1969, April 1970), the court's side of the north block (September 2025).
+  Carried: the west walls, ribs only. The brick's colour is from the picture of September 2025; the name board by the door is not drawn.
+
 ## Still to do
 
-- No picture found yet: McCamish Pavilion's front, Molecular Science, Cherry Emerson, Instructional Center, Groseclose, Allen, Couch, the new Student Center (2022).
+- No picture found yet: Molecular Science, Cherry Emerson, Instructional Center, Groseclose, Allen, the new Student Center (2022). In the archive, still to be drawn: McCamish Pavilion, Couch, Emerson, the Catholic Center.
 - Peterson Hall (2026) has seven pictures (Commons, 2025 and 2026) but no outline: OpenStreetMap had none on 30 December 2026. Not in the model until one exists.
 - The Beringause Building on Hemphill Avenue (long, low, tan brick under a deep dark fascia; pictures of 3 February, 7 and 16 October 2019, the last during its demolition)
   is not in the model at all: OpenStreetMap has dropped it. The 2018 survey should still show its outline.
-- Baptist Collegiate Ministries, 740 Techwood Drive: white panels between slanted ribs; cameras at (249, -231). Its record has still to be found.
+- Off the campus, outlines that stand twice on one place (found on 30 December, none on the campus now): Turner's blocks (`w128365777` with `w1500953356` and `ml-7f176724-3df5-0`;
+  `w128365779` with `w1500953357` and `ml-1db3dc78-65f4-0`), `w1223062894` with `w269748209`, `w884945601` with `w884945607`.
 - The recreation center's curved roofs; the Student Center as rebuilt in 2022 (the model keeps the outline of before).
 - Houses without a picture have the usual rows of windows, each wall up to its measured eaves; their colour is the style's, not a reading.
