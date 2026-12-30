@@ -163,3 +163,6 @@ This takes things off the front that the owner asked for at other times, so it i
   Goal is under 8 s, then 4: not there. Left: some 12 s of arithmetic in `build`, 2 to 3 s of shaders.
   Graphics memory, both versions with the same tool: 446 / 511 MB published, 465 / 507 new. The count moves by some 20 MB with the drawing size of the moment;
   **the 474 logged above for four years was a low reading**.
+- 29 December 2026, phase 3, **step 3: the opening view as a finished picture** behind the loading words (`tests/gpu/opening.mjs` makes the two; `index.html` shows one).
+  On the screen 1.4 s (desktop) and 2.0 s (phone size) after opening, served locally; the live view then fades in on the same lines. Only when the page opens on that view, in
+  2026, at the opening hour; any other link has the plain screen. **Make the two pictures again after any change to the look or to `MAIN_VIEW`.** The model itself is no sooner.

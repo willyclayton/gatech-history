@@ -535,6 +535,15 @@ body.blueprint-on #streetNames, body.walking #streetNames { display: none; }
 .gt-load #loadMsg { margin: 12px 0 0; color: rgba(255,255,255,.78); font-size: 13px; min-height: 1.3em; }
 .gt-load .load-desk { display: inline-flex; align-items: center; gap: 7px; margin: 28px 0 0; padding: 6px 12px; border: 1px solid rgba(179,163,105,.35); border-radius: 999px; color: rgba(233,217,160,.9); font-size: 12px; }
 .gt-load .load-desk svg { width: 15px; height: 15px; }
+/* (the opening view as a picture behind it, once it has come: index.html; the words then stand at the foot, out of its way) */
+.load-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s; }
+#loading.pic .load-pic { opacity: 1; }
+#loading.pic { place-items: end center; }
+#loading.pic::after { content: ''; position: absolute; inset: auto 0 0; height: 46%; background: linear-gradient(transparent, rgba(0,17,31,.86) 78%); }
+#loading.pic .load-card { position: relative; z-index: 1; padding-bottom: calc(30px + env(safe-area-inset-bottom)); }
+#loading.pic :is(.load-logo, .load-kicker) { display: none; }
+#loading.pic .load-sub { margin-bottom: 14px; color: rgba(255,255,255,.88); }
+#loading.pic .load-desk { margin-top: 12px; }
 
 /* The toolbar (since the cleanup of December 2026: Tour, Explore, Fly, Directions, the time,
    GT, Labels) needs about 820 px: below 940 px the time-of-day slider moves into the menu (its
