@@ -56,7 +56,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   const dy = [], kDy = [], eDy = [], cutYear = terrain.cut?.year ?? -1e9;
   // the named streets, for their name tags (streetnames.js): points, and the year each point's
   // street is there, as drawn here
-  const names = [];
+  const names = [], sameBefore = terrain.sameIn(cutYear - 1);
   const kPos = [], kYr = [], kIdx = [];          // kerbs
   const ePos = [], eYr = [], eIdx = [];   // the edges of the walks: the slab's side, down into the lawn
   for (const r of roads) {
@@ -69,7 +69,6 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
     // the ground under it: a street since gone lay on the ground of its years; the freeway runs
     // under the bridges; everything else crosses on them (terrain.heightAt)
     const H = r.gone ? (x, z) => terrain.heightAt(x, z, false, r.gone - 1) : code === 1 ? (x, z) => terrain.groundAt(x, z) : (x, z) => terrain.heightAt(x, z);
-    const D = r.gone || code === 1 || !terrain.cut ? () => 0 : (x, z) => terrain.heightAt(x, z, false, cutYear - 1) - terrain.heightAt(x, z);
     // a walk's mapped width where given (the wide walks of Tech Green)
     if ((code === 2 || code === 4) && r.w > 0.8 && r.w < 15) w = r.w;
     // walks carry their surface where the streets carry their lanes
@@ -101,7 +100,10 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
     // distance along, and to the nearest junction
     const s = [0];
     for (let i = 1; i < P.length; i++) s.push(s[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
-    const js = s.filter((_, i) => J[i]);
+    // (the nearest junction before and after each point: the distances only grow along the way)
+    const dJ = new Array(P.length);
+    for (let i = 0, at = 0; i < P.length; i++) { if (J[i]) at = s[i]; dJ[i] = Math.abs(at - s[i]); }
+    for (let i = P.length - 1, at = s[P.length - 1]; i >= 0; i--) { if (J[i]) at = s[i]; dJ[i] = Math.min(dJ[i], Math.abs(at - s[i])); }
     // (only where the ground is the lidar's, inside the cut's box: elsewhere it has no walls)
     // (the ground across each point, out to 1.5 m beyond the edges: where it spans more height
     // than a cross-slope has, the point is level at the highest; a point between two such is too)
@@ -126,7 +128,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
       for (let i = 1; i < P.length; i++) { const d = g * (s[i] - s[i - 1]); mid[i] = Math.min(mid[i - 1] + d, Math.max(mid[i - 1] - d, mid[i])); }
       for (let i = P.length - 2; i >= 0; i--) { const d = g * (s[i + 1] - s[i]); mid[i] = Math.min(mid[i + 1] + d, Math.max(mid[i + 1] - d, mid[i])); }
     }
-    const base = pos.length / 3;
+    const base = pos.length / 3, noDy = !!(r.gone || code === 1 || !terrain.cut), CX = [], CZ = [], CY = [], CD = [];
     let prevE = -1;
     for (let i = 0; i < P.length; i++) {
       const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)];
@@ -139,7 +141,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
         const m = (-d1z / l1) * nx + (d1x / l1) * nz;
         k = 1 / Math.max(0.5, m);
       }
-      const dj = Math.min(...js.map((x) => Math.abs(x - s[i])));
+      const dj = dJ[i];
       // (a way along the top of a retaining wall, its line a metre or two off the wall's edge:
       // where its two edges lie at heights no cross-slope has, it is laid level at the higher one,
       // not draped down the wall's face)
@@ -148,11 +150,21 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
       // its middle. Draped freely, an edge that meets a levelled pad, a bank or a wall's foot fell
       // or rose by metres at one point, a notch in the roadway: North Avenue at Grant Field)
       const Hc = mid ? mid[i] : null, slack = 0.04 * (w / 2) + 0.1;
-      const Hl = (x, z) => (Hc == null ? level ?? H(x, z) : level != null ? Hc : Math.min(Hc + slack, Math.max(Hc - slack, H(x, z))));
+      // (each point of the section is asked for up to eight times, by the kerb, the walk's edge and the ribbon: worked out once)
+      let cn = 0;
+      const at = (x, z) => {
+        for (let q = 0; q < cn; q++) if (CX[q] === x && CZ[q] === z) return q;
+        const flat = level != null, raw = flat ? null : H(x, z);
+        const y = Hc == null ? level ?? raw : flat ? Hc : Math.min(Hc + slack, Math.max(Hc - slack, raw));
+        CX[cn] = x; CZ[cn] = z; CY[cn] = y;
+        CD[cn] = noDy ? 0 : (raw != null && sameBefore(x, z) ? raw : terrain.heightAt(x, z, false, cutYear - 1)) - y;
+        return cn++;
+      };
+      const Hl = (x, z) => CY[at(x, z)];
       // (the lift to the ground before the cut, from the height drawn here: reckoned from the draped
       // height where the point was laid level, alternate points stood metres off the old ground and
       // a street beside the Connector was a saw's edge in the years before it; 9 December 2026)
-      const Dl = r.gone || code === 1 || !terrain.cut ? () => 0 : (x, z) => terrain.heightAt(x, z, false, cutYear - 1) - Hl(x, z);
+      const Dl = (x, z) => CD[at(x, z)];
       let y0 = r.gone ? 0 : isWalk || code === 5 ? nearYear(P[i][0], P[i][1]) : 0;
       // (an old street or alley is there from its map's year or its own first year, not from the buildings near it)
       if (r.from != null) y0 = r.from;

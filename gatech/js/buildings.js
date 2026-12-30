@@ -34,6 +34,13 @@ class Buf {
     this.pos = g(this.pos, 3); this.wall = g(this.wall, 4); this.gnd = g(this.gnd, 1); this.misc = g(this.misc, 2); this.cap = c;
   }
   get count() { return this.n; }
+  // (a wall's six corners stand on two points, and the next piece starts on one of them)
+  groundOnce(x, z) {
+    const K = this.last ??= { x: new Float64Array(4).fill(NaN), z: new Float64Array(4), h: new Float64Array(4), n: 0 };
+    for (let i = 0; i < 4; i++) if (K.x[i] === x && K.z[i] === z) return K.h[i];
+    const i = K.n++ & 3; K.x[i] = x; K.z[i] = z;
+    return (K.h[i] = this.ground(x, z));
+  }
 }
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -51,21 +58,24 @@ const lifeY = (r) => (r.swap ? -r.gone : r.gone);
 export const sourceYear = (r) => (r.schematic ? 99990 : r.nbhd ? Math.max(r.built, r.seenOwn || 0) : 0);
 
 function tri(B, a, b, c, wa, wb, wc, life, look, out) {
-  let n = norm(cross(sub(b, a), sub(c, a)));
-  if (out ? n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0 : n[1] < 0) { [b, c] = [c, b]; [wb, wc] = [wc, wb]; n = n.map((x) => -x); }
+  // (only which way it faces is wanted, for a million triangles: no arrays are made for it)
+  const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+  const n1 = uz * vx - ux * vz;
+  if (out ? (uy * vz - uz * vy) * out[0] + n1 * out[1] + (ux * vy - uy * vx) * out[2] < 0 : n1 < 0) { let t = b; b = c; c = t; t = wb; wb = wc; wc = t; }
   // (the style is the building's, except for its rooftop plant)
   const over = look === B.look ? -1 : look[0];
   // (the fine parts, `B.fine`, are kept apart: they follow the cell's plain shapes in the arrays,
   // so a cell far off is drawn without them; guidebook 8.11)
   const T = B.fine && B.side ? B.side : B;
-  for (const [p, w] of [[a, wa], [b, wb], [c, wc]]) {
-    if (T.n >= T.cap) T.grow();
-    const i = T.n++;
-    T.pos[i * 3] = p[0]; T.pos[i * 3 + 1] = p[1]; T.pos[i * 3 + 2] = p[2];
-    T.gnd[i] = B.ground && w[3] < 0.5 ? B.ground(p[0], p[2]) : -1e4;
-    T.wall[i * 4] = w[0]; T.wall[i * 4 + 1] = w[1]; T.wall[i * 4 + 2] = w[2]; T.wall[i * 4 + 3] = w[3];
-    T.misc[i * 2] = life[3]; T.misc[i * 2 + 1] = over;
-  }
+  corner(B, T, a, wa, life[3], over); corner(B, T, b, wb, life[3], over); corner(B, T, c, wc, life[3], over);
+}
+function corner(B, T, p, w, top, over) {
+  if (T.n >= T.cap) T.grow();
+  const i = T.n++;
+  T.pos[i * 3] = p[0]; T.pos[i * 3 + 1] = p[1]; T.pos[i * 3 + 2] = p[2];
+  T.gnd[i] = B.ground && w[3] < 0.5 ? B.groundOnce(p[0], p[2]) : -1e4;
+  T.wall[i * 4] = w[0]; T.wall[i * 4 + 1] = w[1]; T.wall[i * 4 + 2] = w[2]; T.wall[i * 4 + 3] = w[3];
+  T.misc[i * 2] = top; T.misc[i * 2 + 1] = over;
 }
 
 // a ring pushed outward by d metres (mitred, limited at sharp corners)

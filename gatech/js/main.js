@@ -247,9 +247,12 @@ class GaTech extends SpotApp {
       }
     }
     const mapYear = (f, x, z) => f.y || Math.max(f.after, this.nearYear(x, z, 40));
+    // (the stretches by squares of 60 m, each in every square within 25 m of its box: `d` is at most 22)
+    const lateBy = new Map(), none = [];
+    for (const f of mapLate) for (let i = Math.floor((f.bb[0] - 25) / 60); i <= Math.floor((f.bb[2] + 25) / 60); i++) for (let j = Math.floor((f.bb[1] - 25) / 60); j <= Math.floor((f.bb[3] + 25) / 60); j++) { const k = i * 65536 + j, l = lateBy.get(k); if (l) l.push(f); else lateBy.set(k, [f]); }
     const mapLateAt = (x, z, d, name) => {
       let g = 0;
-      for (const f of mapLate) {
+      for (const f of lateBy.get(Math.floor(x / 60) * 65536 + Math.floor(z / 60)) || none) {
         if (x < f.bb[0] - d || x > f.bb[2] + d || z < f.bb[1] - d || z > f.bb[3] + d || (name != null && f.name !== name)) continue;
         if (nearLine(f.p, x, z, d)) g = Math.max(g, mapYear(f, x, z));
       }
@@ -260,9 +263,10 @@ class GaTech extends SpotApp {
       for (const f of lateStreets) if (x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3] && f.lines.some((L) => nearLine(L, x, z, 22))) { g = f.y; break; }
       return Math.max(g, mapLateAt(x, z, 14));
     };
+    const fromBoxes = [...GROUND_FROM, ...STREET_FROM].filter((f) => !f.name);
     const groundFrom = (x, z) => {
-      for (const f of [...GROUND_FROM, ...STREET_FROM]) if (!f.name && x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3]) return f.y;
-      if (lateNear(x, z)) return lateNear(x, z);
+      for (const f of fromBoxes) if (x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3]) return f.y;
+      const l = lateNear(x, z); if (l) return l;
       for (const G of oldGround) if (x > G.bb[0] && x < G.bb[2] && z > G.bb[1] && z < G.bb[3] && inRing(G.ring, x, z)) return G.g || 0;
       // (on a park deck, from its year: before it the freeway was open below)
       return terrain.coverFrom(x, z);

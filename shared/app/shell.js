@@ -219,7 +219,9 @@ export class SpotApp {
 
   // --------------------------------------------------------------- start --
   progress(p, msg) { window.__setProgress?.(p, msg); }
-  nextFrame() { return new Promise((r) => requestAnimationFrame(() => r())); }
+  // (so that the loading screen shows the step; but not for longer than a moment: with the graphics card busy a frame came four
+  // seconds late, and the work that waited for it needs no frame)
+  nextFrame() { return new Promise((r) => { this.renderer?.getContext().flush(); requestAnimationFrame(() => r()); setTimeout(r, 40); }); }
 
   async start() {
     try { await this.init(); } catch (e) {

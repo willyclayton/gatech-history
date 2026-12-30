@@ -152,3 +152,14 @@ This takes things off the front that the owner asked for at other times, so it i
   Graphics memory 446 MB settled, 474 after four years (540 before). Phone heap 181.6 MB.
   **Timing**: macOS's own services were busy that evening, so compare only runs made in turn. A page takes some 15 s after its first picture to settle and keep it.
   Open: bare ground close up is smeared; trees black at dusk; roofs from straight above need their machinery; tennis courts on the Peters deck are one slab.
+- 29 December 2026, phase 3, **loading, first step** (guidebook 8.17). First picture, published and new in turn, twice each (`geometry.mjs`, Chrome on this Mac, served locally):
+
+  | | Published | New |
+  |---|---|---|
+  | Desktop | 23.4 and 22.7 s | 15.2 and 14.2 s |
+  | Phone size | 21.5 and 21.1 s | 14.5 and 14.9 s |
+
+  Same geometry to the byte (4,783 arrays); the land maps are drawn by another painter, so only looked at (eight views, no difference seen).
+  Goal is under 8 s, then 4: not there. Left: some 12 s of arithmetic in `build`, 2 to 3 s of shaders.
+  Graphics memory, both versions with the same tool: 446 / 511 MB published, 465 / 507 new. The count moves by some 20 MB with the drawing size of the moment;
+  **the 474 logged above for four years was a low reading**.

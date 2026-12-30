@@ -102,8 +102,8 @@ export function ringArea(r) { let a = 0; for (let i = 0, j = r.length - 1; i < r
 export function inRing(r, x, z) {
   let c = false;
   for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
-    const [xi, zi] = r[i], [xj, zj] = r[j];
-    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c;
+    const zi = r[i][1], zj = r[j][1];
+    if ((zi > z) !== (zj > z)) { const xi = r[i][0]; if (x < ((r[j][0] - xi) * (z - zi)) / (zj - zi) + xi) c = !c; }
   }
   return c;
 }
@@ -218,12 +218,15 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     b.bb = [x0, x1, z0, z1];
     b.partsOf = [];
   }
+  // (by squares of 100 m, each square's buildings in their order)
+  const near = new Map(), sq = (v) => Math.floor(v / 100) + 5000;
+  for (const b of blds) for (let i = sq(b.bb[0]); i <= sq(b.bb[1]); i++) for (let j = sq(b.bb[2]); j <= sq(b.bb[3]); j++) { const k = i * 10000 + j, l = near.get(k); if (l) l.push(b); else near.set(k, [b]); }
   const loose = [];
   for (const p of osm.parts) {
     if (DROP.has(p.id)) continue;
     const polys = conv(p.polys);
     const [cx, cz] = centroid(polys[0][0]);
-    const host = blds.filter((b) => cx > b.bb[0] && cx < b.bb[1] && cz > b.bb[2] && cz < b.bb[3] && inPolys(b.polys, cx, cz))
+    const host = (near.get(sq(cx) * 10000 + sq(cz)) || []).filter((b) => cx > b.bb[0] && cx < b.bb[1] && cz > b.bb[2] && cz < b.bb[3] && inPolys(b.polys, cx, cz))
       .sort((a, c) => a.area - c.area)[0];
     const q = { ...p, polys, cx, cz, area: Math.abs(ringArea(polys[0][0])) };
     if (host) host.partsOf.push(q); else loose.push(q);

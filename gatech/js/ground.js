@@ -94,6 +94,7 @@ export class Terrain {
   // the bridge decks. The elevation model alone smears the banks down to the freeway's
   // floor, and the streets that cross on bridges dipped to it.
   setCut(c) {
+    this._deckBox = undefined;
     if (!c?.now) return;
     // (the file holds whole decimetres: laid on them a street is a flight of 10 cm terraces 2 m to
     // 20 m long, and waves in the light. The steps are smoothed away here, to centimetres: each
@@ -195,7 +196,12 @@ export class Terrain {
   }
   // a bridge deck's top at a point (a slab over the freeway, from its year), or null
   deckAt(x, z, pad = 0, year = Infinity) {
-    for (const D of this.cut?.decks || []) {
+    const decks = this.cut?.decks;
+    if (!decks?.length) return null;
+    // (nearly every point asked about is nowhere near a bridge)
+    const B = this._deckBox ??= decks.reduce((b, D) => { const R = Math.hypot(D.L, D.W) + 8; return [Math.min(b[0], D.cx - R), Math.max(b[1], D.cx + R), Math.min(b[2], D.cz - R), Math.max(b[3], D.cz + R)]; }, [Infinity, -Infinity, Infinity, -Infinity]);
+    if (pad <= 8 && (x < B[0] || x > B[1] || z < B[2] || z > B[3])) return null;
+    for (const D of decks) {
       if (year < D.from || (D.until != null && year >= D.until)) continue;
       const u = (x - D.cx) * D.ex + (z - D.cz) * D.ez, v = -(x - D.cx) * D.ez + (z - D.cz) * D.ex;
       if (Math.abs(u) <= D.L + pad && Math.abs(v) <= D.W + pad) return D.y + D.su * u + D.sv * v + D.q * u * u;
@@ -247,6 +253,13 @@ export class Terrain {
   heightAt(x, z, _unused, year = Infinity) {
     const d = this.cut ? this.deckAt(x, z, 0, year) : null;
     return d ?? this.groundAt(x, z, year);
+  }
+  // whether the ground at a point is today's in the year too: away from the cut, the bridges and the platforms cut since
+  sameIn(year) {
+    this.deckAt(0, 0);
+    const c = this.cut, B = this._deckBox || [Infinity, -Infinity, Infinity, -Infinity];
+    const F = this.flats.filter((f) => f.from > year).map((f) => [f.cx, f.cz, (Math.hypot(f.L, f.W) + f.blend + 1) ** 2]);
+    return (x, z) => !(c && x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1) && (x < B[0] || x > B[1] || z < B[2] || z > B[3]) && !F.some((f) => (x - f[0]) ** 2 + (z - f[1]) ** 2 < f[2]);
   }
   // the ground itself (under a bridge: the freeway's floor)
   // The streets beside a levelled pad keep their own ground. A pad (Grant Field's bowl) eases back
@@ -339,7 +352,8 @@ export class Terrain {
     // (three of these maps: 4096 px only on 'high' (desktops); phones crash with the memory)
     const N = quality === 'high' ? 4096 : 2048;
     const k = N / LAND.size, S = osm.scale;
-    const mk = () => { const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, N, N); return [c, g]; };
+    // (painted by the processor: given to the graphics card, these thousands of strokes held it up for eight seconds)
+    const mk = () => { const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; g.fillRect(0, 0, N, N); return [c, g]; };
     const [c1, g1] = mk(), [c2, g2] = mk(), [c3, g3] = mk();
     const P = ([x, z]) => [(x / S - LAND.x0) * k, (z / S - LAND.z0) * k];
     const fillPoly = (g, poly, style) => {

@@ -99,32 +99,38 @@ function cullFromNow() { this.frustumCulled = true; this.onAfterRender = nothing
 export function splitMesh(mesh, size = 600, pad = 12, after = null, far = Infinity) {
   const g = mesh.geometry, pos = g.attributes.position.array;
   const idx = g.index ? g.index.array : null, nT = (idx ? idx.length : pos.length / 3) / 3;
-  const cells = new Map();
+  // (which cell each triangle is in, the cells in the order they are met; then the triangles gathered by cell, in their order)
+  const cells = new Map(), of = new Int32Array(nT), count = [];
   for (let t = 0; t < nT; t++) {
     let x = 0, z = 0;
     for (let k = 0; k < 3; k++) { const v = idx ? idx[t * 3 + k] : t * 3 + k; x += pos[v * 3]; z += pos[v * 3 + 2]; }
-    const key = Math.floor(x / 3 / size) + ':' + Math.floor(z / 3 / size);
+    const key = (Math.floor(x / 3 / size) + 32768) * 65536 + Math.floor(z / 3 / size) + 32768;
     let c = cells.get(key);
-    if (!c) cells.set(key, (c = []));
-    c.push(t);
+    if (c === undefined) { cells.set(key, (c = count.length)); count.push(0); }
+    of[t] = c; count[c]++;
   }
+  const from = new Int32Array(count.length + 1);
+  for (let c = 0; c < count.length; c++) from[c + 1] = from[c] + count[c];
+  const list = new Int32Array(nT), fill = from.slice();
+  for (let t = 0; t < nT; t++) list[fill[of[t]]++] = t;
   const group = new THREE.Group();
   group.name = mesh.name; group.userData = mesh.userData;
   const names = Object.keys(g.attributes), remap = new Int32Array(pos.length / 3).fill(-1);
-  for (const tris of cells.values()) {
-    const verts = [], index = new Uint32Array(tris.length * 3);
-    tris.forEach((t, j) => {
-      for (let k = 0; k < 3; k++) {
-        const v = idx ? idx[t * 3 + k] : t * 3 + k;
-        if (remap[v] < 0) { remap[v] = verts.length; verts.push(v); }
-        index[j * 3 + k] = remap[v];
-      }
-    });
-    for (const v of verts) remap[v] = -1;
+  const met = new Int32Array(remap.length);
+  for (let c = 0; c < count.length; c++) {
+    const index = new Uint32Array(count[c] * 3);
+    let nv = 0;
+    for (let q = from[c], j = 0; q < from[c + 1]; q++) for (let k = 0; k < 3; k++, j++) {
+      const v = idx ? idx[list[q] * 3 + k] : list[q] * 3 + k;
+      if (remap[v] < 0) { remap[v] = nv; met[nv++] = v; }
+      index[j] = remap[v];
+    }
+    const verts = met.slice(0, nv);
+    for (let j = 0; j < nv; j++) remap[verts[j]] = -1;
     const cg = new THREE.BufferGeometry();
     for (const name of names) {
-      const a = g.attributes[name], n = a.itemSize, out = new a.array.constructor(verts.length * n);
-      verts.forEach((v, j) => { for (let k = 0; k < n; k++) out[j * n + k] = a.array[v * n + k]; });
+      const a = g.attributes[name], n = a.itemSize, A = a.array, out = new A.constructor(nv * n);
+      for (let j = 0, o = 0; j < nv; j++) for (let k = 0, i = verts[j] * n; k < n; k++) out[o++] = A[i + k];
       cg.setAttribute(name, new THREE.BufferAttribute(out, n, a.normalized));
     }
     cg.setIndex(new THREE.BufferAttribute(verts.length > 65535 ? index : new Uint16Array(index), 1));

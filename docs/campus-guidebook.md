@@ -6836,6 +6836,17 @@ From The Flats. When nothing but walkers and traffic changes, the picture is dra
 take over 50 ms (`feelSlow`, for the visit). While the view moves it is drawn at 0.75 of its size, 0.62 on a phone already slowed. `?stills=0` turns it off, `?stills=1` on.
 **What moves by itself goes in `movers()`; what else changes the picture goes in `stillKey()`.** Checks: `tests/gpu/stills.mjs`, `stale.mjs`. Figures: the log in `docs/game-plan.md`.
 
+### 8.17 What the page waited for while loading (29 December 2026)
+
+- **The land maps' canvases** (`paint`, `ground.js`). Chrome gives a 2D canvas to the graphics card; thousands of polygons at 4096 px then held its
+  queue for eight seconds, and whatever asked the card anything next (a frame, a shader's link) took the blame in the profile. `willReadFrequently: true`
+  has the processor paint them. A wait that moves when the code after it moves is a queue: empty it at each stage (`readPixels`) to find who filled it.
+- **`nextFrame`** (shell) waits 40 ms at most for a frame, so a busy card does not stop the building.
+- **The same arithmetic, done fewer times**: `deckAt` leaves early outside the decks; `buildRoads` keeps each point's height; `splitMesh` sorts by
+  number, not by text; the walls' ground is asked once per corner; parts find their hosts by 100 m squares.
+- `tests/gpu/geometry.mjs PORT OUT.json [desktop|phone] [COMPARE.json]`: a fingerprint of every array sent to the card. Run it before and after any
+  change meant only to be faster: it says "the same" or which arrays differ. It does not see textures.
+
 ## 9. Verification
 
 Measured, not assumed (Georgia Tech, November 2026).
