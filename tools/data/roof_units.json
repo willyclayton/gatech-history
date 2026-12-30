@@ -813,13 +813,114 @@
  },
  "w42726152": {
   "name": "Kappa Sigma",
-  "on": "a photograph of 2019 on Wikimedia Commons",
-  "fit": "planes"
+  "on": "a photograph of 2019",
+  "cuts": [
+   [
+    [
+     128.2,
+     -600
+    ],
+    [
+     128.2,
+     -582.4
+    ],
+    [
+     122,
+     -582.4
+    ]
+   ],
+   [
+    [
+     151.9,
+     -600
+    ],
+    [
+     151.9,
+     -570
+    ]
+   ]
+  ],
+  "roofs": [
+   {
+    "at": [
+     140,
+     -586
+    ],
+    "fit": "planes"
+   },
+   {
+    "at": [
+     126.5,
+     -588
+    ],
+    "kind": "flat"
+   },
+   {
+    "at": [
+     153.2,
+     -585
+    ],
+    "kind": "flat"
+   }
+  ],
+  "set": "The main roof was set by hand from the survey read cell by cell: four slopes from 12.2 m at the eaves to 15.7 m, sheer behind to a flat middle at 12.2 m, a full gable at each corner. A new run of the tool overshoots at the ridges."
  },
  "w42706786": {
   "name": "Phi Kappa Tau",
-  "on": "a photograph on Wikimedia Commons",
-  "fit": "planes"
+  "on": "an undated photograph of its front",
+  "cuts": [
+   [
+    [
+     149,
+     -381
+    ],
+    [
+     180,
+     -366.9
+    ]
+   ],
+   [
+    [
+     180,
+     -390
+    ],
+    [
+     172.3,
+     -385.1
+    ],
+    [
+     166.6,
+     -387
+    ],
+    [
+     160,
+     -371
+    ]
+   ]
+  ],
+  "roofs": [
+   {
+    "at": [
+     161,
+     -373
+    ],
+    "fit": "planes"
+   },
+   {
+    "at": [
+     163,
+     -388
+    ],
+    "kind": "flat"
+   },
+   {
+    "at": [
+     169,
+     -379
+    ],
+    "kind": "flat"
+   }
+  ]
  },
  "w42830212": {
   "name": "Phi Mu",
@@ -857,8 +958,43 @@
  },
  "w42725913": {
   "name": "Sigma Phi Epsilon",
-  "on": "a photograph of 2019 on Wikimedia Commons",
-  "fit": "planes"
+  "on": "a photograph of 2019",
+  "cuts": [
+   [
+    [
+     118,
+     -448.2
+    ],
+    [
+     125.4,
+     -448.2
+    ],
+    [
+     125.4,
+     -437.4
+    ],
+    [
+     145,
+     -437.4
+    ]
+   ]
+  ],
+  "roofs": [
+   {
+    "at": [
+     133,
+     -449
+    ],
+    "fit": "planes"
+   },
+   {
+    "at": [
+     123.5,
+     -440
+    ],
+    "fit": "planes"
+   }
+  ]
  },
  "w751387124": {
   "name": "CRC Competative Sports Storage",
@@ -1353,7 +1489,8 @@
  "w42877787": {
   "name": "Ken Byers Tennis Complex",
   "on": "",
-  "fit": "planes"
+  "fit": "planes",
+  "set": "An arched roof, set by hand: one curve (height by the distance from the middle line, a square and a fourth power) fitted to the returns, drawn in fourteen strips."
  },
  "w42877900": {
   "name": "Brock Indoor Practice Faci",

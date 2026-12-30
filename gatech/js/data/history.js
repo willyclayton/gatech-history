@@ -767,6 +767,8 @@ export const OUTLINE_MOVE = {
   w42706716: { by: [2.6, 0.2], on: 'OpenStreetMap, moved 2.6 m east: the lidar survey of 2019 has the main block’s roof (23.6 m by 16.6 m, its eaves overhanging) centred there, and the south wing’s east side' },
   r3178621: { ring: [[-396, -205.2], [-354.2, -205], [-354.2, -122.7], [-396.3, -122.9]], on: 'the west building of OpenStreetMap’s outline, squared to the lidar survey; its east part is a wing of 2022' },
   w42726641: { ring: WALLS, on: 'OpenStreetMap; its glass front from the lidar survey of 2019 and a photograph' },
+  w42726152: { ring: [[128.2, -594.6], [128.2, -597], [151.9, -597], [151.9, -589.8], [154.6, -589.8], [154.6, -581], [151.9, -581], [151.9, -576], [125.2, -576], [125.2, -582.4], [125.2, -594.6]], on: 'OpenStreetMap’s outline without the terrace behind, set on the lidar survey of 2019' },
+  w42725913: { ring: [[143.9, -459.8], [143.9, -448.4], [141.3, -448.4], [141.3, -437.4], [132.3, -437.4], [132.3, -432], [121.5, -432], [121.6, -460]], on: 'OpenStreetMap; its south side set on the lidar survey of 2019' },
   w42706750: { by: [-2.5, -1.8], on: 'OpenStreetMap, moved 2.5 m west and 1.8 m north: the lidar survey of 2019 has all its gables there' },
 };
 

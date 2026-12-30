@@ -135,6 +135,11 @@ Record `ml-ed171bd7-3054-0`, until 30 December 2026 an unnamed outline known onl
 - **Student Center, west building (1970)**: the plaza side from pictures of 2007 and 2016 (the slits' groups north of the first few are carried). Other walls plain. **Commons**: the plaza door and its trellis (2016, 2019).
 - **Flag Building**: the north gable's round window and the glass hall beside it (2005). Other walls plain. **Beringause**: the Hemphill front (2019); ribbed block, glass strip, deep fascia carried round.
 
+- **Weber, two buildings of 1967** (`gt-016140` to `gt-016171`, prints of December 1966 to July 1968): both fronts to the lawn, the slanted panels on the west (each step of the outline is one panel and one slot), the brick north end's first windows,
+  the brick south wall. The rest of the north end and the wall to the car park beyond its panels: brick, windows not seen. The brick's colour is assumed (the prints are black and white).
+- **Kappa Sigma** (2019): the Fowler Street front and the north gable. The south side and the back are carried; the back's gables, balconies and porch are on the county's photograph from above, the porch's openings are not.
+- **Sigma Phi Epsilon** (2019): the Fowler Street front with its porch and three dormers; the south side of the porch carried. **Phi Kappa Tau** (undated): the Fourth Street front; ends and back carried.
+
 ## Still to do
 
 - No picture found yet: Molecular Science, Cherry Emerson, Instructional Center, Groseclose, Allen, the new Student Center (2022). In the archive, still to be drawn: Kappa Sigma's arcade, Sigma Phi Epsilon's porch, Phi Kappa Tau, Weber.

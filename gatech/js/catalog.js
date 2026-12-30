@@ -113,6 +113,7 @@ const BY_ID = {
   // Big Bethel's car park, round the apartment tower: on every photograph from 2000 (so the survey of
   // 2018 measured it, 2.4 m; without that it stood as a block of 46 m) (guidebook 4.29.5)
   w841048591: { air: [2000, 0] },
+  w269845620: { air: [2005, 2000], g: 2018, gt: 'between 2012 and 2018 (aerial photographs)' }, w269845621: { g: 2018, gt: 'between 2012 and 2018 (aerial photographs)' }, w269747972: { g: 2018, gt: 'between 2012 and 2018 (aerial photographs)' },
   w42726485: { h: 2.1, lv: 1, note: 'The first-base dugout of Mewborn Field. First on the county’s aerial photograph of 2010, with the field.' },
   w43332687: { air: [2010, 2008], h: 2.1, lv: 1, note: 'The third-base dugout of Mewborn Field. The county’s aerial photographs of 2000–2008 show a car park on its ground; it is first on that of 2010, with the field.' },
   r4578449: { y: 1955, lv: 2, look: 'buff', fac: { ww: 1, sill: 0.35, head: 0.72, top: 'flat', on: 'photographs of 1955 and 1956' }, nm: 'Rich Computer Center', note: 'The Rich Electronic Computer Center, dedicated in 1955 as a wing of the Hinman building; the first of its kind in the South.', src: 'Georgia Tech Archives; GTRI history' },

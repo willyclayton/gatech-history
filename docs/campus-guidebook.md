@@ -3851,6 +3851,11 @@ from 6 January 1980. This explains the old riddle of buildings "of 2019 to 2021"
   of 2000, 2005, 2012, 2018 and 2022; sixteen years changed and two outlines with nothing under them went (`BY_ID` in `catalog.js`). Off the campus that has not been done.
 - An outline over what the survey calls open ground is not a mistake by itself: of 17 such houses in Home Park, all stand on the photographs, under trees.
 
+#### 4.31.2 Roofs set by hand from the survey (30 December 2026)
+
+Two shapes `gen_roofs.py` cannot fit: a steep one-sided roof round a sunken flat (Kappa Sigma: it overshot the ridge by 3 m) and an arch (the Ken Byers hall: it drew a fold). Read the returns cell by cell or fit one curve, write the faces into
+`pitched.json`, and say so in the building's `set` in `roof_units.json`. **A new run of the tool over these ids undoes it.** The arch: 99% of 7,743 returns within 25 cm. In `facades.js` a gable takes a depth (`['^stone', u0, u1, y0, y1, out, deep]`): a coping, not a roof.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -8007,3 +8012,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-30** (later): the Baptist Collegiate Ministry named, dated (1970 to 2025) and drawn; roofs that stopped halfway put right (Maulding, Eighth Street, both Center Street halls); North Avenue's north wing freed of the dining hall's second roof; roofs sampled in shadow no longer black.
 - **2026-12-30**: the campus measured from above (4.31): the survey's ground, 105 more fitted roofs, 132 roofs' levels read again, McCamish and the Coliseum, walks on the drawn ground, Couch, Emerson, the Catholic Center.
 - **2026-12-30** (evening): the survey's true date, 22 April 2019 (4.31.1); the Student Center as two buildings of 1970 and 2022; the Commons, the Flag Building, the Beringause Building, two earlier chapter houses; some thirty years corrected on the photographs.
+- **2026-12-30** (night): Weber, Kappa Sigma, Sigma Phi Epsilon and Phi Kappa Tau drawn from photographs; the tennis hall's arch (4.31.2); three sheds in Home Park end between 2012 and 2018.

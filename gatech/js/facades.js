@@ -127,15 +127,15 @@ export function addFronts(B, r, F, look, life, tri) {
       each(u0, u1, (g, a, b) => quad(g, a, b, y0, y1, o, o, w, lf, [g.n[0], 0, g.n[1]]));
     };
     // a gable end over the wall: a triangle with some depth behind it
-    const gable = (u0, u1, y0, y1, out, mat) => {
-      const g = S.find((q) => (u0 + u1) / 2 <= q.u1) || S[S.length - 1], um = (u0 + u1) / 2, lf = [life[0], life[1], life[2], base + y1], way = Math.atan2(g.n[1], g.n[0]), w = [way, 0, MI[mat] ?? 0, FRONT_KIND.solid], P = (u, y, o) => [g.a[0] + g.t[0] * (u - g.u0) + g.n[0] * o, y + base, g.a[1] + g.t[1] * (u - g.u0) + g.n[1] * o], bk = out - (y1 - y0) * 1.6;
+    const gable = (u0, u1, y0, y1, out, mat, deep) => {
+      const g = S.find((q) => (u0 + u1) / 2 <= q.u1) || S[S.length - 1], um = (u0 + u1) / 2, lf = [life[0], life[1], life[2], base + y1], way = Math.atan2(g.n[1], g.n[0]), w = [way, 0, MI[mat] ?? 0, FRONT_KIND.solid], P = (u, y, o) => [g.a[0] + g.t[0] * (u - g.u0) + g.n[0] * o, y + base, g.a[1] + g.t[1] * (u - g.u0) + g.n[1] * o], bk = deep !== undefined ? out - deep : out - (y1 - y0) * 1.6;
       tri(B, P(u0, y0, out), P(u1, y0, out), P(um, y1, out), w, w, w, lf, look, [g.n[0], 0, g.n[1]]);
       for (const [a, sg] of [[u0, -1], [u1, 1]]) { const o = [g.t[0] * sg, 1, g.t[1] * sg]; tri(B, P(a, y0, out), P(um, y1, out), P(um, y1, bk), w, w, w, lf, look, o); tri(B, P(a, y0, out), P(um, y1, bk), P(a, y0, bk), w, w, w, lf, look, o); }
     };
     for (const q of s.q(L)) {
       // [kind, u0, u1, y0, y1, ...]: a pane [name, u0, u1, y0, y1, out?], or a solid ['+mat', u0, u1, y0, y1, out, from?]
       if (q[2] - q[1] < 0.02 || q[4] - q[3] < 0.02) continue;
-      if (q[0][0] === '^') { gable(q[1], q[2], q[3], q[4], q[5] ?? 0.05, q[0].slice(1)); continue; }
+      if (q[0][0] === '^') { gable(q[1], q[2], q[3], q[4], q[5] ?? 0.05, q[0].slice(1), q[6]); continue; }
       // ('#': the building's own wall, up to the eaves a fitted roof has here: its lowest eaves are where the outline's wall stops)
       if (q[0] === '#') { each(q[1], q[2], (g, a, b) => quad(g, a, b, q[3], q[4], 0.01, 0.01, (u, y) => [u, y, 0.5, 0.02], [life[0], life[1], life[2], base + q[4]], [g.n[0], 0, g.n[1]])); continue; }
       if (q[0][0] === '+') solid(q[1], q[2], q[3], q[4], q[5] ?? 0.05, q[0].slice(1), q[6]); else pane(q[1], q[2], q[3], q[4], q[0], q[5]);
