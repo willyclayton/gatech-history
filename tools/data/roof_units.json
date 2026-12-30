@@ -1,74 +1,1401 @@
 {
-"_about": "Buildings whose pitched roofs tools/gen_roofs.py fits to the 2018 lidar survey. A building is here because photographs show its roof pitched (evidence/facades/group-a.md, group-b.md, 'Against the model') or because the survey itself shows the pitch (the sheet in evidence/roofs/). 'cuts': lines (x, z in the frame, metres) read off the survey's height picture where one roof stops and another begins (a lower wing, a flat infill); each piece is fitted on its own. 'skip': areas whose returns are left out of the fit (Tech Tower's tower, which stands through the roof and is drawn as a part of its own). 'roofs': a roof kind for one unit, found by a point near its middle ('at'): 'hip' (no gables tried, never flat), 'pitched' (gables tried, never flat: for photographs that show a pitched roof the survey fits poorly), 'flat'. With it or alone, 'fit': 'planes' measures the unit plane by plane (tools/roof_planes.py, guidebook 4.16.2: a roof of cross gables, hips at several heights and decks, which one eaves height and one pitch cannot describe); 'profile' takes the eaves and pitch from the medians of the heights at each distance in from the walls, for a roof whose cross gables drag a least-squares fit down (Tech Tower's main block, guidebook 4.16.1). 'on': the photographs that show the roof pitched, in words, printed on the card (empty: the survey alone shows it).",
-"w42706703": {"name": "Lyman Hall", "on": "photographs of 1910 and 1911", "cuts": [[[46, -36.3], [70, -36.3]]], "roofs": [{"at": [58, -29], "fit": "planes"}]},
-"w42830543": {"name": "Savant Building", "on": "a photograph of 1911"},
-"w42830610": {"name": "Swann Building", "on": "the panorama of 1909"},
-"w42830641": {"name": "Chapin Building", "on": "a photograph of 1917"},
-"w42831083": {"name": "Guggenheim Building", "on": "photographs of 1939 and 1950", "cuts": [[[-108.5, 119.5], [-78.5, 119.5]], [[-100.3, 101.5], [-100.3, 119.5]], [[-88.3, 101.5], [-88.3, 119.5]]], "roofs": [{"at": [-85, 111], "fit": "planes"}]},
-"w42706752": {"name": "Cloudman Hall", "on": "a photograph of 1939", "cuts": [[[276.5, -18.6], [288.5, -18.6]], [[275.2, -9.8], [284.3, -9.8], [284.3, -18.6]]], "roofs": [{"at": [295, -12], "fit": "planes"}]},
-"w42706740": {"name": "Brown Hall", "on": "photographs of 1927 and 1951", "cuts": [[[265, 97], [281, 97]], [[265, 119.5], [281, 119.5]]], "roofs": [{"at": [273, 90], "fit": "planes"}, {"at": [273, 108], "fit": "planes"}, {"at": [273, 123], "fit": "planes"}]},
-"w42706743": {"name": "Harris Hall", "on": "far views of 1935 and 1951", "cuts": [[[266, 57.6], [280.2, 57.6], [280.2, 59.5]], [[305.3, 46.5], [305.3, 56]]], "roofs": [{"at": [290, 53], "fit": "planes"}]},
-"w42706759": {"name": "Harrison Hall", "on": "", "cuts": [[[349, -3.4], [366, -3.4]]], "roofs": [{"at": [358, 4], "fit": "planes"}]},
-"w42706716": {"name": "Alumni and Faculty House", "on": "a photograph of 1918", "cuts": [[[100, 176.8], [130, 176.8]], [[100, 161.8], [130, 161.8]]]},
-"w43890921": {"name": "North Avenue Apartments", "on": "", "fit": "planes"},
-"w43890894": {"name": "North Avenue Apartments", "on": "", "fit": "planes"},
-"w43330596": {"name": "Center Street Apartments", "on": "", "fit": "planes"},
-"w43330545": {"name": "Center Street Apartments", "on": "", "fit": "planes"},
-"r3249305": {"name": "Stein and Goldin Houses", "on": "", "fit": "planes"},
-"w42706775": {"name": "Hayes and Gray Houses", "on": "", "fit": "planes"},
-"w177021936": {"name": "Emerson Building", "on": "", "fit": "planes"},
-"w42706681": {"name": "OIT Engineering Building", "on": ""},
-"w42831047": {"name": "Coon Building", "on": "", "fit": "planes"},
-"w42726177": {"name": "O’Keefe Gymnasium", "on": "", "fit": "planes"},
-"w42726189": {"name": "Custodial Services", "on": "", "fit": "planes"},
-"w42706747": {"name": "Brittain Dining Hall", "on": "", "cuts": [[[320.7, -4], [320.7, 45]], [[309.0, 16], [309.0, 25]]], "skip": [[[309.0, 17], [310.4, 17], [310.4, 24.4], [309.0, 24.4]]], "roofs": [{"at": [315, 20], "fit": "planes"}]},
-"w42706760": {"name": "Glenn Hall", "on": "a photograph of 1954"},
-"w42706762": {"name": "Towers Hall", "on": "a photograph of 1955"},
-"w42706741": {"name": "Smith Hall", "on": "a photograph of 1954", "cuts": [[[337.5, 113.1], [348.5, 113.1]], [[322.9, 96.5], [336.8, 98.5], [336.8, 81]]], "roofs": [{"at": [343, 120], "fit": "planes"}]},
-"w42706690": {"name": "Holland Building", "on": "photographs of 1916 and 1920", "cuts": [[[23.3, -86.5], [23.3, -67.5]], [[37.2, -86.5], [37.2, -52]]]},
-"w42830677": {"name": "D. M. Smith Building", "on": "photographs of 1925 and 1950", "cuts": [[[-19, -121.5], [-36.5, -121.5], [-36.5, -104], [-19, -104]]]},
-"w42706678": {"name": "Old Civil Engineering Building", "on": "photographs of 1953 and 2010", "cuts": [[[-8.5, -181.3], [5.3, -181.3]], [[-1, -160.2], [20, -160.2]], [[-8.5, -166.2], [28.5, -166.2]], [[22.3, -182], [22.3, -166.2]]], "roofs": [{"at": [7, -174], "fit": "planes"}, {"at": [27, -174], "fit": "planes"}, {"at": [10, -163], "fit": "planes"}]},
-"w42706709": {"name": "Tech Tower (the main block and the north wing; the tower is its own part)", "on": "photographs of about 1895 and 1910 and of 2019 (Wikimedia Commons)", "cuts": [[[-2.0, 5.5], [-0.3, 7.3], [-0.3, 14.6], [12.0, 14.6], [12.0, 9.8], [13.6, 9.0], [15.5, 7.6]]], "skip": [[[2.0, 27.3], [10.3, 27.3], [10.3, 36.0], [2.0, 36.0]]], "roofs": [{"at": [8, 22], "fit": "planes"}, {"at": [7, 5], "fit": "planes"}]},
-"w42822023": {"name": "Eighth Street Apartments", "on": "Photographs of 2014, 2019 and 2026 on Wikimedia Commons show the gables"},
-"w42822497": {"name": "Eighth Street Apartments", "on": "Photographs of 2014, 2019 and 2026 on Wikimedia Commons show the gables"},
-"w42822878": {"name": "Eighth Street Apartments", "on": "Photographs of 2014, 2019 and 2026 on Wikimedia Commons show the gables"},
-"w42795626": {"name": "Graduate Living Center", "on": "Photographs of 2014, 2019 and 2026 on Wikimedia Commons show the gables", "cuts": [[[-166, -1066], [-138, -1066]], [[-197.4, -1024], [-197.4, -1001]]], "roofs": [{"at": null, "fit": "planes"}]},
-"w42795946": {"name": "Graduate Living Center", "on": "Photographs of 2014, 2019 and 2026 on Wikimedia Commons show the gables", "fit": "planes"},
-"w42795190": {"name": "Graduate Living Center", "on": "Photographs of 2014, 2019 and 2026 on Wikimedia Commons show the gables", "fit": "planes"},
-"w42796148": {"name": "Graduate Living Center", "on": "Photographs of 2014, 2019 and 2026 on Wikimedia Commons show the gables", "fit": "planes"},
-"w42872564": {"name": "Nelson-Shell Hall", "on": "", "fit": "planes"},
-"w42872533": {"name": "Maulding Hall", "on": "", "fit": "planes"},
-"w42825900": {"name": "Zbar Hall", "on": "", "fit": "planes"},
-"w43890968": {"name": "North Avenue Apartments", "on": "", "cuts": [[[262, 394.6], [281.6, 394.6]], [[285.5, 380], [285.5, 394]]], "roofs": [{"at": null, "fit": "planes"}]},
-"r4041025": {"name": "North Avenue Apartments", "on": "", "skip": [[[338.8, 237.2], [344.5, 237.2], [344.5, 243], [338.8, 243]]], "cuts": [[[343.7, 190], [343.7, 184.2], [364, 184.2]], [[344.6, 225], [344.6, 246]]], "roofs": [{"at": [326, 181], "fit": "planes"}, {"at": [353, 228], "fit": "planes"}, {"at": [333, 236], "fit": "planes"}]},
-"w43891014": {"name": "North Avenue Apartments", "on": "", "fit": "planes"},
-"w42706611": {"name": "Alpha Tau Omega", "on": "a photograph of 2005 on Wikimedia Commons", "fit": "planes"},
-"w42706636": {"name": "Beta Theta Pi", "on": "a photograph of 2005 on Wikimedia Commons", "fit": "planes"},
-"w42706815": {"name": "Chi Psi", "on": "a photograph on Wikimedia Commons", "fit": "planes"},
-"w42725945": {"name": "Delta Chi", "on": "a photograph of 2021 on Wikimedia Commons", "fit": "planes"},
-"w42726152": {"name": "Kappa Sigma", "on": "a photograph of 2019 on Wikimedia Commons", "fit": "planes"},
-"w42706786": {"name": "Phi Kappa Tau", "on": "a photograph on Wikimedia Commons", "fit": "planes"},
-"w42830212": {"name": "Phi Mu", "on": "a photograph of 2020 on Wikimedia Commons", "cuts": [[[-18, -450.7], [-5, -450.7]]], "roofs": [{"at": null, "fit": "planes"}]},
-"w42830320": {"name": "Pi Kappa Alpha", "on": "a photograph of 2020 on Wikimedia Commons"},
-"w42706609": {"name": "Pi Kappa Phi", "on": "a photograph of 2020 on Wikimedia Commons"},
-"w42706784": {"name": "Sigma Chi", "on": "a photograph on Wikimedia Commons"},
-"w42725913": {"name": "Sigma Phi Epsilon", "on": "a photograph of 2019 on Wikimedia Commons", "fit": "planes"},
-"w751387124": {"name": "CRC Competative Sports Storage", "on": "", "fit": "planes"},
-"w42825522": {"name": "Broadband Lab", "on": "", "fit": "planes"},
-"w42706662": {"name": "ΣΝ", "on": ""},
-"w42706665": {"name": "ΦΔΘ", "on": "", "fit": "planes"},
-"w42706787": {"name": "ΛΧΑ", "on": ""},
-"w42706791": {"name": "Tech Wesley", "on": ""},
-"w42706800": {"name": "Westminster Christian Fellowship (WCF)", "on": "", "fit": "planes"},
-"w42706808": {"name": "ΑΔΠ", "on": "", "fit": "planes"},
-"w42706816": {"name": "ΑΧΩ", "on": "", "fit": "planes"},
-"w42725942": {"name": "Grace House", "on": "", "fit": "planes"},
-"w42725968": {"name": "ZTA", "on": ""},
-"w42726048": {"name": "ZBT", "on": ""},
-"w42726143": {"name": "ΦΓΔ", "on": "", "fit": "planes"},
-"w42706778": {"name": "CCF", "on": "", "fit": "planes"},
-"w42726110": {"name": "ΑΞΔ", "on": "", "fit": "planes"},
-"w42726125": {"name": "ΨΥ", "on": ""},
-"w42706610": {"name": "ΦΚΘ", "on": "", "fit": "planes"},
-"w42725969": {"name": "ΑΓΔ", "on": "", "fit": "planes"}
+ "_about": "Buildings whose pitched roofs tools/gen_roofs.py fits to the 2018 lidar survey. A building is here because photographs show its roof pitched (evidence/facades/group-a.md, group-b.md, 'Against the model') or because the survey itself shows the pitch (the sheet in evidence/roofs/). 'cuts': lines (x, z in the frame, metres) read off the survey's height picture where one roof stops and another begins (a lower wing, a flat infill); each piece is fitted on its own. 'skip': areas whose returns are left out of the fit (Tech Tower's tower, which stands through the roof and is drawn as a part of its own). 'roofs': a roof kind for one unit, found by a point near its middle ('at'): 'hip' (no gables tried, never flat), 'pitched' (gables tried, never flat: for photographs that show a pitched roof the survey fits poorly), 'flat'. With it or alone, 'fit': 'planes' measures the unit plane by plane (tools/roof_planes.py, guidebook 4.16.2: a roof of cross gables, hips at several heights and decks, which one eaves height and one pitch cannot describe); 'profile' takes the eaves and pitch from the medians of the heights at each distance in from the walls, for a roof whose cross gables drag a least-squares fit down (Tech Tower's main block, guidebook 4.16.1). 'on': the photographs that show the roof pitched, in words, printed on the card (empty: the survey alone shows it).",
+ "w42706703": {
+  "name": "Lyman Hall",
+  "on": "photographs of 1910 and 1911",
+  "cuts": [
+   [
+    [
+     46,
+     -36.3
+    ],
+    [
+     70,
+     -36.3
+    ]
+   ]
+  ],
+  "roofs": [
+   {
+    "at": [
+     58,
+     -29
+    ],
+    "fit": "planes"
+   }
+  ]
+ },
+ "w42830543": {
+  "name": "Savant Building",
+  "on": "a photograph of 1911"
+ },
+ "w42830610": {
+  "name": "Swann Building",
+  "on": "the panorama of 1909"
+ },
+ "w42830641": {
+  "name": "Chapin Building",
+  "on": "a photograph of 1917"
+ },
+ "w42831083": {
+  "name": "Guggenheim Building",
+  "on": "photographs of 1939 and 1950",
+  "cuts": [
+   [
+    [
+     -108.5,
+     119.5
+    ],
+    [
+     -78.5,
+     119.5
+    ]
+   ],
+   [
+    [
+     -100.3,
+     101.5
+    ],
+    [
+     -100.3,
+     119.5
+    ]
+   ],
+   [
+    [
+     -88.3,
+     101.5
+    ],
+    [
+     -88.3,
+     119.5
+    ]
+   ]
+  ],
+  "roofs": [
+   {
+    "at": [
+     -85,
+     111
+    ],
+    "fit": "planes"
+   }
+  ]
+ },
+ "w42706752": {
+  "name": "Cloudman Hall",
+  "on": "a photograph of 1939",
+  "cuts": [
+   [
+    [
+     276.5,
+     -18.6
+    ],
+    [
+     288.5,
+     -18.6
+    ]
+   ],
+   [
+    [
+     275.2,
+     -9.8
+    ],
+    [
+     284.3,
+     -9.8
+    ],
+    [
+     284.3,
+     -18.6
+    ]
+   ]
+  ],
+  "roofs": [
+   {
+    "at": [
+     295,
+     -12
+    ],
+    "fit": "planes"
+   }
+  ]
+ },
+ "w42706740": {
+  "name": "Brown Hall",
+  "on": "photographs of 1927 and 1951",
+  "cuts": [
+   [
+    [
+     265,
+     97
+    ],
+    [
+     281,
+     97
+    ]
+   ],
+   [
+    [
+     265,
+     119.5
+    ],
+    [
+     281,
+     119.5
+    ]
+   ]
+  ],
+  "roofs": [
+   {
+    "at": [
+     273,
+     90
+    ],
+    "fit": "planes"
+   },
+   {
+    "at": [
+     273,
+     108
+    ],
+    "fit": "planes"
+   },
+   {
+    "at": [
+     273,
+     123
+    ],
+    "fit": "planes"
+   }
+  ]
+ },
+ "w42706743": {
+  "name": "Harris Hall",
+  "on": "far views of 1935 and 1951",
+  "cuts": [
+   [
+    [
+     266,
+     57.6
+    ],
+    [
+     280.2,
+     57.6
+    ],
+    [
+     280.2,
+     59.5
+    ]
+   ],
+   [
+    [
+     305.3,
+     46.5
+    ],
+    [
+     305.3,
+     56
+    ]
+   ]
+  ],
+  "roofs": [
+   {
+    "at": [
+     290,
+     53
+    ],
+    "fit": "planes"
+   }
+  ]
+ },
+ "w42706759": {
+  "name": "Harrison Hall",
+  "on": "",
+  "cuts": [
+   [
+    [
+     349,
+     -3.4
+    ],
+    [
+     366,
+     -3.4
+    ]
+   ]
+  ],
+  "roofs": [
+   {
+    "at": [
+     358,
+     4
+    ],
+    "fit": "planes"
+   }
+  ]
+ },
+ "w42706716": {
+  "name": "Alumni and Faculty House",
+  "on": "a photograph of 1918",
+  "cuts": [
+   [
+    [
+     100,
+     176.8
+    ],
+    [
+     130,
+     176.8
+    ]
+   ],
+   [
+    [
+     100,
+     161.8
+    ],
+    [
+     130,
+     161.8
+    ]
+   ]
+  ]
+ },
+ "w43890921": {
+  "name": "North Avenue Apartments",
+  "on": "",
+  "fit": "planes"
+ },
+ "w43890894": {
+  "name": "North Avenue Apartments",
+  "on": "",
+  "fit": "planes"
+ },
+ "w43330596": {
+  "name": "Center Street Apartments",
+  "on": "",
+  "fit": "planes"
+ },
+ "w43330545": {
+  "name": "Center Street Apartments",
+  "on": "",
+  "fit": "planes"
+ },
+ "r3249305": {
+  "name": "Stein and Goldin Houses",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42706775": {
+  "name": "Hayes and Gray Houses",
+  "on": "",
+  "fit": "planes"
+ },
+ "w177021936": {
+  "name": "Emerson Building",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42706681": {
+  "name": "OIT Engineering Building",
+  "on": ""
+ },
+ "w42831047": {
+  "name": "Coon Building",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42726177": {
+  "name": "O’Keefe Gymnasium",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42726189": {
+  "name": "Custodial Services",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42706747": {
+  "name": "Brittain Dining Hall",
+  "on": "",
+  "cuts": [
+   [
+    [
+     320.7,
+     -4
+    ],
+    [
+     320.7,
+     45
+    ]
+   ],
+   [
+    [
+     309.0,
+     16
+    ],
+    [
+     309.0,
+     25
+    ]
+   ]
+  ],
+  "skip": [
+   [
+    [
+     309.0,
+     17
+    ],
+    [
+     310.4,
+     17
+    ],
+    [
+     310.4,
+     24.4
+    ],
+    [
+     309.0,
+     24.4
+    ]
+   ]
+  ],
+  "roofs": [
+   {
+    "at": [
+     315,
+     20
+    ],
+    "fit": "planes"
+   }
+  ]
+ },
+ "w42706760": {
+  "name": "Glenn Hall",
+  "on": "a photograph of 1954"
+ },
+ "w42706762": {
+  "name": "Towers Hall",
+  "on": "a photograph of 1955"
+ },
+ "w42706741": {
+  "name": "Smith Hall",
+  "on": "a photograph of 1954",
+  "cuts": [
+   [
+    [
+     337.5,
+     113.1
+    ],
+    [
+     348.5,
+     113.1
+    ]
+   ],
+   [
+    [
+     322.9,
+     96.5
+    ],
+    [
+     336.8,
+     98.5
+    ],
+    [
+     336.8,
+     81
+    ]
+   ]
+  ],
+  "roofs": [
+   {
+    "at": [
+     343,
+     120
+    ],
+    "fit": "planes"
+   }
+  ]
+ },
+ "w42706690": {
+  "name": "Holland Building",
+  "on": "photographs of 1916 and 1920",
+  "cuts": [
+   [
+    [
+     23.3,
+     -86.5
+    ],
+    [
+     23.3,
+     -67.5
+    ]
+   ],
+   [
+    [
+     37.2,
+     -86.5
+    ],
+    [
+     37.2,
+     -52
+    ]
+   ]
+  ]
+ },
+ "w42830677": {
+  "name": "D. M. Smith Building",
+  "on": "photographs of 1925 and 1950",
+  "cuts": [
+   [
+    [
+     -19,
+     -121.5
+    ],
+    [
+     -36.5,
+     -121.5
+    ],
+    [
+     -36.5,
+     -104
+    ],
+    [
+     -19,
+     -104
+    ]
+   ]
+  ]
+ },
+ "w42706678": {
+  "name": "Old Civil Engineering Building",
+  "on": "photographs of 1953 and 2010",
+  "cuts": [
+   [
+    [
+     -8.5,
+     -181.3
+    ],
+    [
+     5.3,
+     -181.3
+    ]
+   ],
+   [
+    [
+     -1,
+     -160.2
+    ],
+    [
+     20,
+     -160.2
+    ]
+   ],
+   [
+    [
+     -8.5,
+     -166.2
+    ],
+    [
+     28.5,
+     -166.2
+    ]
+   ],
+   [
+    [
+     22.3,
+     -182
+    ],
+    [
+     22.3,
+     -166.2
+    ]
+   ]
+  ],
+  "roofs": [
+   {
+    "at": [
+     7,
+     -174
+    ],
+    "fit": "planes"
+   },
+   {
+    "at": [
+     27,
+     -174
+    ],
+    "fit": "planes"
+   },
+   {
+    "at": [
+     10,
+     -163
+    ],
+    "fit": "planes"
+   }
+  ]
+ },
+ "w42706709": {
+  "name": "Tech Tower (the main block and the north wing; the tower is its own part)",
+  "on": "photographs of about 1895 and 1910 and of 2019 (Wikimedia Commons)",
+  "cuts": [
+   [
+    [
+     -2.0,
+     5.5
+    ],
+    [
+     -0.3,
+     7.3
+    ],
+    [
+     -0.3,
+     14.6
+    ],
+    [
+     12.0,
+     14.6
+    ],
+    [
+     12.0,
+     9.8
+    ],
+    [
+     13.6,
+     9.0
+    ],
+    [
+     15.5,
+     7.6
+    ]
+   ]
+  ],
+  "skip": [
+   [
+    [
+     2.0,
+     27.3
+    ],
+    [
+     10.3,
+     27.3
+    ],
+    [
+     10.3,
+     36.0
+    ],
+    [
+     2.0,
+     36.0
+    ]
+   ]
+  ],
+  "roofs": [
+   {
+    "at": [
+     8,
+     22
+    ],
+    "fit": "planes"
+   },
+   {
+    "at": [
+     7,
+     5
+    ],
+    "fit": "planes"
+   }
+  ]
+ },
+ "w42822023": {
+  "name": "Eighth Street Apartments",
+  "on": "Photographs of 2014, 2019 and 2026 on Wikimedia Commons show the gables"
+ },
+ "w42822497": {
+  "name": "Eighth Street Apartments",
+  "on": "Photographs of 2014, 2019 and 2026 on Wikimedia Commons show the gables"
+ },
+ "w42822878": {
+  "name": "Eighth Street Apartments",
+  "on": "Photographs of 2014, 2019 and 2026 on Wikimedia Commons show the gables"
+ },
+ "w42795626": {
+  "name": "Graduate Living Center",
+  "on": "Photographs of 2014, 2019 and 2026 on Wikimedia Commons show the gables",
+  "cuts": [
+   [
+    [
+     -166,
+     -1066
+    ],
+    [
+     -138,
+     -1066
+    ]
+   ],
+   [
+    [
+     -197.4,
+     -1024
+    ],
+    [
+     -197.4,
+     -1001
+    ]
+   ]
+  ],
+  "roofs": [
+   {
+    "at": null,
+    "fit": "planes"
+   }
+  ]
+ },
+ "w42795946": {
+  "name": "Graduate Living Center",
+  "on": "Photographs of 2014, 2019 and 2026 on Wikimedia Commons show the gables",
+  "fit": "planes"
+ },
+ "w42795190": {
+  "name": "Graduate Living Center",
+  "on": "Photographs of 2014, 2019 and 2026 on Wikimedia Commons show the gables",
+  "fit": "planes"
+ },
+ "w42796148": {
+  "name": "Graduate Living Center",
+  "on": "Photographs of 2014, 2019 and 2026 on Wikimedia Commons show the gables",
+  "fit": "planes"
+ },
+ "w42872564": {
+  "name": "Nelson-Shell Hall",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42872533": {
+  "name": "Maulding Hall",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42825900": {
+  "name": "Zbar Hall",
+  "on": "",
+  "fit": "planes"
+ },
+ "w43890968": {
+  "name": "North Avenue Apartments",
+  "on": "",
+  "cuts": [
+   [
+    [
+     262,
+     394.6
+    ],
+    [
+     281.6,
+     394.6
+    ]
+   ],
+   [
+    [
+     285.5,
+     380
+    ],
+    [
+     285.5,
+     394
+    ]
+   ]
+  ],
+  "roofs": [
+   {
+    "at": null,
+    "fit": "planes"
+   }
+  ]
+ },
+ "r4041025": {
+  "name": "North Avenue Apartments",
+  "on": "",
+  "skip": [
+   [
+    [
+     338.8,
+     237.2
+    ],
+    [
+     344.5,
+     237.2
+    ],
+    [
+     344.5,
+     243
+    ],
+    [
+     338.8,
+     243
+    ]
+   ]
+  ],
+  "cuts": [
+   [
+    [
+     343.7,
+     190
+    ],
+    [
+     343.7,
+     184.2
+    ],
+    [
+     364,
+     184.2
+    ]
+   ],
+   [
+    [
+     344.6,
+     225
+    ],
+    [
+     344.6,
+     246
+    ]
+   ]
+  ],
+  "roofs": [
+   {
+    "at": [
+     326,
+     181
+    ],
+    "fit": "planes"
+   },
+   {
+    "at": [
+     353,
+     228
+    ],
+    "fit": "planes"
+   },
+   {
+    "at": [
+     333,
+     236
+    ],
+    "fit": "planes"
+   }
+  ]
+ },
+ "w43891014": {
+  "name": "North Avenue Apartments",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42706611": {
+  "name": "Alpha Tau Omega",
+  "on": "a photograph of 2005 on Wikimedia Commons",
+  "fit": "planes"
+ },
+ "w42706636": {
+  "name": "Beta Theta Pi",
+  "on": "a photograph of 2005 on Wikimedia Commons",
+  "fit": "planes"
+ },
+ "w42706815": {
+  "name": "Chi Psi",
+  "on": "a photograph on Wikimedia Commons",
+  "fit": "planes"
+ },
+ "w42725945": {
+  "name": "Delta Chi",
+  "on": "a photograph of 2021 on Wikimedia Commons",
+  "fit": "planes"
+ },
+ "w42726152": {
+  "name": "Kappa Sigma",
+  "on": "a photograph of 2019 on Wikimedia Commons",
+  "fit": "planes"
+ },
+ "w42706786": {
+  "name": "Phi Kappa Tau",
+  "on": "a photograph on Wikimedia Commons",
+  "fit": "planes"
+ },
+ "w42830212": {
+  "name": "Phi Mu",
+  "on": "a photograph of 2020 on Wikimedia Commons",
+  "cuts": [
+   [
+    [
+     -18,
+     -450.7
+    ],
+    [
+     -5,
+     -450.7
+    ]
+   ]
+  ],
+  "roofs": [
+   {
+    "at": null,
+    "fit": "planes"
+   }
+  ]
+ },
+ "w42830320": {
+  "name": "Pi Kappa Alpha",
+  "on": "a photograph of 2020 on Wikimedia Commons"
+ },
+ "w42706609": {
+  "name": "Pi Kappa Phi",
+  "on": "a photograph of 2020 on Wikimedia Commons"
+ },
+ "w42706784": {
+  "name": "Sigma Chi",
+  "on": "a photograph on Wikimedia Commons"
+ },
+ "w42725913": {
+  "name": "Sigma Phi Epsilon",
+  "on": "a photograph of 2019 on Wikimedia Commons",
+  "fit": "planes"
+ },
+ "w751387124": {
+  "name": "CRC Competative Sports Storage",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42825522": {
+  "name": "Broadband Lab",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42706662": {
+  "name": "ΣΝ",
+  "on": ""
+ },
+ "w42706665": {
+  "name": "ΦΔΘ",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42706787": {
+  "name": "ΛΧΑ",
+  "on": ""
+ },
+ "w42706791": {
+  "name": "Tech Wesley",
+  "on": ""
+ },
+ "w42706800": {
+  "name": "Westminster Christian Fellowship (WCF)",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42706808": {
+  "name": "ΑΔΠ",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42706816": {
+  "name": "ΑΧΩ",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42725942": {
+  "name": "Grace House",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42725968": {
+  "name": "ZTA",
+  "on": ""
+ },
+ "w42726048": {
+  "name": "ZBT",
+  "on": ""
+ },
+ "w42726143": {
+  "name": "ΦΓΔ",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42706778": {
+  "name": "CCF",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42726110": {
+  "name": "ΑΞΔ",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42726125": {
+  "name": "ΨΥ",
+  "on": ""
+ },
+ "w42706610": {
+  "name": "ΦΚΘ",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42725969": {
+  "name": "ΑΓΔ",
+  "on": "",
+  "fit": "planes"
+ },
+ "w270006272": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w270006353": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w179224195": {
+  "name": "Campus Recreation Center",
+  "on": "",
+  "fit": "planes"
+ },
+ "w886581516": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845668": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845671": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845300": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845301": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845307": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845308": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845309": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845313": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845315": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845316": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845321": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845329": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845335": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845341": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845346": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845353": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845354": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845700": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w43335117": {
+  "name": "Combustion Lab",
+  "on": "",
+  "fit": "planes"
+ },
+ "w43335086": {
+  "name": "Coll. Liberal Arts",
+  "on": "",
+  "fit": "planes"
+ },
+ "w270006380": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w1021745203": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w42825379": {
+  "name": "GT Research Co.",
+  "on": "",
+  "fit": "planes"
+ },
+ "w43330499": {
+  "name": "Crecine Hall",
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845556": {
+  "name": "Tenth Street Underwood Mem",
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845588": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845617": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845702": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845707": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w230598229": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845310": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845325": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845331": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845336": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845351": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845360": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845550": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845558": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845562": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845566": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845568": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845570": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845581": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845586": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845587": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845595": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845618": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845623": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845627": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845629": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845632": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845635": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845636": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845639": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845642": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845645": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845647": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845651": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845653": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845843": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845847": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845880": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845898": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w1450102600": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w43331476": {
+  "name": "President’s Cottage",
+  "on": "",
+  "fit": "planes"
+ },
+ "w269747936": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269747942": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269747952": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269747953": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269747959": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w178722004": {
+  "name": "Landon Learning Center",
+  "on": "",
+  "fit": "planes"
+ },
+ "w269747927": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269747930": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269747932": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269747938": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269747944": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269747954": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269747955": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269747967": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269748014": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845312": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845317": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845333": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845350": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845522": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845529": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w269845534": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w40812204": {
+  "name": "Arthur M. Blank Family You",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42725899": {
+  "name": "ΔΥ",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42725972": {
+  "name": "ΑΣΦ",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42726021": {
+  "name": "TKE",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42830080": {
+  "name": "ΣΑΕ",
+  "on": "",
+  "fit": "planes"
+ },
+ "w269885859": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w42796721": {
+  "name": "President’s House",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42877787": {
+  "name": "Ken Byers Tennis Complex",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42877900": {
+  "name": "Brock Indoor Practice Faci",
+  "on": "",
+  "fit": "planes"
+ },
+ "w653842537": {
+  "name": "Turner Broadcasting System",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42706780": {
+  "name": "ΘΞ",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42725860": {
+  "name": "ΚΑ",
+  "on": "",
+  "fit": "planes"
+ },
+ "r302113": {
+  "name": "ΔΣΦ",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42726049": {
+  "name": "ΘΧ",
+  "on": "",
+  "fit": "planes"
+ },
+ "w60980695": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w977375254": {
+  "on": "",
+  "fit": "planes"
+ },
+ "w951519945": {
+  "on": "",
+  "fit": "planes",
+  "_note": "the west wing's two slopes set by hand on the survey (ridge z -178.6, 16.6 m): a rerun of gen_roofs.py leaves one plane there; keep pitched.json's"
+ }
 }

@@ -259,7 +259,7 @@ function skelRoof(B, r, poly, y1, life, look) {
     const out = [mid[0] - cx, 0, mid[1] - cz];
     // (outward: square to the wall, on the side away from the building's middle)
     const nx = -uz, nz = ux, s = nx * out[0] + nz * out[2] < 0 ? -1 : 1;
-    const w = (P) => [along([P[0], 0, P[2]]), P[1] - b0, run, KIND.wall];
+    const w = (P) => [along([P[0], 0, P[2]]), P[1] - b0, B.front ? 0.5 : run, B.front ? 0.02 : KIND.wall];      // (a building drawn from photographs: a plain wall, none of the style's windows)
     for (const [i, j, k] of idx) {
       const P = [g[i], g[j], g[k]].map((p) => [p[0], b0 + p[1], p[2]]);
       tri(B, P[0], P[1], P[2], w(P[0]), w(P[1]), w(P[2]), lifeR, look, [nx * s, 0, nz * s]);
@@ -1269,7 +1269,7 @@ function buildingMaterial() {
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         reflectedLight.directDiffuse *= gSun; reflectedLight.directSpecular *= gSun;`);
   };
-  m.customProgramCacheKey = () => 'gt-buildings-37';
+  m.customProgramCacheKey = () => 'gt-buildings-40';
   return m;
 }
 

@@ -56,7 +56,7 @@ const STORIES = {
   'n:85': { prio: 3, kind: 'temple', desc: 'The Electrical Engineering Building, occupied in January 1962 and named for Blake Van Leer, the president who opened Georgia Tech to women in 1952.' },
   'lost-neely': { prio: 2, kind: 'tomb', view: { dist: 140, yaw: 200, pitch: 24 } },
   'n:104': { prio: 2, kind: 'temple', view: { dist: 140, yaw: 30, pitch: 22 },
-    desc: 'The Student Center opened in 1970, 100,000 square feet for a campus of 7,000 students; it was enlarged in the 1980s and for 1996, and renewed and renamed for John Lewis in 2022.' },
+    desc: 'The Student Center opened in 1970, 100,000 square feet for a campus of 7,000 students; its east half, the Commons, was pulled down for a new wing, and the whole was named for John Lewis in 2022.' },
   'techwood': { prio: 1, kind: 'tomb', name: 'Techwood Homes', view: { dist: 330, yaw: 150, pitch: 28 } },
   'n:191': { prio: 2, kind: 'temple', name: 'North Avenue Apartments', view: { dist: 240, yaw: 150, pitch: 26 },
     desc: 'Built for the 1996 Olympic Village. The halls became Georgia State University’s first dormitories, and Georgia Tech’s from 2007.' },
@@ -94,7 +94,7 @@ export function yearText(r) {
   if (r.undated && r.mapBy) return r.mapAfter ? `not recorded; between ${r.mapAfter} and ${r.mapBy} (USGS maps)` : `not recorded; standing by ${r.mapBy} (USGS map)`;
   if (r.undated && r.seenHow === 'aerial') return `not recorded; standing by ${r.seenBy} (aerial photograph)`;
   if (r.undated && r.seenHow === 'air49') return 'not recorded; standing by 1949 (aerial survey)';
-  if (r.undated && r.seenHow === 'lidar') return 'not recorded; standing by 2018 (lidar survey)';
+  if (r.undated && r.seenHow === 'lidar') return 'not recorded; standing by April 2019 (lidar survey)';
   if (r.undated && r.seenHow === 'record' && /^the Blue Print/.test(r.src || '')) return `not recorded; standing by ${r.seenBy} (Blue Print yearbook)`;
   if (r.undated && r.seenHow === 'record' && /campus map of 1908/.test(r.src || '')) return `not recorded; standing by ${r.seenBy} (students’ campus map)`;
   if (r.undated && r.seenHow === 'record' && /campus map of 1972/.test(r.src || '')) return `not recorded; standing by ${r.seenBy} (campus map)`;
@@ -117,16 +117,16 @@ export function placeFor(r, terrain) {
   if (r.about && r.about !== r.src) facts.push(['Described in', r.about]);
   if (r.outlineOn) facts.push(['Outline', r.outlineOn]);
   if (r.fac?.on) facts.push(['Windows drawn from', r.fac.on]);
-  if (r.roofOn != null) facts.push(['Roof', r.roofPlanes ? `pitched, as on ${r.roofOn || 'the lidar survey of 2018'}; each slope, gable and deck that the lidar survey of 2018 measures is drawn where it measures it (what is smaller than a few square metres is not drawn)`
-    : r.roofOn ? `pitched, as on ${r.roofOn}; drawn where the lidar survey of 2018 measures the pitch, at its eaves and ridge` : 'pitched, as the lidar survey of 2018 measured it']);
-  if (r.lidar) facts.push(['Height', `${Math.round(r.zoneTop ?? r.h + (r.rise || 0))} m to the top of the roof, measured by USGS lidar (2018)`]);
-  if (r.towerTop) facts.push(['Tower', `${Math.round(r.towerWalls)} m to the top of its walls, ${Math.round(r.towerTop)} m to the tip of the spire, measured by USGS lidar (2018); the top stage’s dormers and turrets as on a close photograph (Wikimedia Commons), at the heights the survey measured (to 29.6 m)`]);
+  if (r.roofOn != null) facts.push(['Roof', r.roofPlanes ? `pitched, as on ${r.roofOn || 'the lidar survey of 2019'}; each slope, gable and deck that the lidar survey of 2019 measures is drawn where it measures it (what is smaller than a few square metres is not drawn)`
+    : r.roofOn ? `pitched, as on ${r.roofOn}; drawn where the lidar survey of 2019 measures the pitch, at its eaves and ridge` : 'pitched, as the lidar survey of 2019 measured it']);
+  if (r.lidar) facts.push(['Height', `${Math.round(r.zoneTop ?? r.h + (r.rise || 0))} m to the top of the roof, measured by USGS lidar (2019)`]);
+  if (r.towerTop) facts.push(['Tower', `${Math.round(r.towerWalls)} m to the top of its walls, ${Math.round(r.towerTop)} m to the tip of the spire, measured by USGS lidar (2019); the top stage’s dormers and turrets as on a close photograph (Wikimedia Commons), at the heights the survey measured (to 29.6 m)`]);
   // (one short sentence, and whose word it is: the owner's rule, no walls of text, guidebook 6.41)
   const by = r.mapBy ? `on the USGS map of ${r.mapBy}${r.mapAfter ? `, not on that of ${r.mapAfter}` : ''}`
     : r.seenHow === 'sanborn' ? `on the fire-insurance map of ${r.seenBy}`
     : r.seenHow === 'aerial' ? `on the county’s aerial photograph of ${r.seenBy}`
     : r.seenHow === 'air49' ? 'on the aerial survey of 1949'
-    : r.seenHow === 'lidar' ? 'in the lidar survey of 2018'
+    : r.seenHow === 'lidar' ? 'in the lidar survey of 2019'
     : r.seenHow === 'gt' ? `on Georgia Tech’s map of ${r.seenBy}`
     : r.seenHow !== 'record' && r.seenBy ? `on OpenStreetMap in ${r.seenBy}` : '';
   const undated = r.nbhd === 'homepark' ? 'A Home Park house, year not recorded. Shown from 1925.'

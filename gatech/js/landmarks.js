@@ -5,6 +5,7 @@
 //   - the Coliseum's dome, 1956, kept when it became McCamish Pavilion;
 //   - the Kessler Campanile and its fountain, 1996;
 //   - the Holland plant's chimney.
+import { DOME, RIM, ARCH } from './data/pavilion.js';
 import * as THREE from 'three';
 import { TEX } from '../../shared/engine/materials.js';
 import { BUILD } from './buildings.js';
@@ -498,29 +499,36 @@ export function buildLandmarks({ terrain, osm, records, ground, lidar = null }) 
   }
 
   // --------------------------------------------------- the Coliseum's dome
-  const lostCol = records.find((r) => r.id === 'lost-coliseum');
-  if (lostCol) {
-    const cx = lostCol.cx, cz = lostCol.cz, R = 41;
-    const base = lostCol.base;
-    const rise = 11;
-    // spherical cap of radius rc through the rim
-    const rc = (R * R + rise * rise) / (2 * rise);
-    const theta = Math.asin(R / rc);
-    const geo = new THREE.SphereGeometry(rc, 64, 16, 0, Math.PI * 2, 0, theta);
-    geo.translate(0, -(rc - rise), 0);
-    const dm = new THREE.MeshStandardMaterial({ color: 0xc9ccce, roughness: 0.45, metalness: 0.55 });
-    dm.onBeforeCompile = (sh) => {
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLP = position;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLP;')
-        .replace('#include <map_fragment>', `#include <map_fragment>
-          { float a = atan(vLP.z, vLP.x) / 6.2831853 * 32.0; float rib = smoothstep(0.42, 0.5, abs(fract(a) - 0.5));
-            float ring = step(0.9, fract(length(vLP.xz) / 6.0));
-            diffuseColor.rgb *= mix(1.0, 0.62, max(rib, ring * 0.6)); }`);
-    };
-    const dome = new THREE.Mesh(geo, dm);
-    const H = lostCol.h;
-    dome.position.set(cx, base + H, cz);
-    add(dome, 1956, 99999);
+  // (its shape is the survey's of 2018, data/pavilion.js. Its colour: white on photographs of 1958 and 1964, blue-green on those of 2000 to 2010, white again from its rebuilding in 2012)
+  if (records.some((r) => r.id === 'lost-coliseum')) {
+    const D = Math.PI / 180, V = (r) => DOME.foot + DOME.rise * Math.sqrt(1 - (r / DOME.R) ** 2);
+    const lathe = (P, n = 96) => { const g = new THREE.LatheGeometry(P.map(([r, y]) => new THREE.Vector2(r, y)), n); g.translate(DOME.x, 0, DOME.z); return g; };
+    const shell = lathe([[DOME.edge - 0.5, V(DOME.edge) - 0.5], [DOME.edge, V(DOME.edge) - 0.45], ...Array.from({ length: 19 }, (_, i) => { const r = DOME.edge - ((DOME.edge - DOME.eye + 0.6) * i) / 18; return [r, V(r)]; })]);
+    const cap = lathe([[DOME.eye + 0.9, DOME.eyeTop - 0.12], [DOME.eye + 0.9, DOME.eyeTop], [5, -2.4], [3.5, -1.95], [2, -1.7], [1.1, DOME.cap], [1.1, DOME.knob], [0.01, DOME.knob]], 48), eye = lathe([[DOME.eye, V(DOME.eye) - 0.1], [DOME.eye, DOME.eyeTop]], 32);
+    const skin = (color, dark, roughness, metalness) => { const m = new THREE.MeshStandardMaterial({ color, roughness, metalness, side: THREE.DoubleSide });
+      m.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLP;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvLP = position - vec3(${DOME.x.toFixed(1)}, 0.0, ${DOME.z.toFixed(1)});`);
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLP;').replace('#include <map_fragment>', `#include <map_fragment>
+          { float r = length(vLP.xz), a = atan(vLP.z, vLP.x) / 6.2831853, w = fwidth(r) + 0.02;   // (32 ribs, and between them the sheets' seams, eight to a bay)
+            float d = abs(fract(a * 32.0) - 0.5) * r * 6.2831853 / 32.0, s = abs(fract(a * 256.0) - 0.5) * r * 6.2831853 / 256.0;
+            diffuseColor.rgb *= (1.0 - ${dark.toFixed(2)} * (1.0 - smoothstep(0.16, 0.16 + w, d))) * (1.0 - 0.14 * (1.0 - smoothstep(0.02, 0.02 + w, s)) * clamp(0.3 / w, 0.0, 1.0)); }`); };
+      return m; };
+    const lit = new THREE.MeshStandardMaterial({ color: 0x20262a, roughness: 0.25, metalness: 0.1, side: THREE.DoubleSide });
+    for (const [from, to, m] of [[1956, 2000, skin(0xdedcd4, 0.12, 0.7, 0.05)], [2000, 2012, skin(0x93aaa5, 0.6, 0.75, 0.05)], [2012, 99999, skin(0xe4e6e8, 0.1, 0.42, 0.25)]]) { const g = new THREE.Group(); for (const [q, w] of [[shell, m], [cap, m], [eye, lit]]) g.add(new THREE.Mesh(q, w)); g.name = 'coliseum-dome'; add(g, from, to, from === 1956 ? 0.85 : 0.001); }
+    // the slanted ribs the dome came down on, and its low wall behind them (a photograph of 1958; hidden by the brick ring by 2000)
+    { const g = new THREE.Group(), y1 = V(DOME.edge) - 0.3, w = new THREE.MeshStandardMaterial({ color: 0xd6d2c6, roughness: 0.85 });
+      for (let i = 0; i < 32; i++) { const a = (i + 0.5) / 32 * Math.PI * 2, r = DOME.edge - 0.7, x = DOME.x + r * Math.cos(a), z = DOME.z + r * Math.sin(a), y0 = terrain.heightAt(x, z) - 0.3; if (y1 - y0 < 0.4) continue;
+        const b = new THREE.Mesh(new THREE.BoxGeometry(1.4, y1 - y0, 0.4), w); b.position.set(x, (y0 + y1) / 2, z); b.rotation.y = -a; g.add(b); }
+      add(g, 1956, 2000); }
+    // McCamish Pavilion's canopy: a thin roof that climbs to its highest in the north-west, over the glass front
+    { const T = 0.85, P = [], quad = (a, b, c, d) => P.push(...a, ...b, ...c, ...a, ...c, ...d), pt = (q, r, y) => [DOME.x + r * Math.cos(q.t * D), y, DOME.z + r * Math.sin(q.t * D)];
+      for (const S of [RIM, ARCH]) { const F = S.flatMap((q, i) => { const n = S[i + 1]; return n ? [0, 1, 2].map((k) => { const f = k / 3, m = (u) => q[u] + (n[u] - q[u]) * f; return { t: m('t'), a: m('a'), b: m('b'), y: m('y') }; }) : [q]; }), up = F[0].t < F[1].t;
+        for (let i = 0; i + 1 < F.length; i++) { const [p, q] = up ? [F[i], F[i + 1]] : [F[i + 1], F[i]];
+          quad(pt(p, p.a, p.y), pt(q, q.a, q.y), pt(q, q.b, q.y), pt(p, p.b, p.y)); quad(pt(p, p.a, p.y - T * 0.6), pt(p, p.b, p.y - T), pt(q, q.b, q.y - T), pt(q, q.a, q.y - T * 0.6));
+          quad(pt(p, p.b, p.y - T), pt(p, p.b, p.y), pt(q, q.b, q.y), pt(q, q.b, q.y - T)); quad(pt(q, q.a, q.y - T * 0.6), pt(q, q.a, q.y), pt(p, p.a, p.y), pt(p, p.a, p.y - T * 0.6)); }
+        for (const q of [F[0], F[F.length - 1]]) quad(pt(q, q.a, q.y - T * 0.6), pt(q, q.a, q.y), pt(q, q.b, q.y), pt(q, q.b, q.y - T)); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.computeVertexNormals();
+      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xb9bdc0, roughness: 0.45, metalness: 0.4, side: THREE.DoubleSide })); m.name = 'pavilion-canopy'; add(m, 2012, 99999, 0.3); }
   }
 
   // ---------------------------------------------------- the Kessler Campanile

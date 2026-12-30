@@ -435,11 +435,11 @@ export function stadiumTour(app) {
       step([[1993, [50, 112, -14, 62, 16], WEST], [1995.5, [146, 218, -130, -36, 16], SOUTH], [1996.6, [50, 112, -14, 62, 16], WEST]], { secs: 2 }), 4),
     stop('The rebuilding, 2001–2003', 'Ground is broken in November 2001. For 2002 the lower east stand is rebuilt under its deck, a new stand closes the north end and seats return at the south end; the free-standing north upper deck follows in 2003.',
       step([[2003.6, ALL, SOUTH]], { secs: 4 })),
-    stop('Bobby Dodd Stadium today', 'The stadium as the 2018 lidar survey measured it: Hyundai Field at Bobby Dodd Stadium, the oldest stadium in the top division of college football.',
+    stop('Bobby Dodd Stadium today', 'The stadium as the 2019 lidar survey measured it: Hyundai Field at Bobby Dodd Stadium, the oldest stadium in the top division of college football.',
       step([[2026, ALL, NORTH]], { secs: 2 })),
     stop('From the stands', 'The view from a seat in the west stands. Drag to look round; move the year to see the stands change round you.', async () => {
       app.tourOrbit = null; app.clock.pause();
-      // a seat in the west stands, about twenty rows up (on the rake the 2018 survey measured:
+      // a seat in the west stands, about twenty rows up (on the rake the 2019 survey measured:
       // 50 m from the middle of the field, 10 m above it), looking across
       await glide(app, { pos: V(g.cx - 50, y0 + 10.8, g.cz + 4), target: V(g.cx + 10, y0 + 1, g.cz) });
     }, 0),

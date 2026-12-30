@@ -175,3 +175,9 @@ This takes things off the front that the owner asked for at other times, so it i
   the laboratories, Kendeda, Marcus, the recreation center, and the fraternity houses with roofs from the survey. Phone heap 226 MB (224 before; 8.19).
   Building the model takes some 2 s longer. **Not finished**: buildings with no picture yet are listed at the end of `group-d.md`; most walls no picture shows are carried from those seen.
 - 30 December 2026, later: every fitted roof checked for gaps, four found cut short and refitted; the Baptist centre added from ten dated photographs in the archive (guidebook 4.30.1, playbook 133 to 136).
+- 30 December 2026, phase 4, **step 6: the campus measured from above** (guidebook 4.31). Roof area within 1 m of the 2018 survey, 386 buildings: 40% before, 91% now. The ground is the survey's under the
+  whole campus. McCamish Pavilion and the Coliseum rebuilt from measurements; Couch, Emerson and the Catholic Center from photographs. The stadium is still The Flats' (`stadium_same.mjs`: every mesh, 20 years).
+  **Not finished**: walls no picture shows; decks' ramps; roofs under trees.
+- 30 December 2026, phase 4, **step 7: what the survey and the photographs say of the years** (guidebook 4.31.1). The survey is of 22 April 2019. Four lost buildings and two earlier chapter houses added, the Student Center split into 1970 and 2022,
+  some thirty years corrected (Phi Sigma Kappa's house was shown only in 2026; it stood by 2010). Every campus building dated by the automatic reading was looked at.
+  **Not finished**: the Student Center's new walls (no picture), the same look at buildings off the campus, Peterson Hall (no outline).

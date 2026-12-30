@@ -3812,6 +3812,45 @@ second blind, both said that the building there today is the one of 1949 (outlin
 A `BY_ID` entry may give `ring` (a traced record's true wall line, where the outline is the roof's edge), `lid` (roof levels as `lidar.json` writes them, in decimetres: `{ z: [[ring, height, 'hip', ridge], ...] }` or `{ t }`)
 and `gt` (how the end is known). They win over the made files, so a rerun of the tools does not lose them. `flush` on a facade entry: no parapet over its eave. First used for the Baptist Collegiate Ministry.
 
+### 4.31 The ground, the roofs and the arenas measured from above (30 December 2026)
+
+The model is looked at from straight above and set against the 2018 survey, cell by cell. That gives a figure for the whole campus and says which building is wrong and by how much.
+
+```
+node tools/dump_records.mjs /tmp/recs.json
+node tools/model_heights.mjs /tmp/top18 2019.3 -1500 -1560 700 640      (the site served on 8461; 2 minutes)
+python3 tools/check_heights.py /tmp/top18 2019.3 /tmp/recs.json /tmp/heights
+```
+
+| 386 buildings, share of the roof area within 1 m of the survey | |
+|---|---|
+| Before | 40% |
+| The survey's ground under the campus | 67% |
+| 105 more roofs fitted plane by plane, 132 flat roofs with their levels read again | 91% |
+
+- **The ground** (`tools/gen_ground.py campus`): the old map lay up to 2 to 3 m too low in the west, so everything on it did too. Now the survey's returns, within 0.2 m for nine points in ten
+  (it was -2.4 to +1.0 m). The stadium's box is left as it was; `stadium_same.mjs` still finds the two stadiums alike. Run it on the old map once only: it blends with what is there.
+- **Levels** (`tools/gen_levels.py`): a flat roof's levels are the peaks of its heights, squared to the walls. Entries carry `v: 2`. A roof that slopes is left to `gen_roofs.py`. `--settle` moves a roof of
+  the right shape that stands too high or low as a whole; `--slim` gives ledges under 3 m wide to the roof beside them (200 of them were returns off a wall's edge; it costs 0.4% of the score and looks right).
+- **Storeys**: a building of several levels has one common foot, and every level's windows are counted from it (`applyLidar` in `catalog.js`), so two parts never have rows that clash.
+- **The arenas** (`gatech/js/data/pavilion.js`): the Coliseum's dome (1956) and McCamish Pavilion round it (2012), measured on the same survey: dome, ribs, canopy rim, arch, walls.
+- **Walks** are laid on the ground as it is drawn on the whole campus (`draped` in `roads.js`), not only by the stadium: on the finer ground they sank into it.
+- **What the figure does not say**: nothing about walls, and nothing about what changed after 2018. Parking decks (ramps, cars), curved roofs and roofs under trees make up most of what is left.
+
+#### 4.31.1 The survey was flown on 22 April 2019, not in 2018 (30 December 2026)
+
+The collection is named `GA_Statewide_2018`, but every return over the campus carries its GPS time: 22 April 2019, 03 to 05 h UTC (the evening of the 21st in Atlanta). Read it with `laspy`: `gps_time + 1e9` seconds
+from 6 January 1980. This explains the old riddle of buildings "of 2019 to 2021" in a survey "of 2018". Where these pages, the code's comments or older reports say "the survey of 2018", this is the one they mean; the cards say 2019.
+
+- It is dated evidence now. Twelve buildings that had only a mapping year of 2020 to 2026 stand in it in their own outline (`lidar2019` in `inventory.json`): the Dalney Street deck and offices among them.
+  The test: roof over 90% of the outline and open ground round it, or a height equal to the map's.
+- **What the survey has and the model has not** (last list of `check_heights.py`) found four lost buildings: the Flag Building (1990 to 2020-21), the Student Center Commons (1970 to 2020-21), the Beringause Building
+  (1981 to October 2019) and the tennis hall's entrance wing. The rest of that list is trees.
+- **OpenStreetMap's Student Center** is the west building of 1970 and the wing of 2022 in one outline. They are two records now; the wing's height is from its shadow on the photograph of 2022 (scaled on the old roof's), its walls plain.
+- **The automatic reading of the photographs (`gen_aerial.py`) is wrong now and then**: the tennis hall "of 2000" was open courts until 2012. The 83 campus buildings it or a mapping year had dated were looked at one by one on the photographs
+  of 2000, 2005, 2012, 2018 and 2022; sixteen years changed and two outlines with nothing under them went (`BY_ID` in `catalog.js`). Off the campus that has not been done.
+- An outline over what the survey calls open ground is not a mistake by itself: of 17 such houses in Home Park, all stand on the photographs, under trees.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -7966,3 +8005,5 @@ Append newest last, one line per change, with the date.
   relief on brick only; the nearest trees with twigs, finer leaves and real bark.
 - **2026-12-30**: 4.30 measured walls for 82 buildings and measured roofs for the houses (`facades.js`, `gen_roofs.py` quicker); 8.19 the buildings' positions kept small.
 - **2026-12-30** (later): the Baptist Collegiate Ministry named, dated (1970 to 2025) and drawn; roofs that stopped halfway put right (Maulding, Eighth Street, both Center Street halls); North Avenue's north wing freed of the dining hall's second roof; roofs sampled in shadow no longer black.
+- **2026-12-30**: the campus measured from above (4.31): the survey's ground, 105 more fitted roofs, 132 roofs' levels read again, McCamish and the Coliseum, walks on the drawn ground, Couch, Emerson, the Catholic Center.
+- **2026-12-30** (evening): the survey's true date, 22 April 2019 (4.31.1); the Student Center as two buildings of 1970 and 2022; the Commons, the Flag Building, the Beringause Building, two earlier chapter houses; some thirty years corrected on the photographs.

@@ -44,7 +44,7 @@ R = 6378137.0
 MLAT = 110857.0
 # the collections over each site, and the site's area (local metres: x0, z0, x1, z1)
 LIDAR = {
-    'gatech': {'res': ['GA_Statewide_B3_2018', 'GA_Statewide_B2_2018'], 'year': 2018,
+    'gatech': {'res': ['GA_Statewide_B3_2018', 'GA_Statewide_B2_2018'], 'year': 2019,      # (its name says 2018; the returns over the campus carry the GPS time of 22 April 2019, 03 to 05 h UTC)
                'area': (-2100, -2300, 1800, 2800), 'datum': 298.0},
 }
 

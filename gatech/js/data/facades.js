@@ -37,6 +37,9 @@ export const PANES = {
   pair: { m: 0.95, t: 0.55, f: 0.07, deep: 0.16, glass: '2e3a42', frame: '8d8c86', shade: 0.35 },
   tall: { m: 1.05, t: -1.25, f: 0.07, deep: 0.15, glass: '2b5558', frame: 'c0c2bc', shade: 0.15 },
   mint: { m: 1.25, t: -1.0, f: 0.09, deep: 0.05, glass: '5f7f78', frame: 'cfd4d2', shade: 0.3 },
+  leaded: { m: 0.52, t: -0.75, f: 0.06, deep: 0.16, glass: '27343c', frame: '6f7672', shade: 0.15 },
+  school: { m: 1.15, t: -1.3, f: 0.07, deep: 0.18, glass: '28323a', frame: '5b5a55', shade: 0.25 },
+  front: { m: 3.1, t: -2.1, f: 0.06, deep: 0.04, glass: '45616e', frame: '8f979b', shade: 0 },
   strip: { m: 0, t: 0, f: 0.05, deep: 0.12, glass: '2a2e30', frame: '55554f', shade: 0 },
 };
 
@@ -168,8 +171,15 @@ const ebbBrick = (L) => [['+pale', 0, L, 19.9, 20.4, 0.1], ...each(6, (i) => [['
 const ebbGlass = (L) => [['+dimgrey', 0, 2.6, 5, 19.2, 0.5], ['wall', 2.6, L - 0.4, 5.4, 18.4, 0.5], ...each(14, (i) => [['+dark', 6 + i * 1.75, 6.14 + i * 1.75, i % 3 ? 11.5 : 7, 18.2, 1.0]]), ['+steel', 0, L + 1, 18.9, 19.1, 2.6], ['+dark', 0, L, 4.8, 5.4, 0.6], ['dark', 0.4, L - 0.4, -4, 4.8]];
 const ebbTower = (L) => [['+dimgrey', 0, L, 4, 20.3, 0.15], ['wall', L * 0.55, L - 0.6, 5, 19.4, 0.25], ['+steel', -1.5, L + 1.5, 20.6, 20.8, 2.2]];
 
-// the Student Center of 1970, till its rebuilding began: brick, blank at the top but for slits in twos and threes, pale bands, glass behind a balcony
-const student = (L, w) => w.top < 8 || w.top > 11 || L < 12 || w.foot > 3 ? [] : [['+pale', 0, L, 4.9, 5.8, 0.35], ['+pale', 0, L, 0.9, 1.9, 1.3], ['ribs', 1, L - 1, 2.0, 4.8], ['big', 1, L - 1, -5, 0.8], ...along(1.5, L - 1.5, Math.max(1, Math.round(L / 5.5)), (a, b, i) => each(i % 3 ? 3 : 2, (k) => [['dark1', a + 0.8 + k * 0.85, a + 1.12 + k * 0.85, 6.6, 8.2]]))];
+// the Student Center of 1970, till its rebuilding began (photographs of 2007 and 2016; `H`: its roof over the base): the plaza side has a blank top but for slits in twos to fours,
+// a pale band, glass set back behind a balcony, and doors under it, all between two brick towers; the south end and the ends past the towers are blank brick
+const SC = 9.1, scSlits = [2, 3, 4, 3, 2, 3, 4, 3];
+const scPlaza = (L) => { const a = 23.6, b = 57, H = SC; return [['+pale', a, b, H - 6.0, H - 4.9, 0.35], ['ribs', a + 1.5, b - 1, H - 8.0, H - 6.4], ['+pale', a, b, H - 10.4, H - 9.3, 1.3], ['+steel', a, b, H - 8.35, H - 8.27, 1.25], ['+steel', a, b, H - 8.8, H - 8.74, 1.25], ['big', a + 1.5, b - 1, H - 13.5, H - 10.5],
+  ...scSlits.flatMap((n, i) => each(n, (k) => [['dark1', a + 1.6 + i * 4.1 + k * 0.8, a + 1.92 + i * 4.1 + k * 0.8, H - 4.3, H - 2.4]])), ['+pale', 62.8, L - 1, H - 6.0, H - 4.9, 0.35], ...each(4, (k) => [['dark1', 65 + k * 0.8, 65.32 + k * 0.8, H - 4.3, H - 2.4]])]; };
+// the Commons: low brick walls; its door on the plaza between two brick piers under a white trellis (photographs of 2016 and 2019)
+const commons = (L) => [['big', 1.2, 10.8, -0.6, 3.6], ...each(9, (i) => [['+white', 0.6 + i * 1.33, 0.75 + i * 1.33, 4.3, 4.55, 2.6]]), ['+white', 0.4, 11.6, 3.75, 4.25, 2.2], ['+own', 1.0, 2.2, -1.6, 3.7, 1.9], ['+own', 9.8, 11, -1.6, 3.7, 1.9]];
+// the Flag Building's north gable: a great round window of small panes in blank brick (photograph of 2005), drawn in level strips
+const flagNorth = (L) => { const m = L * 0.45, y = 5.3, r = 2.1, n = 12; return each(n, (i) => { const a = -r + (2 * r * i) / n, b = a + (2 * r) / n, h = Math.sqrt(Math.max(0, r * r - ((a + b) / 2) ** 2)); return [['leaded', m - h, m + h, y + a, y + b]]; }); };
 
 // Technology Square, 2003: shopfronts, brick with windows in pairs between pale bands, a pale top storey under a slatted eave; `step`: storey to storey, `t`: the brick's own top where a tower stands on it
 const square = (step, eave = 1.3) => (L, w) => { if (L < 4) return []; if (w.foot > 0 && w.top - w.foot < 5) return []; const t = w.top - 4.1, n = Math.max(1, Math.round((L - 0.8) / 3.6)), f0 = w.foot > 0 ? w.foot : -9; return [
@@ -229,6 +239,24 @@ const bcmNorth = (L) => [...bcmRibs([12.1, 16, 20, 24, L - 0.17]), ['dark', 7.6,
 const bcmCourt = (L) => [...bcmRibs([0.17, L / 2, L - 0.17]), ...along(0.17, L - 0.17, 2, (a, b) => [['big', a + 0.2, b - 0.2, 1.1, 3.1], ['open', a + 0.2, b - 0.2, -5, -0.7]]), ['+conc', 0, L, 3.1, 3.8, 0.3], ['+conc', 0, L, -0.7, 0, 0.2]];
 const bcmWest = (L) => [...bcmRibs(Array.from({ length: Math.round(L / 4.2) + 1 }, (_, i, n = Math.round(L / 4.2)) => 0.17 + ((L - 0.34) * i) / n)), ['+conc', 0, L, 3.1, 3.8, 0.3]];
 
+// McCamish Pavilion, 2012: a glass front from the doors to the canopy, four rows of tall panes under a dark band with the name; silver panels at its sides. Before it the Coliseum's brick ring: great dark openings between brick piers under a pale band
+const pavilion = (L, w) => (w.foot > 0 ? [] : L > 14 && w.x < 200 && w.z < -893 && Math.hypot(w.x - 185.3, w.z + 894.3) > 51.5 ? [['front', 0, L, 0.2, w.top], ['black', 0, L, -5, -0.7], ['+dimgrey', 0, L, -0.7, 0.2, 0.35]] : w.z < -935 && w.x < 212 || w.x < 145 && w.z < -890 ? [['+silver', 0, L, -5, w.top, 0.04]] : []);
+const ringWall = (L, w) => (L < 20 ? [['+pale', 0, L, w.top - 0.9, w.top + 0.9, 0.1]] : [['+pale', 0, L, w.top - 0.9, w.top + 0.9, 0.12], ...along(0, L, Math.max(1, Math.round(L / 8.2)), (a, b) => [['black', a + 0.9, b - 0.9, -5, w.top - 2.2], ['+own', a - 0.5, a + 0.5, -5, w.top - 0.9, 0.35], ['+own', a + 0.9, b - 0.9, w.top - 2.2, w.top - 1.6, 0.1]])]);
+
+// the Catholic Center, 1985: red brick; to the north-east a loggia of two bays behind a pale beam on round columns, a wide window over the recessed door, and the beam with the name round the corner of the north wing
+const cathFront = (L) => [['black', 13.9, 17.1, 0, 2.8], ['black', 17.7, 20.4, 0, 2.8], ['dark', 13.9, 17.1, 4.3, 6], ['dark', 17.7, 20.4, 4.3, 6], ['+conc', 13.3, 21, 2.8, 4.3, 0.9], ['+conc', 14, 14.6, -2, 2.8, 0.75], ['+conc', 19.7, 20.3, -2, 2.8, 0.75], ['dark', 23.4, L - 0.3, 4.1, 6.5], ['black', 23.6, L - 0.2, 0, 2.6]];
+const cathTurn = (L) => [['+conc', 0.2, L, 2.8, 4.3, 0.9], ['+conc', L - 0.5, L + 0.1, -2, 2.8, 0.8], ['black', 0.3, L - 0.6, 0, 2.6]];
+const cathWing = (L) => [['+conc', -0.9, 9.1, 2.8, 4.3, 0.9], ['+conc', 5.2, 5.8, -2, 2.8, 0.75], ['+conc', 8.4, 9, -2, 2.8, 0.75], ['dark1', 1.6, 2, 4.6, 6.7], ...[6.4, 7.9, 9.4].flatMap((u) => [['dark1', u, u + 0.7, 4.6, 6.7]]), ['dark', 3.4, 8.2, 0.4, 2.6]];
+// the Emerson Building, 1925: three floors of leaded windows in pairs, each in a frame of pale stone, and a canted bay on the north gable
+const emerson = (L, w) => { const n = Math.max(1, Math.round(L / 4.4)), h = Math.min(1.05, L / n / 2 - 0.35); return L < 1.2 ? [] : along(0, L, n, (a, b) => { const m = (a + b) / 2; return [[1.3, 3.4], [5.2, 7.5], [9.2, 11.5]].flatMap(([p, q]) => [['leaded', m - h, m + h, p, q], ['+stone', m - h - 0.28, m - h, p - 0.2, q + 0.25, 0.05], ['+stone', m + h, m + h + 0.28, p - 0.2, q + 0.25, 0.05], ['+stone', m - h, m + h, q, q + 0.25, 0.05], ['+stone', m - h - 0.1, m + h + 0.1, p - 0.2, p, 0.1]]); }).concat([['+stone', 0, L, 4.1, 4.35, 0.06]]); };
+// the Couch School, 1935: two floors of schoolroom windows in threes between single ones, two stair bays each under a small stepped gable
+const couchEast = (L) => { const Y = [[0.8, 3.4], [5.1, 7.8]], W = (a, b, y = Y) => y.flatMap(([p, q]) => [['school', a, b, p, q], ['+stone', a - 0.1, b + 0.1, p - 0.18, p, 0.08]]), k = L / 54;
+  return [...[[2.6, 6.9], [15.6, 19.4], [43, 46.3]].flatMap(([a, b]) => W(a * k, b * k)), ...[0.8, 8.2, 12.6, 20.4, 41.7, 47.4].flatMap((a) => W(a * k, a * k + 1.2)), ...[[21.75, 26.85], [36.45, 41.55]].flatMap(([a, b]) => { const m = ((a + b) / 2) * k; return [...W(m - 1.35, m - 0.35), ...W(m + 0.35, m + 1.35), ['+own', a * k, b * k, 9, 10.7, 0.12], ['^own', a * k + 0.5, b * k - 0.5, 10.7, 11.7, 0.12], ['+stone', a * k - 0.1, b * k + 0.1, 10.6, 10.75, 0.18], ['+stone', m - 0.35, m + 0.35, 9.4, 10.3, 0.17]]; }), ['slit2', 50.4 * k, 51.4 * k, 5.3, 7.8], ['black', 10.4 * k, 11.7 * k, 0, 2.6], ['+stone', 0, L, 9.5, 9.66, 0.08]]; };
+// (the middle bay stands a hand forward of the rest)
+const couchBay = (L) => [[0.8, 3.4], [5.1, 7.8]].flatMap(([p, q]) => [[1.2, 2.4], [3.15, 6.35], [7.1, 8.3]].flatMap(([a, b]) => [['school', a, b, p, q], ['+stone', a - 0.1, b + 0.1, p - 0.18, p, 0.08]])).concat([['+stone', 0, L, 9.5, 9.66, 0.08]]);
+const couch = (L, w) => (w.foot > 0 || L < 3 ? [] : [...along(0.5, L - 0.5, Math.max(1, Math.round((L - 1) / 5.4)), (a, b) => { const m = (a + b) / 2, h = Math.min(1.7, (b - a) / 2 - 0.5); return [[0.8, 3.4], [5.1, 7.8]].flatMap(([p, q]) => [['school', m - h, m + h, p, q], ['+stone', m - h - 0.1, m + h + 0.1, p - 0.18, p, 0.08]]); }), ['+stone', 0, L, 9.5, 9.66, 0.08]]);
+
+// (`parts`: levels of another material, by where they stand: the middle within box x0, z0, x1, z1 and the roof above its fifth number, metres over the base)
 export const FRONTS = {
   r302115: { look: 'brick', wall: '96573f', bare: 1, sides: [
     { p: [-95, -135.5, -117.6, -135.7], q: skiles(0) }, { p: [-119.7, -135.7, -179, -136.3], q: skiles(1) },
@@ -255,12 +283,12 @@ export const FRONTS = {
   w42872604: { look: 'brick', wall: '9a5b42', bare: 1, eave: [['darkmetal', 8.05, 9.45, 0.3]], plain: 1, sides: [{ p: [-860.1, -553.1, -859.6, -531.2], q: pairs72(9.2) }, { p: [-834.8, -530.4, -834.2, -552.6], q: pairs72(9.2) }, ] },
   w178717765: { look: 'brick', wall: 'a05c42', fac: { bay: 4.9, ww: 0.6, sill: 0.3, head: 0.82, storey: 2.75, top: 'flat', on: 'a photograph of 2025' }, sides: [] },
   w178717766: { look: 'brick', wall: 'a05c42', fac: { bay: 4.9, ww: 0.6, sill: 0.3, head: 0.82, storey: 2.75, top: 'flat', on: 'a photograph of 2025' }, sides: [] },
-  w43332735: { look: 'concrete', wall: 'b3aa9a', bare: 1, sides: [], all: bunger, min: 6, parts: { 2: { wall: '8f5848', look: 'brick' }, 3: { wall: '82898e', look: 'modern' } } },
+  w43332735: { look: 'concrete', wall: 'b3aa9a', bare: 1, sides: [], all: bunger, min: 6, parts: [{ box: [-335, -325, -303, -300, 17], wall: '8f5848', look: 'brick' }, { box: [-335, -372, -303, -350, 17], wall: '82898e', look: 'modern' }] },
   w42706125: { look: 'brick', wall: 'a8744a', bare: 1, sides: [], all: computing, min: 3 },
   w43332682: { look: 'brick', wall: '93543f', bare: 1, sides: [{ p: [-229, -647.4, -228.5, -645.5, -227.4, -644.1, -224.2, -641, -220.5, -638.5, -217.2, -636.8, -214.2, -635.8, -210.1, -634.9, -200.6, -634.6, -195.4, -634.5], q: whitakerBend }, { p: [-195.4, -634.5, -167.5, -634], q: whitakerSouth }] },
   w42796745: { look: 'brick', wall: '935644', bare: 1, sides: [], all: biotech, min: 4 },
   w42796800: { look: 'brick', wall: '935644', bare: 1, sides: [], all: biotech, min: 4 },
-  w42872649: { look: 'concrete', wall: '9d9d99', bare: 1, sides: [], all: love, min: 4, parts: { 0: { wall: '9a4632', look: 'brick' }, 3: { wall: '9a4632', look: 'brick' }, 5: { wall: '9a4632', look: 'brick' } } },
+  w42872649: { look: 'concrete', wall: '9d9d99', bare: 1, sides: [], all: love, min: 4, parts: [{ box: [-647, -424, -596, -388, 12], wall: '9a4632', look: 'brick' }] },
   w42831079: { look: 'brick', wall: '96614c', bare: 1, plain: 1, sides: [{ p: [-114.1, 40.2, -119.2, 40.1], q: knightNorth }, { p: [-125, 42.8, -125, 47, -125.4, 78.7], q: knightWest }] },
   w43332730: { look: 'brick', wall: 'a35039', bare: 1, plain: 1, sides: [{ p: [-430.1, -238.6, -391.3, -238.2], q: ferst, reach: 1.6 }] },
   w42795626: { look: 'brick', wall: 'ab7448', bare: 1, sides: [], all: graduate, min: 3 },
@@ -281,7 +309,13 @@ export const FRONTS = {
   w179220688: { look: 'concrete', wall: 'a39a88', bare: 1, sides: [], all: archWest, min: 5 },
   w42829998: { look: 'brick', wall: '9a4e38', bare: 1, sides: [], all: archEast, min: 5 },
   w560915363: { look: 'brick', wall: '84473a', bare: 1, sides: [{ p: [-288.3, -911.7, -318.3, -911.1], q: ebbBrick }, { p: [-318.3, -914.3, -351.4, -913.9], q: ebbGlass }, { p: [-360.9, -933.3, -378.4, -933.4], q: ebbTower }] },
-  r3178621: { look: 'brick', wall: '9a4a38', bare: 1, to: 2020, sides: [], all: student, min: 8 },
+  r3178621: { look: 'brick', wall: '9a4a38', bare: 1, to: 2020, plain: 1, sides: [{ p: [-354.2, -122.7, -354.2, -205], q: scPlaza }] },
+  'seen-commons70': { look: 'brick', wall: '96503f', bare: 1, plain: 1, sides: [{ p: [-312, -137.7, -324, -137.8], q: commons }] },
+  'seen-flag': { look: 'brick', wall: 'a85a41', bare: 1, plain: 1, sides: [{ p: [-277, -124.6, -288, -124.6], q: flagNorth }] },
+  'seen-sc22': { wings: 1, look: 'brick', wall: '9a4a38', bare: 1, plain: 1, sides: [] },
+  'seen-sctowers70': { wings: 1, look: 'brick', wall: '9a4a38', bare: 1, plain: 1, sides: [] },
+  'seen-flaghall': { look: 'brick', wall: 'a85a41', bare: 1, sides: [], all: (L, w) => [['dark', 0.1, L - 0.1, -3, w.top - 0.2]], min: 3 },
+  'seen-beringause': { look: 'brick', wall: 'a98c6c', bare: 1, eave: [['darkmetal', 3.2, 4.55, 0.9]], all: (L) => [['dark', 0.3, L - 0.3, 2.35, 3.25]], min: 10, sides: [{ p: [-629.9, -714.6, -599, -676.4], q: (L) => [['dark', 0.3, L - 0.3, 2.35, 3.25], ...[0.26, 0.54, 0.79].flatMap((f) => [['black', f * L - 1.2, f * L + 1.2, 0, 2.5, 0.9], ['+white', f * L - 1.9, f * L + 1.9, 2.5, 3.05, 1.7]])] }] },
   w42825580: { look: 'brick', wall: 'a8714f', bare: 1, eave: [['pale', 10.65, 12.10, 0.75]], sides: [], all: (L) => (L > 15 ? fins69(12.0)(L) : []), min: 15 },
   w42825621: { look: 'brick', wall: 'a8714f', bare: 1, eave: [['pale', 10.45, 11.90, 0.75]], sides: [], all: (L) => (L > 15 ? fins69(11.8)(L) : []), min: 15 },
   w178658174: { look: 'brick', wall: 'a8714f', bare: 1, eave: [['pale', 7.85, 9.30, 0.75]], sides: [], all: (L) => (L > 15 ? fins69(9.2)(L) : []), min: 15 },
@@ -316,7 +350,12 @@ export const FRONTS = {
   w42706129: { look: 'brick', wall: 'a4714f', bare: 1, sides: [], all: pettit, min: 4 },
   w977377065: { look: 'modern', wall: 'a37f4c', bare: 1, sides: [{ p: [-470, -643.5, -424, -643.5], q: kendedaCanopy }, { p: [-437.6, -647.7, -424.3, -647.7], q: (L) => [['+umber', 0, L, -3, 9.6, 0.1], ['ribs', L * 0.66, L - 0.3, 0.5, 8.6, 0.16]] }, { p: [-424.3, -647.7, -424.3, -682.3], q: (L) => [['+umber', 0, L, -3, 9.2, 0.1]] }], all: kendeda, min: 5 },
   w179224195: { look: 'modern', wall: 'bfc3c4', bare: 1, sides: [], all: recreation, min: 3 },
-  r4578449: { look: 'brick', wall: '94402f', bare: 1, plain: 1, sides: [], parts: { 1: { look: 'modern', wall: '3c4043' } } },
+  r4578449: { look: 'brick', wall: '94402f', bare: 1, plain: 1, sides: [], parts: [{ box: [-70, -330, 25, -240, 2.5], look: 'modern', wall: '3c4043' }] },
+  w42706813: { look: 'brick', wall: '8f3a33', bare: 1, plain: 1, sides: [{ p: [183.1, -317.1, 160, -332.4], q: cathFront }, { p: [160, -332.4, 161.8, -335.2], q: cathTurn }, { p: [161.8, -335.2, 151, -342.5], q: cathWing }] },
+  w177021936: { look: 'oldbrick', wall: '85493b', bare: 1, sides: [], all: emerson, min: 1.2 },
+  w42825797: { look: 'oldbrick', wall: '86503d', bare: 1, sides: [{ p: [-886.6, -613.5, -886.3, -623], q: couchBay, reach: 0.6 }, { p: [-888.5, -586.6, -886.9, -640.4], q: couchEast, reach: 1.6 }], all: couch, min: 2.4 },
+  w42726641: { look: 'brick', wall: '96422f', bare: 1, flush: 1, sides: [], all: pavilion, min: 1.2 },
+  'seen-coliseumring': { look: 'brick', wall: '96422f', bare: 1, sides: [], all: ringWall, min: 3 },
   'ml-ed171bd7-3054-0': { look: 'modern', wall: 'd6d2c7', bare: 1, plain: 1, flush: 1, eave: [['white', 3.8, 5.25, 1.1]], sides: [{ p: [242.4, -219.5, 243.2, -253.9], q: bcmEast }, { p: [243.2, -253.9, 215.1, -254.2], q: bcmNorth }, { p: [222.1, -219.7, 242.4, -219.5], q: bcmSouth },
     { p: [214.9, -241.4, 222.4, -241.2], q: bcmCourt }, { p: [215.1, -254.2, 214.9, -241.4], q: bcmWest }, { p: [222.4, -241.2, 222.1, -219.7], q: bcmWest }] },
   w516716114: { look: 'modern', wall: 'b4b7b6', bare: 1, sides: [{ p: [-881.4, -734.6, -911, -735.4], q: village }], all: villageAll, min: 5 },

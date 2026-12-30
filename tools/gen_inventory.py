@@ -28,10 +28,9 @@ Decisions written to inventory.json (the catalogue applies them):
   drop     machine-traced outlines (Microsoft's model via Overture, ids ml-*), dated 2018 or
            earlier, less than half of which has a lidar roof under it (real buildings: 60-100%;
            these: 0-10%, or scattered low structures such as plant yards and canopies);
-  lidar2018  left empty: the lidar does not date buildings. The collection is named 2018, but it
-           shows buildings finished later (Elevance Health's tower of 2022, the Dalney Street
-           building), so its flights were later or an older structure stood on the site. The
-           buildings it shows that are dated after 2018 are listed in the report only.
+  lidar2019  buildings without a year, first mapped after 2019, that the lidar survey shows standing in their own outline (its roof within
+           the walls, open ground round them, or its height that of the map). The collection is named 2018, but the GPS time of its returns
+           over the campus is 22 April 2019 (found on 30 December 2026). Kept from the file as it is: tools/check_heights.py finds them.
 Everything else is reported, not changed.
 
 Usage:  node tools/dump_catalog.mjs gatech --full > /tmp/cat.json
@@ -240,7 +239,7 @@ def main(cat_path):
         if r and (not r['name'] or r['name'] == 'Building') and L.get(n.zfill(3)):
             names[i] = L[n.zfill(3)]
     json.dump({'source': 'Georgia Tech Facilities, campus map and building list (2025); USGS lidar survey (2018). Made by tools/gen_inventory.py.',
-               'names': names, 'drop': sorted(drop), 'lidar2018': []}, open(OUT, 'w'), indent=1, ensure_ascii=False)
+               'names': names, 'drop': sorted(drop), 'lidar2019': json.load(open(OUT)).get('lidar2019', []) if os.path.exists(OUT) else []}, open(OUT, 'w'), indent=1, ensure_ascii=False)
 
     # ---- the report
     lines = ['# Building inventory', '',

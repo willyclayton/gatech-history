@@ -283,3 +283,4 @@ Written to be copied: `surface.js` (concrete, stone, steel), `brick.js`, `window
 - Triangulate outlines; a fan folds as soon as the shape is hollow [F].
 - Code patched into three.js's chunks must stop with an error if the chunk has changed. An upgrade from r170 is a job of its own.
 - `heightAt` takes the year fourth and `floorAt` third (in The Flats): mixed up, they give heights that look right [F].
+- **Measure the whole model against the survey from above, not building by building** (guidebook 4.31): one picture of heights found a ground 2 to 3 m too low that weeks of looking at buildings had not. Fix the ground first; most "wrong roofs" were that.

@@ -20,6 +20,8 @@
 // Technique; OpenStreetMap's start_date / building:year_built tags; as
 // reported by web search in November 2026.
 
+import { WALLS, OLD_RING, roofs } from './pavilion.js';
+
 // ---------------------------------------------- by Georgia Tech building number
 export const BY_NUM = {
   // the Hill: the original campus
@@ -44,7 +46,7 @@ export const BY_NUM = {
     stages: { note: 'Its front and its west wing stand on the Sanborn fire-insurance map of 1911, as the New Shop Building; two houses still stand there on the ground of the long east wing. The building is drawn whole from 1920, the year the preservation plan gives for it.',
       units: [
         { y: 1911, by: true, how: 'sanborn', nm: 'New Shop Building', boxes: [[-121.5, 3.25, -78.5, 17.8]], replaces: ['sb127', 'sb11'], src: 'Sanborn fire-insurance map of 1911 (Library of Congress)',
-          what: 'The front and west wing of what became the Coon Building. The Sanborn sheet of 1911 letters them “Georgia School of Technology”: in the front, offices and storage with lockers above in the west half, and an office and library, class rooms and a draughting room on three floors in the east half; in the one-storey west wing, the blacksmith shop and the foundry. Drawn as those parts of today’s building (the sheet’s outline agrees with it to 1.5 m), at the heights the lidar survey of 2018 measured.',
+          what: 'The front and west wing of what became the Coon Building. The Sanborn sheet of 1911 letters them “Georgia School of Technology”: in the front, offices and storage with lockers above in the west half, and an office and library, class rooms and a draughting room on three floors in the east half; in the one-storey west wing, the blacksmith shop and the foundry. Drawn as those parts of today’s building (the sheet’s outline agrees with it to 1.5 m), at the heights the lidar survey of 2019 measured.',
           later: 'not gone: the front and west wing of the Coon Building, which the preservation plan dates 1920' },
         { y: 1911, by: true, of: 0, boxes: [[-121.5, -50.5, -107.05, 3.25], [-107.05, -46.9, -102.9, -36.7]], replaces: ['sb13'] },
       ] } },
@@ -94,7 +96,7 @@ export const BY_NUM = {
   '98': { lv: 3, look: 'concrete', nm: 'Weber SST III' },
   '103': { lv: 4, look: 'concrete', nm: 'Boggs Building', note: 'Built for chemistry.' },
   '111': { y: 1969, lv: 4, look: 'concrete', nm: 'Mason Building', note: 'Civil engineering; built in 1969, renovated in 2013.' },
-  '104': { y: 1970, lv: 3, look: 'concrete', nm: 'Student Center', note: 'Opened in 1970, 100,000 square feet for a campus of 7,000 students; enlarged in the 1980s and 1996; renewed and named for John Lewis in 2022.' },
+  '104': { y: 1970, lv: 3, look: 'concrete', nm: 'Student Center', note: 'Opened in 1970 for a campus of 7,000 students. Its east half, the Commons, gave way to a new wing of 2022, and the whole was named for John Lewis.' },
   '54': { lv: 4, look: 'deck', nm: 'Student Center Parking Deck' },
   '123': { lv: 3, look: 'brick', nm: 'Flag Building' },
   '124': { y: 1992, lv: 3, look: 'brick', nm: 'Ferst Center for the Arts' },
@@ -126,11 +128,11 @@ export const BY_NUM = {
   '129': { lv: 5, look: 'brick', nm: 'Paper Tricentennial Building' },
   '125': { lv: 3, look: 'concrete' },
   // athletics
-  '73': { y: 2012, h: 14, look: 'modern', nm: 'McCamish Pavilion', note: 'Alexander Memorial Coliseum (1956) rebuilt round its 32-rib steel dome and reopened in 2012.' },
+  '73': { y: 2012, lid: { z: roofs(-19.416) }, look: 'modern', nm: 'McCamish Pavilion', note: 'Alexander Memorial Coliseum (1956) rebuilt round its 32-rib steel dome and reopened in 2012.' },
   '73A': { lv: 3, look: 'brick' },
   '73B': { lv: 2, look: 'brick', nm: 'Zelnak Basketball Center' },
   // a practice hall: one tall space under its roof, a band of windows high up
-  '200': { h: 26, lv: 1, storey: 26, look: 'shed', nm: 'Brock Indoor Practice Facility' },
+  '200': { lv: 1, storey: 26, look: 'shed', nm: 'Brock Indoor Practice Facility' },
   '196': { lv: 2, look: 'brick', nm: 'Mewborn Field building' },
   // (the east wing, its north-east corner and the south wing: a building site on the county's
   // photograph of 2003, standing on that of 2005, where a pyramid-roofed hall and an air dome stood
@@ -209,7 +211,8 @@ Object.assign(BY_NUM, {
   '314': { ...GREEK, y: 1945, yt: 'the 1940s', note: 'Phi Delta Theta’s house at 734 Fowler Street. The National Register nomination of the Chi Phi house next door (1982) gives the Phi Delta Theta house to its north as built in the 1940s (shown from 1945); whether today’s building is that house is not recorded here.', src: 'National Register nomination of the Chi Phi house (1982)' },
   '315': { ...GREEK, y: 1962, yt: 'a chapter house here since 1962', note: 'Phi Gamma Delta (FIJI) at 841 Fowler Street: its house, Creighton-Vail Hall, was built here in 1962. The architects Hodges & Hicks later designed a new three-storey house of 46 beds for the chapter; its year is not recorded here.', src: 'Phi Gamma Delta graduates’ capital campaign (gtfijigrads.com)' },
   '316': { ...GREEK, y: 1972, note: 'Phi Kappa Sigma’s house at 783 Techwood Drive, built and opened in 1972; remodelled for the 1996 Olympics. The chapter’s page in the 1972 Blue Print, photographed in 1971, holds a mock funeral with a tombstone for the “Old House — R.I.P. 1948-1971”; where that house stood is not recorded here.', src: 'Phi Kappa Sigma housing corporation (gtskulls.org); the Blue Print 1972, p. 406' },
-  '300': { ...GREEK, y: 1956, yt: 'a chapter house here since 1956', note: 'Alpha Epsilon Pi has had its house at 714 Techwood Drive since 1956. It was rebuilt after a fire in 1973, and in 2016 the chapter chose to rebuild again rather than renovate; the present building’s own year is not recorded here.', src: 'Atlanta Jewish Times' },
+  '300': { ...GREEK, roof: 'flat', noMap: true, air: [2018, 2017], note: 'Alpha Epsilon Pi’s house at 714 Techwood Drive. The chapter chose in 2016 to rebuild; its new house was going up on the county’s photograph of 2018.' },
+  '319': { ...GREEK, noMap: true, air: [2010, 2008], note: 'Phi Sigma Kappa’s house at Techwood Drive and Fifth Street, in place of a smaller flat-roofed one.' },
   '328': { ...GREEK, y: 2003, note: 'Theta Chi’s house on Techwood Drive, built in 2003. The county’s aerial photographs show its building site in 2003; the chapter’s earlier house, round a courtyard with a swimming pool, stood on this ground until then.', src: 'Theta Chi chapter page (Georgia Tech Engage); Fulton County aerial photographs of 2000 and 2003' },
   '334': { ...GREEK, y: 1995, yt: 'begun 1995', note: 'Alpha Delta Pi (Zeta Omicron) took its first house on campus, a house of 1932, in 1980, and began this new house in 1995.', src: 'Alpha Delta Pi, Zeta Omicron chapter history' },
   '335': { ...GREEK, y: 2018, note: 'Delta Chi’s house at 176 Fifth Street, finished in 2018 in place of the chapter’s house of 2005 on the same lot. Before 2005 the chapter lived in a house of 1920 that it bought in 1997.', src: 'Georgia Tech Delta Chi (gtdeltachi.com)' },
@@ -283,7 +286,7 @@ export const BY_NAME = {
   "Veteran's Resource Center": { lv: 1, look: 'house' },
   'Environmental Science, Health, and Safety': { lv: 2, look: 'shed' },
   'Capital Assets Accounting Staging': { lv: 1, look: 'shed' },
-  'Ken Byers Tennis Complex': { h: 12, look: 'shed' },
+  'Ken Byers Tennis Complex': { look: 'shed', air: [2015, 2012], note: 'Indoor courts under one curved white roof. The county’s photographs of 2000 to 2012 show open courts on this ground.' },
   'Wardlaw Center': { y: 1988, lv: 4, look: 'brick', hide: true, nm: 'Wardlaw Center', note: 'Finished in 1988 at the south end of the stadium, where the south stands stood until 1985.', src: 'History of the Georgia Institute of Technology (Wikipedia)' },
   'Hayes and Gray Houses': { lv: 3, look: 'brick' },
   'Glenn-Towers Connector': { lv: 2, look: 'modern' },
@@ -295,7 +298,7 @@ export const BY_NAME = {
   'Crum and Forster Building': { y: 1928, look: 'oldbrick', lv: 2, nm: 'Crum & Forster Building (front)', note: 'The front third of the 1928 office building, kept when the rest was demolished in 2013 for Coda.' },
   'Shirley Clements Mewborn Field': { lv: 2, look: 'brick' },
   // landmarks round the campus
-  'The Varsity': { y: 1928, yt: '1928 is the business’s year; its move to North Avenue is not dated here', lv: 1, look: 'modern', wall: 'ece3c6', note: 'It opened in 1928 on Luckie Street and moved here as it grew. The outline is today’s building. Its walls are drawn cream, as a photograph of the west side shows them (Wikimedia Commons). The V sign on its pole is drawn where the lidar survey of 2018 measures it (its board 11.5 m above the lot, its taller wing 14.1 m), in the form and colours of that photograph, and shown from 2016, the photograph’s year: when it was put up is not recorded here.' },
+  'The Varsity': { y: 1928, yt: '1928 is the business’s year; its move to North Avenue is not dated here', lv: 1, look: 'modern', wall: 'ece3c6', note: 'It opened in 1928 on Luckie Street and moved here as it grew. The outline is today’s building. Its walls are drawn cream, as a photograph of the west side shows them (Wikimedia Commons). The V sign on its pole is drawn where the lidar survey of 2019 measures it (its board 11.5 m above the lot, its taller wing 14.1 m), in the form and colours of that photograph, and shown from 2016, the photograph’s year: when it was put up is not recorded here.' },
   'Bank of America Plaza': { y: 1992, note: 'At 312 m the tallest building in the South.' },
   'One Coca-Cola Plaza': {},
   'Coca-Cola USA Building': {},
@@ -368,6 +371,37 @@ export const LOST72 = [
 // the USGS map shape this replaces (data/topo.json), which then gives the years it was last seen;
 // `g`, `gt`: the year it was gone by and the evidence, where there is no such shape.
 export const TRACED = [
+  // the brick ring built round the Coliseum's dome: OpenStreetMap still has its outline
+  { id: 'coliseumring', y: 2000, g: 2011, gt: 'rebuilt as McCamish Pavilion, 2011 to 2012', nm: 'Alexander Memorial Coliseum', lv: 2, h: 7.7, look: 'brick', ring: OLD_RING,
+    src: 'Fulton County aerial photographs of 2000 and 2005; photographs of 2010', note: 'The brick concourse round the Coliseum’s dome of 1956.' },
+  { id: 'byerslow', nm: 'Ken Byers Tennis Complex', y: 2015, lv: 1, h: 4.2, look: 'modern', wall: 'b9b4aa', ring: [[88.6, -947], [94.4, -947], [94.4, -920.2], [85.5, -920.2], [85.5, -914.8], [68.8, -914.8], [68.8, -921], [60.5, -921], [58, -926], [37.7, -926], [37.7, -930], [88.6, -930]],
+    src: 'Fulton County aerial photographs of 2012 (open courts) and 2015; height from the lidar survey of 2019', note: 'The low entrance wing of the indoor tennis courts.' },
+  // (two chapters' earlier houses, traced on the county's photographs of 2000 and 2017, to about 2 m; no source gives their heights: two floors, as the houses round them)
+  { id: 'aepi56', nm: 'ΑΕΠ (earlier house)', full: 'Alpha Epsilon Pi', num: '300', built: 1956, yt: 'a chapter house here since 1956', g: 2018, gt: 'between 2017 and 2018 (aerial photographs), for the present house', lv: 2, look: 'brick', ring: [[205.4, -179.2], [241, -179.2], [241, -165.8], [219, -165.8], [219, -149.4], [205.4, -149.4]],
+    src: 'Atlanta Jewish Times; outline from Fulton County’s aerial photograph of 2017', note: 'Alpha Epsilon Pi has had its house on this corner since 1956. It was rebuilt after a fire in 1973.' },
+  { id: 'phisig00', nm: 'ΦΣK (earlier house)', full: 'Phi Sigma Kappa', num: '319', y: 2000, g: 2010, gt: 'between 2008 and 2010 (aerial photographs), for the present house', lv: 2, look: 'brick', ring: [[259, -513.5], [277.6, -513.5], [277.6, -487.8], [268.8, -487.8], [268.8, -498.8], [259, -498.8]],
+    src: 'Fulton County aerial photographs of 2000 to 2008', note: 'A flat-roofed house on this corner, on the county’s photographs of 2000 to 2008. It may be much older.' },
+  // The Student Center's block before 2020 and since. OpenStreetMap's one outline is the west building of 1970 with the wing of 2022;
+  // what stood between is off the lidar survey (22 April 2019) and the county's photographs of 2000 to 2022 (2 m).
+  { id: 'commons70', nm: 'Student Center Commons', full: 'Penny and Roe Stamps Student Center Commons', num: '114', built: 1970, g: 2021, gt: 'between 2020 and 2021 (aerial photographs), for the Student Center’s new wing', lv: 1, h: 5.45, look: 'brick', wall: '96503f',
+    ring: [[-353.4, -137.4], [-341.4, -137.4], [-341.4, -137.9], [-294.6, -137.6], [-295.4, -97.6], [-341.2, -97.6], [-341.2, -107], [-356.6, -107], [-356.6, -110], [-359.5, -112.5], [-359.5, -121], [-353.4, -122]],
+    src: 'Georgia Tech Fact Books (building 114: 1970); outline and height from the lidar survey of 2019', note: 'The low east half of the Student Center, later named for Penny and Roe Stamps.' },
+  { id: 'flag', nm: 'Flag Building', full: 'Charles A. Smithgall Jr. Student Services Building', num: '123', built: 1990, g: 2021, gt: 'between 2020 and 2021 (aerial photographs), for the Student Center’s new wing', lv: 3, h: 9.25, look: 'brick', wall: 'a85a41',
+    ring: [[-322.3, -97], [-288, -97], [-288, -124.6], [-277, -124.6], [-262.4, -97], [-262.4, -84], [-322.3, -84]],
+    src: 'Georgia Tech Fact Books (building 123: 1990); outline and height from the lidar survey of 2019', note: 'Student services, named for Charles Smithgall; known for the flags of the students’ countries in its glass-roofed hall.' },
+  { id: 'flaghall', nm: 'Flag Building', num: '123', built: 1990, g: 2021, gt: 'between 2020 and 2021 (aerial photographs)', lv: 1, h: 9.5, look: 'brick', ring: [[-295.4, -124.6], [-288, -124.6], [-288, -97], [-295.4, -97]],
+    src: 'Georgia Tech Fact Books (building 123: 1990); the lidar survey of 2019; a photograph of its north end, 2005', note: 'The glass-roofed hall where the flags hung.' },
+  { id: 'sctowers70', nm: 'Student Center', built: 1970, g: 2021, gt: 'between 2020 and 2021 (aerial photographs)', lv: 3, h: 12, look: 'brick', wall: '9a4a38', ring: [[-354.2, -185.2], [-348, -185.2], [-348, -179.7], [-354.2, -179.7]],
+    parts: [{ ring: [[-354.2, -146.2], [-348, -146.2], [-348, -141], [-354.2, -141]], h: 12, lv: 3 }],
+    src: 'The county’s aerial photographs of 2000 to 2020 and photographs of 2007 and 2016', note: 'The brick towers on the plaza side of the Student Center.' },
+  { id: 'scnorth00', nm: 'Student Center', y: 2000, g: 2021, gt: 'between 2020 and 2021 (aerial photographs)', lv: 1, h: 6.1, look: 'modern', ring: [[-393.8, -211.2], [-355, -211], [-355, -205.2], [-393.8, -205.2]],
+    src: 'The county’s aerial photographs of 2000 to 2020; height from the lidar survey of 2019', note: 'The glazed front along the north end of the Student Center.' },
+  { id: 'sc22', nm: 'John Lewis Student Center', full: 'John Lewis Student Center, new wing', num: '104', y: 2022, lv: 3, h: 13, look: 'brick', wall: '9a4a38', ring: [[-354, -144], [-301.2, -144], [-301.2, -112.6], [-354, -112.6]],
+    parts: [{ ring: [[-341.8, -136.5], [-321.6, -136.5], [-321.6, -121.6], [-341.8, -121.6]], h: 16.6, lv: 4 }, { ring: [[-361.4, -122.3], [-354, -122.3], [-354, -112.6], [-332, -112.6], [-332, -109.8], [-361.4, -109.8]], h: 9, lv: 2 }],
+    src: 'Fulton County aerial photographs: being built in 2021, standing in 2022 (outline; heights from its shadows, to about 1 m)', note: 'The Student Center’s east wing of 2022. No picture of its walls has been found, so they are drawn plain.' },
+  { id: 'beringause', nm: 'Beringause Building', full: 'Gary F. Beringause Building', num: '46', built: 1981, g: 2019.8, gt: 'pulled down in October 2019 (photographs)', lv: 1, h: 4.85, look: 'brick', wall: 'a98c6c',
+    ring: [[-613.6, -728.4], [-583, -688.6], [-599, -676.4], [-629.9, -714.6]],
+    src: 'Georgia Tech Fact Books (building 46: 1981); outline and height from the lidar survey of 2019', note: 'A long, low brick building on Hemphill Avenue. A park has lain on its ground since 2021.' },
   // (round the Campus Recreation Center: three structures on the county's photograph of 2000 that
   // stand no longer, traced on it (the photographs are not registered by control points: good to
   // about 2 m); each is shown from 2000, its earliest record here, and the photographs of 2003 and
@@ -384,17 +418,17 @@ export const TRACED = [
     ring: [[-875, -295.6], [-820, -295.6], [-820, -261.3], [-875, -261.3]],
     src: 'Fulton County aerial photograph of 2000 (outline); those of 2003 and 2005 for its end',
     note: 'A white air-supported dome of about 55 by 34 m against the south side of the natatorium, on the county’s aerial photographs of 2000 and 2003; by 2005 the Campus Recreation Center’s south wing stood on its ground. When it went up and how tall it was are not recorded here: it is shown from 2000, its earliest record.' },
-  // (the Edge Center: its year from the Fact Books, its blocks from the survey of 2018 and the county's aerials, drawn by edge.js.
+  // (the Edge Center: its year from the Fact Books, its blocks from the survey of 2019 and the county's aerials, drawn by edge.js.
   // Until 28 December 2026 the building on its west was taken for a wing of 1982: it is the Rice Center, building 18A, of 1996,
   // and on the photograph of 27 June 1990 an open ramp stands there)
   { id: 'edge', nm: 'Edge Athletic Center', full: 'Arthur B. Edge Jr. Intercollegiate Athletics Center', num: '18', built: 1982, g: 2024, gt: 'demolished from 22 April 2024 for the Fanning Center', hide: true, lv: 5, look: 'concrete', roof: 'flat',
     ring: [[220.3, -131], [230.6, -131], [230.6, -123], [238.2, -115.8], [248, -115.6], [248.2, -107.5], [243.5, -101.8], [243.5, -73.6], [247.4, -70.6], [247.4, -56.2], [220.3, -56.2]],
-    src: 'Georgia Tech Fact Books (building 18: 1982); the 2018 lidar survey and Fulton County’s aerial photographs from 2000 (outline and heights)',
-    note: 'The Athletic Association’s offices and training rooms at the north-east corner of the stadium, on the ground of the Naval Armory (gone in 1980); the Fact Books give 1982. Its blocks, 16 to 20 m over the field, are measured on the survey of 2018, its west windows read off a photograph of 27 June 1990.' },
+    src: 'Georgia Tech Fact Books (building 18: 1982); the 2019 lidar survey and Fulton County’s aerial photographs from 2000 (outline and heights)',
+    note: 'The Athletic Association’s offices and training rooms at the north-east corner of the stadium, on the ground of the Naval Armory (gone in 1980); the Fact Books give 1982. Its blocks, 16 to 20 m over the field, are measured on the survey of 2019, its west windows read off a photograph of 27 June 1990.' },
   { id: 'rice', nm: 'Homer Rice Center', full: 'Homer Rice Center for Sports Performance', num: '18A', built: 1996, g: 2002.9, gt: 'not gone: its north end stood to 2024, the rest under the north stand’s upper deck since 2003', hide: true, lv: 3, look: 'concrete', roof: 'flat',
     ring: [[200, -131], [220.2, -131], [220.2, -65.5], [200, -65.5]],
-    src: 'Georgia Tech Fact Books (building 18A: 1996); Fulton County’s aerial photograph of 2000 (outline); the 2018 lidar survey (height of its north end)',
-    note: 'Built on the west side of the Edge Center; the Fact Books give 1996. The aerial photograph of 2000 shows it whole, the survey of 2018 the height of the north end that the deck of 2003 left standing.' },
+    src: 'Georgia Tech Fact Books (building 18A: 1996); Fulton County’s aerial photograph of 2000 (outline); the 2019 lidar survey (height of its north end)',
+    note: 'Built on the west side of the Edge Center; the Fact Books give 1996. The aerial photograph of 2000 shows it whole, the survey of 2019 the height of the north end that the deck of 2003 left standing.' },
   // (its outline and height are not published: it is said to stand on the Edge-Rice building's ground)
   { id: 'fanning', nm: 'Fanning Center', full: 'Thomas A. Fanning Student-Athlete Performance Center', built: 2026, hide: true, lv: 4, look: 'glass', roof: 'flat',
     ring: [[222.5, -130.3], [236, -130.3], [236, -123], [249.5, -123], [249.5, -54], [222.5, -54]],
@@ -711,7 +745,7 @@ export const LOST = [
     note: 'Two-thirds of the 1928 office building on Spring Street were demolished in September 2013 to clear the site for Coda; a court made Georgia Tech keep the front.' },
   { id: 'deltachi2005', nm: 'Delta Chi house (2005)', y: 2005, g: 2017, gt: 'for the house of 2018', fp: 'w42725945', lv: 2, look: 'house', roof: 'hip',
     note: 'Delta Chi’s house at 176 Fifth Street, opened in 2005 and torn down for the chapter’s present house of 2018. (Drawn on the present house’s outline; its own is not recorded.)' },
-  { id: 'coliseum', nm: 'Alexander Memorial Coliseum', y: 1956, g: 2011, at: [184, -858], round: 41, h: 14, look: 'concrete', dome: true,
+  { id: 'coliseum', nm: 'Alexander Memorial Coliseum', y: 1956, g: 2011, at: [185.3, -894.3], round: 37, h: 6, lv: 1, look: 'brick', dome: true,
     note: 'Opened in 1956 at Tenth and Fowler, 82 m across under a dome of 32 steel ribs; named for coach William Alexander. Rebuilt inside its dome as McCamish Pavilion, 2011–2012.' },
 ];
 
@@ -726,12 +760,14 @@ export const LOST = [
 export const TECHWOOD = { y: 1936, g: 1996, gNorth: 1995, x0: 140, x1: 420, z0: 150, z1: 830 };
 
 // An OpenStreetMap outline that sits beside its building, moved as a whole ([east, south] in
-// metres) onto the roof the lidar survey of 2018 measured (guidebook 4.16.5): the shape stays the
+// metres) onto the roof the lidar survey of 2019 measured (guidebook 4.16.5): the shape stays the
 // map's, only its place changes, and the card says so. The lidar zones of gen_lidar.py were cut
 // on the unmoved outline: such a building needs its roof from gen_roofs.py.
 export const OUTLINE_MOVE = {
-  w42706716: { by: [2.6, 0.2], on: 'OpenStreetMap, moved 2.6 m east: the lidar survey of 2018 has the main block’s roof (23.6 m by 16.6 m, its eaves overhanging) centred there, and the south wing’s east side' },
-  w42706750: { by: [-2.5, -1.8], on: 'OpenStreetMap, moved 2.5 m west and 1.8 m north: the lidar survey of 2018 has all its gables there' },
+  w42706716: { by: [2.6, 0.2], on: 'OpenStreetMap, moved 2.6 m east: the lidar survey of 2019 has the main block’s roof (23.6 m by 16.6 m, its eaves overhanging) centred there, and the south wing’s east side' },
+  r3178621: { ring: [[-396, -205.2], [-354.2, -205], [-354.2, -122.7], [-396.3, -122.9]], on: 'the west building of OpenStreetMap’s outline, squared to the lidar survey; its east part is a wing of 2022' },
+  w42726641: { ring: WALLS, on: 'OpenStreetMap; its glass front from the lidar survey of 2019 and a photograph' },
+  w42706750: { by: [-2.5, -1.8], on: 'OpenStreetMap, moved 2.5 m west and 1.8 m north: the lidar survey of 2019 has all its gables there' },
 };
 
 // Streets, dated like buildings: a street is shown from the first source that shows it.
@@ -989,7 +1025,7 @@ export const STADIUM = {
     { side: 'W2', y: 1967, g: 2003, rows: 20 },
     // The stands built in 2002-03. `line`: the front row on the map; every row behind it is that line carried out, corner by corner. Measured on
     // 27 and 28 December 2026 (evidence/grant-field/present-day.md): the lines, aisles and mouths laid over the county's photograph of 2018 at 0.1 m
-    // a pixel, the heights (above the field) off the 2018 survey a metre at a time, the treads counted on the photograph: 0.69 m below,
+    // a pixel, the heights (above the field) off the 2019 survey a metre at a time, the treads counted on the photograph: 0.69 m below,
     // 0.835 m on the deck. The corners turn in four bends of 22.5 degrees, not in a curve.
     // (the lower east and north stands and the south seats were rebuilt for the 2002 season, the north
     // upper deck for 2003: evidence/grant-field/chronology.md, 2001-2003. The west stand of 1947 and the
@@ -1040,7 +1076,7 @@ export const STADIUM = {
 // 1929 Rose Bowl money, behind a stone wall on Fifth and Fowler; its permanent grandstand torn down
 // in 1971 for the extension of Fifth Street (bleachers only until 1985); A. Russell Chandler III's
 // aluminium grandstand of 1985; rebuilt in brick in 2002; Champions Hall and new seating in 2020.
-// Read off the county's photographs of 2000-2022 (tools/aerial_crop.py, 0.15 m) and the 2018 lidar
+// Read off the county's photographs of 2000-2022 (tools/aerial_crop.py, 0.15 m) and the 2019 lidar
 // survey (guidebook 4.22; evidence/russ-chandler/): x east, z south, metres from Tech Tower, heights
 // in metres above the field.
 //   layouts: the field as the photographs show it: home plate, the line to centre field (cf), the
@@ -1049,7 +1085,7 @@ export const STADIUM = {
 //     diamond 3 m from today's and turned 8 degrees, so the field was laid again in 2002; the
 //     diamond before 2000 is not recorded and is drawn as in 2000 (placed). The walls of 2000 and
 //     2003 from those photographs; today's (from 2006: 2005's picture is not clear enough) where the
-//     survey of 2018 has their tops. stripes: the mower's pattern the photographs show. turf: the
+//     survey of 2019 has their tops. stripes: the mower's pattern the photographs show. turf: the
 //     grass's own outline where it is not the walls' line moved in by the track (the softball
 //     field's foul ground is dirt).
 //   skinned: the whole infield dirt, no grass inside the bases (softball).
@@ -1132,7 +1168,7 @@ export const BALLPARKS = [
   // (2.1-2.4 m; returns the survey classed as vegetation); the grass's edge off the photographs of
   // 2010-2021. The stands and the dugouts are buildings of the catalogue.
   { id: 'mewborn', name: 'Mewborn Field', from: 2009, bases: 18.29, mound: 13.11, skin: 18, skinned: true,
-    src: 'Fulton County’s aerial photographs of 2010–2021 and the USGS lidar survey of 2018; dedicated on 10 March 2009 (Georgia Tech’s softball guide of 2014)',
+    src: 'Fulton County’s aerial photographs of 2010–2021 and the USGS lidar survey of 2019; dedicated on 10 March 2009 (Georgia Tech’s softball guide of 2014)',
     // the field level at 15.37 m below Tech Tower's ground (the lidar's returns on it), drawn so in
     // every year: the ground of the car park before it is not measured
     level: { box: [132, -732, 207, -662], y: -15.37, blend: 10 },

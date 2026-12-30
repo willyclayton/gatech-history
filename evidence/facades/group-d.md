@@ -125,13 +125,21 @@ Record `ml-ed171bd7-3054-0`, until 30 December 2026 an unnamed outline known onl
 - **Walls seen**: east (March and April 1970, two undated), north (October 1969, March 1970), south (August 1969, April 1970), the court's side of the north block (September 2025).
   Carried: the west walls, ribs only. The brick's colour is from the picture of September 2025; the name board by the door is not drawn.
 
+## Drawn on 30 December 2026, later
+
+- **McCamish Pavilion and the Coliseum** (`pavilion.js`): dome, ribs, canopy and roofs measured on the 2018 survey; the glass front and brick walls from photographs. The walls round the back are plain.
+- **Couch (1935)**: the east side seen (two floors of schoolroom windows, the middle bay forward, two small stepped gables). Other sides carried: the same windows, evenly spaced.
+- **Emerson (1925)**: leaded windows in pairs with pale stone, the canted bay on the north gable. Sides not seen carry the same windows.
+- **Catholic Center**: the front and its turn seen; the wing carried.
+
+- **Student Center, west building (1970)**: the plaza side from pictures of 2007 and 2016 (the slits' groups north of the first few are carried). Other walls plain. **Commons**: the plaza door and its trellis (2016, 2019).
+- **Flag Building**: the north gable's round window and the glass hall beside it (2005). Other walls plain. **Beringause**: the Hemphill front (2019); ribbed block, glass strip, deep fascia carried round.
+
 ## Still to do
 
-- No picture found yet: Molecular Science, Cherry Emerson, Instructional Center, Groseclose, Allen, the new Student Center (2022). In the archive, still to be drawn: McCamish Pavilion, Couch, Emerson, the Catholic Center.
+- No picture found yet: Molecular Science, Cherry Emerson, Instructional Center, Groseclose, Allen, the new Student Center (2022). In the archive, still to be drawn: Kappa Sigma's arcade, Sigma Phi Epsilon's porch, Phi Kappa Tau, Weber.
 - Peterson Hall (2026) has seven pictures (Commons, 2025 and 2026) but no outline: OpenStreetMap had none on 30 December 2026. Not in the model until one exists.
-- The Beringause Building on Hemphill Avenue (long, low, tan brick under a deep dark fascia; pictures of 3 February, 7 and 16 October 2019, the last during its demolition)
-  is not in the model at all: OpenStreetMap has dropped it. The 2018 survey should still show its outline.
 - Off the campus, outlines that stand twice on one place (found on 30 December, none on the campus now): Turner's blocks (`w128365777` with `w1500953356` and `ml-7f176724-3df5-0`;
   `w128365779` with `w1500953357` and `ml-1db3dc78-65f4-0`), `w1223062894` with `w269748209`, `w884945601` with `w884945607`.
-- The recreation center's curved roofs; the Student Center as rebuilt in 2022 (the model keeps the outline of before).
+- The recreation center's curved roofs; the walls of the Student Center's wing of 2022 (its outline and height are in).
 - Houses without a picture have the usual rows of windows, each wall up to its measured eaves; their colour is the style's, not a reading.

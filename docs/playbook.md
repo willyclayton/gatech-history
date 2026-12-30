@@ -666,6 +666,14 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 134. **A height off a sliver triangle is metres out** once corners are rounded to a decimetre: take a face's plane from its largest triangle (`skelAt`).
 135. **An outline can take in the ground under another building** (the dining hall under North Avenue Apartments): the survey's zones then draw the upper roof twice. Set `lid` in the history table.
 136. **A roof colour under about 0x3d is a shadow**, not a roof (`sunlit` in `catalog.js`; some 250 of 6,759 readings).
+137. **Compare new with published, same cameras, side by side, before every commit.** A strip I meant for one building took windows off the whole campus: 0 stood for "no value", and 0 is a real height.
+138. **The survey sees tree tops as roofs and misses roofs under trees**: re-read a roof only where the returns cover 85% of it, and look at any small level that stands far above the rest.
+139. **Never name a level by its number**: reading the levels again renumbers them (Love lost its brick). Name it by where it stands (`parts: [{ box }]`).
+140. **Finer ground shows what was laid on the coarse one**: walks, paving and terraces must be asked for the height drawn (`drawnAt`), or grass comes through.
+141. **A better score can look worse**: thin ledges matched the returns and were wrong. Look at the roofs after measuring them.
+142. **A data set's name is not its date.** Read the time stamps: the "2018" survey was flown on 22 April 2019 (guidebook 4.31.1).
+143. **One outline can hold two buildings of different years** (the Student Center): compare today's outline with a photograph from before each rebuilding.
+144. **Look at a contact sheet before believing an automatic year**: one building a row, one photograph a column, its outline over each. 83 buildings took ten minutes.
 
 ## 9. Outstanding work, and which model it suits
 

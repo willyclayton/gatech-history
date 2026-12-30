@@ -241,7 +241,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
     let [w, code, major, lift] = c;
     if (r.fw === 'crossing') { code = 3; w = 2.7; lift = 0.11; }
     if (code === 0) w = widthOf(r);
-    const close = byStadium(r), isWalk = (code === 2 || code === 4) && r.fw !== 'sidewalk' && r.fw !== 'kerb', onGround = close && plain(r);
+    const close = byStadium(r), isWalk = (code === 2 || code === 4) && r.fw !== 'sidewalk' && r.fw !== 'kerb', onGround = close && plain(r), draped = onGround || (plain(r) && inCore(r.p[r.p.length >> 1][0], r.p[r.p.length >> 1][1]));
     // the ground under it: a street since gone lay on the ground of its years; the freeway runs
     // under the bridges; everything else crosses on them (terrain.heightAt)
     const H = r.gone ? (x, z) => terrain.heightAt(x, z, false, r.gone - 1) : code === 1 ? (x, z) => terrain.groundAt(x, z) : (x, z) => terrain.heightAt(x, z);
@@ -352,10 +352,10 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
         const flat = level != null, raw = flat ? null : H(x, z);
         // (and, by the stadium, not under the ground's own triangles, which stand up to a few decimetres over it in a hollow, nor over them: on the
         // crown of a bank they lie as far under it, and in 1913 a walk stood half a metre in the air by the pit of the field)
-        const down = Hc == null && level == null, y0 = Hc == null ? level ?? raw : flat ? Hc : Math.min(Hc + slack, Math.max(Hc - slack, raw)), y = onGround ? onTop(y0, terrain.drawnAt(x, z), down) : y0;
+        const down = Hc == null && level == null, y0 = Hc == null ? level ?? raw : flat ? Hc : Math.min(Hc + slack, Math.max(Hc - slack, raw)), y = draped ? onTop(y0, terrain.drawnAt(x, z), down) : y0;
         CX[cn] = x; CZ[cn] = z; CY[cn] = y;
         const was = noDy ? 0 : raw != null && sameBefore(x, z) ? raw : terrain.heightAt(x, z, false, cutYear - 1);
-        CD[cn] = noDy ? 0 : (onGround ? onTop(was, terrain.drawnAt(x, z, cutYear - 1), down) : was) - y;
+        CD[cn] = noDy ? 0 : (draped ? onTop(was, terrain.drawnAt(x, z, cutYear - 1), down) : was) - y;
         return cn++;
       };
       const Hl = (x, z) => CY[at(x, z)];
@@ -489,7 +489,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
       if ((b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) < 0) { t[1] = c; t[2] = b; }
       const v = pos.length / 3;
       for (const [x, z] of t) {
-        pos.push(x, terrain.heightAt(x, z) + 0.05, z); uvs.push(x, 0); rd.push(1000, 5, 100, 0); yr.push(G.y || 0); gn.push(G.g || 99999); dy.push(0, newer(x, z, 0, true));
+        pos.push(x, onTop(terrain.heightAt(x, z), terrain.drawnAt(x, z), true) + 0.05, z); uvs.push(x, 0); rd.push(1000, 5, 100, 0); yr.push(G.y || 0); gn.push(G.g || 99999); dy.push(0, newer(x, z, 0, true));
       }
       idx.push(v, v + 1, v + 2);
     }
