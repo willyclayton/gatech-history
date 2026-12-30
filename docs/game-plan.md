@@ -202,3 +202,5 @@ This takes things off the front that the owner asked for at other times, so it i
   Next: the houses built between 1928 and 1949 outside that map, from the photograph of 1949; then 1973 and the county's flights tile by tile.
 - 30 December 2026, phase 4, **step 18** (guidebook 4.40): March 1949 building by building from its photograph: 205 buildings added, 142 houses gone by then, the two housing projects as built, three lost dormitories.
   Next: the county's flight of 2000 (buildings missing along Spring and Williams Streets), then its later flights tile by tile, 1973, and the parts of 1949 not yet read.
+- 30 December 2026, **the site closed on the owner's iPhone** (guidebook 8.21): the loading peak brought from 1,703 + 1,661 MB (page, graphics) to about 1,000 + 860, below or at the version of 15 December that opened there; small parts
+  streamed round the camera, lost buildings only in their years. `tests/gpu/memory.cjs` holds it. Then step 19 again (the photograph of 1960: readings in the private archive, `work/2026-12-30_photograph-1960/readings60.md`); then the streets by year.

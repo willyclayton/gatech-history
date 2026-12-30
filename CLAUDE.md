@@ -81,13 +81,15 @@ material goes in as new subsections, never renumbering.
   stands still is kept and only what moves is drawn over it (`keepStill` in `main.js`, `layers` in `post.js`): **a new thing that moves goes in
   `movers()`, a new thing that changes the picture in `stillKey()`**; `tests/gpu/stills.mjs` compares kept with whole.
   Graphics memory is counted in Safari's engine (`tests/gpu/safari.cjs`; an iPhone lost The Flats at about 440 MB). **Never ask the owner to test on a phone.**
+- **Memory is held at its highest while loading** (`tests/gpu/memory.cjs`, Safari's engine: page 1,100 MB, graphics 950; guidebook 8.21): the site closed on the owner's iPhone while the heap test passed.
+  What is seen only from near is made near the camera (`gatech/js/stream.js`), buildings gone before 2026 are on the card only in their years (`ofYear`): a new small thing goes through a `Stream`.
 - How smoothly it runs: `?fps=1`, `?bench` and `tests/perf_frame.js` (guidebook 8.4); trees, parked cars, lamp posts, walkers, traffic and the streets are in cells, most with far forms, and the shadows are drawn only when they change (`gatech/js/cells.js`, 8.5, 8.7: a new kind of many small things goes through `cell()`, never one unculled mesh); the plan for
   detail by distance from the camera is `docs/rendering-plan.md` (hold each step against its figures).
 - **Check heights against the survey from above** (`tools/model_heights.mjs`, `tools/check_heights.py`, guidebook 4.31: 92% of the roof area within 1 m on 30 December) after any change to ground, roofs or levels.
 - **The lidar survey was flown on 22 April 2019** (its name says 2018; guidebook 4.31.1). Older notes and comments that say "the survey of 2018" mean it.
 - **Walls drawn from photographs are data** (`gatech/js/data/facades.js`, guidebook 4.30; which sides were seen: `evidence/facades/group-d.md`): add a building there, never in the shader.
 - **The stadium, its ground and the nine halls beside it are The Flats' own** (guidebook 5.41): change them in `../the-flats` and copy; `tests/gpu/stadium_same.mjs` proves the two alike.
-  The ground depends on the year (`heightAt(x, z, 0, year)`; what a visitor stands on: `standAt`). Shaders are built once, for the target they draw into (8.18). Phone heap 244.1 MB on 30 December, after the photograph of 1949 (guidebook 4.40); 243.0 after the clearance map of 1965 (4.39); 242.7 after the atlas of 1928 (4.38); 237.9 before it.
+  The ground depends on the year (`heightAt(x, z, 0, year)`; what a visitor stands on: `standAt`). Shaders are built once, for the target they draw into (8.18). Phone heap 248.3 MB on 30 December, with the lost buildings kept off the graphics card (8.21); 244.1 after the photograph of 1949 (guidebook 4.40); 243.0 after the clearance map of 1965 (4.39); 242.7 after the atlas of 1928 (4.38); 237.9 before it.
 - Phones: every control must stay tappable at 390 px; panels become compact sheets
   (`@media (max-width: 760px)`); never cover the year bar or the toolbar (one exception, the
   owner's choice: the Yearbook is a full-screen layer with Map, ×, Esc and the phone's Back to close; 6.27).

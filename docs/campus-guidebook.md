@@ -7131,6 +7131,35 @@ phone heap 226 MB instead of 241 with the walls of 4.30. **Nothing else may read
 The shadows were redrawn at every step of the Wreck and the walkers. On a machine too slow for it (`slow` in the shell) they now follow once a second, except within 100 m of the car, and at most every 1.5 s
 while the sun moves. Turning the view: 217 ms a picture instead of 267 to 283 in the test that has no graphics card.
 
+### 8.21 The page fits a phone again: what is near, of the year shown (30 December 2026)
+
+The owner's iPhone closed the page while it loaded ("Can't open this page"). `perf_phone.js` passed that day: it reads the heap **after** the load, and iOS
+closes a page on what its processes hold **at their highest**, arrays being built and the graphics process included. `tests/gpu/memory.cjs` measures that, in
+Safari's engine (budget 1,100 MB the page, 950 the graphics; the figures are this Mac's and serve to compare).
+
+| highest, MB (figures move by 100 or more with what else the Mac does) | page | graphics |
+|---|---|---|
+| 15 December, which opened on the phone | 1,116 to 1,370 | 833 to 840 |
+| before this work | 1,703 | 1,661 |
+| after | 976 | 866 |
+
+What it was, largest first:
+
+- **A `flat` varying makes Safari's engine copy the index array.** WebGL takes such a value from a triangle's last corner, Metal from its first; the engine
+  (and Chrome on Apple's machines) writes the indices anew for each mesh that draws a part of a shared array. 247 cells drawing from the buildings' one array
+  took a gigabyte. `WEBGL_provoking_vertex` with the first corner (`shell.js`) ends it; right here because the three corners carry one value. Test page: the
+  same shapes 1,524 MB and 74. No counter of WebGL calls shows it: only the process's own footprint does.
+- **Arrays built whole, then copied.** The buildings' corners are shared a cell at a time (336 MB of working arrays gone), the streets' lists are typed from
+  the start (`Grow`, `grow.js`), and each stage goes to the card as it is finished (`sendNow`), not all with the first picture.
+- **Small parts are made when the camera is near** (`stream.js`): parapets, cornices, rooftop plant within 250/400/800 m, the dark band at the walls' feet
+  within 600 m; nearest first, 4 ms a frame, dropped at 1.3 times the distance. `bringNear()` makes all of it at once for a first view or a kept picture. Kerbs
+  and the walks' edges are on the card only within 600 m (`LOD.far`).
+- **Buildings gone before 2026 have cells of their own** (`ofYear`): on the card only while their years are shown.
+
+`tests/gpu/same.mjs`: seven of eight views as before; in the eighth Van Leer has its parapet, which was modelled and never drawn: one wall with an impossible corner (Architecture West's stair)
+gave its whole cell a sphere at nowhere, never near. `tri` drops such a triangle now. Heap after the load 248.3 MB. A new thing seen only from near goes through a `Stream`; a stand-in for the far view is the plain shape.
+`info.render.frame` counts from the first `sendNow`: a test waits for `__app.step`. Not done: the streets by year (79 MB), smaller textures on phones (207 MB in all).
+
 ## 9. Verification
 
 Measured, not assumed (Georgia Tech, November 2026).
@@ -8211,3 +8240,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-30**: the city's atlas of 1928 traced: 1,100 invented houses replaced by the real ones, 114 lost streets drawn with their ends, 30 stretches of later streets taken out of 1928 (4.38); shadows drawn less often on slow machines (8.20).
 - **2026-12-30**: Georgia Tech's clearance map of March 1965 traced: 613 buildings on its ground in 1965, not 68; 174 added, 385 kept until then, 24 streets, today's walks off its lots; Graybar's west part, three older blocks (4.39).
 - **2026-12-30**: the photograph of 1 March 1949 compared with the model building by building: 205 buildings added, 142 old houses ended, Techwood and Clark Howell Homes as built, the Burge, Callaway and Healey Apartments with their own walks (4.40).
+- **2026-12-30**: the site closed on the owner's iPhone while loading; memory held to its highest, not to the heap after the load: `flat` values from the first corner, stages sent as they are made, small parts and lost buildings held only when near or of the year shown (8.21).

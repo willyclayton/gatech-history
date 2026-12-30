@@ -5,10 +5,10 @@ const [x0, z0, size, year, hour] = process.argv.slice(2, 7).map(Number), out = p
 const b = await open(9813, { w: 1600, h: 1600, dpr: 1 });
 try {
   await b.send('Page.navigate', { url });
-  for (let i = 0; i < 200; i++) { await sleep(300); if (await b.ev('!!(window.__app&&__app.renderer&&__app.renderer.info.render.frame>0)').catch(() => 0)) break; }
+  for (let i = 0; i < 200; i++) { await sleep(300); if (await b.ev('!!(window.__app&&__app.renderer&&__app.step)').catch(() => 0)) break; }
   await sleep(8000);
   await b.ev(`(()=>{const a=__app;a.benchView({year:${year}});a.setTime(${hour});document.querySelectorAll('body > *:not(#app):not(script)').forEach(e=>{if(!e.querySelector('canvas'))e.style.opacity=0});
-    if(a.state.mode!=='orbit')a.setMode('orbit');a.cancelFly&&a.cancelFly();const H=${size}*4,c=a.camera;a.sky.fog.density=0;a.controls.maxDistance=1e6;a.fineFar=1e6;
+    if(a.state.mode!=='orbit')a.setMode('orbit');a.cancelFly&&a.cancelFly();const H=${size}*4,c=a.camera;a.sky.fog.density=0;a.controls.maxDistance=1e6;for(const s of Object.values(a.streams||{}))s.far=1e6;
     c.fov=2*Math.atan(${size}/2/H)*180/Math.PI;c.updateProjectionMatrix();const x=${x0 + size / 2},z=${z0 + size / 2};c.position.set(x,H,z+0.5);a.controls.target.set(x,0,z);a.controls.update()})()`);
   await sleep(5000); await b.shot(out); console.log(await b.ev('JSON.stringify({p:__app.camera.position.toArray(),fov:__app.camera.fov})'), b.logs.slice(0, 4).join('\n'));
 } finally { await b.close(); }

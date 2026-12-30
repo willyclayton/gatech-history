@@ -83,8 +83,12 @@ export function updateCells(camera, year) {
     }
     if (c.mesh) c.mesh.visible = on;
   }
-  // (a cell is drawn once wherever it is, so that its arrays can be given up; only then by distance)
-  for (const m of LOD.far) m.visible = !m.userData.seen || e.distanceTo(m.geometry.boundingSphere.center) - m.geometry.boundingSphere.radius < m.userData.far;
+  // (on the graphics card only while they are near: their arrays are kept, and sent again when the camera is back; 8.21)
+  for (const m of LOD.far) {
+    const d = e.distanceTo(m.geometry.boundingSphere.center) - m.geometry.boundingSphere.radius;
+    if ((m.visible = d < m.userData.far)) m.userData.sent = true;
+    else if (m.userData.sent && d > m.userData.far * 1.5) { m.geometry.dispose(); m.userData.sent = false; }
+  }
 }
 
 // GLSL: a pattern over the screen's pixels, even and without clumps (interleaved gradient noise),
@@ -142,7 +146,8 @@ export function splitMesh(mesh, size = 600, pad = 12, after = null, far = Infini
     }
     cg.setIndex(new THREE.BufferAttribute(verts.length > 65535 ? index : new Uint16Array(index), 1));
     cg.computeBoundingSphere(); cg.boundingSphere.radius += pad;
-    after?.(cg);
+    const near = far < Infinity;      // (kept, with the normals in four bytes instead of twelve)
+    if (near) { if (cg.attributes.normal) cg.setAttribute('normal', smallNormals(cg.attributes.normal)); } else after?.(cg);
     const m = new THREE.Mesh(cg, mesh.material);
     m.castShadow = mesh.castShadow; m.receiveShadow = mesh.receiveShadow; m.renderOrder = mesh.renderOrder;
     if (mesh.customDepthMaterial) m.customDepthMaterial = mesh.customDepthMaterial;
@@ -150,9 +155,7 @@ export function splitMesh(mesh, size = 600, pad = 12, after = null, far = Infini
     // (drawn once wherever it is, then only in view: a cell's arrays are given up when they
     // reach the graphics card, `after`, and those of the cells never yet seen stayed in memory:
     // 70 MB of streets on a phone)
-    m.frustumCulled = false;
-    m.onAfterRender = cullFromNow;
-    if (far < Infinity) { m.userData.far = far; LOD.far.push(m); }
+    if (near) { m.userData.far = far; m.visible = false; LOD.far.push(m); } else { m.frustumCulled = false; m.onAfterRender = cullFromNow; }
     group.add(m);
   }
   for (const c of [...mesh.children]) group.add(c);
@@ -179,11 +182,7 @@ export function packStill(group) {
   const pack = (a) => {
     if (!a.isBufferAttribute || a.itemSize !== 3 || !(a.array instanceof Float32Array) || a.isInstancedBufferAttribute) return a;
     let b = done.get(a);
-    if (!b) {
-      const A = a.array, out = new Int8Array((A.length / 3) * 4);
-      for (let i = 0, j = 0; i < A.length; i += 3, j += 4) for (let k = 0; k < 3; k++) out[j + k] = Math.round(Math.max(-1, Math.min(1, A[i + k])) * 127);
-      done.set(a, b = new THREE.BufferAttribute(out, 4, true));
-    }
+    if (!b) done.set(a, b = smallNormals(a));
     return b;
   };
   group.traverse((o) => {
@@ -197,3 +196,8 @@ export function packStill(group) {
   });
 }
 function gone() { this.array = null; }
+function smallNormals(a) {
+  const A = a.array, out = new Int8Array((A.length / 3) * 4);
+  for (let i = 0, j = 0; i < A.length; i += 3, j += 4) for (let k = 0; k < 3; k++) out[j + k] = Math.round(Math.max(-1, Math.min(1, A[i + k])) * 127);
+  return new THREE.BufferAttribute(out, 4, true);
+}

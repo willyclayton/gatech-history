@@ -826,3 +826,5 @@ ending rules without the tests.
 147. **A map with every building beats three without.** The maps of 1954 and 1968 leave houses out; one sheet of an urban-renewal survey dated 385 houses, 24 streets and the wrong half of a warehouse in one go. Look for such a sheet before reasoning about absence.
 148. **Lay the photograph under the model of its own day, a tile at a time, and read the differences by eye.** Three lists come out: there and not in the model, in the model and not there, there but moved. Keep them as data with the generator
 beside them, so that a later correction is one line.
+149. **Hold the highest memory, not the heap after the load.** `tests/gpu/memory.cjs` before any commit that adds data or geometry; a phone closed the page while the heap test passed (guidebook 8.21).
+150. **A `flat` varying with parts drawn from one shared index array costs a copy of the array for each part in Safari's engine**, unless the first corner is the provoking one (8.21).

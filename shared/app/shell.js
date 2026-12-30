@@ -73,6 +73,10 @@ export class SpotApp {
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: !HDR, powerPreference: 'high-performance' });
+      // (a `flat` value is taken from a triangle's last corner; Apple's Metal takes it from the first, so Safari's engine, and Chrome on a Mac or an
+      // iPhone, writes the index array anew for every mesh that draws a part of it: the buildings' took a gigabyte of graphics memory and an iPhone closed
+      // the page. All three corners carry the same value here, so the first does as well; guidebook 8.21)
+      const pv = renderer.getContext().getExtension('WEBGL_provoking_vertex'); pv?.provokingVertexWEBGL(pv.FIRST_VERTEX_CONVENTION_WEBGL);
     } catch (e) {
       $('loadMsg').textContent = 'Sorry — this map needs WebGL, which is not available in this browser.';
       throw e;

@@ -5,7 +5,7 @@ const b = await open(phone ? 9811 : 9812, phone ? { w: 390, h: 844, dpr: 3, mobi
 const V = phone ? [['open']] : [['overview', 2026, 15.5, [300, 300, 360], [-170, 0, -300]], ['hill', 2026, 15.5, [70, 45, 130], [-20, 5, 10]], ['hill-walk', 2026, 15.5, null, [20, 95, 20]], ['northave-walk', 2026, 15.5, null, [60, 155, 270]], ['techgreen-walk', 2026, 15.5, null, [-200, -230, 0]], ['stadium', 2026, 15.5, [330, 130, 260], [180, 0, 20]], ['hill-1925', 1925, 15.5, [70, 45, 130], [-20, 5, 10]], ['overview-1925', 1925, 15.5, [300, 300, 360], [-170, 0, -300]], ['klaus-coda', 2026, 15.5, [520, 90, -420], [330, 20, -560]], ['dusk', 2026, 19.6, [70, 45, 130], [-20, 5, 10]]];
 try {
   const t0 = Date.now(); await b.send('Page.navigate', { url });
-  const marks = {}; for (let i = 0; i < 200; i++) { await sleep(300); const s = await b.ev(`({f: !!(window.__app&&__app.renderer&&__app.renderer.info.render.frame>0), a: !!(window.__app&&__app.records)})`).catch(() => ({})); if (s.a && !marks.records) marks.records = Date.now() - t0; if (s.f) { marks.frame = Date.now() - t0; break; } }
+  const marks = {}; for (let i = 0; i < 200; i++) { await sleep(300); const s = await b.ev(`({f: !!(window.__app&&__app.renderer&&__app.step), a: !!(window.__app&&__app.records)})`).catch(() => ({})); if (s.a && !marks.records) marks.records = Date.now() - t0; if (s.f) { marks.frame = Date.now() - t0; break; } }
   await b.shot(`sv-first${phone ? '-phone' : ''}.jpg`); await sleep(9000);
   console.log(phone ? 'phone' : 'desktop', 'load', JSON.stringify(marks), 'files', b.net.n, (b.net.bytes / 1e6).toFixed(1), 'MB');
   await b.shot(`sv-open${phone ? '-phone' : ''}.jpg`);

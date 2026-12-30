@@ -19,6 +19,7 @@ import * as THREE from 'three';
 import { TEX } from '../../shared/engine/materials.js';
 import { ELEVATIONS } from '../../shared/render/elevations.js';
 import { addHall, hallSheet } from './halls.js';
+import { Grow } from './grow.js';
 import { topAt, addFronts, covered, FRONT_GLSL } from './facades.js';
 
 export const LOOKS = ['oldbrick', 'brick', 'buff', 'concrete', 'modern', 'glass', 'house', 'deck', 'shed', 'mech', 'brickglass', 'granite', 'brick30s', 'chimney', 'gothic', 'dorm'];   // (the last two: halls.js)
@@ -27,8 +28,8 @@ const KIND = { wall: 0, door: 0.25, flat: 1, pitched: 2, under: 3, green: 4, sol
 // ------------------------------------------------------------ geometry --
 class Buf {
   // ground(x, z): the ground under each vertex, for the facade (plinth, doors, lower floors)
-  constructor(ground = null) {
-    this.cap = 1 << 18; this.n = 0;
+  constructor(ground = null, cap = 1 << 16) {
+    this.cap = cap; this.n = 0;
     this.pos = new Float32Array(this.cap * 3); this.wall = new Float32Array(this.cap * 4);
     this.gnd = new Float32Array(this.cap); this.misc = new Float32Array(this.cap * 2);
     this.ground = ground; this.look = null;
@@ -65,6 +66,7 @@ function tri(B, a, b, c, wa, wb, wc, life, look, out) {
   // (only which way it faces is wanted, for a million triangles: no arrays are made for it)
   const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
   const n1 = uz * vx - ux * vz;
+  if (n1 !== n1) return;   // (the eaves of a wall 0.3 m thick have no inside: no piece, not one at nowhere)
   if (out ? (uy * vz - uz * vy) * out[0] + n1 * out[1] + (ux * vy - uy * vx) * out[2] < 0 : n1 < 0) { let t = b; b = c; c = t; t = wb; wb = wc; wc = t; }
   // (the style is the building's, except for its rooftop plant)
   const over = look === B.look ? -1 : look[0];
@@ -448,8 +450,9 @@ function facTexel(f, style, h, storey0) {
     (HEADS[f.top] || 0) + 4 * (HEADS[f.topUp ?? f.top] || 0) + 16 * (style + 1) + 1024 * Math.round(base * (st || storey0) * 100)];
 }
 
-// `fineOf(r)`: whether a record is ever near enough to be drawn with its fine parts (buildingDetail); else they are not kept
-export function buildBuildings(records, terrain = null, fineOf = () => true) {
+// The plain shapes of every building (walls, roofs). The fine parts (parapets, cornices, eaves' soffits, the plant on the roofs) are made near
+// the camera only: `fine` is their cells, for a Stream (stream.js, guidebook 8.21)
+export function buildBuildings(records, terrain = null) {
   const B = new Buf(terrain ? (x, z) => terrain.heightAt(x, z) : null);
   const ranges = [];
   const idxOf = new Map(records.map((r, i) => [r.id, i]));
@@ -483,51 +486,31 @@ export function buildBuildings(records, terrain = null, fineOf = () => true) {
     // shape): one texel, read through the host's index, so a building's parts share it
     if (r.fac && !r.partOf) fac.set(facTexel(r.fac, look[0], r.wallH || r.h, r.storey), i * 4);
     if (r.hidden) return;
-    todo.push({ r, i, look, cell: (Math.floor((r.cx || 0) / CELL) + 2048) * 4096 + Math.floor((r.cz || 0) / CELL) + 2048 });
+    // (`past`: gone before today: in cells of their own, on the graphics card only while their years are shown; `ofYear`, 8.21)
+    todo.push({ r, i, look, past: r.gone < 2026 ? 1 : 0, cell: (Math.floor((r.cx || 0) / CELL) + 2048) * 4096 + Math.floor((r.cz || 0) / CELL) + 2048 });
   });
   // (cell by cell: each cell's buildings lie together in the arrays, so a cell is drawn as a
   // range of the one geometry, and the cells out of view are not drawn at all; guidebook 8.9)
-  todo.sort((a, b) => a.cell - b.cell || a.i - b.i);
-  // and within a cell the plain shapes first (walls, roofs), then every record's fine parts
-  // (parapets, cornices, eaves' soffits, the plant on the roofs): far off the cell is drawn to
-  // `mid` only (`buildingDetail`)
-  const cellSpans = [], S = (B.side = new Buf()), fineRuns = [];
+  todo.sort((a, b) => a.past - b.past || a.cell - b.cell || a.i - b.i);
+  // (each cell's corners are shared as soon as it is done, and only those kept: written out whole first, the campus took 336 MB, twice over
+  // while the arrays grew, and an iPhone closed the page; 30 December 2026, guidebook 8.21)
+  const cellSpans = [], chunks = [], S = (B.side = new Buf()); let base = 0, nv = 0, from = 0;
   const flush = () => {
     const c = cellSpans[cellSpans.length - 1];
     if (!c) return;
-    c.mid = B.n;
-    while (B.n + S.n > B.cap) B.grow();
-    B.pos.set(S.pos.subarray(0, S.n * 3), B.n * 3); B.wall.set(S.wall.subarray(0, S.n * 4), B.n * 4);
-    B.gnd.set(S.gnd.subarray(0, S.n), B.n); B.misc.set(S.misc.subarray(0, S.n * 2), B.n * 2);
-    for (const f of fineRuns) ranges.push({ start: B.n + f.start, end: B.n + f.end, rec: f.rec });
-    B.n += S.n; c.end = B.n; S.n = 0; fineRuns.length = 0;
+    c.end = base + B.n;
+    const k = shareCorners(B, ranges, from, base, B.n, 0); chunks.push(k); k.base = base; k.from = from; k.to = ranges.length; base += B.n; nv += k.count; from = ranges.length; B.n = 0;
   };
   for (const t of todo) {
     const last = cellSpans[cellSpans.length - 1];
-    if (!last || last.cell !== t.cell) { if (last) flush(); cellSpans.push({ cell: t.cell, start: B.count }); }
-    const s = B.count, f = S.n;
-    addRecord(B, t.r, t.i, t.look);
-    if (!fineOf(t.r)) S.n = f;
-    ranges.push({ start: s, end: B.count, rec: t.i });
-    if (S.n > f) fineRuns.push({ start: f, end: S.n, rec: t.i });
+    if (!last || last.cell !== t.cell || last.past !== t.past) { if (last) flush(); cellSpans.push({ cell: t.cell, past: t.past, start: base + B.count, items: [] }); }
+    cellSpans[cellSpans.length - 1].items.push(t);
+    const s = B.count;
+    addRecord(B, t.r, t.i, t.look); S.n = 0;
+    ranges.push({ start: base + s, end: base + B.count, rec: t.i });
   }
   flush();
-  B.side = null;
-  const n = B.count;
-  const { index, count: nv, ids } = shareCorners(B, ranges, n);
-  const g = new THREE.BufferGeometry();
-  // (a copy of the exact size, not a view that
-  // would keep the whole doubled buffer alive)
-  g.setAttribute('position', new THREE.BufferAttribute(B.pos.slice(0, nv * 3), 3));
-  B.pos = null;
-  g.setAttribute('aWall', new THREE.BufferAttribute(B.wall.slice(0, nv * 4), 4)); B.wall = null;
-  g.setAttribute('aGround', new THREE.BufferAttribute(B.gnd.slice(0, nv), 1));
-  g.setAttribute('aTop', new THREE.BufferAttribute(B.misc, 1)); B.misc = null;
-  g.setAttribute('aId', new THREE.BufferAttribute(ids, 2));
-  g.setIndex(new THREE.BufferAttribute(index, 1));
-  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 1e5);
-  // once on the graphics card, the browser need not keep its own copy (the rays have a small one, `quickRays`)
-  for (const k of ['position', 'aWall', 'aGround', 'aTop', 'aId']) freeAfterUpload(g.attributes[k]);
+  const n = base; B.pos = B.wall = B.gnd = B.misc = S.pos = S.wall = S.gnd = S.misc = null;
   const tex = new THREE.DataTexture(data, W, rows, THREE.RGBAFormat, THREE.FloatType);
   tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.needsUpdate = true;
   REC.tRec.value = tex;
@@ -535,8 +518,7 @@ export function buildBuildings(records, terrain = null, fineOf = () => true) {
   facTex.magFilter = facTex.minFilter = THREE.NearestFilter; facTex.needsUpdate = true;
   REC.tFac.value = facTex;
   const mat = buildingMaterial();
-  const mesh = new THREE.Mesh(g, mat);
-  mesh.castShadow = true; mesh.receiveShadow = true;
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
   mesh.customDepthMaterial = depthMaterial();
   mesh.frustumCulled = false;
   mesh.name = 'buildings';
@@ -544,42 +526,74 @@ export function buildBuildings(records, terrain = null, fineOf = () => true) {
   // picking: a ray is tried against each record's box, and only the triangles of the records
   // it passes through are tested (three's own test walks every triangle of the campus and the
   // city, 14 ms a ray on a laptop: on foot, the name under the crosshair cost more than the frame)
-  quickRays(mesh, ranges.map((rg) => [rg.start, rg.end]), 128, true);
-  // what is drawn: a mesh a cell, each a range of the same arrays (no copy) with its own sphere.
-  // `mesh` itself is not in the scene: it answers the rays and carries the records' texture
-  const shown = new THREE.Group(); shown.name = 'buildings';
-  {
-    const P = g.attributes.position.array, box = new THREE.Box3(), v = new THREE.Vector3();
-    for (const c of cellSpans) {
-      if (c.end === c.start) continue;
-      const cg = new THREE.BufferGeometry();
-      for (const k in g.attributes) cg.setAttribute(k, g.attributes[k]);
-      cg.setIndex(g.index);
-      cg.setDrawRange(c.start, c.end - c.start);
-      box.makeEmpty();
-      for (let k = c.start; k < c.end; k++) { const q = index[k] * 3; box.expandByPoint(v.set(P[q], P[q + 1], P[q + 2])); }
-      cg.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); cg.boundingSphere.radius += 6;
-      const m = new THREE.Mesh(cg, mat);
-      m.castShadow = true; m.receiveShadow = true; m.customDepthMaterial = mesh.customDepthMaterial;
-      m.matrixAutoUpdate = false; m.name = 'buildings-cell'; m.userData.run = [c.start, c.mid, c.end];
-      shown.add(m);
-    }
-  }
+  const rays = [];
+  // what is drawn: a mesh a cell, each with its own arrays (given up once on the graphics card; those of the past are kept, to be sent when
+  // their years come) and its own sphere. `mesh` itself is not in the scene: it answers the rays and carries the records' texture
+  const shown = new THREE.Group(), fine = []; shown.name = 'buildings';
+  cellSpans.forEach((c, q) => {
+    const k = chunks[q]; chunks[q] = null;
+    if (c.end === c.start) return;
+    const cg = cellGeometry(k);
+    if (!c.past) { for (const a in cg.attributes) freeAfterUpload(cg.attributes[a]); freeAfterUpload(cg.index); }
+    rays.push(raysIn(k, ranges, cg, c.past));
+    const m = new THREE.Mesh(cg, mat);
+    m.castShadow = true; m.receiveShadow = true; m.customDepthMaterial = mesh.customDepthMaterial;
+    m.matrixAutoUpdate = false; m.name = 'buildings-cell';
+    // (the years in which any of it stands, with room for its going up and coming down)
+    const years = [Infinity, -Infinity]; for (const { r } of c.items) { years[0] = Math.min(years[0], r.built - 2); years[1] = Math.max(years[1], r.gone + 2); }
+    m.userData.years = years; m.userData.past = c.past;
+    shown.add(m); fine.push({ sphere: cg.boundingSphere, years, make: () => fineParts(c.items, terrain, m) });
+  });
+  mesh.raycast = raysOf(mesh, rays);
   // triangle -> record, for picking
   const triRec = new (records.length < 65536 ? Uint16Array : Int32Array)(n / 3);
   for (const rg of ranges) triRec.fill(rg.rec, rg.start / 3, rg.end / 3);
-  shown.userData.fine = cellSpans.reduce((a, c) => a + (c.end - c.mid), 0) / 3; shown.userData.all = n / 3;
-  return { mesh, triRec, shown };
+  shown.userData.all = n / 3;
+  return { mesh, triRec, shown, fine };
+}
+
+const cellGeometry = (k) => {
+  const g = new THREE.BufferGeometry();
+  for (const [name, key, size] of [['position', 'pos', 3], ['aWall', 'wall', 4], ['aGround', 'gnd', 1], ['aTop', 'top', 1], ['aId', 'ids', 2]]) g.setAttribute(name, new THREE.BufferAttribute(k[key], size));
+  g.setIndex(new THREE.BufferAttribute(k.count > 65535 ? k.index : new Uint16Array(k.index), 1));
+  g.computeBoundingSphere(); g.boundingSphere.radius += 6;
+  return g;
+};
+// the cells of the year shown: the rest are not drawn, and those of the past leave the graphics card when their years are well behind
+export function ofYear(shown, year) {
+  if (shown.userData.year === year) return; shown.userData.year = year;
+  for (const m of shown.children) {
+    const [a, b] = m.userData.years, on = m.visible = year >= a && year <= b;
+    if (on) m.userData.sent = true;
+    else if (m.userData.past && m.userData.sent && (year < a - 8 || year > b + 8)) { m.geometry.dispose(); m.userData.sent = false; }
+  }
+}
+
+// the fine parts of one cell's buildings, a building at a time (stream.js); `plain`: the cell's own mesh, whose materials they share
+function* fineParts(items, terrain, plain) {
+  const B = new Buf(terrain ? (x, z) => terrain.heightAt(x, z) : null, 1 << 12), S = (B.side = new Buf(null, 1 << 12)), ranges = [];
+  for (const t of items) {
+    const f = S.n; addRecord(B, t.r, t.i, t.look); B.n = 0;
+    if (S.n > f) ranges.push({ start: f, end: S.n, rec: t.i });
+    yield;
+  }
+  if (!S.n) return null;
+  const g = cellGeometry(shareCorners(S, ranges, 0, 0, S.n, 0));
+  const m = new THREE.Mesh(g, plain.material);
+  m.castShadow = m.receiveShadow = true; m.customDepthMaterial = plain.customDepthMaterial; m.name = 'buildings-fine'; m.userData.near = true;
+  return m;
 }
 
 // The corners a record's triangles share, kept once, and an index to them (29 December 2026): 37 in a hundred of those
 // written differ, and as written they took 201 MB of a phone's graphics memory. The order of the triangles stays, so the runs of the
 // cells and the triangle's record do too. The arrays of `B` are gathered in place (a corner never moves back)
-function shareCorners(B, ranges, n) {
+// `from`, `base`: the first run of these corners, and how many corners were written before them; `before`: how many were kept before them
+function shareCorners(B, ranges, from, base, n, before) {
   const index = new Uint32Array(n), P = B.pos, W = B.wall, G = B.gnd, M = B.misc, bits = (a) => new Uint32Array(a.buffer, a.byteOffset, a.length), p = bits(P), w = bits(W), m = bits(M), gd = bits(G);
   const ids = new Uint16Array(n * 2), top = new Float32Array(n);
   let table = new Int32Array(1 << 12), u = 0, at = 0;
-  for (const { start, end, rec } of ranges) {
+  for (let z = from; z < ranges.length; z++) {
+    const { rec } = ranges[z], start = ranges[z].start - base, end = ranges[z].end - base;
     if (start !== at) throw new Error('buildings: runs out of order'); at = end;
     let size = table.length; while (size < (end - start) * 2) size *= 2;
     if (size !== table.length) table = new Int32Array(size);
@@ -598,12 +612,11 @@ function shareCorners(B, ranges, n) {
         ids[q * 2] = rec; ids[q * 2 + 1] = M[v * 2 + 1] + 1; top[q] = M[v * 2];
         p[q * 3] = a; p[q * 3 + 1] = b; p[q * 3 + 2] = c; w[q * 4] = d; w[q * 4 + 1] = e; w[q * 4 + 2] = f; w[q * 4 + 3] = k; m[q * 2] = h1; m[q * 2 + 1] = h2; gd[q] = gr;
       }
-      index[v] = q;
+      index[v] = before + q;
     }
     for (const h of used) table[h] = 0;
   }
-  B.misc = top.slice(0, u);
-  return { index, count: u, ids: ids.slice(0, u * 2) };
+  return { index, count: u, ids: ids.slice(0, u * 2), pos: P.slice(0, u * 3), wall: W.slice(0, u * 4), gnd: G.slice(0, u), top: top.slice(0, u) };
 }
 
 // drop an attribute's array once it is uploaded (it is never read again on the CPU)
@@ -1299,11 +1312,23 @@ function buildingMaterial() {
 // ---------------------------------------------------- contact shading --
 // A soft dark band on the ground round each building's foot, on the
 // building's own dates (the ground does not know which buildings stand).
-export function buildSkirts(records, terrain) {
-  const pos = [], life = [], alpha = [], idx = [];
-  const W = 2.6;
+// (2.6 m wide and fading outward: a pixel and a half from 600 m; made near the camera only, by cell: stream.js)
+export function skirtCells(records, terrain, size = 250) {
+  const cells = new Map(), mat = skirtMaterial();
   for (const r of records) {
     if (r.hidden || r.minH > 0.5 || r.look === 'deck' && r.minH > 0) continue;
+    const k = (r.gone < 2026 ? 'p' : '') + Math.floor((r.cx || 0) / size) + ':' + Math.floor((r.cz || 0) / size);
+    let c = cells.get(k); if (!c) cells.set(k, (c = { items: [], box: new THREE.Box3(), years: [Infinity, -Infinity] }));
+    c.items.push(r); c.years[0] = Math.min(c.years[0], r.built - 2); c.years[1] = Math.max(c.years[1], r.gone + 2);
+    for (const p of r.polys) for (const [x, z] of p[0]) c.box.expandByPoint(_b.set(x, r.base, z));
+  }
+  return [...cells.values()].map((c) => { const sphere = c.box.getBoundingSphere(new THREE.Sphere()); sphere.radius += 14; return { sphere, years: c.years, make: () => skirts(c.items, terrain, mat) }; });
+}
+function* skirts(records, terrain, mat) {
+  const pos = new Grow(), life = new Grow(), alpha = new Grow(), idx = new Grow(Uint32Array);
+  const W = 2.6;
+  for (const r of records) {
+    yield;
     // (z: the year its own source shows it, for a building placed by a rule (0: not one); the
     // switch "only what a source of this year shows", main.js setSourceOnly)
     const L = [lifeX(r), r.gone, sourceYear(r), 0];
@@ -1326,11 +1351,17 @@ export function buildSkirts(records, terrain) {
       }
     }
   }
+  if (!idx.length) return null;
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('aLife', new THREE.Float32BufferAttribute(life, 4));
-  g.setAttribute('aA', new THREE.Float32BufferAttribute(alpha, 1));
-  g.setIndex(idx);
+  g.setAttribute('position', pos.attribute(3));
+  g.setAttribute('aLife', life.attribute(4));
+  g.setAttribute('aA', alpha.attribute(1));
+  g.setIndex(idx.attribute(1)); g.computeBoundingSphere(); g.boundingSphere.radius += 2;
+  const mesh = new THREE.Mesh(g, mat);
+  mesh.renderOrder = 1; mesh.name = 'contact-shadows';
+  return mesh;
+}
+function skirtMaterial() {
   const m = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uSource = BUILD.uSource;
@@ -1342,21 +1373,15 @@ export function buildSkirts(records, terrain) {
       .replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\n  float a2 = vA * vA, a8 = a2 * a2 * a2 * a2;\n  diffuseColor.a = (0.34 * a2 + 0.34 * a8) * vK;');
   };
   m.customProgramCacheKey = () => 'gt-skirt-3';
-  const mesh = new THREE.Mesh(g, m);
-  mesh.renderOrder = 1;
-  mesh.frustumCulled = false;
-  mesh.name = 'contact-shadows';
-  return mesh;
+  return m;
 }
 
 // `spans`: [first vertex, end) of each piece (a record; a run of the ground's triangles); with
 // none given, runs of `run` triangles in the geometry's own order (a grid's rows lie together)
-export function quickRays(mesh, spans = null, run = 128, small = false) {
+export function quickRays(mesh, spans = null, run = 128) {
   const g = mesh.geometry, P = g.attributes.position.array, I = g.index ? g.index.array : null;
   const count = I ? I.length : P.length / 3;
   if (!spans) { spans = []; for (let v = 0; v < count; v += run * 3) spans.push([v, Math.min(count, v + run * 3)]); }
-  // (`small`: the positions kept in 16 bits, steps of some 10 cm, which a click never tells: half the memory, and the full ones are given up once on the card)
-  let C = null;
   const boxes = new Float32Array(spans.length * 6), sp = new Uint32Array(spans.length * 2);
   spans.forEach(([from, to], k) => {
     let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
@@ -1366,19 +1391,36 @@ export function quickRays(mesh, spans = null, run = 128, small = false) {
     }
     boxes.set([x0, y0, z0, x1, y1, z1], k * 6); sp[k * 2] = from; sp[k * 2 + 1] = to;
   });
-  if (small) {
-    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (let v = 0; v < P.length; v++) { const k = v % 3; if (P[v] < lo[k]) lo[k] = P[v]; if (P[v] > hi[k]) hi[k] = P[v]; }
-    C = [...lo, ...hi.map((h, k) => (h - lo[k]) / 65535 || 1)]; const Q = new Uint16Array(P.length); for (let v = 0; v < P.length; v++) { const k = v % 3; Q[v] = Math.round((P[v] - C[k]) / C[k + 3]); }
-    mesh.raycast = rayOf(mesh, Q, I, boxes, sp, C); return;
-  }
   mesh.raycast = rayOf(mesh, P, I, boxes, sp, null);
 }
+
+// the same for the buildings, a cell at a time: the positions in 16 bits, steps of a centimetre, which a click never tells (those of the past are
+// in memory anyway: `keep`), and the cell's own index. A hit's face is counted over all the cells, from `base`
+function raysIn(k, ranges, g, keep) {
+  const N = k.to - k.from, boxes = new Float32Array(N * 6), sp = new Uint32Array(N * 2), all = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+  for (let q = 0; q < N; q++) {
+    const b = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity], { start, end } = ranges[k.from + q];
+    for (let v = start - k.base; v < end - k.base; v++) for (let a = 0; a < 3; a++) { const x = k.pos[k.index[v] * 3 + a]; if (x < b[a]) b[a] = x; if (x > b[a + 3]) b[a + 3] = x; }
+    boxes.set(b, q * 6); sp[q * 2] = start - k.base; sp[q * 2 + 1] = end - k.base;
+    for (let a = 0; a < 3; a++) { all[a] = Math.min(all[a], b[a]); all[a + 3] = Math.max(all[a + 3], b[a + 3]); }
+  }
+  if (keep) return { P: k.pos, I: g.index.array, C: null, boxes, sp, all, base: k.base };
+  const C = [...all.slice(0, 3), ...[0, 1, 2].map((a) => (all[a + 3] - all[a]) / 65535 || 1)], Q = new Uint16Array(k.pos.length);
+  for (let v = 0; v < Q.length; v++) { const a = v % 3; Q[v] = Math.round((k.pos[v] - C[a]) / C[a + 3]); }
+  return { P: Q, I: g.index.array, C, boxes, sp, all, base: k.base };
+}
+const raysOf = (mesh, cells) => (raycaster, hits) => {
+  for (const c of cells) {
+    _box.min.fromArray(c.all); _box.max.fromArray(c.all, 3);
+    if (raycaster.ray.intersectsBox(_box)) rayPieces(mesh, c.P, c.I, c.boxes, c.sp, c.C, raycaster, hits, c.base);
+  }
+};
 
 const _box = new THREE.Box3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _p = new THREE.Vector3();
 // (at the module's level: a function made inside a builder would keep all it built)
 const rayOf = (mesh, P, I, boxes, sp, C) => (raycaster, hits) => rayPieces(mesh, P, I, boxes, sp, C, raycaster, hits);
 const NONE = [0, 0, 0, 1, 1, 1];
-function rayPieces(mesh, P, I, boxes, spans, C, raycaster, hits) {
+function rayPieces(mesh, P, I, boxes, spans, C, raycaster, hits, base = 0) {
   const [cx, cy, cz, sx, sy, sz] = C || NONE;
   const ray = raycaster.ray, cull = mesh.material.side === THREE.FrontSide;
   for (let k = 0, n = spans.length / 2; k < n; k++) {
@@ -1391,19 +1433,7 @@ function rayPieces(mesh, P, I, boxes, spans, C, raycaster, hits) {
       if (!ray.intersectTriangle(_a, _b, _c, cull, _p)) continue;
       const distance = ray.origin.distanceTo(_p);
       if (distance < raycaster.near || distance > raycaster.far) continue;
-      hits.push({ distance, point: _p.clone(), faceIndex: v / 3, object: mesh });
+      hits.push({ distance, point: _p.clone(), faceIndex: (base + v) / 3, object: mesh });
     }
-  }
-}
-
-// The buildings' fine parts by distance: a cell whose nearest point is more than `far` metres from
-// the camera is drawn without them (a shorter run of the same arrays: nothing is made or copied).
-export function buildingDetail(shown, camera, far) {
-  const p = camera.position;
-  for (const m of shown.children) {
-    const run = m.userData.run, sp = m.geometry.boundingSphere;
-    if (!run) continue;
-    const near = sp.center.distanceTo(p) - sp.radius < far, n = (near ? run[2] : run[1]) - run[0];
-    if (m.geometry.drawRange.count !== n) m.geometry.setDrawRange(run[0], n);
   }
 }

@@ -31,7 +31,9 @@ import { Crowd } from './crowd.js';
 import { SkyVis } from '../../shared/engine/skyvis.js';
 import { buildStars } from './stars.js';
 import { Directions } from './directions.js';
-import { buildBuildings, buildSkirts, buildingDetail, quickRays, freeAfterUpload, BUILD, obb, sourceYear } from './buildings.js';
+import { sendNow } from './grow.js';
+import { Stream } from './stream.js';
+import { buildBuildings, skirtCells, ofYear, quickRays, freeAfterUpload, BUILD, obb, sourceYear } from './buildings.js';
 import { buildRoads, streetIndex } from './roads.js';
 import { StreetNames } from './streetnames.js';
 import { TechYears } from './years.js';
@@ -319,13 +321,18 @@ class GaTech extends SpotApp {
     const deckTop = terrain.deckPatch();
     if (deckTop) { const m = new THREE.Mesh(deckTop, terrain.material('deck')); m.receiveShadow = true; m.name = 'terrain-deck'; scene.add(m); }
 
+    // (each stage goes to the graphics card as it is finished, and its arrays are given up: 8.21)
+    sendNow(this.renderer, scene);
+
     progress(0.45, 'Raising the buildings'); await this.nextFrame();
-    const { mesh, triRec, shown } = buildBuildings(records, terrain);
+    const { mesh, triRec, shown, fine } = buildBuildings(records, terrain);
     scene.add(shown);   // (a mesh a cell; `mesh` answers the rays)
     this.bshown = shown;
     this.bmesh = mesh; this.triRec = triRec;
-    // (a strip 2.6 m wide that fades outward: a pixel and a half from 600 m, not drawn beyond; 8.13)
-    scene.add(splitMesh(buildSkirts(records, terrain), 250, 2, freeCell, 600));
+    sendNow(this.renderer, shown);
+    // (what is only seen from near: made when the camera comes near, thrown away behind it; stream.js, 8.21)
+    const near = new THREE.Group(), feet = new THREE.Group(); near.name = 'near'; near.add(feet); scene.add(near);
+    this.streams = { fine: new Stream(near, fine, { low: 250, medium: 400 }[quality] ?? 800), feet: new Stream(feet, skirtCells(records, terrain), 600) };
 
     progress(0.58, 'Paving North Avenue'); await this.nextFrame();
     // the streets of the Sanborn maps since gone, and today's streets kept back where they cross a
@@ -376,9 +383,9 @@ class GaTech extends SpotApp {
     }).concat(OLD_STREETS, atlas28?.streets || [], map1965?.streets || []);   // (the atlas of 1928's: tools/gen_atlas28_streets.py; the clearance map's: tools/gen_map1965.py)
     // (a street the clearance map of March 1965 still draws was there until then, whatever the smaller maps left out)
     for (const [x, z] of map1965?.streetsOn || []) for (const o of oldStreets) if (o.gone < 1966.4 && nearLine(o.p, x, z, 4)) { o.gone = 1966.4; o.why = 'last on Georgia Tech’s clearance map of March 1965'; }
-    this.roads = buildRoads(osm, terrain, nearYear, { streets: oldStreets, until: sbUntil, ground: oldGround, yards: YARDS });
+    this.roads = buildRoads(osm, terrain, nearYear, { streets: oldStreets, until: sbUntil, ground: oldGround, yards: YARDS, send: (o) => sendNow(this.renderer, o) });
     this.oldStreets = oldStreets; this.streetUntil = sbUntil; this.oldGround = oldGround;
-    scene.add(this.roads);
+    scene.add(this.roads); sendNow(this.renderer, this.roads);
     // the street names along the streets (map views)
     this.streetNames = new StreetNames(this, this.roads.userData.names, terrain);
     delete this.roads.userData.names;
@@ -663,7 +670,9 @@ class GaTech extends SpotApp {
   }
 
   // (the forms the first view needs, so that their shaders are built behind the loading screen)
-  beforeView() { updateCells(this.camera, this.clock?.year ?? 2026); }
+  beforeView() { updateCells(this.camera, this.clock?.year ?? 2026); this.bringNear(); }
+  // what is made only near the camera: all of it now (a picture to keep, the first view), or a little of it each frame
+  bringNear(ms = Infinity) { const y = this.clock?.year ?? 2026; if (this.bshown) ofYear(this.bshown, y); for (const s of Object.values(this.streams || {})) s.update(this.camera.position, y, ms); }
   onYear(year) {
     this.terrain.now = year;   // (the ground one stands on is that of the year shown)
     if (this.laterMeshes) { this.laterMeshes.today.visible = year > TODAY - 1; this.laterMeshes.south.visible = year > SOUTH - 1 && year < TODAY; }
@@ -1408,7 +1417,7 @@ class GaTech extends SpotApp {
     const out = [], no = new Set([this.trees, this.people, this.traffic, this.cars, this.lampPosts]);
     const go = (o) => {
       if (no.has(o) || /tree|car|crowd|fan|wreck|scooter|buzz|grass/i.test(o.name)) return;
-      if (o.isMesh && o.castShadow && !o.isInstancedMesh) {
+      if (o.isMesh && o.castShadow && !o.isInstancedMesh && !o.userData.near) {
         const m = Array.isArray(o.material) ? null : o.material;
         if (m && !m.transparent && !(m.alphaTest > 0)) out.push(o);
       }
@@ -1456,7 +1465,7 @@ class GaTech extends SpotApp {
     this.syncLighting();
   }
   renderYear(year, camera) {
-    this.syncYear(year);
+    this.syncYear(year); { const at = this.camera; this.camera = camera; this.bringNear(); this.camera = at; }
     this.renderer.shadowMap.needsUpdate = true;
     this.skyvis?.update(this.controls.target, camera.position.y - this.terrain.standAt(this.controls.target.x, this.controls.target.z), this.skyKey(), { now: true });
     this.sky.fitWide(this.controls.target, this.skyKey());
@@ -1465,8 +1474,7 @@ class GaTech extends SpotApp {
   onFrame(dt) {
     this.lod = LOD;
     updateCells(this.camera, this.clock?.year ?? 2026); this.trees?.userData.close?.(LOD.uEye.value);
-    // (the buildings' fine parts only near the camera: buildings.js, guidebook 8.11)
-    if (this.bshown) buildingDetail(this.bshown, this.camera, this.fineFar ??= ({ low: 250, medium: 400 }[this.quality] ?? 800));
+    this.bringNear(this.STILL ? Infinity : Math.min(12, Math.max(4, dt * 150)));   // (some 15% of a slow machine's frame)
     MOVE.uTime.value += dt;
     // (uSway: the breeze of what is kept while the picture stands still, keepStill: it waits with it)
     if (!this.reducedMotion.matches) { CROWD.uBreeze.value += dt; if (!this.keeping) CROWD.uSway.value += dt; }

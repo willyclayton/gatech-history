@@ -7,7 +7,7 @@ try {
   await b.send('Page.navigate', { url });
   let first = 0, done = false;
   while ((Date.now() - t0) / 1000 < +maxS) { await sleep(500);
-    const s = await b.ev(`({f: !!(document.querySelector("canvas") && window.__app && __app.renderer && __app.renderer.info.render.frame>0), d: !!window.__benchDone, e: window.__error||''})`).catch(() => ({}));
+    const s = await b.ev(`({f: !!(document.querySelector("canvas") && window.__app && __app.renderer && __app.step), d: !!window.__benchDone, e: window.__error||''})`).catch(() => ({}));
     if (s.f && !first) first = Date.now() - t0; if (s.d || s.e) { done = true; if (s.e) console.log('ERR', s.e); break; } }
   console.log(`== ${tag} ${kind}: first frame ${first} ms, ${b.net.n} files ${(b.net.bytes / 1e6).toFixed(1)} MB, finished ${done}`);
   console.log(await b.ev('window.__bench ? window.__bench.text : "no table"'));

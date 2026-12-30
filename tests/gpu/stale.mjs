@@ -8,7 +8,7 @@ const TRY = [['nothing', ''], ['a building chosen', 'a.showRecord(a.records.find
 let bad = 0;
 try {
   await b.send('Page.navigate', { url });
-  for (let i = 0; i < 200; i++) { await sleep(300); if (await b.ev('!!(window.__app&&__app.renderer&&__app.renderer.info.render.frame>0)').catch(() => 0)) break; }
+  for (let i = 0; i < 200; i++) { await sleep(300); if (await b.ev('!!(window.__app&&__app.renderer&&__app.step)').catch(() => 0)) break; }
   for (let i = 0; i < 100 && !(await b.ev('!!__app.keeping')); i++) await sleep(400);   // (what loads late has come)
   await sleep(2000);
   for (const [n, js] of TRY) {

@@ -7,7 +7,7 @@ const b = await open(phone ? 9821 : 9822, phone ? { w: 390, h: 844, dpr: 3, mobi
 const V = [['overview', 2026, 15.5, [300, 300, 360], [-170, 0, -300]], ['hill', 2026, 15.5, [70, 45, 130], [-20, 5, 10]], ['northave', 2026, 15.5, null, [60, 155, 270]], ['dusk', 2026, 19.6, [70, 45, 130], [-20, 5, 10]], ['hill-1925', 1925, 15.5, [70, 45, 130], [-20, 5, 10]]];
 try {
   await b.send('Page.navigate', { url });
-  for (let i = 0; i < 200; i++) { await sleep(400); if (await b.ev('!!(window.__app&&__app.renderer&&__app.renderer.info.render.frame>0)').catch(() => 0)) break; }
+  for (let i = 0; i < 200; i++) { await sleep(400); if (await b.ev('!!(window.__app&&__app.renderer&&__app.step)').catch(() => 0)) break; }
   await sleep(4000);
   for (const [n, y, t, p, q] of V) {
     await b.ev(`(()=>{const a=__app;a.benchView({year:${y}});a.setTime(${t});${p ? `if(a.state.mode!=='orbit')a.setMode('orbit');a.cancelFly&&a.cancelFly();a.camera.position.set(${p});a.controls.target.set(${q});a.controls.update()` : `a.walkFrom(a.camera.position.clone().set(${q[0]},0,${q[1]}),${q[2]})`}})()`);

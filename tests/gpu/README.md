@@ -21,3 +21,5 @@ Serve the site first (`python3 -m http.server 8461 --bind 127.0.0.1` in the repo
 `safari.cjs`: Safari's engine as an iPhone 13, its graphics memory counted (`LIST=1`: what is largest). On macOS 13 it needs an older Playwright, in a scratch folder:
 `npm i playwright-core@1.53.0`, then `PLAYWRIGHT_BROWSERS_PATH=$PWD/browsers node node_modules/playwright-core/cli.js install webkit`; run with that variable and `NODE_PATH=$PWD/node_modules`.
 The tests in the folder above need only `playwright-core` and a small `playwright` module that launches it with `channel: 'chrome'`.
+
+`memory.cjs`: the highest memory while loading, page and graphics process, in Safari's engine (needs the same as `safari.cjs`). **Run it before any commit that adds data or geometry**; exit 1 over budget.

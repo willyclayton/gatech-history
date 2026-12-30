@@ -14,6 +14,7 @@ import { BUILD, freeAfterUpload } from './buildings.js';
 import { inCore, inAround, AROUND, TODAY_GL, NOW } from './ground.js';
 import { inRing } from './catalog.js';
 import { splitMesh } from './cells.js';
+import { Grow } from './grow.js';
 
 // class: [width m, code, major (centre line), lift m]
 // codes: 0 street, 1 motorway, 2 walk, 3 crosswalk, 4 steps, 5 service
@@ -34,7 +35,9 @@ const SURF = { concrete: 0, pavers: 1, brick: 2, asphalt: 3, gravel: 4, dirt: 5,
 // old: the streets of the Sanborn maps since gone ({ streets: [{ p: [[x, z]], w, gone }] }) and
 // until(x, z): the year a demolished building standing on a point of today's streets was gone
 // (the street was not there while it stood)
+// `old.send`: puts a finished group on the graphics card at once
 export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
+  const { send } = old;
   const S = osm.scale;
   const until = old.until || (() => 0);
   // (an old street may have its own first year (`y`: the first picture that shows it), and may be
@@ -222,18 +225,18 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   const mouth = (r, x, z) => (within(STREETS, x, z, 0.05, r) || CORNERS.some((c) => near(c, x, z) && c.ways.includes(r) && c.sides.some((s) => nearLine(s, x, z, 0.12))) ? 1 : within(DRIVES, x, z, 0) ? 2 : 0);
   // a height brought onto the ground's own triangles: never under them, and a walk not over them either (but where it is a deck or a wall's top, far over)
   const onTop = (h, d, down) => (h < d ? Math.min(h + 0.35, d) : down && h - d < 1.2 ? d + Math.min(h - d, 0.05) + Math.max(0, h - d - 0.6) * (1.15 / 0.6) : h);
-  const pos = [], uvs = [], rd = [], yr = [], gn = [], idx = [];
+  const pos = new Grow(), uvs = new Grow(), rd = new Grow(), yr = new Grow(), gn = new Grow(), idx = new Grow(Uint32Array);
   // (dy: how much higher the ground lay before the freeway was cut, at each point of a street
   // older than it: the ribbon is laid on today's ground and lifted by this before the cut's year)
   // (and beside it the same for the ground of 2002 on round the stadium, Terrain.setToday: how much higher a point lies from then. The streets keep the
   // line they have; walks, drives and sheets lie on the new ground as it is)
-  const dy = [], kDy = [], eDy = [], cutYear = terrain.cut?.year ?? -1e9;
+  const dy = new Grow(), kDy = new Grow(), eDy = new Grow(), cutYear = terrain.cut?.year ?? -1e9;
   const newer = (x, z, y, whole) => { const t = terrain.todayAt?.(x, z, NOW); return t == null ? 0 : t - (whole ? terrain.heightAt(x, z) : y); };
   // the named streets, for their name tags (streetnames.js): points, and the year each point's
   // street is there, as drawn here
   const names = [], sameBefore = terrain.sameIn(cutYear - 1);
-  const kPos = [], kYr = [], kIdx = [];          // kerbs
-  const ePos = [], eYr = [], eGn = [], eIdx = [];   // the edges of the walks: the slab's side, down into the lawn
+  const kPos = new Grow(), kYr = new Grow(), kIdx = new Grow(Uint32Array);          // kerbs
+  const ePos = new Grow(), eYr = new Grow(), eGn = new Grow(), eIdx = new Grow(Uint32Array);   // the edges of the walks: the slab's side, down into the lawn
   const tips = new Map();                       // the ends of the ways at each node, to close the notch between two that meet at an angle
   let nth = 0;
   for (const r of ribbons) {
@@ -498,7 +501,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
     }
   }
   // the stadium's paving of 2003 on: decks at their own height, the rest cut at the ground's own triangles so that it lies on them
-  const smooth = [];
+  const smooth = new Grow();
   for (const Z of yards) {
     const T = terrain.today, ground = Z.old ? (x, z) => terrain.heightAt(x, z, 0, Z.y) : (x, z) => terrain.todayAt(x, z, NOW) ?? terrain.heightAt(x, z, 0, NOW), lay = Z.h ? (x, z) => Z.h(x, z, ground) : (x, z) => ground(x, z) + Z.up + (Z.over ? Z.over(x, z) : 0), s = Z.h ? Z.fine || 3 : T.step;
     // (a sheet cut fine goes straight from corner to corner of its cells, so that two of one cut a hand apart never pass through each other)
@@ -550,31 +553,35 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   }
   // (every triangle facing up: until 23 December 2026 most were wound facing down, and a
   // double-sided material turns the normal of a back face over: the streets had no sun on them)
-  faceUp(pos, idx);
+  faceUp(pos.a, idx.a, idx.length);
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  g.setAttribute('aRd', new THREE.Float32BufferAttribute(rd, 4));
-  g.setAttribute('aYr', new THREE.Float32BufferAttribute(yr, 1));
-  g.setAttribute('aGone', new THREE.Float32BufferAttribute(gn, 1));
-  g.setAttribute('aDy', new THREE.Float32BufferAttribute(dy, 2));
-  g.setIndex(idx);
+  g.setAttribute('position', pos.attribute(3));
+  g.setAttribute('uv', uvs.attribute(2));
+  g.setAttribute('aRd', rd.attribute(4));
+  g.setAttribute('aYr', yr.attribute(1));
+  g.setAttribute('aGone', gn.attribute(1));
+  g.setAttribute('aDy', dy.attribute(2));
+  g.setIndex(idx.attribute(1));
   g.computeVertexNormals();
   const nrm = g.attributes.normal;
   for (let i = 0; i < nrm.count; i++) if (nrm.getY(i) < 0) nrm.setXYZ(i, -nrm.getX(i), -nrm.getY(i), -nrm.getZ(i));
-  for (let i = 0; i < smooth.length; i += 4) nrm.setXYZ(smooth[i], smooth[i + 1], smooth[i + 2], smooth[i + 3]);
+  for (let i = 0, q = smooth.a; i < smooth.length; i += 4) nrm.setXYZ(q[i], q[i + 1], q[i + 2], q[i + 3]);
   for (const k in g.attributes) freeAfterUpload(g.attributes[k], g);
   freeAfterUpload(g.index);
   const mesh = new THREE.Mesh(g, roadMaterial(cutYear));
   mesh.receiveShadow = true;
   mesh.frustumCulled = false;
   mesh.name = 'roads';
+  // (each of the three cut into cells and sent before the next is made; 8.21)
+  const free = (cg) => { for (const k in cg.attributes) freeAfterUpload(cg.attributes[k], cg); freeAfterUpload(cg.index); };
+  const empty = (w) => { for (const k in w.attributes) w.attributes[k].array = null; w.index.array = null; };
+  const group = splitMesh(mesh, 600, 12, free); empty(g); send?.(group);
   // the kerbs, from the 1920s (dirt streets had none)
   const kg = new THREE.BufferGeometry();
-  kg.setAttribute('position', new THREE.Float32BufferAttribute(kPos, 3));
-  kg.setAttribute('aYr', new THREE.Float32BufferAttribute(kYr, 1));
-  kg.setAttribute('aDy', new THREE.Float32BufferAttribute(kDy, 2));
-  kg.setIndex(kIdx);
+  kg.setAttribute('position', kPos.attribute(3));
+  kg.setAttribute('aYr', kYr.attribute(1));
+  kg.setAttribute('aDy', kDy.attribute(2));
+  kg.setIndex(kIdx.attribute(1));
   kg.computeVertexNormals();
   for (const k in kg.attributes) freeAfterUpload(kg.attributes[k], kg);
   freeAfterUpload(kg.index);
@@ -587,13 +594,14 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   km.customProgramCacheKey = () => 'gt-kerb-5';
   const kerbs = new THREE.Mesh(kg, km);
   kerbs.receiveShadow = true; kerbs.castShadow = false; kerbs.frustumCulled = false; kerbs.name = 'kerbs';
+  const kerbCells = splitMesh(kerbs, 250, 12, free, 400); empty(kg);
   // the walks' edges, with their walks' dates
   const eg = new THREE.BufferGeometry();
-  eg.setAttribute('position', new THREE.Float32BufferAttribute(ePos, 3));
-  eg.setAttribute('aYr', new THREE.Float32BufferAttribute(eYr, 1));
-  eg.setAttribute('aGone', new THREE.Float32BufferAttribute(eGn, 1));
-  eg.setAttribute('aDy', new THREE.Float32BufferAttribute(eDy, 2));
-  eg.setIndex(eIdx);
+  eg.setAttribute('position', ePos.attribute(3));
+  eg.setAttribute('aYr', eYr.attribute(1));
+  eg.setAttribute('aGone', eGn.attribute(1));
+  eg.setAttribute('aDy', eDy.attribute(2));
+  eg.setIndex(eIdx.attribute(1));
   eg.computeVertexNormals();
   for (const k in eg.attributes) freeAfterUpload(eg.attributes[k], eg);
   freeAfterUpload(eg.index);
@@ -609,21 +617,19 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
   const br = buildBridges(terrain);
   // (the streets, the kerbs and the walks' edges each in cells the renderer can skip when they
   // are out of view: cells.js, guidebook 8.7. Each was one mesh over the whole map)
-  const free = (cg) => { for (const k in cg.attributes) freeAfterUpload(cg.attributes[k], cg); freeAfterUpload(cg.index); };
-  const group = splitMesh(mesh, 600, 12, free);
   // (the kerbs and the walks' edges are a hand high: from 400 m less than a pixel, and they were
   // 283 thousand of the two million triangles of a view on foot; guidebook 8.12)
-  group.add(splitMesh(kerbs, 250, 12, free, 400), splitMesh(edges, 250, 12, free, 400));
+  group.add(kerbCells, splitMesh(edges, 250, 12, free, 400)); empty(eg);
   if (br) group.add(br);
   group.userData.names = names;
-  // (the yards' and the kerbs' functions live on with the page, and every list of this one with them: 210 MB. Emptied once they are in the meshes)
-  for (const l of [pos, uvs, rd, yr, gn, idx, dy, kPos, kYr, kIdx, kDy, ePos, eYr, eGn, eIdx, eDy, smooth]) l.length = 0;
+  // (the yards' and the kerbs' functions live on with the page, and this list with them; the others were given up as they became attributes: grow.js)
+  smooth.a = null;
   ribbons.length = lines.length = 0;
   return group;
 }
 
-function faceUp(pos, idx) {
-  for (let i = 0; i < idx.length; i += 3) {
+function faceUp(pos, idx, n) {
+  for (let i = 0; i < n; i += 3) {
     const a = idx[i] * 3, b = idx[i + 1] * 3, c = idx[i + 2] * 3;
     if ((pos[b + 2] - pos[a + 2]) * (pos[c] - pos[a]) - (pos[b] - pos[a]) * (pos[c + 2] - pos[a + 2]) < 0) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; }
   }

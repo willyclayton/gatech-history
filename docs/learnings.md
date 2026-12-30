@@ -94,6 +94,8 @@ background and each once, so trust the size of the gap and not the last digit. T
 - Show something real at once: The Flats opens on a period front page while the model loads (`arrival.js`, `paper.js`). For us, a finished still of the opening view.
 - Real bodies and other extras come after the first picture, with plain stand-ins until then [W].
 
+(30 December 2026 [here]: the loading peak closed the page on an iPhone. Measure the page's and the graphics process's own footprint in Safari's engine, `tests/gpu/memory.cjs`; counting WebGL calls missed a gigabyte. Hold only what is near and of the year shown: guidebook 8.21.)
+
 ### 3.4 Timing honestly
 
 - Old and new in turn, twice. One reading said 81 ms; the computer was busy. In turn both were 59 to 60 [F].

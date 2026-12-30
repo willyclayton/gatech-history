@@ -17,7 +17,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   await page.waitForFunction(() => window.__ready || window.__error, null, { timeout: 300000 });
   const t1 = Date.now();
   const mem = await page.evaluate(() => { window.gc && gc(); gc && gc(); return 1; }).then(() => page.evaluate(() => performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) + ' MB JS heap after GC' : '')); console.log(mem);
-  const info = await page.evaluate(() => { const a = window.__app; let tri = 0, objs = 0; const by = {}; a.scene.traverse((o) => { if (o.isMesh && o.geometry) { objs++; const g = o.geometry; const n = g.index ? g.index.count / 3 : g.attributes.position.count / 3; const t = n * (o.isInstancedMesh ? o.count : 1); tri += t; const k = (o.name || o.parent?.name || "?") + (o.isInstancedMesh ? "[i" + o.count + "]" : ""); by[k] = (by[k] || 0) + Math.round(t); } }); return { by, tri: Math.round(tri), objs, recs: a.records.length, bt: a.bmesh.geometry.attributes.position.count / 3 }; });
+  const info = await page.evaluate(() => { const a = window.__app; let tri = 0, objs = 0; const by = {}; a.scene.traverse((o) => { if (o.isMesh && o.geometry) { objs++; const g = o.geometry; const n = g.index ? g.index.count / 3 : g.attributes.position.count / 3; const t = n * (o.isInstancedMesh ? o.count : 1); tri += t; const k = (o.name || o.parent?.name || "?") + (o.isInstancedMesh ? "[i" + o.count + "]" : ""); by[k] = (by[k] || 0) + Math.round(t); } }); return { by, tri: Math.round(tri), objs, recs: a.records.length, bt: a.bshown.userData.all }; });
   console.log('ready in', (t1 - t0) / 1000, 's', JSON.stringify(info));
   console.log(logs.slice(0, 10).join('\n') || 'no errors');
   await browser.close();
