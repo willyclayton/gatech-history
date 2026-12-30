@@ -118,5 +118,9 @@ carry the bays of those it does show; that is a reading, not a sight. Where it d
 ## Still to do
 
 - No picture found yet: McCamish Pavilion's front, Molecular Science, Cherry Emerson, Instructional Center, Groseclose, Allen, Couch, the new Student Center (2022).
-- Peterson Hall (2026) has pictures but no outline: not in the model.
+- Peterson Hall (2026) has seven pictures (Commons, 2025 and 2026) but no outline: OpenStreetMap had none on 30 December 2026. Not in the model until one exists.
+- The Beringause Building on Hemphill Avenue (long, low, tan brick under a deep dark fascia; pictures of 3 February, 7 and 16 October 2019, the last during its demolition)
+  is not in the model at all: OpenStreetMap has dropped it. The 2018 survey should still show its outline.
+- Baptist Collegiate Ministries, 740 Techwood Drive: white panels between slanted ribs; cameras at (249, -231). Its record has still to be found.
+- The recreation center's curved roofs; the Student Center as rebuilt in 2022 (the model keeps the outline of before).
 - Houses without a picture have the usual rows of windows, each wall up to its measured eaves; their colour is the style's, not a reading.
