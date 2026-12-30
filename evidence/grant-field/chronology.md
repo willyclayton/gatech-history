@@ -217,6 +217,7 @@ the plan in `.../plan/plan2023.txt`.
   the number of arches in the east arcade; the size of the North Avenue towers. (The 1914 stand can
   be measured: the report says 75-80% of it survives. Rows: 30 in x 14 in, 22-24 rows.)
 - **The 1947 press box's dimensions** (only: 160 reporters, two levels, on cantilevered beams).
+- The wooden link itself is known from texts only. It is not drawn: no picture found so far shows its shape (28 December 2026).
 - **Whether the wooden south-west link was replaced by concrete in 1947** as planned in 1944 (the
   1952 aerial shows continuous seating there, but no text read says it was done or in what material).
 - **When the track round the field was first laid** (there by March 1925) and **when it was taken
@@ -254,3 +255,53 @@ the plan in `.../plan/plan2023.txt`.
   not seen) say: AstroTurf 1971, resurfaced 1979, All-Pro Turf 1988, grass from 1995; the field moved
   about 30 feet north and 15 feet west in 2002.
 
+## Corrections of 23 December 2026
+
+From the audits in [audit/](audit/README.md), which name the sources. Where a row above differs, this list holds.
+
+- New scoreboards: before the 1982 season, not 1983.
+- Surface: AstroTurf 1971, relaid 1979, All-Pro Turf 1988, natural grass 1995, Legion NXT 2020, FieldTurf Vertex CORE 2025.
+- The field moved north and west with the new grass before the 2002 season, not 2003.
+- The west stand's timber roof was still up on 14 November 1925 (`gta-021347`; read as gone before 27 December 2026). The running track was there by 1916 and still there on 11 October 1985.
+- East floodlight towers of the 1950s: three, of lattice steel.
+- The picture `alum1964-east-deck` shows the west stand's press gallery, not the east deck.
+- Suites and new press level: the 1992 season. Edge Center demolished from 22 April 2024; Fanning Center opened 14 May 2026.
+
+## The years one steps through (29 December 2026)
+
+`MILESTONES` in `gatech/js/data/site.js`. The words are those of the source, shortened; what stands in brackets is a note of ours.
+
+| Year | Step | Source | Words relied on |
+|---|---|---|---|
+| 1905 | The Flats | Blue Print 1914, https://repository.gatech.edu/handle/1853/12292 ; Blue Print 1908, https://repository.gatech.edu/handle/1853/12285 ; Birmingham Age-Herald, 8 Oct 1905, p. 11, https://www.loc.gov/resource/sn85038485/1905-10-08/ed-1/?sp=11 | Further than this the committee went to work and built its own ball park. Fence, stands and grading were all done by the students under the direction of Mr. Allen. |
+| 1908 | Wooden stands | Campus map of 1908 and Plan 2023 (both in evidence/grant-field/chronology.md) ; Georgia Tech football media guide 2009, https://repository.gatech.edu/handle/1853/49364, p. 191 | The 1908 campus map identifies Grant Field. / [Home games from 1908-11 at Ponce de Leon Park] |
+| 1913 | Grant Field | Georgia Tech Alumnus, Nov/Dec 1964, p. 24, https://repository.gatech.edu/handle/1853/51109 | In April, 1913, Mr. John W. Grant of Atlanta gave $15,000 for building the first permanent stands, and the Board of Trustees ... named the athletic field the Hugh Inman Grant Field |
+| 1915 | West stand | Georgia Tech Alumnus, Nov/Dec 1964, p. 24, https://repository.gatech.edu/handle/1853/51109 | In 1915 ... the concrete west stands were completed at an additional cost of $20,000. |
+| 1921 | The bank cut | Georgia Tech Alumnus, Nov/Dec 1964, p. 24, https://repository.gatech.edu/handle/1853/51109 ; gatech/js/data/stadium.js:199-201 | The work completed in 1921 represents an outlay of approximately $30,000 |
+| 1924 | East stand | Technique, 23 May 1924, https://repository.gatech.edu/handle/1853/76499 ; https://ramblinwreck.com/facilities/bobby-dodd-stadium/ | concrete stands similar to those already on the field and with a capacity of eleven thousand / completed in time for the 1924 season |
+| 1925 | The horseshoe | Technique, 18 Sept 1925, https://repository.gatech.edu/handle/1853/71926 | The new units have a seating capacity of 20,000. These combined with the old concrete stands give the stadium a capacity of 26,183. |
+| 1929 | Floodlights | Technique, 27 Sept 1929, https://repository.gatech.edu/handle/1853/76192 | to be played partly under the powerful beams of the forty-eight brilliant flood lights, placed at intervals around the field |
+| 1936 | Techwood Homes | Technique, 25 Sept 1936, https://repository.gatech.edu/handle/1853/29278 ; Technique, 28 Jan 1938, https://repository.gatech.edu/handle/1853/25279 ; gatech/js/data/history.js:647, 718 | the construction, now very nearly completed, of two buildings—the new Chemistry Annex, and the Auditorium-Gymnasium. |
+| 1939 | Gym and pool | Technique, 7 Oct 1938, https://repository.gatech.edu/handle/1853/73891 ; Technique, 21 April 1939, https://repository.gatech.edu/handle/1853/73895 ; gatech/js/data/stadium.js:126, 174-178 | the new gymnasium provides space for 2500 persons to sit. |
+| 1947 | New west stand | Georgia Tech football media guide 2009, https://repository.gatech.edu/handle/1853/49364 ; https://repository.gatech.edu/handle/1853/50945 ; https://repository.gatech.edu/handle/1853/33547 | In 1947, the West Stands were rebuilt, which raised the capacity to 40,000, and a new press box was added. |
+| 1958 | North stand | Alumnus, 1958, https://repository.gatech.edu/handle/1853/51095 | Tech's new permanent North Stands just completed. The stands will seat 5,700 plus ... This brings Grant Field up to 44,000. |
+| 1962 | East upper deck | Alumnus, 1962, https://repository.gatech.edu/handle/1853/51104 ; https://repository.gatech.edu/handle/1853/51139 | will be completed for the 1962 season |
+| 1967 | West upper deck | Alumnus, 1967, https://repository.gatech.edu/handle/1853/51139 ; Georgia Tech football media guide 2009, https://repository.gatech.edu/handle/1853/49364 | expanded again in 1967 ... 58,121 |
+| 1971 | Artificial turf | https://repository.gatech.edu/handle/1853/78926 ; Georgia Tech football media guide 2009, https://repository.gatech.edu/handle/1853/49364 | The 1971 edition of the Tech football team will play all of it's games next year on artificial turf |
+| 1986 | South stand gone | Technique, 17 Jan 1986, https://repository.gatech.edu/handle/1853/80452 ; Georgia Tech football media guide 2009, https://repository.gatech.edu/handle/1853/49364 | Tech's 20-16 victory over UGA was the last game played in Grant Field before the demolition began. |
+| 1988 | Bobby Dodd | Georgia Tech football media guide 2009, https://repository.gatech.edu/handle/1853/49364 | In their place is the William C. Wardlaw Center ... opened in 1988. Seating capacity was reduced to 46,000. |
+| 1995 | Grass again | Georgia Tech football media guide 2009, https://repository.gatech.edu/handle/1853/49364 ; gatech/js/data/history.js:647, 655 | Natural grass returned to Grant Field in 1995 after 24 seasons with artificial turf. |
+| 2003 | Rebuilt | evidence/grant-field/chronology.md | (43,719 for 2002; 55,000 for 2003; the south, east and north lower stands are new, the west stand of 1947 was kept) |
+| 2009 | Video board | Georgia Tech football media guide 2009, https://repository.gatech.edu/handle/1853/49364 | a new, larger video board and ribbon boards installed just in time for the start of the 2009 season |
+| 2020 | Turf and LEDs | evidence/grant-field/chronology.md | (Legion NXT turf and LED lights, 2020) |
+| 2023 | Hyundai Field | https://ramblinwreck.com/facilities/bobby-dodd-stadium/ | (name, August 2023) |
+| 2026 | Today | evidence/grant-field/chronology.md | (opened 14 May 2026) |
+
+- **1907**: the media guide puts home games from 19 October 1907 at Ponce de Leon Park, so the step of 1908 says "from late 1907".
+- **The name of 1988** is dated by the athletic association: "known as Grant Field until April 1988".
+- **7 October 1916**: the photograph of the Cumberland game (Wikimedia Commons, `Tech_vs_Cumberland_1916.jpg`, credited to Cumberland University) shows the board fence on the east bank and the white rail, both kept until then only to 1915. The date is Commons' word.
+- **1905**: the source of the field's labour is in dispute (students, *Blue Print* 1914; convicts, see above), so the page names neither.
+- **1914**: half of the concrete west stand was ready that season and all of it in 1915. Which half is not recorded, so there is no step for it.
+- **1936** is not a change to the stadium: no stand was built or lost that year. The step is for its neighbours, Techwood Homes and the gymnasium then going up.
+- **The wooden east stand**: the open one of twenty rows stood by 1919, and whether from 1916, 1917 or 1918 is not known. It is now shown from 1919, and the roofed one until then; before, the open one was shown from 1916 without evidence.
+- **Capacity of 2026** is given as 52,113 and as 51,913.

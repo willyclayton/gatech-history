@@ -252,7 +252,7 @@ export class Scooter {
     if (!this.active) return;
     const W = this.app.walk, h = this.heading, was = this.onWreck;
     this.stop();
-    if (was) { W.feet.x += Math.cos(h) * 2.2; W.feet.z -= Math.sin(h) * 2.2; W.feet.y = this.app.terrain.heightAt(W.feet.x, W.feet.z); W.viewY = undefined; W.apply(); }
+    if (was) { W.feet.x += Math.cos(h) * 2.2; W.feet.z -= Math.sin(h) * 2.2; W.feet.y = this.app.terrain.standAt(W.feet.x, W.feet.z); W.viewY = undefined; W.apply(); }
     this.app.ui.toast?.('On foot: tap the ground to walk · the car button takes you somewhere else');
   }
 
@@ -273,7 +273,7 @@ export class Scooter {
     this.active = true; this.mesh.visible = !wreck; this.seen = new Set();
     this.onWreck = wreck; if (wreck) app.wreck.hold = true;
     document.body.classList.add('riding');
-    const pts = P.slice(1).map(([px, pz]) => new THREE.Vector3(px, app.terrain.heightAt(px, pz), pz));
+    const pts = P.slice(1).map(([px, pz]) => new THREE.Vector3(px, app.terrain.standAt(px, pz), pz));
     // the distance left from each point to the end (for the time left)
     this.rest = new Float32Array(pts.length + 1);
     for (let i = pts.length - 2; i >= 0; i--) this.rest[i] = this.rest[i + 1] + Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].z - pts[i].z);
@@ -321,7 +321,7 @@ export class Scooter {
         const K = app.wreck; K.s = this.onWreck.s0 + (this.rest0 - dist);
         // (the view tips with the road: up a hill one looks up it, not into the roof)
         const q = this.pts[Math.min(i + 6, this.pts.length - 1)], run = Math.hypot(q.x - f.x, q.z - f.z);
-        const grade = run > 3 ? Math.max(-0.2, Math.min(0.2, (q.y - app.terrain.heightAt(f.x, f.z)) / run)) : 0;
+        const grade = run > 3 ? Math.max(-0.2, Math.min(0.2, (q.y - app.terrain.standAt(f.x, f.z)) / run)) : 0;
         W.ridePitch += ((-0.12 + grade * 0.8) - W.ridePitch) * Math.min(1, dt * 2);
       }
       const t = Math.max(0, Math.round(left));

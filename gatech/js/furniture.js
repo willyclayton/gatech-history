@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
 import { BUILD } from './buildings.js';
 import { MOVE, CYCLE, GREEN, EASE, signalBases, signalPhase } from './people.js';
-import { cell, byCell, shareGeometry, sphereOf } from './cells.js';
+import { cell, byCell, shareGeometry, sphereOf, shadowOf } from './cells.js';
 
 // How far a piece is drawn: a bench or a bin is under two pixels from 300 m on a phone; a
 // fountain's basin, a flagpole and a signal's lamps show from farther.
@@ -35,7 +35,7 @@ function inCells(group, name, geo, mat, items, far, { shadow = true, phase = fal
       im.instanceMatrix = new THREE.InstancedBufferAttribute(mats.subarray(o0 * 16, (o0 + m) * 16), 16);
       im.geometry.setAttribute('aYear', new THREE.InstancedBufferAttribute(years.subarray(o0, o0 + m), 1));
       if (phs) im.geometry.setAttribute('aPh', new THREE.InstancedBufferAttribute(phs.subarray(o0, o0 + m), 1));
-      im.castShadow = shadow; im.receiveShadow = true;
+      im.castShadow = shadow; im.receiveShadow = true; im.customDepthMaterial = HIDDEN;
       im.name = name;
       return im;
     });
@@ -107,6 +107,7 @@ function stopSign() {
 
 // signals: tools/gen_signals.py's file (the signalled junctions and stop signs of OpenStreetMap);
 // streetYear(x, z): the year the street at a point is there
+const HIDDEN = shadowOf({ uYear: BUILD.uYear }, 'uniform float uYear; attribute float aYear;', '  if (uYear < aYear) transformed *= 0.0;', 'furniture');
 export function buildFurniture({ osm, terrain, nearYear = () => 1960, signals = null, streetYear = () => 0 }) {
   const S = osm.scale;
   const items = osm.furn || [];
@@ -152,7 +153,7 @@ export function buildFurniture({ osm, terrain, nearYear = () => 1960, signals = 
       let yaw = 0;
       if (n) yaw = kind === 'bench' && n.d > 0.3 ? Math.atan2(n.px - x, n.pz - z) : Math.atan2(-n.dz, n.dx);
       const year = Math.max(1925, nearYear(x, z, 40));
-      at.push([x, terrain.heightAt(x, z) + (kind === 'fountain' ? -0.1 : 0.02), z, yaw, year, 0]);
+      at.push([x, terrain.heightAt(x, z, 0, year) + (kind === 'fountain' ? -0.1 : 0.02), z, yaw, year, 0]);
       // (where people may sit: people.js)
       if (kind === 'bench') group.userData.benches.push({ x, z, fx: Math.sin(yaw), fz: Math.cos(yaw), year });
     });

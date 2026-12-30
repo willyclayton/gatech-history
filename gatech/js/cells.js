@@ -15,7 +15,12 @@ export const CELL = 200;
 // uEye: the camera's place, for the shaders (the shadow pass has the sun's camera, not this one);
 // meshes: those with a range
 // far: the cells of a split mesh that are not drawn beyond a distance (`splitMesh`'s `far`)
-export const LOD = { uEye: { value: new THREE.Vector3() }, meshes: [], far: [] };
+// outside: (sphere) => is it wholly outside the cut-out model (cutout.js)
+// uTree: the same for the trees, but far overhead while `inside` (a seat, the field: the stands hide the near trees): all stand-ins
+export const LOD = { uEye: { value: new THREE.Vector3() }, uTree: { value: new THREE.Vector3() }, inside: false, meshes: [], far: [], outside: null };
+// the edge of what is drawn (x0, z0, x1, z1), for the shaders the clipping planes do not reach: the lights
+export const CUT = { uCut: { value: new THREE.Vector4(-1e6, -1e6, 1e6, 1e6) } };
+export const CUT_GL = 'uniform vec4 uCut; bool cutAway(vec2 p) { return p.x < uCut.x || p.y < uCut.y || p.x > uCut.z || p.y > uCut.w; }';
 
 // the items of a list by cell: an array of lists, each of one cell's items in their first order
 export function byCell(items, xz, size = CELL) {
@@ -64,14 +69,16 @@ export function cell(parent, sphere, near, far, make, era = null, box = null) {
 // each frame: the camera's place to the shaders, and each cell's mesh on or off
 export function updateCells(camera, year) {
   const e = LOD.uEye.value.copy(camera.position);
+  LOD.uTree.value.copy(e); if (LOD.inside) LOD.uTree.value.y += 1e4;
   for (const c of LOD.meshes) {
     const d = e.distanceTo(c.sphere.center);
-    const on = (c.box ? c.box.distanceToPoint(e) : d - c.sphere.radius) < c.far && d + c.sphere.radius > c.near && (!c.era || (year >= c.era[0] && year < c.era[1]));
+    const on = !(c.near < 0 && LOD.inside) && (c.box ? c.box.distanceToPoint(e) : d - c.sphere.radius) < c.far && d + c.sphere.radius > c.near && (!c.era || (year >= c.era[0] && year < c.era[1]));
     if (on && !c.mesh) {
       const m = c.mesh = c.make();
       if (m.isInstancedMesh) m.boundingSphere = c.sphere;
       m.frustumCulled = true;
       m.matrixAutoUpdate = false;       // (it stands at the origin: not composed each frame)
+      if (LOD.outside?.(c.sphere)) m.layers.set(1);
       c.parent.add(m);
     }
     if (c.mesh) c.mesh.visible = on;
@@ -152,3 +159,41 @@ export function splitMesh(mesh, size = 600, pad = 12, after = null, far = Infini
   g.dispose();
   return group;
 }
+
+// What a material's own shader hides (by the year, by the distance) must be hidden from the sun as well, or it still casts its shadow:
+// the depth material with the same rule. decl, rule: as put after <common> and <begin_vertex> of the material's own vertex shader
+export function shadowOf(uniforms, decl, rule, key) {
+  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, uniforms);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + decl).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + rule);
+  };
+  m.customProgramCacheKey = () => 'gt-shadow-' + key;
+  return m;
+}
+
+// What only the graphics card reads (no ray is sent at it, no script reads it back): normals in four bytes a corner instead of twelve (a
+// quarter of a degree, on walls and steps that no eye tells), and each array given up once it is on the card
+export function packStill(group) {
+  const done = new Map(), sent = new Set();
+  const pack = (a) => {
+    if (!a.isBufferAttribute || a.itemSize !== 3 || !(a.array instanceof Float32Array) || a.isInstancedBufferAttribute) return a;
+    let b = done.get(a);
+    if (!b) {
+      const A = a.array, out = new Int8Array((A.length / 3) * 4);
+      for (let i = 0, j = 0; i < A.length; i += 3, j += 4) for (let k = 0; k < 3; k++) out[j + k] = Math.round(Math.max(-1, Math.min(1, A[i + k])) * 127);
+      done.set(a, b = new THREE.BufferAttribute(out, 4, true));
+    }
+    return b;
+  };
+  group.traverse((o) => {
+    const g = o.geometry;
+    if (!g || !o.isMesh || sent.has(g)) return;
+    sent.add(g);
+    if (!g.boundingSphere) g.computeBoundingSphere();
+    if (!g.boundingBox) g.computeBoundingBox();      // (what is left to check the shape by: tests/gpu/stadium_same.mjs)
+    if (g.attributes.normal && !g.attributes.tangent) g.setAttribute('normal', pack(g.attributes.normal));
+    for (const a of [...Object.values(g.attributes), g.index]) if (a?.isBufferAttribute && !a.isInstancedBufferAttribute && a.usage === THREE.StaticDrawUsage) a.onUpload(gone);
+  });
+}
+function gone() { this.array = null; }

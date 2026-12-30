@@ -160,7 +160,7 @@ export class SpotApp {
   // where to stand when switching to Walk near a structure (null: outdoors)
   walkSpawnNear() { return null; }
   // where to stand when there is nothing better
-  walkDefault() { return { pos: new THREE.Vector3(0, this.terrain.heightAt(0, 0), 0), yaw: 0 }; }
+  walkDefault() { return { pos: new THREE.Vector3(0, this.terrain.standAt(0, 0), 0), yaw: 0 }; }
   applyEra(era) {}                                                 // eslint-disable-line no-unused-vars
   applyXray(on) {}                                                 // eslint-disable-line no-unused-vars
   applyToggle(name, on) {}                                         // eslint-disable-line no-unused-vars
@@ -244,9 +244,9 @@ export class SpotApp {
     });
     const B = cfg.bounds, m = cfg.fly?.margin ?? 600;
     this.flyer = new FlyController(camera, renderer.domElement, {
-      groundAt: (x, z) => this.terrain.heightAt(x, z, false),
+      groundAt: (x, z) => this.terrain.standAt(x, z),
       limit: (p) => {
-        const g = this.terrain.heightAt(p.x, p.z, false) + 2.5;
+        const g = this.terrain.standAt(p.x, p.z) + 2.5;
         if (p.y < g) p.y = g;
         if (!state.section && !state.xray) this.keepOutOfStone(p, 3);
       },
@@ -367,7 +367,13 @@ export class SpotApp {
     // compile the shaders behind the loading screen: the first frame otherwise stalls on them
     // after the screen has said "Ready" (seconds on a phone)
     this.progress(0.97, 'Preparing the first view');
-    try { await Promise.race([this.renderer.compileAsync?.(this.scene, this.camera), new Promise((r) => setTimeout(r, 20000))]); } catch (e) { /* the first frame compiles them */ }
+    // (made for the target the picture is drawn into: a program for the screen is another program, and until 29 December 2026
+    // every one of them was built twice, the second time one by one on the first frame)
+    this.beforeView?.();
+    this.post?.prepare(this.renderer);
+    const compiled = this.renderer.compileAsync && Promise.all([this.renderer.compileAsync(this.scene, this.camera), this.compileShadows()]);
+    this.renderer.setRenderTarget(null);
+    try { await Promise.race([compiled, new Promise((r) => setTimeout(r, 20000))]); } catch (e) { /* the first frame compiles them */ }
     this.progress(1, 'Ready');
     setTimeout(() => $('loading').classList.add('done'), 150);
     if (params.has('still')) await Promise.race([this.stillReady(), new Promise((r) => setTimeout(r, 90000))]);
@@ -377,6 +383,21 @@ export class SpotApp {
     if (params.has('fps') || params.has('bench')) startMeter(this, params);
     if (params.has('tour')) this.tour.start(parseInt(params.get('tour'), 10) - 1 || 0);
     else if (cfg.welcome !== false && !params.has('bench')) this.ui.maybeShowWelcome();
+  }
+
+  // the shadows' own programs, which compile() leaves out: each caster for a moment in the material the shadow map will give it
+  compileShadows() {
+    const R = this.renderer, SIDE = { [THREE.FrontSide]: THREE.BackSide, [THREE.BackSide]: THREE.FrontSide, [THREE.DoubleSide]: THREE.DoubleSide }, was = [], plain = {};
+    if (!R.shadowMap.enabled) return null;
+    this.scene.traverse((o) => {
+      if (!o.isMesh || !o.castShadow || Array.isArray(o.material)) return;
+      const m = o.material, side = m.shadowSide ?? SIDE[m.side], d = o.customDepthMaterial || (m.alphaTest > 0 ? null : (plain[side] ??= new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side })));
+      if (!d) return;
+      d.side = side; was.push([o, m]); o.material = d;
+    });
+    const casters = new THREE.Scene(); casters.children = was.map(([o]) => o);      // (borrowed: their parent stays)
+    casters.traverse = (f) => { for (const [o] of was) f(o); }; casters.traverseVisible = () => {};   // (no lights: the shadow map is drawn before they are set up)
+    try { return R.compileAsync(casters, this.camera); } finally { for (const [o, m] of was) o.material = m; }
   }
 
   setupWorld() { this.configureWorld(this.world, this.state.era); }
@@ -391,7 +412,7 @@ export class SpotApp {
       return out.set(F.cx + p.local[0], F.baseY + p.local[1], F.cz + p.local[2]);
     }
     const [x, y, z] = p.world;
-    return out.set(x, y === null ? this.terrain.heightAt(x, z) + 4 : y, z);
+    return out.set(x, y === null ? this.terrain.standAt(x, z) + 4 : y, z);
   }
 
   setupLabels() {
@@ -405,7 +426,7 @@ export class SpotApp {
         const t = i / n;
         if (d * (1 - t) < 8) break;
         tmp.lerpVectors(cam, pos, t);
-        if (tmp.y < this.terrain.heightAt(tmp.x, tmp.z, false) - 1.5) return true;
+        if (tmp.y < this.terrain.standAt(tmp.x, tmp.z) - 1.5) return true;
         if (this.solidAt(tmp)) return true;
       }
       return false;
@@ -492,13 +513,13 @@ export class SpotApp {
     const { camera, controls } = this;
     const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
     const p = camera.position.clone();
-    const h = Math.max(5, p.y - this.terrain.heightAt(p.x, p.z, false));
+    const h = Math.max(5, p.y - this.terrain.standAt(p.x, p.z));
     const far = THREE.MathUtils.clamp(h * 3, 150, 1200);
     let d = far;
     const step = Math.max(2, h * 0.05);
     for (let s = step; s < far; s += step) {
       const q = p.clone().addScaledVector(fwd, s);
-      if (q.y <= this.terrain.heightAt(q.x, q.z, false)) { d = s; break; }
+      if (q.y <= this.terrain.standAt(q.x, q.z)) { d = s; break; }
     }
     controls.target.copy(p).addScaledVector(fwd, d);
     controls.update();
@@ -518,7 +539,7 @@ export class SpotApp {
         for (let k = 0; k < (r ? 8 : 1); k++) {
           const a = (k / 8) * Math.PI * 2;
           const x = t.x + Math.cos(a) * r, z = t.z + Math.sin(a) * r;
-          const y = this.terrain.heightAt(x, z);
+          const y = this.terrain.standAt(x, z);
           if (this.world.fits(x, z, y)) return { pos: new THREE.Vector3(x, y, z), yaw };
         }
       }
@@ -541,10 +562,10 @@ export class SpotApp {
       const a = THREE.MathUtils.degToRad(view.yaw || 0);
       const d = Math.min(Math.max((view.dist || 40) * 0.5, 18), 160);
       pos = new THREE.Vector3(target.x + Math.sin(a) * d, 0, target.z - Math.cos(a) * d);
-      for (let k = 0; k < 14 && !this.world.fits(pos.x, pos.z, this.terrain.heightAt(pos.x, pos.z)); k++) {
+      for (let k = 0; k < 14 && !this.world.fits(pos.x, pos.z, this.terrain.standAt(pos.x, pos.z)); k++) {
         pos.x += Math.sin(a) * 6; pos.z -= Math.cos(a) * 6;
       }
-      pos.y = this.terrain.heightAt(pos.x, pos.z);
+      pos.y = this.terrain.standAt(pos.x, pos.z);
       yaw = Math.atan2(-(target.x - pos.x), -(target.z - pos.z));
     }
     this.cancelFly();
@@ -561,7 +582,7 @@ export class SpotApp {
 
   // walk from a world position, facing yawDeg (0 = north, 90 = west...)
   walkFrom(pos, yawDeg) {
-    pos.y = this.terrain.heightAt(pos.x, pos.z);
+    pos.y = this.terrain.standAt(pos.x, pos.z);
     this.enterWalkAt({ walk: null, world: [pos.x, pos.y, pos.z], view: { yaw: 0, dist: 0 }, _direct: { pos, yaw: -THREE.MathUtils.degToRad(yawDeg) } });
   }
 
@@ -578,7 +599,7 @@ export class SpotApp {
     this.setupWorld();
     if (state.mode === 'walk' && !this.world.resolve(this.walk.feet, 0, 0)) {
       const [x, z] = this.cfg.walkFallback || [0, 0];
-      this.walk.enable(new THREE.Vector3(x, this.terrain.heightAt(x, z), z), this.walk.yaw, 0);
+      this.walk.enable(new THREE.Vector3(x, this.terrain.standAt(x, z), z), this.walk.yaw, 0);
     }
     this.ui.syncEra(era);
   }
@@ -831,7 +852,7 @@ export class SpotApp {
       const k = Math.min(1.7, this.fitScale() * 0.85);
       if (k > 1) pos.sub(target).multiplyScalar(k).add(target);
     }
-    const gy = this.terrain.heightAt(pos.x, pos.z, false) + 3;
+    const gy = this.terrain.standAt(pos.x, pos.z) + 3;
     if (pos.y < gy) pos.y = gy;
     return { pos, target };
   }
@@ -889,7 +910,7 @@ export class SpotApp {
           if (flyIn) {
             if (app.state.mode !== 'orbit') app.setMode('orbit');
             const yaw = -THREE.MathUtils.degToRad(yawDeg);
-            const eye = new THREE.Vector3(s.x, app.terrain.heightAt(s.x, s.z) + 1.62, s.z);
+            const eye = new THREE.Vector3(s.x, app.terrain.standAt(s.x, s.z) + 1.62, s.z);
             await app.flyTo(eye, eye.clone().add(new THREE.Vector3(-Math.sin(yaw) * 12, 0, -Math.cos(yaw) * 12)));
           }
           app.walkFrom(s.clone(), yawDeg);
@@ -912,7 +933,7 @@ export class SpotApp {
     const t = controls.target;
     const x = THREE.MathUtils.clamp(t.x, B.x0, B.x1), z = THREE.MathUtils.clamp(t.z, B.z0, B.z1);
     if (x !== t.x || z !== t.z) { camera.position.x += x - t.x; camera.position.z += z - t.z; t.x = x; t.z = z; }
-    const g = this.terrain.heightAt(t.x, t.z, false);
+    const g = this.terrain.standAt(t.x, t.z);
     const y = THREE.MathUtils.clamp(t.y, g - 60, g + 320);
     if (y !== t.y) t.y += (y - t.y) * 0.15;      // ease, never jolt the camera
   }
@@ -956,7 +977,7 @@ export class SpotApp {
       const d = THREE.MathUtils.clamp(off.length() * 0.55, 30, 900);
       off.setLength(d);
       const pos = hit.point.clone().add(off);
-      const gy = this.terrain.heightAt(pos.x, pos.z, false) + 3;
+      const gy = this.terrain.standAt(pos.x, pos.z) + 3;
       if (pos.y < gy) pos.y = gy;
       this.flyTo(pos, hit.point);
     };
@@ -1036,7 +1057,7 @@ export class SpotApp {
         camera.updateProjectionMatrix();
         const fwd = _fwd.set(0, 0, -1).applyQuaternion(camera.quaternion);
         focus = _focus.copy(camera.position).addScaledVector(fwd, Math.min(h * 2, 400));
-        focus.y = this.terrain.heightAt(focus.x, focus.z, false);
+        focus.y = this.terrain.standAt(focus.x, focus.z);
         radius = THREE.MathUtils.clamp(h * 1.6, 70, 900);
         this.ui.setWhere(`${Math.round(h)} m up`);
       } else {
@@ -1044,7 +1065,7 @@ export class SpotApp {
         this.touchMap?.update(dt);
         if (!this.fly) this.clampTarget();
         controls.update();
-        const minY = this.terrain.heightAt(camera.position.x, camera.position.z, false) + 1.2;
+        const minY = this.terrain.standAt(camera.position.x, camera.position.z) + 1.2;
         if (camera.position.y < minY && !state.section) camera.position.y = minY;
         if (!state.section && !state.xray && !this.fly?.free) this.keepOutOfStone(camera.position);
         const dist = camera.position.distanceTo(controls.target);
@@ -1061,7 +1082,7 @@ export class SpotApp {
       this.updateLights(dt);
       envTimer += dt;
       if (envTimer > 0.25) { envTimer = 0; this.sky.updateEnvironment(); }
-      this.skyvis?.update(focus, camera.position.y - this.terrain.heightAt(focus.x, focus.z, false), this.skyKey(), { busy: (this.coarse && !!this.touchMap?.busy) || !!this.clock?.playing, now: !!this.STILL });
+      this.skyvis?.update(focus, camera.position.y - this.terrain.standAt(focus.x, focus.z), this.skyKey(), { busy: (this.coarse && !!this.touchMap?.busy) || !!this.clock?.playing, now: !!this.STILL });
       this.draw(camera, { dt: this.STILL ? 0 : dt, keep, live: keep ? this.movers() : [] });
       if (state.labels) this.labels.update(container.clientWidth, container.clientHeight, dt);
       this.ui.updateCompass(camera);

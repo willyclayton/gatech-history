@@ -60,12 +60,13 @@ export const BY_NUM = {
   // its year is not recorded (a 1969 photograph of it was once taken for one); the 1954 USGS map already shows it
   '41': { lv: 3, look: 'concrete', nm: 'ESM Building', note: 'The Engineering Science and Mechanics Building.' },
   '101': { y: 1968, lv: 3, look: 'buff', nm: 'Knight Building', note: 'Completed in 1968 for aerospace engineering, joined to the Guggenheim Building; named for Montgomery Knight.' },
-  '31': { y: 1996, lv: 3, look: 'brick', nm: 'Bill Moore Student Success Center', note: 'Built on the site of Knowles Dormitory (1897–1992) for the 1996 Olympics; it closes the west side of the stadium.' },
+  '31': { y: 1992, lv: 3, look: 'brick', nm: 'Bill Moore Student Success Center', note: 'The 2023 Campus Historic Preservation Plan and Fact Book date the center to 1992. It closes the west side of the stadium on the site of Knowles Dormitory.' },
   '3': { y: 1911, lv: 2, look: 'oldbrick', fac: { bay: 3.7, ww: 0.52, sill: 0.17, head: 0.76, top: 'flat', on: 'a photograph of 1918' }, nm: 'Alumni and Faculty House', note: 'Built in 1911 as the YMCA, opened on 7 June 1912; now the L. W. Robert Alumni and Faculty House.', src: 'GT Campus Historic Preservation Plan, 2009' },
   // East Campus residence halls
   '7': { y: 1925, lv: 3, look: 'oldbrick', nm: 'Brown Hall', note: 'The oldest residence hall still in use.' },
   '11': { y: 1926, lv: 4, look: 'oldbrick', nm: 'Harris Hall', src: 'Technique, 2023' },
-  '12': { y: 1928, lv: 3, look: 'oldbrick', roof: 'gable', fac: { bay: 4.95, ww: 0.4, sill: 0.43, head: 0.89, top: 'flat', rows: 1, span: true, on: 'a photograph of 1928' }, nm: 'Brittain Dining Hall', arch: 'Bush-Brown & Gailey', note: 'The Collegiate Gothic dining hall of East Campus, built in 1928.', src: 'Georgia Tech News' },
+  // (its roof as surveyed: a long gabled hall, the tower on its west side, a low flat kitchen to the east, as the aerial of 1952 shows them)
+  '12': { y: 1928, lv: 3, look: 'oldbrick', fac: { bay: 4.95, ww: 0.4, sill: 0.43, head: 0.89, top: 'flat', rows: 1, span: true, on: 'a photograph of 1928' }, nm: 'Brittain Dining Hall', arch: 'Bush-Brown & Gailey', note: 'The Collegiate Gothic dining hall of East Campus, built in 1928.', src: 'Georgia Tech News' },
   '13': { y: 1931, lv: 4, look: 'oldbrick', fac: { bay: 3.23, ww: 0.41, top: 'flat', on: 'a photograph of 1939' }, nm: 'Cloudman Hall', arch: 'Bush-Brown & Gailey', note: 'Designed as the dormitory for co-op students.', src: 'SAH Archipedia' },
   '10': { y: 1939, lv: 3, look: 'brick', nm: 'Howell Hall' },
   '14': { y: 1939, lv: 3, look: 'brick', nm: 'Harrison Hall' },
@@ -283,7 +284,7 @@ export const BY_NAME = {
   'Environmental Science, Health, and Safety': { lv: 2, look: 'shed' },
   'Capital Assets Accounting Staging': { lv: 1, look: 'shed' },
   'Ken Byers Tennis Complex': { h: 12, look: 'shed' },
-  'Wardlaw Center': { y: 1988, lv: 4, look: 'brick', nm: 'Wardlaw Center', note: 'Finished in 1988 at the south end of the stadium, where the south stands stood until 1985.', src: 'History of the Georgia Institute of Technology (Wikipedia)' },
+  'Wardlaw Center': { y: 1988, lv: 4, look: 'brick', hide: true, nm: 'Wardlaw Center', note: 'Finished in 1988 at the south end of the stadium, where the south stands stood until 1985.', src: 'History of the Georgia Institute of Technology (Wikipedia)' },
   'Hayes and Gray Houses': { lv: 3, look: 'brick' },
   'Glenn-Towers Connector': { lv: 2, look: 'modern' },
   'Alpha Phi': GREEK,   // (Phi Mu has a building number: BY_NUM['362'])
@@ -383,15 +384,22 @@ export const TRACED = [
     ring: [[-875, -295.6], [-820, -295.6], [-820, -261.3], [-875, -261.3]],
     src: 'Fulton County aerial photograph of 2000 (outline); those of 2003 and 2005 for its end',
     note: 'A white air-supported dome of about 55 by 34 m against the south side of the natatorium, on the county’s aerial photographs of 2000 and 2003; by 2005 the Campus Recreation Center’s south wing stood on its ground. When it went up and how tall it was are not recorded here: it is shown from 2000, its earliest record.' },
-  // (the Edge Center: its year from the Fact Books; no outline of its own on today's map, where
-  // it is inside the stadium's polygon: traced on the county's photographs of 2000 and 2022,
-  // which are not registered by control points (good to about 2 m). Its west block has been
-  // under the north stand's upper deck since 2003)
-  { id: 'edge', nm: 'Edge Athletic Center', full: 'Arthur B. Edge Jr. Intercollegiate Athletics Center', num: '18', built: 1982, lv: 3, look: 'concrete', roof: 'flat',
+  // (the Edge Center: its year from the Fact Books, its blocks from the survey of 2018 and the county's aerials, drawn by edge.js.
+  // Until 28 December 2026 the building on its west was taken for a wing of 1982: it is the Rice Center, building 18A, of 1996,
+  // and on the photograph of 27 June 1990 an open ramp stands there)
+  { id: 'edge', nm: 'Edge Athletic Center', full: 'Arthur B. Edge Jr. Intercollegiate Athletics Center', num: '18', built: 1982, g: 2024, gt: 'demolished from 22 April 2024 for the Fanning Center', hide: true, lv: 5, look: 'concrete', roof: 'flat',
+    ring: [[220.3, -131], [230.6, -131], [230.6, -123], [238.2, -115.8], [248, -115.6], [248.2, -107.5], [243.5, -101.8], [243.5, -73.6], [247.4, -70.6], [247.4, -56.2], [220.3, -56.2]],
+    src: 'Georgia Tech Fact Books (building 18: 1982); the 2018 lidar survey and Fulton County’s aerial photographs from 2000 (outline and heights)',
+    note: 'The Athletic Association’s offices and training rooms at the north-east corner of the stadium, on the ground of the Naval Armory (gone in 1980); the Fact Books give 1982. Its blocks, 16 to 20 m over the field, are measured on the survey of 2018, its west windows read off a photograph of 27 June 1990.' },
+  { id: 'rice', nm: 'Homer Rice Center', full: 'Homer Rice Center for Sports Performance', num: '18A', built: 1996, g: 2002.9, gt: 'not gone: its north end stood to 2024, the rest under the north stand’s upper deck since 2003', hide: true, lv: 3, look: 'concrete', roof: 'flat',
+    ring: [[200, -131], [220.2, -131], [220.2, -65.5], [200, -65.5]],
+    src: 'Georgia Tech Fact Books (building 18A: 1996); Fulton County’s aerial photograph of 2000 (outline); the 2018 lidar survey (height of its north end)',
+    note: 'Built on the west side of the Edge Center; the Fact Books give 1996. The aerial photograph of 2000 shows it whole, the survey of 2018 the height of the north end that the deck of 2003 left standing.' },
+  // (its outline and height are not published: it is said to stand on the Edge-Rice building's ground)
+  { id: 'fanning', nm: 'Fanning Center', full: 'Thomas A. Fanning Student-Athlete Performance Center', built: 2026, hide: true, lv: 4, look: 'glass', roof: 'flat',
     ring: [[222.5, -130.3], [236, -130.3], [236, -123], [249.5, -123], [249.5, -54], [222.5, -54]],
-    parts: [{ ring: [[200.3, -130.3], [222.5, -130.3], [222.5, -66.7], [200.3, -66.7]], g: 2002.9, gt: 'not gone: under the north stand’s upper deck since 2003' }],
-    src: 'Georgia Tech Fact Books (building 18: 1982); outline from Fulton County’s aerial photographs of 2000 and 2022',
-    note: 'The Athletic Association’s offices and training rooms at the north-east corner of the stadium, on the ground of the Naval Armory (gone in 1980); the Fact Books give 1982. Today’s map draws it only as part of the stadium, so its outline here is traced from the county’s aerial photographs of 2000 and 2022; its height is not measured (shown as three storeys). Its west block has been under the north stand’s upper deck since the rebuilding of 2003.' },
+    src: 'Georgia Tech Athletics (topped out 7 March 2025, opened 14 May 2026, four storeys)',
+    note: 'Opened on 14 May 2026 on the ground of the Edge Center, which came down from April 2024. No plan of it was found: it is placed on the older building’s outline, at four storeys.' },
   // (the north wall at z -99.7, not -106: the dark band north of it, to the walk, is its shadow
   // on the ground; two readings of the photograph agree, 4 December 2026, guidebook 4.14.5, and
   // the edge moves as far as the nearer of the two (4.14.4). Elsewhere the readings do not both
@@ -579,6 +587,11 @@ export const MAP_AUDIT = {
 };
 
 export const LOST = [
+  // (the block of flats that stood straight over the south stand: its plan from the county's photographs of 2000, 2005 and 2010, 4 m give or take, two
+  // slabs with a notch between them at each end; its front, height, storeys and windows through the camera of October 1985, which stands square to it; that
+  // camera and the one of 2007 agree on it to about 1.5 m)
+  { id: 'roosevelt', nm: 'Roosevelt House', y: 1973, g: 2011, lv: 17, h: 46.3, look: 'concrete', bare: true, roof: 'flat', wall: 'ddd6c6', ring: [[183.8, 202], [223.8, 202], [223.8, 212.3], [222.3, 212.3], [222.3, 215.5], [223.8, 215.5], [223.8, 226], [183.8, 226], [183.8, 215.5], [185.3, 215.5], [185.3, 212.3], [183.8, 212.3]],
+    plant: [{ x: 203.8, z: 212.5, w: 16.6, d: 9, a: 0, top: 50.5 }], fac: { bay: 5.7, storey: 2.64, base: 0.58, ww: 0.91, sill: 0.1, head: 0.88, rows: 17, ends: false, on: 'a photograph of October 1985' }, note: 'Public housing for the elderly, seventeen storeys, over the south stand from 1973 until it was brought down on 27 February 2011.' },
   // (the Shop: the outline of the Sanborn sheets of 1899 and 1911, which agree with each other and
   // with the roofs on the aerial photograph of 1949 (evidence/hill/rectified): a two-storey
   // machine shop on the south, the one-storey foundry running north from it with a head across
@@ -616,18 +629,48 @@ export const LOST = [
     note: 'The first permanent residence hall, finished in 1897 and named for Clarence Knowles; no electricity or steam heat at first. The Sanborn maps letter its parts: dormitories and a gymnasium in 1899, and by 1911 a dining hall and kitchen at the north end and bath rooms at the south. Offices from 1947; demolished in 1992. The Bill Moore Student Success Center stands on its site.' },
   // (the four at the north end of Grant Field: outlines traced on the aerial photograph of
   // 1 March 1949, registered to 0.6 m: evidence/grant-field/rectified; map: the USGS shape they replace)
-  { id: 'armory', map: 'Naval Armory', nm: 'Naval Armory', y: 1934, g: 1980, h: 11, look: 'brick', roof: 'flat', fac: { bay: 2.45, ww: 0.47, top: 'flat', rows: 2, on: 'photographs of 1946 and 1954' },
-    ring: [[221, -120], [248, -120], [248, -110], [244, -110], [244, -55.5], [220.5, -55.5], [220.5, -110], [221, -110]],
+  // (its parts on the oblique photographs of 1949-51, a commencement print of 1950-55 and the vertical of 22 November
+  // 1968, Georgia Tech Archives: a long drill hall under a low gable, light walls; a flat block across the north
+  // end; a white flat block of three storeys at the south end against the east stand; a lower strip along the
+  // west side. The outline is the trace of 1949; where the parts divide inside it is good to 3 m)
+  { id: 'armory', map: 'Naval Armory', nm: 'Naval Armory', y: 1934, g: 1980, h: 9, look: 'concrete', roof: 'gable', fac: { bay: 2.45, ww: 0.47, top: 'flat', rows: 2, on: 'photographs of 1946 and 1954' },
+    // (the hall's eaves, the front block and the south block's corner through the cameras of the oblique of 1949-51 and
+    // the vertical of 1968, to 1.5 m; the outer strip of the lean-to on its west is drawn, the 6 m between it and the
+    // hall is roof or yard, not settled)
+    ring: [[223.5, -107.3], [242.2, -107.3], [242.2, -60], [223.5, -60]],
+    parts: [
+      { ring: [[220.5, -124.3], [246.9, -124.3], [246.9, -107.3], [220.5, -107.3]], lv: 2, roof: 'flat', what: 'the two-storey front on Third Street' },
+      { ring: [[220.8, -60], [242.2, -60], [242.2, -54.4], [220.8, -54.4]], h: 9, roof: 'flat', what: 'the block at its south end' },
+      { ring: [[208.1, -100], [213.6, -100], [213.6, -69], [208.1, -69]], lv: 1, roof: 'flat', what: 'the low lean-to west of it' },
+    ],
     note: 'The Naval Reserve Armory, built in 1934 with Civil Works Administration labour at the north-east corner of Grant Field: T-shaped, 88 ft across its two-storey front on Third Street and 236 ft long, with a drill hall of 200 by 60 ft that held a full-size basketball court (The Technique, 16 February 1934). It stood on the site of the old frame gymnasium, which had burned about 1930. Torn down in the summer of 1980 for the Edge Athletic Center. Its outline here is traced from an aerial photograph of 1949.' },
-  { id: 'heisman', map: 'Heisman', nm: 'Heisman Gymnasium', y: 1937, yt: 'under construction 1936, in use by October 1938', g: 1995, h: 14, look: 'concrete', roof: 'flat', fac: { bay: 5.2, ww: 0.38, sill: 0.23, head: 0.58, top: 'flat', rows: 1, span: true, on: 'photographs of 1939 and 1953' },
-    ring: [[160, -118], [207, -118], [207, -87], [160, -87]],
+  { id: 'heisman', map: 'Heisman', nm: 'Heisman Gymnasium', roofC: '4d4b48', y: 1936, yt: 'going up in 1936 and very nearly completed that September, in use by October 1938', g: 1995, h: 14, look: 'concrete', roof: 'flat', fac: { bay: 5.2, ww: 0.38, sill: 0.23, head: 0.58, top: 'flat', rows: 1, span: true, on: 'photographs of 1939 and 1953' },
+    // (5.5 m west of the trace of 1949: the camera of the oblique photograph of 1949-51 and the vertical of 22 November
+    // 1968, solved as a camera, agree on x 154.5 to 201.5 to 1.5 m; the county's photograph of 2000 has the car park
+    // on its ground at x 151 to 195)
+    ring: [[154.5, -118], [201.5, -118], [201.5, -87], [154.5, -87]],
     note: 'The Auditorium-Gymnasium, later named for coach John Heisman: a New Deal project planned in 1934 to face Third Street just west of the Naval Armory, a concrete-framed hall of 2,500 seats in a restrained classical style, where the first intercollegiate basketball game televised in the South was played. It stood at the north end of the stadium, where the North Stands and Callaway Plaza are now, until 1995. Its outline here is traced from an aerial photograph of 1949.' },
-  { id: 'heismanpool', nm: 'Swimming pool (Heisman Gymnasium)', y: 1939, g: 1995, h: 8.5, look: 'concrete', roof: 'flat',
-    ring: [[160, -86.5], [202.5, -86.5], [202.5, -85.5], [214.5, -85.5], [214.5, -77], [202.5, -77], [202.5, -65.5], [160, -65.5]],
+  // (its main roof x 161.7 to 194, the parapet 12 m above the field to 1 m, three ways; lower strips to x 154.8 and
+  // 198.7: the same two photographs. The wing at its east is the trace of 1949, moved with it)
+  { id: 'heismanpool', nm: 'Swimming pool (Heisman Gymnasium)', y: 1939, g: 1995, h: 12, look: 'concrete', roof: 'flat',
+    ring: [[161.7, -87.5], [194, -87.5], [194, -65.5], [161.7, -65.5]],
+    parts: [
+      { ring: [[154.8, -87], [161.7, -87], [161.7, -65.5], [154.8, -65.5]], h: 8.5, roof: 'flat', what: 'the lower strip along its west side' },
+      { ring: [[194, -87], [198.7, -87], [198.7, -65.5], [194, -65.5]], h: 8.5, roof: 'flat', what: 'the lower strip along its east side' },
+      { ring: [[198.7, -85.5], [208, -85.5], [208, -77], [198.7, -77]], lv: 1, roof: 'flat', what: 'the one-storey wing at its south-east' },
+    ],
     note: 'The swimming pool of the Auditorium-Gymnasium, its south section on the Grant Field side: under construction from the spring of 1938 and nearly finished in April 1939, with seats for spectators on a mezzanine over the pool (The Technique, 21 April 1939; Georgia Tech Alumnus, March/April 1941). The running track passed a few metres from its wall. Gone with the gymnasium in 1995. Its outline here is traced from an aerial photograph of 1949.' },
   { id: 'aaoffice', nm: 'Athletic Association Building', y: 1941, g: 2002, gt: 'by 2003 (it is on the county aerial photograph of 2000; the north stands of 2002-03 stand on its ground)', h: 8, lv: 2, look: 'concrete', roof: 'flat',
-    ring: [[111.5, -123.5], [139.5, -123.5], [139.5, -106], [111.5, -106]],
+    // (its roof x 109.3 to 136.1 on the vertical of 1968, x 108.5 to 135.5 on the county's photograph of 2000: 3 m west of the older trace)
+    ring: [[109.3, -123.5], [136.1, -123.5], [136.1, -106], [109.3, -106]],
     note: 'The Athletic Association (Athletic Office) Building, 190 Third Street, at the north-west corner of Grant Field on the corner of Fowler and Third: begun in 1940, its team rooms in use from the autumn of 1941 and its offices by early 1942. Two storeys of reinforced concrete: the upper floor, level with Third Street, held the business, ticket and coaches’ offices; the lower, level with the field, the visiting teams’ rooms and a rifle range (Georgia Tech Alumnus, November 1940 and March 1942). The year it was pulled down is not recorded here. Its outline is traced from an aerial photograph of 1949.' },
+  // (a low building north of the west stand: on the vertical photograph of 22 November 1968 (Georgia Tech Archives)
+  // and the county's of 2000, where its brown hipped roof is x 128 to 138, z -91 to -67.5 beside a tree (x 127.8 to
+  // 137.1 through the camera of 1968). What it was is not on any picture read)
+  { id: 'nwhall68', nm: 'Building north of the west stand', y: 1968, yt: 'not recorded: it stands on the aerial photograph of 22 November 1968', g: 2002, gt: 'not recorded: it is on the county aerial photograph of 2000, and the north stands of 2002-03 stand on its ground', lv: 1, look: 'concrete', roof: 'gable', roofC: '6b5a50',
+    ring: [[128, -91], [138, -91], [138, -67.5], [128, -67.5]],
+    src: 'aerial photograph of 22 November 1968 (Georgia Tech Archives); Fulton County aerial photograph of 2000',
+    note: 'A one-storey building with a gabled roof between the west stand and the Athletic Association Building. Its name, its walls and the years it was built and pulled down are not recorded here.' },
   // (Hightower: traced on the aerial photograph of 1 March 1949 (roofed by then) and on the
   // county's photograph of 2000, which agree to 2 m: a north block and a wider block across its
   // south end. evidence/hill/rectified. `map`: the USGS shape this replaces, 36 m too long)
@@ -688,6 +731,7 @@ export const TECHWOOD = { y: 1936, g: 1996, gNorth: 1995, x0: 140, x1: 420, z0: 
 // on the unmoved outline: such a building needs its roof from gen_roofs.py.
 export const OUTLINE_MOVE = {
   w42706716: { by: [2.6, 0.2], on: 'OpenStreetMap, moved 2.6 m east: the lidar survey of 2018 has the main block’s roof (23.6 m by 16.6 m, its eaves overhanging) centred there, and the south wing’s east side' },
+  w42706750: { by: [-2.5, -1.8], on: 'OpenStreetMap, moved 2.5 m west and 1.8 m north: the lidar survey of 2018 has all its gables there' },
 };
 
 // Streets, dated like buildings: a street is shown from the first source that shows it.
@@ -829,8 +873,17 @@ export const WALK_FROM = [
   // (under trees in 1949, 2000 and 2022)
   { y: 2026, src: 'on no picture before today\'s map (the photographs of 1949, 2000 and 2022)',
     walks: [[71.3, 65.2], [75.6, 76.7], [65.6, 55.4], [81.4, 92.8], [87.7, 92.7], [95.0, 92.7]] },
+  // the walk along North Avenue in front of the field: not on the campus map of 1908, whose fence stood on that ground; a pale strip beside the
+  // street in The Blue Print's bird's-eye drawing of 1915 (and in its photograph's place in 1925, in front of the new south stand).
+  { y: 1915, src: 'not on the campus map of 1908; in the bird\'s-eye drawing of 1915', walks: [[194.2, 136.5], [144.1, 136.2], [65.0, 136.1], [232.5, 148.0]] },
+  // today's walk along the stadium's side of Techwood Drive, and the piece of it at the corner: the one before it lay nearer the kerb (OLD_STREETS)
+  { y: 2000, src: 'not on the aerial photograph of 1952; on the aerial photograph of 2000', walks: [[249.5, 40.6], [250.9, 136.4]] },
 ];
 export const OLD_STREETS = [
+  // the walk beside the kerb of Techwood Drive, in front of the stadium's arches: in The Blue Print's photograph of 1927 from Brown Hall, and whole on
+  // its aerial photograph of 1952 (read off it every ten metres); today's lies a little further west
+  { name: '', c: 'path', s: 'concrete', w: 1.9, y: 1927, gone: 2000, why: 'the walk of today', src: 'The Blue Print, 1927 and 1952',
+    p: [[251.3, -55], [251.2, 50], [250.3, 80], [249.8, 100], [249.35, 110], [247.05, 120], [245.15, 126], [243.5, 130], [241.5, 133.5], [238, 135]] },
   // Fowler Street behind the west stand: on the Sanborn maps and on the aerial photograph of 1949
   // (pavement x 92..102); the west upper deck of 1967 was built over it
   { name: 'Fowler Street', p: [[97, -136], [97, -60], [97, 20], [97, 131]], w: 9, gone: 1967, why: 'the west upper deck of Grant Field', src: 'aerial photograph of 1949' },
@@ -919,6 +972,12 @@ export const STREET_FIX = [
 // (with the Heisman Gymnasium) and rebuilt with two decks in 2003, when
 // seats were added at the south end in front of the Wardlaw Center.
 // East stands completed 1924 (GT Campus Historic Preservation Plan, 2009).
+// (what the stands of 2002-03 share; NEWALK: the edge of the walkway the rows of the north-east corner stop at)
+const LOWER = { tread: 0.69, riser: 0.205, front: 0.75, parapet: 0.78 };
+const DECK = { deck: true, how: 'measured', src: ['lidar', 'fulton'], rows: 39, tread: 0.835, riser: 0.4475, y0: 16.75, walks: [{ after: 7, w: 1.85, up: 1.03 }], topWalk: 0.7, parapet: 0.2, frame: { own: true }, bay: 8 };
+const WING = [[135.95, -75.9], [124.3, -70.4], [119.1, -65.2]], DECK_AISLES = [189.2, 175.2, 161.2, 148.6, 135.95], WING_AISLES = [[125.7, -71.1], [122.95, -69.05]];
+const UNDER_BOX = [{ plain: true, ring: [[174, -107.3], [181.8, -107.3], [181.8, -112], [174, -112]] }];   // (bare rows under the platform at its rim: rimBox, fronts.js)
+export const NEWALK = [[186.5, -61.9], [210.7, -61.9], [214.3, -60.5], [214.5, -58.2], [217.7, -56.6], [222.5, -51.9], [224.2, -48], [227.2, -46.8], [227.7, -45], [227.7, -35.6]];
 export const STADIUM = {
   field: 1913,
   stands: [
@@ -928,19 +987,51 @@ export const STADIUM = {
     { side: 'N', y: 1958, g: 1995, rows: 24 },
     { side: 'E2', y: 1962, g: 2003, rows: 20 },
     { side: 'W2', y: 1967, g: 2003, rows: 20 },
-    // from 2003, as measured by the 2018 lidar survey (data/lidar.json `stadium`): the front row's
-    // distance from the middle of the field (out), the rake (tread, riser), the deck's foot (y0),
-    // and the length; the lower bowl's corners close at 45 degrees (mitre)
-    // (the lower east and north stands and the south seats were rebuilt for the 2002 season, the
-    // north upper deck and the rest for 2003: evidence/grant-field/chronology.md, 2001-2003. All
-    // were 2003 here until 9 December 2026: in 2002 the east deck of 1962 hung over nothing)
-    { side: 'W', y: 2003, rows: 35, out: 32, tread: 0.88, riser: 0.4, len: 112, mitre: 1, key: 'W03' },
-    { side: 'E', y: 2002, rows: 19, out: 32, tread: 0.9, riser: 0.36, len: 112, mitre: 1, key: 'E03' },
-    { side: 'N', y: 2002, rows: 31, out: 56, tread: 0.9, riser: 0.34, len: 64, mitre: 1, key: 'N03' },
-    { side: 'S', y: 2002, rows: 18, out: 56, tread: 0.9, riser: 0.36, len: 64, mitre: 1, key: 'S03' },
-    { side: 'W2', y: 2003, rows: 27, out: 62, y0: 14, tread: 0.9, riser: 0.7, len: 140, shift: 5 },
-    { side: 'E2', y: 2003, rows: 24, out: 47, y0: 6.5, tread: 0.9, riser: 0.7, len: 130, shift: 3 },
-    { side: 'N2', y: 2003, rows: 38, out: 84, y0: 10.5, tread: 0.95, riser: 0.6, len: 96, shift: 26 },
+    // The stands built in 2002-03. `line`: the front row on the map; every row behind it is that line carried out, corner by corner. Measured on
+    // 27 and 28 December 2026 (evidence/grant-field/present-day.md): the lines, aisles and mouths laid over the county's photograph of 2018 at 0.1 m
+    // a pixel, the heights (above the field) off the 2018 survey a metre at a time, the treads counted on the photograph: 0.69 m below,
+    // 0.835 m on the deck. The corners turn in four bends of 22.5 degrees, not in a curve.
+    // (the lower east and north stands and the south seats were rebuilt for the 2002 season, the north
+    // upper deck for 2003: evidence/grant-field/chronology.md, 2001-2003. The west stand of 1947 and the
+    // decks of 1962 and 1967 were not rebuilt: they are in data/stadium.js for all their years)
+    // Below: 24 rows to a walk 6.45 m up, which runs behind the last of them (`ledge`: its width). East, from z -30.25 to 59, there is no walk:
+    // 21 rows and six steeper ones up to a white wall under the deck (the survey: 0.705 m a row here and 0.69 in the corners, drawn alike since the rows run through; and 27 rows of chairs counted on a photograph of 2009-12:
+    // fits/cm-o1-2010.json), a way in through the wall at each of z -14.3, 43.3 and 53.9. A block of gold chairs (`mark`: its middle) with a mouth 2.4 m wide at each of z -1.1 and 29.5 and between them, at midfield, a way in 3.4 m wide
+    { side: 'E', y: 2002, key: 'E03', how: 'measured', src: ['lidar', 'fulton', 'cm-o1-2010'], rows: 27, tread: 0.69, riser: 0.205, steeper: { from: 21, riser: 0.265, tread: 0.8725 }, front: 0.75, parapet: 0, mark: [211.2, 14.2],
+      line: [[211.2, -30.25], [211.2, 59]], aisles: [-25, -14.3, -9, -1.1, 13.9, 29.5, 37.9, 43.3, 53.9].map((z) => [211.2, z]),
+      voms: { rail: true, row: 7, rows: 5, w: 2.4, at: [[211.2, -14.3, { row: 24, rows: 3, w: 1.6 }], [211.2, -1.1], [211.2, 13.9, { row: 3, rows: 9, w: 3.4 }], [211.2, 29.5], [211.2, 43.3, { row: 24, rows: 3, w: 1.6 }], [211.2, 53.9, { row: 24, rows: 3, w: 1.6 }]] } },
+    // The south-east corner
+    { side: 'E', y: 2002, key: 'ES03', rows: 24, ...LOWER, ledge: 2.3,
+      line: [[211.2, 59], [211.2, 70], [210.63, 71.4], [208.8, 73.23], [207.4, 73.8], [203, 73.8]], aisles: [[211.2, 64.8], [210.9, 70.7], [208.1, 73.5]] },
+    // North, with the north-east corner, where the rows stop at a railed walkway (its edge is the cut; cornerNE, fronts.js). At the east end of
+    // the front a way onto the field 3.7 m wide runs through ten rows. The west end stops at the way onto the field in the corner
+    { side: 'N', y: 2002, key: 'N03', rows: 24, ...LOWER, ledge: 2.44, skew: [0, 0.224], ends: [1], wall: [146.6, 207.2, -45.4, 202.8],
+      line: [[211.2, -30.25], [211.2, -41.6], [210.63, -42.99], [208.79, -44.83], [207.4, -45.4], [146.4, -45.4]],
+      aisles: [[211.2, -35.5], [210.9, -42.3], [208.1, -45.1], ...[202.5, 191.6, 178.6, 164.6, 150.9].map((x) => [x, -45.4])],
+      cuts: [{ ring: [...NEWALK, [250, -35.6], [250, -90], [186.5, -90]] }],
+      ring: [[211.2, -30.25], [211.2, -41.6], [210.63, -42.99], [208.79, -44.83], [207.4, -45.4], [146.4, -45.4], [142.1, -64.4], [186.5, -64.4], ...NEWALK, [230.2, -35.6], [230.2, -30.25]],
+      voms: { rail: true, row: 0, rows: 10, w: 3.7, at: [[204.8, -45.4, { tunnel: true }]] } },
+    // Behind the walk 16 steeper rows climb under the front of the deck, through the corner; three mouths open from the walk
+    { side: 'NU', y: 2002, rows: 16, tread: 0.69, riser: 0.275, y0: 6.45, front: 0.5, topWalk: 0.4, parapet: 0,
+      line: [[186.5, -64.4], [138.64, -64.4], [131, -60.8], [127.3, -57]],
+      aisles: [...[178.6, 164.6, 150.9, 140].map((x) => [x, -64.4]), [136.8, -63.5], [133.5, -62], [129.3, -59.2]],
+      voms: { rail: true, row: 0, rows: 8, w: 4.2, at: [[178.4, -64.4, { tunnel: true }], [150.6, -64.4, { tunnel: true }], [133.7, -62.1, { tunnel: true }]] } },
+    // The north-west corner's lower rows stand over a way onto the field about 8 m wide and 3.5 m high (through the camera of a photograph of 2008, fits/cm4ccc-2008.json)
+    { side: 'NW', y: 2003, deck: true, how: 'measured', src: ['lidar', 'fulton', 'cm_4ccc1a34ad43'], rows: 7, tread: 0.69, riser: 0.205, y0: 4.25, front: 0.2, fascia: 0.6, soffit: 0.9, parapet: 0.565, ledge: 2.44, skew: [-0.224, 0], frame: { own: true },
+      line: [[143.7, -57.3], [140.3, -57.3], [135.1, -54.8], [132.3, -52]], aisles: [[137.2, -55.9]] },
+    // South: a mouth 2 m wide on each of two aisles, and at x 165.4 a stair 2 m wide from the second row up. Its west end runs
+    // out to the west as it climbs; a paved way 5 m wide between it and the west stand
+    { side: 'S', y: 2002, key: 'S03', rows: 24, ...LOWER, skew: [0, 0.33], ends: [1], wall: [145.4, 207.2, 73.8],
+      line: [[203, 73.8], [145.2, 73.8]], aisles: [198.4, 181.9, 165.4, 153.1].map((x) => [x, 73.8]),
+      voms: { rail: true, row: 8, rows: 5, w: 2, at: [[198.4, 73.8], [181.9, 73.8], [165.4, 73.8, { row: 2, rows: 10 }]] } },
+    // The free-standing north upper deck: seven rows, a walk with a wall 1.03 m high behind it, 32 rows; its first row 18.3 m above the field, its
+    // last 35 m. Its east end (x 218) is off the county's photographs of 2018 and 2022: the survey's grid is cut at x 200 there. Four
+    // mouths 4.2 m wide open from the walk and one more in the wing
+    { side: 'N2', y: 2003, g: 2024, ...DECK, cuts: UNDER_BOX, line: [[218, -75.9], ...WING], aisles: [204.2, ...DECK_AISLES].map((x) => [x, -75.9]).concat(WING_AISLES),
+      voms: { rail: true, row: 7, rows: 5, w: 4.2, at: [[204.7, -75.9], [189.2, -75.9], [161.3, -75.9], [136.2, -75.9], WING_AISLES[1]] } },
+    // Its east end taken down for the Fanning Center: its end at x 196 (to 1 m) through the camera of a photograph of 2025
+    { side: 'N2', y: 2024, ...DECK, cuts: UNDER_BOX, src: ['chronology 1983–2024', 'cm_ca1d69153914'], line: [[196, -75.9], ...WING], aisles: DECK_AISLES.map((x) => [x, -75.9]).concat(WING_AISLES),
+      voms: { rail: true, row: 7, rows: 5, w: 4.2, at: [[189.2, -75.9], [161.3, -75.9], [136.2, -75.9], WING_AISLES[1]] } },
   ],
 };
 

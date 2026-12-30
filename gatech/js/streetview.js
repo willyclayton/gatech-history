@@ -166,11 +166,11 @@ export class StreetView {
       const n = r ? Math.max(8, Math.round(r * 1.6)) : 1;
       for (let k = 0; k < n; k++) {
         const a = (k / n) * Math.PI * 2, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
-        const py = app.terrain.heightAt(px, pz);
+        const py = app.terrain.standAt(px, pz);
         if (!app.world.fits(px, pz, py)) continue;
         // (not a light well or a slot between two wings: open ground 3 m off on five sides of eight)
         let open = 0;
-        for (let j = 0; j < 8; j++) { const b = (j / 8) * Math.PI * 2, qx = px + Math.cos(b) * 3, qz = pz + Math.sin(b) * 3; if (app.world.fits(qx, qz, app.terrain.heightAt(qx, qz))) open++; }
+        for (let j = 0; j < 8; j++) { const b = (j / 8) * Math.PI * 2, qx = px + Math.cos(b) * 3, qz = pz + Math.sin(b) * 3; if (app.world.fits(qx, qz, app.terrain.standAt(qx, qz))) open++; }
         if (open >= 5) return { x: px, y: py, z: pz, moved: r > 0 };
       }
     }

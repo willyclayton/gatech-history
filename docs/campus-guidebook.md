@@ -4681,6 +4681,24 @@ Trees (`trees.js`):
   it saves it, and reads its fine pictures only where they show. `tests/gpu/cost.mjs` gives the cost of any part.
 - Pitfall: a backtick in a comment inside a shader's text ends the text. `node --check` on a copy named `.mjs` finds it.
 
+
+### 5.41 The stadium is The Flats' own, and the ground and halls round it (29 December 2026)
+
+The owner: "The stadium should line up exactly with the flats". The Flats (`../the-flats`) was cut from this repository on 23 December (common
+commit c8cf21b) and rebuilt the stadium since. Now the campus draws the same one, in the same frame.
+
+- **Taken whole**: `stadium.js`, `data/stadium.js`, `early`, `midcentury`, `concourse`, `fronts`, `northAvenue`, `edge`, `yards`, `boards`, `fieldPaint`,
+  `grantArchitecture`, `grantFinish`, `floodlight`, `floodglow`, `crowd`, `carbody`, `shared/render/`. **Change them there and copy; do not edit them here.**
+- **Merged** (both sides had moved): `ground`, `roads`, `landmarks`, `history`, `cells`, `people`, `trees`, `buildings`, `catalog`, `main`.
+- **The ground** is the survey of 2018 round the stadium (`data/terrain.png` from `tools/gen_ground.py`; the same as before everywhere else, and `cut.json` still fits), and
+  that of 2002 on, 2 m a node (`data/today.json`). So `heightAt(x, z, 0, year)` depends on the year; what a visitor stands on is `standAt(x, z)`.
+- `AROUND` / `inAround()` (`ground.js`): the blocks where The Flats' fine street work, every tree and the late lamps apply.
+- **The nine halls** east of the field (Brown, Harris, Brittain, Cloudman, Howell, Harrison, Smith, Glenn, Towers) from measured blocks: `data/halls.js`, `halls.js`, and
+  windows and doors drawn once with their depth (`hallParts.js`, `shared/render/elevations.js`). Sources: `evidence/facades/halls.md`.
+- **How it is checked**: every mesh of the stadium, its box and its corners, and the ground at 546 places, in twenty years from 1906 to 2026: no mesh differs, the ground
+  by 4 cm at most (under the stands). `tests/gpu/stadium_same.mjs`.
+- Not taken: The Flats' game (players, strollers, its page). The crowd comes with a game day here, as before.
+
 ## 6. Navigation and UX
 
 ### 6.1 Modes
@@ -6846,6 +6864,16 @@ take over 50 ms (`feelSlow`, for the visit). While the view moves it is drawn at
   number, not by text; the walls' ground is asked once per corner; parts find their hosts by 100 m squares.
 - `tests/gpu/geometry.mjs PORT OUT.json [desktop|phone] [COMPARE.json]`: a fingerprint of every array sent to the card. Run it before and after any
   change meant only to be faster: it says "the same" or which arrays differ. It does not see textures.
+
+
+### 8.18 Shaders built once, and lists that outlived their use (29 December 2026)
+
+- `compileAsync` ran with no render target, while the scene is drawn into the post target: another output, so another program, and every shader was built twice, the
+  second time one by one on the first frame (4 to 6 s). Now `post.prepare()` sets the target first, `beforeView()` makes the cells the first view needs, and
+  `compileShadows()` (`shell.js`) builds the shadow map's programs, which `compile()` leaves out.
+- A function that lives on keeps **every** variable of the function it was made in. The yards' and the kerbs' kept 210 MB of `buildRoads`' lists on the phone: emptied at its end.
+  `HeapProfiler.startSampling` over a whole load, read by the function that allocated, finds such a thing in a minute.
+- `packStill(group)` (`cells.js`): normals in four bytes, arrays given up once on the card, for what no ray is sent at (the stadium: 27 MB).
 
 ## 9. Verification
 

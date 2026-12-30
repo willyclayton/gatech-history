@@ -9,9 +9,10 @@ import { mulberry32 } from '../../shared/engine/util.js';
 import { TO_SCENE } from '../../shared/engine/light.js';
 import { BUILD, obb } from './buildings.js';
 import { inRing } from './catalog.js';
-import { inCore } from './ground.js';
+import { inCore, inAround, todayFrom, NOW } from './ground.js';
 import { carBody, BODIES } from './carbody.js';
-import { LOD, CELL, byCell, shareGeometry, sphereOf, cell } from './cells.js';
+import { PARKED } from './data/northyard.js';
+import { LOD, CELL, byCell, shareGeometry, sphereOf, cell, shadowOf, CUT, CUT_GL } from './cells.js';
 
 // vertex colour 1 = paint (instance colour), 0.86 = a bus's or trailer's white, 0.04 = black, 0.55 = chrome, 0.7 = alloy wheels, 0.08 = glass,
 // 0.95 = head lamps, 0.3 = tail lamps (carSurfaces)
@@ -47,7 +48,7 @@ function buggy() {
 
 export const MODELS = {
   buggy,
-  // a 1920s–40s sedan: narrow, tall, a long bonnet between separate black mudguards, running
+  // a 1920s–30s sedan: narrow, tall, a long bonnet between separate black mudguards, running
   // boards, big wheels, a tall radiator, lamps on the mudguards; the windows in the cabin's sides
   // and the windscreen (until 4 December 2026 boxes on a board as wide as the car, a slab for a
   // radiator, no lamps or mudguards)
@@ -75,8 +76,9 @@ export const MODELS = {
     }
     return partsGeometry(parts);
   },
-  // the 1950s–70s car, today's saloon and today's taller car: smooth bodies (carbody.js; until 23 December
+  // the round-backed car of the 1940s, the 1950s–70s car, today's saloon and today's taller car: smooth bodies (carbody.js; until 23 December
   // 2026 side profiles extruded, flat as slabs). q: how finely (1, or less for a phone)
+  forties: (q) => partsGeometry(carBody(BODIES.forties, q)),
   mid: (q) => partsGeometry(carBody(BODIES.mid, q)),
   now: (q) => partsGeometry(carBody(BODIES.now, q)),
   // Other kinds of vehicle in the traffic (people.js: KINDS). Generic shapes at real sizes, like
@@ -160,6 +162,13 @@ export const FAR_MODELS = {
     [box(1.6, 0.42, 1.42, -0.33, 1.5, 0), 0.08],
     [box(3.5, 0.62, 0.3, 0.075, 0.31, 0.8), 0.04], [box(3.5, 0.62, 0.3, 0.075, 0.31, -0.8), 0.04],
   ]),
+  forties: () => partsGeometry([
+    [prism([[-2.4, 0.36], [2.4, 0.36], [2.47, 0.62], [2.25, 0.86], [0.7, 0.98], [-1.6, 0.98], [-2.3, 0.86], [-2.47, 0.62]], 1.84), 1],
+    [prism([[2.3, 0.86], [1.9, 1.04], [0.68, 1.14], [-1.75, 1.2], [-2.2, 0.98], [-2.3, 0.86]], 1.3), 1],
+    [prism([[0.68, 0.98], [0.26, 1.58], [-0.98, 1.58], [-1.68, 1.2], [-1.6, 0.98]], 1.5), 0.08],
+    [prism([[0.24, 1.55], [0.1, 1.65], [-0.4, 1.69], [-1.0, 1.61], [-1.7, 1.24], [-1.1, 1.5]], 1.28), 1],
+    [box(4.0, 0.36, 1.76, 0, 0.18, 0), 0.04],
+  ]),
   mid: () => partsGeometry([
     [prism([[-2.62, 0.3], [2.62, 0.3], [2.66, 0.52], [2.6, 0.86], [1.0, 0.9], [-1.75, 0.92], [-2.6, 0.9], [-2.66, 0.55]], 1.98), 1],
     [prism([[0.85, 0.9], [0.3, 1.36], [-1.05, 1.38], [-1.7, 0.92]], 1.72), 0.08],
@@ -200,8 +209,9 @@ export const CAR_NEAR = { low: 45, medium: 75, high: 120 };
 export const ERAS = [
   // horse-drawn, fewer: bays, chestnuts, greys and blacks (the paint colour is the horse's)
   { model: 'buggy', from: 1885, to: 1917, share: 0.35, paint: [0.78, 0], palette: [[0.32, 0.18, 0.1, 40], [0.45, 0.24, 0.1, 25], [0.08, 0.06, 0.05, 15], [0.62, 0.6, 0.56, 10], [0.2, 0.12, 0.08, 10]] },
-  { model: 'old', from: 1915, to: 1950, paint: [0.34, 0.05], palette: [[0.04, 0.04, 0.05, 60], [0.1, 0.16, 0.1, 10], [0.2, 0.08, 0.07, 10], [0.12, 0.13, 0.2, 10], [0.3, 0.28, 0.24, 6]] },
-  { model: 'mid', from: 1950, to: 1985, paint: [0.16, 0.1], palette: [[0.45, 0.72, 0.7, 10], [0.9, 0.87, 0.76, 14], [0.66, 0.1, 0.1, 12], [0.06, 0.06, 0.07, 14], [0.95, 0.95, 0.93, 12], [0.25, 0.35, 0.6, 12], [0.5, 0.55, 0.35, 8], [0.75, 0.55, 0.2, 8], [0.55, 0.56, 0.58, 10]] },
+  { model: 'old', from: 1915, to: 1938, paint: [0.34, 0.05], palette: [[0.04, 0.04, 0.05, 60], [0.1, 0.16, 0.1, 10], [0.2, 0.08, 0.07, 10], [0.12, 0.13, 0.2, 10], [0.3, 0.28, 0.24, 6]] },
+  { model: 'forties', from: 1938, to: 1953, paint: [0.22, 0.06], palette: [[0.045, 0.045, 0.05, 38], [0.13, 0.2, 0.15, 13], [0.22, 0.24, 0.27, 14], [0.09, 0.12, 0.2, 13], [0.26, 0.08, 0.08, 7], [0.55, 0.53, 0.46, 9], [0.36, 0.41, 0.42, 6]] },
+  { model: 'mid', from: 1953, to: 1985, paint: [0.16, 0.1], palette: [[0.45, 0.72, 0.7, 10], [0.9, 0.87, 0.76, 14], [0.66, 0.1, 0.1, 12], [0.06, 0.06, 0.07, 14], [0.95, 0.95, 0.93, 12], [0.25, 0.35, 0.6, 12], [0.5, 0.55, 0.35, 8], [0.75, 0.55, 0.2, 8], [0.55, 0.56, 0.58, 10]] },
   { model: 'now', from: 1985, to: 99999, paint: [0.13, 0.22], palette: [[0.92, 0.92, 0.92, 26], [0.08, 0.08, 0.09, 22], [0.62, 0.63, 0.65, 18], [0.36, 0.37, 0.39, 14], [0.55, 0.08, 0.07, 7], [0.1, 0.2, 0.42, 8], [0.3, 0.42, 0.55, 3], [0.82, 0.78, 0.66, 2]] },
 ];
 
@@ -235,11 +245,12 @@ export function carSurfaces(fs, part, col, [rough, metal]) {
 // (lod: ['near' or 'far', metres]: drawn only on that side of the distance from the camera, cells.js)
 function eraMaterial(from, to, extra = '', gone = false, paint = null, lod = null) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.5 });
+  const decl = `uniform float uYear; uniform vec3 uEye; attribute float aYear;${gone ? ' attribute float aGone;' : ''}`,
+    rule = `  if (uYear < max(aYear, ${from.toFixed(1)}) || uYear >= ${gone ? `min(aGone, ${to.toFixed(1)})` : to.toFixed(1)}) transformed *= 0.0;${lod ? `\n  if (distance(instanceMatrix[3].xyz, uEye) ${lod[0] === 'near' ? '>' : '<='} ${lod[1].toFixed(1)}) transformed *= 0.0;` : ''}`;
+  m.userData.shadow = shadowOf({ uYear: BUILD.uYear, uEye: LOD.uEye }, decl, rule, `era-${from}-${to}-${gone}-${lod ? lod.join('') : ''}`);
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uYear = BUILD.uYear; sh.uniforms.uNight = BUILD.uNight; sh.uniforms.uEye = LOD.uEye;
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', `#include <common>\nuniform float uYear; uniform vec3 uEye; attribute float aYear;${gone ? ' attribute float aGone;' : ''}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n  if (uYear < max(aYear, ${from.toFixed(1)}) || uYear >= ${gone ? `min(aGone, ${to.toFixed(1)})` : to.toFixed(1)}) transformed *= 0.0;${lod ? `\n  if (distance(instanceMatrix[3].xyz, uEye) ${lod[0] === 'near' ? '>' : '<='} ${lod[1].toFixed(1)}) transformed *= 0.0;` : ''}`);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + decl).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + rule);
     if (extra) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + extra);
     if (paint) {
       sh.vertexShader = sh.vertexShader
@@ -261,7 +272,7 @@ function eraMaterial(from, to, extra = '', gone = false, paint = null, lod = nul
 // oldLots: car parks of another year (history: OLD_GROUND), each with the rows a photograph shows
 // cars in ([x0, z0, x1, z1]: a line of stalls, the cars across it); freeUntil(x, z, y): the year
 // until which no building stands on a point from year y (0: one stands there in y)
-export function buildCars({ osm, terrain, blocked, quality, nearYear = () => 1955, oldLots = [], freeUntil = () => 99999 }) {
+export function buildCars({ osm, terrain, blocked, quality, nearYear = () => 1955, oldLots = [], oldStreets = [], freeUntil = () => 99999 }) {
   const S = osm.scale, rnd = mulberry32(1955);
   // fewer cars than a real campus has: they got in the way of walking round it
   const fill = quality === 'low' ? 0.15 : quality === 'medium' ? 0.22 : 0.28;
@@ -289,12 +300,12 @@ export function buildCars({ osm, terrain, blocked, quality, nearYear = () => 195
       }
     }
   }
-  // the car parks of other years: along the rows of the photograph, about half the stalls taken
+  // the car parks of other years: along the rows of the photograph, half the stalls taken, or most before 1970
   for (const lot of oldLots) {
     for (const [x0, z0, x1, z1] of lot.rows || []) {
       const L = Math.hypot(x1 - x0, z1 - z0), dx = (x1 - x0) / L, dz = (z1 - z0) / L;
       for (let u = 1.4; u < L - 1.2; u += 2.75) {
-        if (rnd() > 0.5) continue;
+        if (rnd() > (lot.y < 1970 ? 0.86 : 0.5)) continue;     // (full on the aerial of 1957)
         const x = x0 + dx * u, z = z0 + dz * u, until = Math.min(lot.g || 99999, freeUntil(x, z, lot.y));
         if (until <= lot.y) continue;
         spots.push([x, z, Math.atan2(dx, dz) + (rnd() < 0.5 ? Math.PI : 0) + (rnd() - 0.5) * 0.08, lot.y, until]);
@@ -312,18 +323,39 @@ export function buildCars({ osm, terrain, blocked, quality, nearYear = () => 195
       const L = Math.hypot(bx - ax, bz - az);
       if (L < 20) continue;
       const dx = (bx - ax) / L, dz = (bz - az) / L;
-      for (let s = 9; s < L - 9; s += 7.5) {
+      for (let s = 9; s < L - 9; s += 6.6) {
         for (const side of [-1, 1]) {
-          if (rnd() > fill * 0.45) continue;
+          // (nose to tail on both sides, as the aerials of 1952 and 1957 show Techwood Drive and Williams Street; to be
+          // seen from after the war to 1970, then as few as today: no picture of the kerbs of other years was counted)
+          const u = rnd(), packed = u > fill * 0.45;
+          if (u > 0.72) continue;
           const off = hw - 1.15;
           const x = ax + dx * s - dz * off * side, z = az + dz * s + dx * off * side;
           if (blocked(x, z)) continue;
           if (!inCore(x, z) && rnd() > 0.3) continue;
-          spots.push([x, z, Math.atan2(-dz, dx) + (side > 0 ? Math.PI : 0), nearYear(x, z, 50)]);
+          const y0 = nearYear(x, z, 50);
+          if (packed) { if (y0 < 1970 && inAround(x, z)) spots.push([x, z, Math.atan2(-dz, dx) + (side > 0 ? Math.PI : 0), Math.max(1946, y0), 1970]); continue; }
+          spots.push([x, z, Math.atan2(-dz, dx) + (side > 0 ? Math.PI : 0), y0]);
         }
       }
     }
   }
+  // and in the same years along the streets that are gone now
+  for (const o of oldStreets) {
+    const until = Math.min(1970, o.gone || 99999), hw = (o.w || 8) / 2; if (hw < 3.4 || until < 1947) continue;
+    for (let i = 0; i < o.p.length - 1; i++) {
+      const [ax, az] = o.p[i], [bx, bz] = o.p[i + 1], L = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / L, dz = (bz - az) / L;
+      for (let s = 3.3; s < L - 3; s += 6.6) for (const side of [-1, 1]) {
+        if (rnd() > 0.62) continue;
+        const off = hw - 1.15, x = ax + dx * s - dz * off * side, z = az + dz * s + dx * off * side;
+        if (!inAround(x, z)) continue;
+        const free = Math.min(until, freeUntil(x, z, 1946)); if (free > 1946) spots.push([x, z, Math.atan2(-dz, dx) + (side > 0 ? Math.PI : 0), 1946, free]);
+      }
+    }
+  }
+  // north of the stand each car of the photograph of 2000 (fewer on a phone)
+  for (let i = spots.length - 1; i >= 0; i--) if (!(spots[i][4] <= 1996) && PARKED.some((c) => Math.hypot(c[0] - spots[i][0], c[1] - spots[i][1]) < 5)) spots.splice(i, 1);
+  PARKED.forEach(([x, z, a, y], i) => { if (quality === 'high' || i % 3) spots.push([x, z, -a * Math.PI / 180 + (i * 0.618 % 1 > 0.5 ? Math.PI : 0), y, 2002]); });
   const group = new THREE.Group(); group.name = 'cars';
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), sc = new THREE.Vector3(), col = new THREE.Color();
   // a car is its full model within D metres of the camera, the far one beyond (low quality: nearer)
@@ -350,8 +382,9 @@ export function buildCars({ osm, terrain, blocked, quality, nearYear = () => 195
       for (const list of byCell(items, (t) => [t.x, t.z], size)) {
         const n = list.length, o0 = o, pts = [];
         for (const t of list) {
-          years[o] = t.y0; gone[o] = t.y1;
-          const y = terrain.heightAt(t.x, t.z) + 0.05;
+          // (a lot that lies on other ground from 2002 on, Terrain.setToday: its cars go with the old)
+          const y = terrain.heightAt(t.x, t.z, 0, t.y0) + 0.05, far = t.y0 < todayFrom(t.z) && Math.abs(terrain.heightAt(t.x, t.z, 0, NOW) + 0.05 - y) > 0.3;
+          years[o] = t.y0; gone[o] = far ? Math.min(t.y1, todayFrom(t.z)) : t.y1;
           pts.push([t.x, y, t.z]);
           m4.compose(pv.set(t.x, y, t.z), q.setFromAxisAngle(up, t.a), sc.set(t.s, 1, t.s)).toArray(mats, o * 16);
           col.setRGB(t.c[0], t.c[1], t.c[2], THREE.SRGBColorSpace).toArray(cols, o * 3);
@@ -363,7 +396,7 @@ export function buildCars({ osm, terrain, blocked, quality, nearYear = () => 195
           const im = new THREE.InstancedMesh(shareGeometry(g), mat, n);
           im.instanceMatrix = A(mats, 16); im.instanceColor = A(cols, 3);
           im.geometry.setAttribute('aYear', A(years, 1)); im.geometry.setAttribute('aGone', A(gone, 1));
-          im.castShadow = quality !== 'low'; im.receiveShadow = true;
+          im.castShadow = quality !== 'low'; im.receiveShadow = true; im.customDepthMaterial = mat.userData.shadow;
           return im;
         }, [era.from, era.to]);
       }
@@ -395,7 +428,7 @@ export function buildLamps({ osm, terrain, blocked, nearYear = () => 1900, stree
         let x = mx + nx * 1.6, z = mz + nz * 1.6;
         if (streets?.hit(x, z, 0.6)) { x = mx - nx * 1.6; z = mz - nz * 1.6; }
         if (!streets?.hit(x, z, 0.6) && !blocked(x, z) && (inCore(x, z) || rnd() < 0.25)) {
-          pts.push([x, z, Math.max(1905, nearYear(x, z, 40), r.from || 0, streets?.oldGone(x, z, 1) || 0)]);
+          pts.push([x, z, Math.max(1905, nearYear(x, z, 40), r.from || 0, streets?.oldGone(x, z, 1) || 0, streets && inAround(x, z) && !streets.hit(x, z, 7) ? 1966 : 0)]);      // (none on the lawns in the photographs of 1932 and 1961)
         }
         next += 28;
       }
@@ -420,7 +453,7 @@ export function buildLamps({ osm, terrain, blocked, nearYear = () => 1900, stree
     let o = 0;
     for (const list of byCell(pts, (p) => p)) {
       const n = list.length, o0 = o, at = [];
-      for (const [x, z, y0] of list) { const y = terrain.heightAt(x, z); years[o] = y0; at.push([x, y + 2, z]); m4.makeTranslation(x, y, z).toArray(mats, o * 16); o++; }
+      for (const [x, z, y0] of list) { const y = terrain.heightAt(x, z, 0, y0); years[o] = y0; at.push([x, y + 2, z]); m4.makeTranslation(x, y, z).toArray(mats, o * 16); o++; }
       cell(group, sphereOf(at, 3), 0, FAR, () => {
         const im = new THREE.InstancedMesh(shareGeometry(geo), mat, n);
         im.instanceMatrix = new THREE.InstancedBufferAttribute(mats.subarray(o0 * 16, (o0 + n) * 16), 16);
@@ -448,8 +481,9 @@ function lampLight(pts, terrain) {
   const R = 8;                                  // the pool's half-width (m)
   const at = new Float32Array(n * 4), hs = new Float32Array(n * 4);
   pts.forEach(([x, z, y0], i) => {
-    at.set([x, terrain.heightAt(x, z), z, y0], i * 4);
-    hs.set([terrain.heightAt(x - R, z - R), terrain.heightAt(x + R, z - R), terrain.heightAt(x + R, z + R), terrain.heightAt(x - R, z + R)], i * 4);
+    const H = (x, z) => terrain.heightAt(x, z, 0, y0);
+    at.set([x, H(x, z), z, y0], i * 4);
+    hs.set([H(x - R, z - R), H(x + R, z - R), H(x + R, z + R), H(x - R, z + R)], i * 4);
   });
   const quad = (slope) => {
     const q = new THREE.InstancedBufferGeometry();
@@ -461,11 +495,11 @@ function lampLight(pts, terrain) {
     return q;
   };
   // (both sides: the pool's quad, laid on the ground, faces down, and was culled at first)
-  const mat = (vs, fs) => new THREE.ShaderMaterial({ uniforms: { uYear: BUILD.uYear, uNight: BUILD.uNight }, vertexShader: vs, fragmentShader: fs,
+  const mat = (vs, fs) => new THREE.ShaderMaterial({ uniforms: { uYear: BUILD.uYear, uNight: BUILD.uNight, uCut: CUT.uCut }, vertexShader: vs, fragmentShader: fs,
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide });
-  const head = 'uniform float uYear, uNight; attribute vec4 aAt; varying vec2 vQ; varying float vK;';
+  const head = 'uniform float uYear, uNight; attribute vec4 aAt; varying vec2 vQ; varying float vK; ' + CUT_GL;
   // (off the screen by day, and before the lamp's year)
-  const off = 'vK = uNight * step(aAt.w, uYear); vQ = position.xy; if (vK < 0.001) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); return; }';
+  const off = 'vK = uNight * step(aAt.w, uYear); vQ = position.xy; if (vK < 0.001 || cutAway(aAt.xz)) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); return; }';
   // the glow, 3.2 m across, at the globe (to 1966) or the lantern (after: buildLamps)
   const halo = new THREE.Mesh(quad(false), mat(`${head}
     void main() {

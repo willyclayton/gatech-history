@@ -63,7 +63,7 @@ export class Grass {
           vTip = aTip;
           // the colour is the lawn's own under it (ground.js: its picture, its greener and drier patches)
           vec4 nz = textureLod(uNoiseG, aOff.xz / 300.0, 0.0), nzl = textureLod(uNoiseG, aOff.xz / 17.0 + 0.61, 0.0);
-          vBlade = textureLod(tLawn, aOff.xz / 3.0, 3.0).rgb * vec3(1.42, 1.16, 1.5) * mix(0.85, 1.05, nz.g)
+          vBlade = textureLod(tLawn, aOff.xz / 3.0, 3.0).rgb * mix(vec3(1.42, 1.16, 1.5), vec3(1.03, 0.90, 1.5), step(140.0, aOff.x) * step(aOff.x, 215.0) * step(-60.0, aOff.z) * step(aOff.z, 125.0)) * mix(0.85, 1.05, nz.g)
             * mix(vec3(1.0), vec3(1.12, 1.04, 0.72), smoothstep(0.55, 0.8, nzl.r) * 0.55) * mix(vec3(1.0), vec3(0.82, 0.95, 0.8), smoothstep(0.5, 0.75, nzl.g) * 0.45)
             * mix(vec3(1.0), vec3(1.16, 1.06, 0.78), fract(aOff.w * 17.1) * 0.7);`)
         .replace('#include <beginnormal_vertex>', `float gA = aOff.w * 6.2831, gC = cos(gA), gS = sin(gA);
@@ -75,7 +75,7 @@ export class Grass {
         // blended along it can land far outside its ends)
         .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vLean); vec3 nonPerturbedNormal = normal;');
     };
-    mat.customProgramCacheKey = () => 'gt-grass-2';
+    mat.customProgramCacheKey = () => 'gt-grass-3';
     this.U = U;
     this.mesh = new THREE.Mesh(ig, mat);
     this.mesh.frustumCulled = false;
@@ -87,14 +87,15 @@ export class Grass {
   // follow the camera (re-lay the grid when it moves a cell); hide when high up
   update(camera, on = true) {
     const p = camera.position;
-    const g = this.terrain.heightAt(p.x, p.z);
+    const g = this.terrain.heightAt(p.x, p.z, 0, this.terrain.now);
     const visible = on && p.y - g < 40;
     this.mesh.visible = visible;
     if (!visible) return;
     this.U.uCam.value.copy(p);
     const cx = Math.round(p.x / this.step), cz = Math.round(p.z / this.step);
-    if (cx === this.cell[0] && cz === this.cell[1]) return;
-    this.cell = [cx, cz];
+    const Y = this.terrain.now, now = this.terrain.yards && Y >= 1967 ? Y : 0;      // (paving, and from SOUTH another ground)
+    if (cx === this.cell[0] && cz === this.cell[1] && now === this.cell[2]) return;
+    this.cell = [cx, cz, now];
     const n = this.n, h = Math.floor(n / 2), o = this.offs;
     let i = 0;
     for (let a = 0; a < n; a++) {
@@ -104,7 +105,9 @@ export class Grass {
         const r1 = Math.abs(Math.sin(gx * 12.9898 + gz * 78.233) * 43758.5453) % 1;
         const r2 = Math.abs(Math.sin(gx * 39.346 + gz * 11.135) * 24634.6345) % 1;
         const x = (gx + r1 - 0.5) * this.step, z = (gz + r2 - 0.5) * this.step;
-        o[i++] = x; o[i++] = this.terrain.heightAt(x, z); o[i++] = z; o[i++] = (r1 * 7.13 + r2) % 1;
+        // (none comes up through the stadium's paving)
+        const y = this.terrain.heightAt(x, z, 0, Y);
+        o[i++] = x; o[i++] = now && this.terrain.floorAt(x, z, Y) > y + 0.01 ? y - 5 : y; o[i++] = z; o[i++] = (r1 * 7.13 + r2) % 1;
       }
     }
     this.attr.needsUpdate = true;

@@ -17,6 +17,9 @@ export const HEIGHTMAP = { url: 'data/terrain.png', cx: -150, cz: 250, size: 563
 // source as the map's own ground, 110 m a sample)
 export const FARMAP = { url: 'data/far.png', cx: -150, cz: 250, size: 28160, enc: { off: -100, scale: 150 } };
 
+// (the pitch's level, world y: what every stand is measured from. Cameras solved on photographs of 1961 and 1985 put it at -18.1 to -18.3, the survey of 2018 at -18.7)
+export const FIELD = -18.14;
+
 // the clock runs from the charter to today
 export const YEAR0 = 1885, YEAR1 = 2026;
 

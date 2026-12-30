@@ -16,6 +16,7 @@ import { TECHWOOD_PLAN, TECHWOOD_GRID } from './data/techwood.js';
 import { DATED } from './data/dated.js';
 import { ARCHITECTS } from './data/architects.js';
 import { CLARK_HOWELL_PLAN } from './data/clarkhowell.js';
+import { HALLS, hallTop } from './data/halls.js';
 
 const TAX_SRC = 'Fulton County’s structures map (the year in the county’s tax records)';
 const CITY_SRC = 'City of Atlanta’s parcel map (the year in the county’s tax records)';
@@ -44,6 +45,20 @@ const BY_ID = {
   w270497339: { y: 1989, src: 'Digital Library of Georgia, Georgia county courthouses' },
   w270880941: { y: 1958, src: 'Georgia State University, photograph “New Grady Hospital”, July 1958, by the Digital Library of Georgia', note: 'The hospital of 1954–58. The outline includes later wings.' },
   w252608877: { y: 1909, src: 'Atlanta History Center, Atlanta Municipal Auditorium, by the Digital Library of Georgia', note: 'Built in 1909 as the city’s auditorium. Its front is later: it burned in 1940.' },
+  // the towers seen over the stands, as photographs from the stands show them (The Flats, evidence/grant-field/skyline.md)
+  w30978402: { y: 1968, nm: 'One Georgia Center', look: 'concrete', wall: 'f1efea', fac: { bay: 1.45, ww: 0.6, sill: 0.12, head: 0.8, rows: 22, storey: 4.1, base: 1.6, on: 'photographs of 1970 and 2016' }, src: 'Wikipedia: One Georgia Center', note: 'White Georgia marble, of 1968; first the Life of Georgia building.' },
+  w234939892: { look: 'concrete', wall: 'eee8d8', glass: '2b3136', fac: { bay: 8.4, ww: 0.88, sill: 0.08, head: 0.9, storey: 7.5, ends: false, on: 'photographs of 2005, 2007 and 2018' } },
+  w536841833: { look: 'concrete', wall: 'dfe1e0', glass: '5b7690', fac: { bay: 5.5, ww: 0.62, sill: 0.2, head: 0.86, storey: 3.3, on: 'photographs of 2009-12 and 2016' } },
+  w536670474: { look: 'concrete', wall: 'cfd2d3', glass: '6f8494', fac: { bay: 5, ww: 0.76, sill: 0.16, head: 0.9, storey: 3.3, on: 'photographs of 2009-12 and 2016' } },
+  w39449002: { look: 'concrete', wall: 'aaa9a2', fac: { ww: 0.9, sill: 0.35, head: 0.9, on: 'photographs of 1993, 2007 and 2018' } },
+  w234938418: { y: 2001, look: 'concrete', wall: 'dedccf', fac: { bay: 3.6, ww: 0.72, sill: 0.2, head: 0.85, on: 'photographs of 2005 and 2016' } },
+  w26800176: { look: 'deck', wall: 'cfcabd' },
+  w886041054: { y: 2002, look: 'concrete', wall: 'e2e0d2', fac: { ww: 0.9, sill: 0.25, head: 0.8, rows: 5, on: 'photographs of 2005 and 2016' } },
+  w234939890: { y: 1964, look: 'buff', wall: 'a5897a' },
+  w270470096: { glass: '5f86ab' },
+  w41390676: { glass: '4a5a6b' },
+  w42904130: { glass: '2e3338' },
+  w26800371: { y: 1980, look: 'concrete', wall: 'f0eee6', fac: { bay: 6.9, ww: 0.79, sill: 0.25, head: 0.75, rows: 43, storey: 4.1, on: 'photographs of 2005 and 2016' }, note: 'The tower of the telephone company (Southern Bell, BellSouth, AT&T until 2020).' },
   // years a second source corrects (each checked against it, 23 December 2026): the tax year or
   // OpenStreetMap's was a guess, an addition's or the start of the works
   w270497379: { y: 1897, nm: 'Flatiron Building', src: 'Wikipedia: Flatiron Building (Atlanta)' },
@@ -60,7 +75,7 @@ const BY_ID = {
   // the "pencil building": its plan (a square with stepped corners that end at three heights),
   // its roof and its crown are the lidar survey's (data/pencil.js, guidebook 4.28); landmarks.js
   // draws the crown. (h here is only what stands if that file is not applied.)
-  w39449840: { y: 1992, h: 239, lv: 55, roof: 'flat', look: 'granite', crown: 'pencil', nm: 'Bank of America Plaza',
+  w39449840: { y: 1992, h: 239, lv: 55, roof: 'flat', look: 'granite', wall: '7d5548', crown: 'pencil', nm: 'Bank of America Plaza',
     note: 'Called the pencil building: 312 m to the tip of its spire, the tallest building in Georgia. Completed in 1992 as NationsBank Plaza in only 14 months, to designs by Kevin Roche John Dinkeloo and Associates: a dark tower set at 45 degrees to the street grid, its corners stepping back near the top, its occupied floors ending in a flat roof under an open pyramid of steel and a 27 m obelisk covered in gold leaf, lit orange at night. Its shape here is measured: the plan, the corner steps (169 and 212 m above the street), the roof (230 m), the eight-sided crown and the obelisk are those of the lidar survey of 2018.',
     src: 'Bank of America Plaza (Atlanta), Wikipedia' },
   // drawn as stands by landmarks.js (BALLPARKS): the outline is the grandstand of 2002
@@ -133,7 +148,8 @@ function guessLook(b, year, campus) {
   if (/house|detached|semidetached|bungalow|cabin|terrace/.test(t)) return 'house';
   if (/shed|industrial|warehouse|service|hut|roof|kiosk|transportation|train_station|guardhouse|storage/.test(t)) return 'shed';
   if (!campus && lv && lv <= 2 && b.area < 260 && /residential|yes|apartments/.test(t)) return 'house';
-  if (lv >= 10 || (b.h ?? 0) > 38) return 'glass';
+  // (a tower of before the glass wall is masonry; the first glass towers here are of the 1960s)
+  if (lv >= 10 || (b.h ?? 0) > 38) return year < 1920 ? 'oldbrick' : year < 1960 ? 'buff' : 'glass';
   if (year < 1920) return 'oldbrick';
   if (year < 1950) return 'brick';
   if (year < 1978) return campus ? 'buff' : 'concrete';
@@ -141,7 +157,7 @@ function guessLook(b, year, campus) {
   return lv >= 6 ? 'glass' : 'modern';
 }
 
-const STOREY = { oldbrick: 4.3, brick: 3.8, buff: 3.8, concrete: 4.0, modern: 4.0, glass: 4.0, brickglass: 4.0, house: 3.1, deck: 3.0, shed: 4.5, granite: 4.35 };
+const STOREY = { oldbrick: 4.3, brick: 3.8, buff: 3.8, concrete: 4.0, modern: 4.0, glass: 4.0, brickglass: 4.0, house: 3.1, deck: 3.0, shed: 4.5, granite: 4.35, gothic: 3.05, dorm: 3.0 };
 
 // more: { survey (data/atlsurvey.json: the City of Atlanta's survey of historic buildings,
 // id -> [year, name, address]), aerial (data/aerial.json: the first of Fulton County's aerial
@@ -341,10 +357,11 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       cx: b.cx, cz: b.cz, area: b.area, base: 0, ...extra,
       // measured by lidar, unless the history table gives this building's height or shape itself
       // (nor where its height over the county's storeys shows it measured the trees)
-      lid: LID[b.id] && !SY && !H?.h && !H?.roof && !PIT[b.id] ? LID[b.id] : null,
+      // (nor the halls fitted block by block: data/halls.js, below)
+      lid: LID[b.id] && !SY && !H?.h && !H?.roof && !PIT[b.id] && !HALLS[b.id] ? LID[b.id] : null,
       // a roof fitted to the survey takes the place of the survey's flat levels; the table's own
       // height or roof still wins (a building altered since, a roof the survey cannot trace)
-      pit: PIT[b.id] && !H?.h && !H?.roof ? PIT[b.id] : null,
+      pit: PIT[b.id] && !H?.h && !H?.roof && !HALLS[b.id] ? PIT[b.id] : null,
       // (a colour the table gives, where the latest photograph has the roof in shadow, wins)
       roofC: H?.roofC ? hex(H.roofC) : ROOFC[b.id] && !H?.crown ? hex(ROOFC[b.id]) : null,
       pyr: H?.pyr || null, wallC: H?.wall ? hex(H.wall) : null, glassC: H?.glass ? hex(H.glass) : null, domeC: H?.domeC ? hex(H.domeC) : null, about: H?.about || '', fac: H?.fac || null,
@@ -362,7 +379,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     // keeps the parts (a dome lidar cannot trace)
     // (the same test as for `lid` below: a building whose height or roof the table gives keeps its parts)
     if (b.partsOf.length && (LID[b.id] || PIT[b.id]) && !H?.h && !H?.roof && !H?.parts) b.partsOf = [];
-    if (b.partsOf.length) {
+    if (b.partsOf.length && !H?.hide) {
       // draw the parts, with the building's dates; the outline is hidden by them
       const rec = push(b, H, b.polys, { hidden: true });
       // its parts give its shape: no lidar roofs on top of them (an outline the parts leave
@@ -450,7 +467,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     const rec = {
       id: 'lost-' + L.id, name: L.nm, fullName: L.nm, num: '', campus: true, built: L.y, gone: L.g, goneText: L.gt || '', approx: false, yt: L.yt || '', polys: [[ring]], minH: 0,
       h: L.h ?? lv * storey + 1.2, levels: lv, storey, look, roof: M && !L.ring && M.ring.length > 4 ? 'flat' : L.roof || 'flat', note: L.note + (M && !L.ring ? ' (Its outline is from the USGS topographic maps.)' : ''), arch: '', from: 'lost', lost: true,
-      cx: L.at[0], cz: L.at[1], area: Math.abs(ringArea(ring)), base: 0, spire: L.spire || false, dome: !!L.dome, domeRise: L.domeRise || 0, wallC: L.wall ? hex(L.wall) : null, domeC: L.domeC ? hex(L.domeC) : null, fac: L.fac || null,
+      cx: L.at[0], cz: L.at[1], area: Math.abs(ringArea(ring)), base: 0, spire: L.spire || false, dome: !!L.dome, domeRise: L.domeRise || 0, wallC: L.wall ? hex(L.wall) : null, roofC: L.roofC ? hex(L.roofC) : null, domeC: L.domeC ? hex(L.domeC) : null, fac: L.fac || null, ...(L.plant && { plant: L.plant }), ...(L.bare && { bare: true }),
     };
     out.push(rec);
     // wings a later map adds to it: parts of the same building, each from the year of the map
@@ -486,7 +503,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       id: 'seen-' + T.id, name: T.nm || (T.house ? 'House' : 'Building'), fullName: T.full || T.nm || '', num: T.num || '', campus: !T.house && !/^h49-/.test(T.id), built: T.built ?? T.y, gone: gone ?? FOREVER, approx: false, undated: !T.built,
       seenBy: T.built ? null : T.y, seenHow: T.built ? '' : 'record', goneText, yt: '', src: T.src, polys: [[ring]], minH: 0,
       h: T.h ?? lv * storey + 1.2, levels: lv, storey, look, roof: T.roof || 'flat', note: T.note, arch: '', from: 'traced', lost: gone != null, maplost: !T.nm,
-      cx, cz, area: Math.abs(ringArea(ring)), base: 0, fac: T.fac || null, ridge: T.ridge || '', domeRise: T.domeRise || 0, wallC: T.wall ? hex(T.wall) : null, domeC: T.domeC ? hex(T.domeC) : null,
+      cx, cz, area: Math.abs(ringArea(ring)), base: 0, hidden: !!T.hide, fac: T.fac || null, ridge: T.ridge || '', domeRise: T.domeRise || 0, wallC: T.wall ? hex(T.wall) : null, domeC: T.domeC ? hex(T.domeC) : null,
     };
     out.push(rec);
     (T.parts || []).forEach((p, k) => {
@@ -763,6 +780,8 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     }
   }
   for (const r of out) if (!r.arch && ARCHITECTS[r.id]) r.arch = ARCHITECTS[r.id];
+  // the nine halls beside the field, drawn from their measured blocks (halls.js)
+  for (const r of out) { const H = HALLS[r.id]; if (H) Object.assign(r, { hall: H, look: H.look, base: H.base, h: hallTop(H), rise: 0, roof: 'flat', skel: null, plant: null }); }
   return out;
 }
 

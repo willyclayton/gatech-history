@@ -138,7 +138,7 @@ export class StreetNames {
     const lab = [...document.querySelectorAll('#labels .lbl.on')].map((e) => e.getBoundingClientRect());
     // as on a road map: names come in as you zoom in (none from far out, then the main streets,
     // then all), and fewer at once
-    const zoom = app.state.mode === 'orbit' ? cam.position.distanceTo(app.controls.target) : cam.position.y - app.terrain.heightAt(cam.position.x, cam.position.z);
+    const zoom = app.state.mode === 'orbit' ? cam.position.distanceTo(app.controls.target) : cam.position.y - app.terrain.standAt(cam.position.x, cam.position.z);
     if (zoom > ZOOM_NONE) { this.hideAll(); this.cur = []; return; }
     const majorOnly = zoom > ZOOM_MAJOR;
     const max = W < 600 ? 6 : W < 1100 ? 12 : 18;
@@ -232,7 +232,7 @@ export class StreetNames {
       for (const r of app.recordsAt(px, pz)) {
         if (r.hidden || !(year >= r.built && year < r.gone)) continue;
         if (app.cityHidden) { const host = r.partOf ? app.records.find((q) => q.id === r.partOf) || r : r; if (!host.campus) continue; }
-        if (ry < app.terrain.heightAt(px, pz) + (r.h || 0)) return true;
+        if (ry < app.terrain.standAt(px, pz) + (r.h || 0)) return true;
       }
     }
     return false;

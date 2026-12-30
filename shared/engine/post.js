@@ -258,6 +258,9 @@ export class Post {
     return px.some((v) => v > 128);
   }
 
+  // the scene's own target, at its size, set as the one drawn into (shaders are built for the target they draw into)
+  prepare(r) { const size = this._s ??= new THREE.Vector2(); r.getDrawingBufferSize(size); this.setSize(size.x, size.y); r.setRenderTarget(this.rt); }
+
   // dt: seconds since the last picture (0: the eye adjusts at once); hold: keep the brightness the
   // last one settled on (the second half of a comparison); eye: 0 leaves the eye out
   // keep: 'take' draws all and keeps what does not move (`live`: the scene's own children that do), 'use' draws the live ones

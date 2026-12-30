@@ -6,13 +6,17 @@ import * as THREE from 'three';
 import { SpotApp } from '../../shared/app/shell.js';
 import { TEX, loadTextures, stamped } from '../../shared/engine/materials.js';
 import { Stories } from './stories.js';
-import { SITE, HEIGHTMAP, YEAR0, YEAR1, MILESTONES } from './data/site.js';
+import { SITE, HEIGHTMAP, FIELD, YEAR0, YEAR1, MILESTONES } from './data/site.js';
 import { STREET_FROM, OLD_STREETS, STREET_FIX, GROUND_FROM, OLD_GROUND, WALK_FROM, AREA_FROM, BALLPARKS } from './data/history.js';
 import { GROUPS, makePlaces, placeFor, yearText } from './data/places.js';
 import { Blueprint } from './blueprint.js';
 import { buildGrounds, groundAt, groundPlace } from './grounds.js';
 import { buildCatalog, inPolys, inRing, standing } from './catalog.js';
-import { Terrain, LAND, inCore } from './ground.js';
+import { Terrain, LAND, inCore, TODAY, SOUTH } from './ground.js';
+import { GRANT_FIELD } from './data/stadium.js';
+import { YARDS } from './data/yards.js';
+import { FloodGlow } from './floodglow.js';
+import { setFlood } from './floodlight.js';
 import { Grass } from './grass.js';
 import { buildFurniture } from './furniture.js';
 import { habsFor } from './data/habs.js';
@@ -36,7 +40,7 @@ import { buildPeople, buildTraffic, MOVE, advanceTraffic } from './people.js';
 import { buildCars, buildLamps } from './cars.js';
 import { buildLandmarks, CROWD } from './landmarks.js';
 import { buildTrees, foliage } from './trees.js';
-import { updateCells, LOD, splitMesh } from './cells.js';
+import { updateCells, LOD, splitMesh, packStill } from './cells.js';
 import { Tutorial, tutorialWanted } from './tutorial.js';
 import { bindComparison } from './compare.js';
 import { YearClock } from './clock.js';
@@ -116,10 +120,10 @@ class GaTech extends SpotApp {
     // (each data file with its content hash, from tools/stamp.py: a changed one is fetched afresh)
     const ver = stamped;
     const opt = (u) => fetch(ver(u)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    const [osm, topo, survey, aerial, lidar, roofs, wiki, photos, canopy, hist, inventory, factbook, sanborn, commons, openverse, pitched, streetMaps, cut, signals, structures, airread] = await Promise.all([
+    const [osm, topo, survey, aerial, lidar, roofs, wiki, photos, canopy, hist, inventory, factbook, sanborn, commons, openverse, pitched, streetMaps, cut, signals, structures, airread, today] = await Promise.all([
       fetch(ver('data/osm.json')).then((r) => r.json()),
       opt('data/topo.json'), opt('data/atlsurvey.json'), opt('data/aerial.json'), opt('data/lidar.json'), opt('data/roofs.json'), opt('data/wiki.json'), opt('data/photos.json'), opt('data/canopy.json'), opt('data/histphotos.json'), opt('data/inventory.json'), opt('data/factbook.json'), opt('data/sanborn.json'),
-      opt('data/commons.json'), opt('data/openverse.json'), opt('data/pitched.json'), opt('data/streets.json'), opt('data/cut.json'), opt('data/signals.json'), opt('data/structures.json'), opt('data/airread.json'),
+      opt('data/commons.json'), opt('data/openverse.json'), opt('data/pitched.json'), opt('data/streets.json'), opt('data/cut.json'), opt('data/signals.json'), opt('data/structures.json'), opt('data/airread.json'), opt('data/today.json'),
       loadTextures({ grass: ['grass_albedo.jpg', 'grass_normal.jpg'], soil: ['soil_albedo.jpg', 'soil_normal.jpg'], cobble: ['cobble_albedo.jpg', 'cobble_normal.jpg'], asphalt: ['asphalt_albedo.jpg', null], brick: ['oldbrick_albedo.jpg', 'oldbrick_normal.jpg'] }, mgr, renderer, 'textures/'),
     ]);
     // Georgia Tech's own: American brick, Southern lawn, road asphalt, sidewalk concrete
@@ -127,7 +131,7 @@ class GaTech extends SpotApp {
     // (what the county's photographs show the ground to be: tools/gen_cover.py; laid like the land's own maps, not turned over)
     { const t = TEX.cover = TEX.coverMapN; t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true; }
     progress(0.2, 'Surveying the Hill'); await this.nextFrame();
-    const terrain = new Terrain();
+    const terrain = new Terrain(quality);
     await terrain.load(HEIGHTMAP.url);
     this.terrain = terrain;
 
@@ -141,7 +145,15 @@ class GaTech extends SpotApp {
     // (from 1913, the students' first stand: before it the hillside, and the houses there stood on it)
     // (the cut stops at the foot of the first concrete stand on the west, which was set into the
     // hill: Fowler Street behind it stays on the hill; and it reaches the south curve's front row)
-    if (pitch) terrain.addFlat(obb(pitch.p[0].map(([x, z]) => [x / osm.scale, z / osm.scale])), 34, 42, 26, 1913, { w: 19, s: -10 });
+    if (pitch) {
+      terrain.addFlat({ ...obb(pitch.p[0].map(([x, z]) => [x / osm.scale, z / osm.scale])), h: FIELD }, 34, 42, 26, 1913, { w: 19, s: -10 });
+      // (the stands bend round the south end: beyond their rim the ground is the streets', as surveyed)
+      terrain.flats.at(-1).cuts = [[0.754, 0.657, 240], [-0.851, 0.525, -64]];
+      // (and the smaller level of 1905 before it, at the same height: data/stadium.js)
+      const { box: [x0, z0, x1, z1], blend, y, g, bare } = GRANT_FIELD.first;
+      terrain.addFlat({ cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, ex: 0, ez: 1, L: (z1 - z0) / 2, W: (x1 - x0) / 2, h: terrain.flats[0].h }, 0, 0, blend, y, {}, g);
+      terrain.bare = [x0, z0, x1, z1, bare];
+    }
     // the ballparks' fields lie level where the lidar measured them (the elevation model under the
     // softball field is older: the car park's slope, 3 m across it)
     for (const P of BALLPARKS) if (P.level) {
@@ -149,6 +161,8 @@ class GaTech extends SpotApp {
       terrain.addFlat({ cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, ex: 0, ez: 1, L: (z1 - z0) / 2, W: (x1 - x0) / 2, h: P.level.y }, 0, 0, P.level.blend ?? 10);
     }
     terrain.keepStreets(osm.roads, osm.scale);
+    // (the ground round today's stadium, from the survey of 2018)
+    terrain.setToday(today);
     const records = buildCatalog(osm, terrain, topo, { survey: survey || {}, aerial, lidar, roofs, wiki: wiki || {}, inventory, factbook, sanborn, pitched, structures, airread });
     this.records = records;
     // Anchor close views to the reconstructed features rather than the map origin.
@@ -290,6 +304,7 @@ class GaTech extends SpotApp {
     scene.add(groundShown, skirt);
     const pit = terrain.pitPatch();
     if (pit) { const m = new THREE.Mesh(pit, terrain.material(true)); m.receiveShadow = true; m.name = 'terrain-hillside'; scene.add(m); }
+    for (const which of ['today', 'south']) { const g = terrain.todayPatch(which === 'south'); if (g) { const m = new THREE.Mesh(g, terrain.material(which)); m.receiveShadow = true; m.name = 'terrain-' + which; scene.add(m); (this.laterMeshes ||= {})[which] = m; } }
     for (const which of ['now', 'before']) {
       const g = terrain.cutPatch(which === 'before');
       if (g) { const one = new THREE.Mesh(g, terrain.material(which)); one.receiveShadow = true; one.name = 'terrain-cut-' + which; const m = splitMesh(one, 400, 4, freeCell); scene.add(m); (this.cutMeshes ||= {})[which] = m; }
@@ -314,7 +329,9 @@ class GaTech extends SpotApp {
     const sbUntil = (x, z, name) => {
       let g = 0;
       for (const q of this.recordsAt(x, z)) if (q.sanborn && q.gone > g) g = q.gone;
-      for (const f of STREET_FROM) if ((!f.name || (name || '').startsWith(f.name)) && x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3] && f.y > g) g = f.y;
+      // (its pavements and crossings, which have no name, lie on either side of the street's box)
+      const e = name ? 0 : 4.5;
+      for (const f of STREET_FROM) if ((!f.name || (name || '').startsWith(f.name)) && x > f.box[0] - e && x < f.box[2] + e && z > f.box[1] - e && z < f.box[3] + e && f.y > g) g = f.y;
       // (its pavements have no name: they wait with it by lying along it)
       if (!name) g = Math.max(g, lateNear(x, z));
       // (a stretch the USGS maps date: the street of that name on its line)
@@ -351,7 +368,7 @@ class GaTech extends SpotApp {
       }
       return parts;
     }).concat(OLD_STREETS);
-    this.roads = buildRoads(osm, terrain, nearYear, { streets: oldStreets, until: sbUntil, ground: oldGround });
+    this.roads = buildRoads(osm, terrain, nearYear, { streets: oldStreets, until: sbUntil, ground: oldGround, yards: YARDS });
     this.oldStreets = oldStreets; this.streetUntil = sbUntil; this.oldGround = oldGround;
     scene.add(this.roads);
     // the street names along the streets (map views)
@@ -363,8 +380,8 @@ class GaTech extends SpotApp {
     scene.add(lm.group);
     this.landmarks = lm;
     // Grant Field under its floodlights: one light over the pitch, on only on a game day after
-    // dark, in the years the stadium has lights (the pylons of 1947 are the first, stadium.js)
-    this.floods = new THREE.PointLight(0xfff3dc, 0, 420, 1.6);
+    // dark, in the years the stadium has lights (the first documented trial was in 1929)
+    this.floods = new THREE.PointLight(0xf1f5ff, 0, 205, 1.5)   /* (its reach ends about at the stands' backs: no shadow stops it there) */;
     this.scene.add(this.floods);
 
     progress(0.78, 'Planting the oaks'); await this.nextFrame();
@@ -375,7 +392,7 @@ class GaTech extends SpotApp {
     scene.add(this.trees);
     // (a stall of an old car park is free until a building goes up on it)
     const freeUntil = (x, z, y) => { let u = 99999; for (const q of this.recordsAt(x, z)) { if (q.built <= y && q.gone > y) return 0; if (q.built > y && q.built < u) u = q.built; } return u; };
-    this.cars = buildCars({ osm, terrain, quality, blocked: (x, z) => this.anyFootprint(x, z), nearYear, oldLots: oldGround, freeUntil });
+    this.cars = buildCars({ osm, terrain, quality, blocked: (x, z) => this.anyFootprint(x, z), nearYear, oldLots: oldGround, oldStreets, freeUntil });
     scene.add(this.cars);
     this.lampPosts = buildLamps({ osm, terrain, streets, quality, blocked: (x, z) => this.anyFootprint(x, z), nearYear });
     scene.add(this.lampPosts);
@@ -397,6 +414,7 @@ class GaTech extends SpotApp {
     // the stands' crowd on game day (crowd.js)
     this.crowd = new Crowd(this.landmarks.group, this.landmarks.painted, { ...(this.fine ? { reach: [18, 42, 300], cap: 240 } : this.coarse || quality === 'low' ? { reach: [9, 20, 70], cap: 40 } : { reach: [13, 30, 160], cap: 100 }), shadow: this.fine, small: this.coarse });
     scene.add(this.crowd.group);
+    packStill(lm.group);              // (last: the crowd has read its seats)
     // grass blades round the viewer at street level
     // (the ground is drawn after everything that stands on it: most of it lies behind something, and its shader is the dearest)
     scene.traverse((o) => { if (/^terrain/.test(o.name)) o.traverse((m) => { if (m.isMesh) m.renderOrder = 5; }); });
@@ -406,8 +424,9 @@ class GaTech extends SpotApp {
     this.clouds = buildClouds(this.renderer, this.sky, this.quality === 'high' && !this.STILL ? 1024 : 512);
     scene.add(this.clouds.mesh);
     // how much of the sky each place sees (shared/engine/skyvis.js)
-    if (HDR && this.params.get('skyvis') !== '0') this.skyvis = new SkyVis(this.renderer, scene, { small: !this.fine || !!this.STILL, casters: () => this.skyCasters(), ground: (x, z) => terrain.heightAt(x, z, false) });
+    if (HDR && this.params.get('skyvis') !== '0') this.skyvis = new SkyVis(this.renderer, scene, { small: !this.fine || !!this.STILL, casters: () => this.skyCasters(), ground: (x, z) => terrain.standAt(x, z) });
     scene.add(buildStars());
+    this.floodGlow = new FloodGlow(this);
 
     // places
     const S = osm.scale;
@@ -635,7 +654,11 @@ class GaTech extends SpotApp {
     return low ? best : null;
   }
 
+  // (the forms the first view needs, so that their shaders are built behind the loading screen)
+  beforeView() { updateCells(this.camera, this.clock?.year ?? 2026); }
   onYear(year) {
+    this.terrain.now = year;   // (the ground one stands on is that of the year shown)
+    if (this.laterMeshes) { this.laterMeshes.today.visible = year > TODAY - 1; this.laterMeshes.south.visible = year > SOUTH - 1 && year < TODAY; }
     // the city's glow in the night sky, by the year (by rule: its brightness is not recorded)
     { const c = Math.round(THREE.MathUtils.smoothstep(year, 1895, 1995) * 20) / 20; if (this.sky && c !== this.sky.city) { this.sky.city = c; this.sky.apply(); } }
     // (the Connector's ground before and after: the shader shows one of the two; the other is
@@ -857,7 +880,7 @@ class GaTech extends SpotApp {
     this.follow = false;
     this.markView?.(null);
     // (its middle: half way up its walls; a spire or a ridge above them counts for the fit only)
-    this.focusOn(new THREE.Vector3(cx, this.terrain.heightAt(cx, cz) + Math.min(rec.h || 10, 80) * 0.5, cz), Math.max(12, Math.hypot(x1 - x0, z1 - z0) / 2), { top });
+    this.focusOn(new THREE.Vector3(cx, this.terrain.standAt(cx, cz) + Math.min(rec.h || 10, 80) * 0.5, cz), Math.max(12, Math.hypot(x1 - x0, z1 - z0) / 2), { top });
   }
   // (a place: its building; a place that is not one footprint, Grant Field say, by its own view's distance)
   focusPlace(p) {
@@ -865,7 +888,7 @@ class GaTech extends SpotApp {
     if (rec) { this.focusRecord(rec); return; }
     if (this.state.mode !== 'orbit' || this.blueprint?.active || this.tour?.active) return;
     const c = this.placeWorldPos(p);
-    c.y = this.terrain.heightAt(c.x, c.z) + 4;
+    c.y = this.terrain.standAt(c.x, c.z) + 4;
     this.follow = false;
     this.markView?.(null);
     this.focusOn(c, THREE.MathUtils.clamp((p.view?.dist || 120) * 0.3, 14, 260));
@@ -880,7 +903,7 @@ class GaTech extends SpotApp {
     const dx = rec.cx - cam.position.x, dz = rec.cz - cam.position.z, dist = Math.hypot(dx, dz);
     if (dist < 1) return;
     const F = this.freeRect(), f = (innerHeight / 2) / Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
-    const mid = this.terrain.heightAt(rec.cx, rec.cz) + Math.min((rec.h || 8) + (rec.rise || 0), 60) * 0.5;
+    const mid = this.terrain.standAt(rec.cx, rec.cz) + Math.min((rec.h || 8) + (rec.rise || 0), 60) * 0.5;
     const yaw = Math.atan2(-dx, -dz) + Math.atan((F.x + F.w / 2 - innerWidth / 2) / f);
     const pitch = THREE.MathUtils.clamp(Math.atan2(mid - cam.position.y, dist) - Math.atan((innerHeight / 2 - (F.y + F.h / 2)) / f), -0.5, 0.8);
     let dy = yaw - w.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
@@ -975,12 +998,12 @@ class GaTech extends SpotApp {
   // the card of a track, a pool or a ball field (a ball field's is its stadium's, where the
   // places list has one): what it is and how its year is known
   showGround(g, touch) {
-    const p = (g.place && this.places.find((q) => q.id === g.place)) || groundPlace(g, (x, z) => this.terrain.heightAt(x, z));
+    const p = (g.place && this.places.find((q) => q.id === g.place)) || groundPlace(g, (x, z) => this.terrain.standAt(x, z));
     BUILD.uSel.value = -1;
     this.state.selected = p.id;
     this.labels.select(p.id);
     this.ui.showInfo(p);
-    if (this.state.mode === 'orbit' && !this.tour?.active && !this.blueprint?.active) { this.follow = false; this.markView?.(null); this.focusOn(new THREE.Vector3(g.cx, this.terrain.heightAt(g.cx, g.cz), g.cz), Math.max(14, Math.sqrt(g.area || 400) * 0.75)); }
+    if (this.state.mode === 'orbit' && !this.tour?.active && !this.blueprint?.active) { this.follow = false; this.markView?.(null); this.focusOn(new THREE.Vector3(g.cx, this.terrain.standAt(g.cx, g.cz), g.cz), Math.max(14, Math.sqrt(g.area || 400) * 0.75)); }
   }
 
   // on a phone the places list is a sheet over most of the screen: it goes away when the visitor
@@ -1177,7 +1200,7 @@ class GaTech extends SpotApp {
     if (d.y > 0.2) return null;
     for (let t = 2; t < 6000; t += Math.max(1.2, t * 0.008)) {
       const px = o.x + d.x * t, py = o.y + d.y * t, pz = o.z + d.z * t;
-      if (py < this.terrain.heightAt(px, pz, false) - 0.5) return null;
+      if (py < this.terrain.standAt(px, pz) - 0.5) return null;
       const q = this.standingAt(px, pz);
       if (q && py < q.base + q.h + (q.rise || 0) && py > q.base + (q.minH || 0) - 0.5) return q.partOf ? this.records.find((z) => z.id === q.partOf) || q : q;
     }
@@ -1224,7 +1247,7 @@ class GaTech extends SpotApp {
     const [cx, cz, R, az, elev] = cam.aspect < 0.8 ? MAIN_VIEW.portrait : MAIN_VIEW.wide;
     const vfov = rad(cam.fov) * 0.72, hfov = 2 * Math.atan(Math.tan(rad(cam.fov) / 2) * cam.aspect) * 0.9;
     const d = R / Math.sin(Math.min(vfov, hfov) / 2), a = rad(az), e = rad(elev);
-    const target = new THREE.Vector3(cx, this.terrain.heightAt(cx, cz) + 6, cz);
+    const target = new THREE.Vector3(cx, this.terrain.standAt(cx, cz) + 6, cz);
     return { pos: new THREE.Vector3(cx + Math.sin(a) * Math.cos(e) * d, target.y + Math.sin(e) * d, cz + Math.cos(a) * Math.cos(e) * d), target, R };
   }
   // While the years play: the part of the campus that is being built, close. (Until 13 December
@@ -1266,7 +1289,7 @@ class GaTech extends SpotApp {
     // a shared link with a dorm: start over it
     const d = params.has('dorm') && this.years?.dormRec();
     if (d) {
-      const g = this.terrain.heightAt(d.cx, d.cz), k = Math.max(90, Math.sqrt(d.area) * 3.2);
+      const g = this.terrain.standAt(d.cx, d.cz), k = Math.max(90, Math.sqrt(d.area) * 3.2);
       this.camera.position.set(d.cx + k * 0.55, g + k * 0.6, d.cz + k * 0.8); this.controls.target.set(d.cx, g + d.h * 0.4, d.cz); this.controls.update();
       return;
     }
@@ -1381,20 +1404,28 @@ class GaTech extends SpotApp {
     return out;
   }
   syncLighting() {
-    this.crowd?.update(LOD.uEye.value, this.clock.year, (this.govLevel || 0) < 2);
+    if (this.crowd) this.crowd.view = this.camera;
+    this.crowd?.update(LOD.uEye.value, this.clock.year);
     // lights come on in the windows at dusk
     const sunY = this.sky.sunDir?.y ?? 0.5;
     BUILD.uNight.value = THREE.MathUtils.clamp((0.1 - sunY) / 0.16, 0, 1);
+    if (sunY > 0.06) CROWD.uSunAt.value.copy(this.sky.sunDir); else CROWD.uSunAt.value.set(0, -1, 0);   // (the benches' shade)
     // (late at night: from half past nine to half past midnight the lit rooms thin out; back from five)
     { const h = this.sky.hours ?? 15.5; BUILD.uLate.value = h >= 12 ? THREE.MathUtils.clamp((h - 21.5) / 3, 0, 1) : h < 5 ? 1 : THREE.MathUtils.clamp((6.5 - h) / 1.5, 0, 1); }
     // the pencil building's crown is lit yellow-orange at night
     if (this.landmarks.crownMat) this.landmarks.crownMat.emissiveIntensity = 0.08 + 1.5 * BUILD.uNight.value;
     // the crowns lit at night
     for (const m of this.landmarks.litMats || []) m.emissiveIntensity = 0.9 * BUILD.uNight.value;
+    // (the grass sends green light up on whoever stands on it, and less of it than concrete does: light.js)
+    { const F = this.terrain.field; if (F) { Object.assign(SKYVIS.uFloor.value, { x: F.cx, y: F.cz, z: 27, w: 60 }); Object.assign(SKYVIS.uFloorC.value, { x: 0.36, y: 0.62, z: 0.30, w: this.terrain.heightAt(F.cx, F.cz) }); } }
     if (this.floods) {
-      const on = BUILD.uNight.value * CROWD.uCrowd.value * (this.clock.year >= 1947 ? 1 : 0);
-      if (on && !this.floods.userData.set) { const sp = this.places.find((q) => q.id === 'stadium'); if (sp) { this.placeWorldPos(sp, this.floods.position); this.floods.position.y += 70; this.floods.userData.set = true; } }
-      this.floods.intensity = 2600 * on;
+      // (as strong as each time's lamps: The Flats has the same)
+      const y = this.clock.year, F = this.terrain.field, strength = y >= 2020 ? 1 : y >= 1947 ? 0.82 : y >= 1929 && y < 1932 ? 0.38 : 0;
+      const on = BUILD.uNight.value * CROWD.uCrowd.value * strength;
+      if (F) this.floods.position.set(F.cx, this.terrain.heightAt(F.cx, F.cz) + 90, F.cz);
+      this.floods.intensity = 9200 * on; this.floods.color.setHex(y >= 2020 ? 0xfdf9ee : 0xffeed0);   // (metal halide lamps to 2019, a grass more yellow than mint: photograph of 2008)
+      setFlood(12 * on);
+      this.floodGlow?.update(on);
     }
     if (this.landmarks.signs) {
       const alt = this.sky.sunDir?.y ?? 0.5;
@@ -1413,7 +1444,7 @@ class GaTech extends SpotApp {
   renderYear(year, camera) {
     this.syncYear(year);
     this.renderer.shadowMap.needsUpdate = true;
-    this.skyvis?.update(this.controls.target, camera.position.y - this.terrain.heightAt(this.controls.target.x, this.controls.target.z, false), this.skyKey(), { now: true });
+    this.skyvis?.update(this.controls.target, camera.position.y - this.terrain.standAt(this.controls.target.x, this.controls.target.z), this.skyKey(), { now: true });
     this.sky.fitWide(this.controls.target, this.skyKey());
     this.draw(camera);
   }
@@ -1552,7 +1583,7 @@ class GaTech extends SpotApp {
   // what moves by itself: a new thing that does goes here, or it stands still while the view does
   movers() {
     const sun = this.sky.sun; this.post.caster = !this.coarse && sun.castShadow && sun.intensity > 0.01 ? sun : null;
-    return [this.people, this.traffic, this.humans?.group, this.crowd?.group, this.grass?.mesh, this.wreck?.car, this.scooter?.mesh, this.streetView?.cursor, this.directions?.line].filter(Boolean);
+    return [this.people, this.traffic, this.humans?.group, this.crowd?.group, this.floodGlow?.mesh, this.grass?.mesh, this.wreck?.car, this.scooter?.mesh, this.streetView?.cursor, this.directions?.line].filter(Boolean);
   }
   // everything else that changes the picture: a new such thing goes here, or the picture shows it seconds late
   stillKey() {

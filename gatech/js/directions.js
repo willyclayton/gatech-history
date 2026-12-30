@@ -357,7 +357,7 @@ export class Directions {
       const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)];
       let dx = b[0] - a[0], dz = b[1] - a[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
       if (i) s += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
-      const y = app.terrain.heightAt(P[i][0], P[i][1]) + 0.25;
+      const y = app.terrain.standAt(P[i][0], P[i][1]) + 0.25;
       for (const k of [-1, 1]) { pos.push(P[i][0], y, P[i][1]); uv.push(s, k); side.push(-dz * k, dx * k); }
       if (i) { const v = i * 2; idx.push(v - 2, v, v - 1, v - 1, v, v + 1); }
     }
@@ -412,7 +412,7 @@ export class Directions {
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     for (const [x, z] of r.pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
     const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, R = Math.max(80, Math.hypot(x1 - x0, z1 - z0) / 2 + 40);
-    const g = app.terrain.heightAt(cx, cz), d = R / Math.sin(THREE.MathUtils.degToRad(app.camera.fov) * 0.36);
+    const g = app.terrain.standAt(cx, cz), d = R / Math.sin(THREE.MathUtils.degToRad(app.camera.fov) * 0.36);
     const pos = new THREE.Vector3(cx + d * 0.35, g + d * 0.85, cz + d * 0.4), tgt = new THREE.Vector3(cx, g, cz);
     // the panel covers the left of a wide screen: put the route in the space to its right
     const pw = this.panel && !this.panel.classList.contains('hidden') && innerWidth > 760 ? this.panel.offsetWidth + 16 : 0;
@@ -428,7 +428,7 @@ export class Directions {
   walk(r) {
     const app = this.app, [x, z] = r.pts[0];
     app.streetView?.enter(x, z);
-    const pts = r.pts.slice(1).map(([px, pz]) => new THREE.Vector3(px, app.terrain.heightAt(px, pz), pz));
+    const pts = r.pts.slice(1).map(([px, pz]) => new THREE.Vector3(px, app.terrain.standAt(px, pz), pz));
     // face the way the route goes
     const [nx, nz] = r.pts[Math.min(2, r.pts.length - 1)];
     app.walk.yaw = Math.atan2(-(nx - x), -(nz - z)); app.walk.apply();

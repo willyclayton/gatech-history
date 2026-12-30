@@ -166,3 +166,8 @@ This takes things off the front that the owner asked for at other times, so it i
 - 29 December 2026, phase 3, **step 3: the opening view as a finished picture** behind the loading words (`tests/gpu/opening.mjs` makes the two; `index.html` shows one).
   On the screen 1.4 s (desktop) and 2.0 s (phone size) after opening, served locally; the live view then fades in on the same lines. Only when the page opens on that view, in
   2026, at the opening hour; any other link has the plain screen. **Make the two pictures again after any change to the look or to `MAIN_VIEW`.** The model itself is no sooner.
+- 29 December 2026, phase 4, **step 4: the stadium is The Flats'** (the owner: "The stadium should line up exactly with the flats"; then: "Stadium quality. Apply it across the entire campus"; guidebook 5.41, 8.18).
+  Checked by numbers: 20 years from 1906 to 2026, every mesh the same, the ground within 4 cm. With it the nine halls east of the field, the survey's ground, every tree of those blocks,
+  brick that is brick-coloured on the whole campus, and no more corner stones that no picture shows.
+  First picture on a busy machine, in turn: published 24.4 s, new 37.3 s, and 25.6 s once every shader was built once. Phone heap 224 MB (181 before; budget 250).
+  **Next: the same standard for the rest**: walls measured on photographs as data (`fac`, then `hallParts`), building by building, the most walked past first.

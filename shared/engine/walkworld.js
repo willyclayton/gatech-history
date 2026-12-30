@@ -54,7 +54,7 @@ export class WalkWorld {
     for (const f of this.footprints) if (x > f.x0 && x < f.x1 && z > f.z0 && z < f.z1) { blocked = true; break; }
     if (!blocked) for (const o of this.obstacles) if (x > o.x0 && x < o.x1 && z > o.z0 && z < o.z1) { blocked = true; break; }
     if (!blocked && this.blockedAt && this.blockedAt(x, z)) blocked = true;
-    if (!blocked) out.push({ floor: this.terrain.heightAt(x, z), ceiling: Infinity, inside: null });
+    if (!blocked) out.push({ floor: this.terrain.standAt(x, z), ceiling: Infinity, inside: null });
     return out;
   }
 

@@ -90,7 +90,10 @@ export function carBody(S, fine = 1) {
   }
   add(new THREE.BoxGeometry(S.L * 1.8, 0.1, S.W * 1.5).translate(0, sill(0) + 0.04, 0), 0.04);       // the floor
   const ball = (x, y, z, a, b, c, part) => add(new THREE.SphereGeometry(1, 10, 7).scale(a, b, c).translate(x, y, z), part);
-  for (const s of [1, -1]) { ball(c0 - 0.34, belt(c0) + 0.09, s * (S.W + 0.06), 0.07, 0.07, 0.1, S.cover ? 0.55 : 1); if (fine >= 1) for (const x of S.handles) add(new THREE.BoxGeometry(0.17, 0.025, 0.025).translate(x, belt(x) - 0.09, s * (S.W + 0.004)), S.cover ? 0.55 : 1); }
+  for (const s of [1, -1]) { if (!S.wings) ball(c0 - 0.34, belt(c0) + 0.09, s * (S.W + 0.06), 0.07, 0.07, 0.1, S.cover ? 0.55 : 1); if (fine >= 1) for (const x of S.handles) add(new THREE.BoxGeometry(0.17, 0.025, 0.025).translate(x, belt(x) - 0.09, s * (S.W + 0.004)), S.cover ? 0.55 : 1); }
+  // (wings that stand out from the body: rounded shells over the wheels, open underneath; round lamps let into the front pair)
+  for (const [x, y, z, a, b, c] of S.wings || []) for (const s of [1, -1]) add(new THREE.SphereGeometry(1, fine < 1 ? 10 : 16, fine < 1 ? 4 : 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(a, b, c).translate(x, y, s * z), 1);
+  if (S.lamps) for (const s of [1, -1]) { const [x, y, z, k] = S.lamps; ball(x, y, s * z, k * 0.7, k, k, 0.95); ball(x - 0.03, y, s * z, k * 0.7, k * 1.16, k * 1.16, 0.55); }
   if (S.bumper) for (const e of [1, -1]) { add(new THREE.CapsuleGeometry(0.075, S.W * 1.86, 3, 8).rotateX(Math.PI / 2).scale(0.8, 1.15, 1).translate(e * (S.L + 0.03), 0.45, 0), 0.55); }
   add(new THREE.BoxGeometry(0.02, 0.12, 0.31).translate(-S.L - 0.004, S.plate, 0), 0.86);
   return list;
@@ -115,6 +118,13 @@ export const BODIES = {
     belt: [[-2.37, 1.0], [-1.6, 1.14], [0, 1.1], [1.1, 1.06], [2.37, 0.83]], sill: [[-2.37, 0.46], [-1.9, 0.32], [1.9, 0.3], [2.37, 0.38]],
     pillars: [-0.22, -1.2], seams: [0.85, -0.22, -1.15], handles: [-0.05, -1.0],
     face: [[0.95, 2.0, 0.79, 0.9, 0.48, 0.98], [0.04, 2.15, 0.58, 0.8, 0, 0.5], [0.04, 2.15, 0.38, 0.52, 0, 0.78], [0.3, -2.1, 0.86, 1.02, 0.5, 0.98], [0.04, -2.2, 0.4, 0.55, 0, 0.8]] },
+  // a car of about 1938 to 1953, 5 m: tall and round-backed, its wings standing out from a narrower bonnet
+  forties: { L: 2.47, W: 0.92, n: 3.4, roof: 0.6, cabin: [0.68, 0.26, -0.98, -1.62], wheel: [0.36, 1.5, -1.45, 0.4], rim: 0.7, cover: true, bumper: true, plate: 0.74, skirt: 0.06,
+    top: [[-2.47, 0.7], [-2.3, 0.95], [-1.95, 1.16], [-1.6, 1.34], [-1.0, 1.6], [-0.4, 1.69], [0.22, 1.61], [0.45, 1.39], [0.68, 1.15], [1.2, 1.12], [1.9, 1.05], [2.3, 0.9], [2.47, 0.7]],
+    belt: [[-2.47, 0.68], [-1.6, 0.99], [0.6, 1.0], [1.6, 0.9], [2.47, 0.66]], sill: [[-2.47, 0.4], [-2.1, 0.3], [2.1, 0.3], [2.47, 0.4]],
+    pillars: [-0.4], seams: [0.55, -0.4], handles: [-0.25, -0.55],
+    wings: [[1.52, 0.68, 0.7, 0.86, 0.3, 0.25], [-1.5, 0.66, 0.73, 0.74, 0.3, 0.22]], lamps: [2.2, 0.84, 0.66, 0.09],
+    face: [[0.55, 2.16, 0.5, 0.74, 0, 0.5], [0.3, -2.3, 0.7, 0.78, 0.55, 0.68]] },
   // a car of the 1950s to 70s, 5.4 m: long level lines, chrome at both ends and along the side
   mid: { L: 2.66, W: 0.98, n: 8, roof: 0.62, cabin: [0.92, 0.32, -1.02, -1.68], wheel: [0.36, 1.62, -1.6, 0.42], rim: 0.7, cover: true, bumper: true, strip: 0.68, plate: 0.62,
     top: [[-2.66, 0.87], [-2.5, 0.95], [-1.68, 0.985], [-1.35, 1.17], [-1.02, 1.36], [-0.4, 1.42], [0.32, 1.36], [0.62, 1.15], [0.92, 0.97], [1.6, 0.95], [2.5, 0.9], [2.66, 0.84]],

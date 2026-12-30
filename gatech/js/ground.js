@@ -6,6 +6,7 @@
 // The clock changes the ground too: before about 1925 the streets are dirt,
 // parking lots are yards until the 1940s, and the Downtown Connector only
 // cuts through after the mid-1950s.
+import { sheetOver } from './data/yards.js';
 import * as THREE from 'three';
 import { HeightField, gridLines, gridGeometry, skirtGeometry } from '../../shared/engine/heightfield.js';
 import { TEX } from '../../shared/engine/materials.js';
@@ -16,13 +17,20 @@ import { obb } from './buildings.js';
 // the painted area
 // the mapped area (OpenStreetMap's buildings and streets): the campus and the city round it,
 // Midtown, Downtown to Five Points and the Capitol, Atlantic Station, Home Park, English Avenue
+// the ground mesh's own squares, metres (the elevation model's are 8)
+export const FINE = { low: 12, medium: 10, high: 8 };
 export const MAPPED = { x0: -2100, x1: 1800, z0: -2300, z1: 2800 };
 // the ground's own mesh (the elevation model reaches a little further); beyond it the far ring
 export const GRID = { x0: -2900, x1: 2600, z0: -2500, z1: 3000 };
+const MID = [-150, 250];
 // the land-cover maps cover it (square)
 export const LAND = { x0: -2100, z0: -2300, size: 5100 };
 // the campus and the streets round it, where street life is drawn in full (outside it, thinner)
 export const CORE = { x0: -1450, x1: 1050, z0: -1450, z1: 650 };
+// (the stadium and the blocks round it, where The Flats, the model of the stadium alone, has read its photographs street by street)
+export const AROUND = { x0: -90, z0: -290, x1: 440, z1: 340 };
+const FLATS_GRID = { x0: AROUND.x0, z0: AROUND.z0, step: 8 };
+export const inAround = (x, z, d = 0) => x > AROUND.x0 - d && x < AROUND.x1 + d && z > AROUND.z0 - d && z < AROUND.z1 + d;
 export const inCore = (x, z) => x > CORE.x0 && x < CORE.x1 && z > CORE.z0 && z < CORE.z1;
 const ROADW = {
   motorway: 23, motorway_link: 8, trunk: 15, trunk_link: 7, primary: 14, primary_link: 7, secondary: 12.5, secondary_link: 6,
@@ -65,8 +73,25 @@ function ringGeometry(xs, zs, landAt, center) {
   return g;
 }
 
+// The first year of the present stadium's ground, and a year to ask for it with
+// (south of SPLIT the yards, courts and ramps are those of the south building of 1988: photograph of 27 June 1990, aerial of 2000)
+export const TODAY = 2002, NOW = 2026, SOUTH = 1988, SPLIT = 76;
+export const todayFrom = (z) => (z > SPLIT ? SOUTH : TODAY);
+// the same in a shader: 1 from that year on
+export const TODAY_GL = (z) => `step(${z} > ${SPLIT.toFixed(1)} ? ${(SOUTH - 0.5).toFixed(1)} : ${(TODAY - 0.5).toFixed(1)}, uYear)`;
+// how far a point lies outside the kerbs of the streets a pad keeps clear of (keepStreets)
+function streetsOff(f, x, z) {
+  let m = Infinity;
+  for (const [ax, az, bx, bz, hw] of f.keep) {
+    const ux = bx - ax, uz = bz - az, q = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1)));
+    const e = Math.hypot(x - ax - ux * q, z - az - uz * q) - hw;
+    if (e < m) m = e;
+  }
+  return m;
+}
 export class Terrain {
-  constructor() {
+  constructor(quality = 'high') {
+    this.fine = FINE[quality] || 8;
     this.hf = new HeightField({ cx: HEIGHTMAP.cx, cz: HEIGHTMAP.cz, size: HEIGHTMAP.size, baseASL: SITE.baseASL, enc: HEIGHTMAP.enc });
     // level platforms cut into the slope (the stadium bowl): { cx, cz, ex, ez, L, W, h, blend }
     this.flats = [];
@@ -208,6 +233,41 @@ export class Terrain {
     }
     return null;
   }
+  // The ground of 2002 on round the stadium (its south part from 1988, `south`): the yards, courts, ramps and plazas laid with the stands of 2002-03, as the survey of
+  // 2018 has them (data/today.json, tools/gen_today.py: nodes 2 m apart, in centimetres). Every earlier year keeps the map's own
+  // ground, and so does whoever asks without a year: what is of today asks with it (NOW, or the clock's). At the grid's rim, beside
+  // the streets and where the survey saw none (under the stands) the two are one.
+  setToday(t) {
+    if (!t?.h) return;
+    const s = atob(t.h), n = t.nx * t.nz, h = new Float32Array(n), keep = this.flats.find((f) => f.from > -Infinity && f.keep);
+    const south = new Float32Array(n);
+    for (let k = 0; k < n; k++) {
+      const i = k % t.nx, j = Math.floor(k / t.nx), x = t.x0 + i * t.step, z = t.z0 + j * t.step;
+      const v = ((s.charCodeAt(2 * k) | s.charCodeAt(2 * k + 1) << 8) << 16) >> 16, rim = Math.min(i, t.nx - 1 - i, j, t.nz - 1 - j) * t.step;
+      const e = Math.max(0, Math.min(1, (rim - 2) / 6)), c = keep ? Math.max(0, Math.min(1, streetsOff(keep, x, z) / 2)) : 1, w = v === -32768 ? 0 : e * e * (3 - 2 * e) * c;
+      // (under the stands, where the survey saw nothing, on the squares of The Flats' own mesh, so that the two stadiums have one ground; at the rim on ours, which it meets)
+      let was = 0;
+      if (w < 1 || z < SPLIT) { was = this.drawnAt(x, z, SOUTH - 1); if (e > 0) was += (this.drawnAt(x, z, SOUTH - 1, FLATS_GRID) - was) * e; }
+      h[k] = was + (v / 100 - was) * w;
+      south[k] = z >= SPLIT ? h[k] : z >= SPLIT - 2 ? (h[k] + was) / 2 : was;
+    }
+    this.today = { x0: t.x0, z0: t.z0, x1: t.x0 + (t.nx - 1) * t.step, z1: t.z0 + (t.nz - 1) * t.step, step: t.step, nx: t.nx, nz: t.nz, h, south };
+  }
+  // (on the flat triangles of its mesh, so that what is laid on it lies on it)
+  todayAt(x, z, year) {
+    const t = this.today;
+    if (!t || !(year >= (z >= SPLIT - 4 ? SOUTH : TODAY) && year < Infinity) || x < t.x0 || x >= t.x1 || z < t.z0 || z >= t.z1) return null;
+    const fx = (x - t.x0) / t.step, fz = (z - t.z0) / t.step, i = Math.floor(fx), j = Math.floor(fz), a = fx - i, b = fz - j, k = j * t.nx + i, h = year < TODAY ? t.south : t.h;
+    if (a + b <= 1) return h[k] + a * (h[k + 1] - h[k]) + b * (h[k + t.nx] - h[k]);
+    const p = h[k + t.nx + 1];
+    return p + (1 - a) * (h[k + t.nx] - p) + (1 - b) * (h[k + 1] - p);
+  }
+  todayPatch(south) {
+    const t = this.today, h = south ? t?.south : t?.h, j0 = south ? (SPLIT - 4 - t.z0) / t.step : 0;
+    if (!t) return null;
+    const line = (a, n) => Array.from({ length: n }, (_, i) => a + i * t.step);
+    return gridGeometry(line(t.x0, t.nx), line(t.z0, t.nz).slice(j0), (x, z) => h[Math.round((z - t.z0) / t.step) * t.nx + Math.round((x - t.x0) / t.step)]);
+  }
   // the year a park deck (Fifth Street's: lawns, trees and walks on a bridge) first carries a
   // point that no earlier bridge carried, else 0: what stands there waits for it
   coverFrom(x, z) {
@@ -261,6 +321,37 @@ export class Terrain {
     const F = this.flats.filter((f) => f.from > year).map((f) => [f.cx, f.cz, (Math.hypot(f.L, f.W) + f.blend + 1) ** 2]);
     return (x, z) => !(c && x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1) && (x < B[0] || x > B[1] || z < B[2] || z > B[3]) && !F.some((f) => (x - f[0]) ** 2 + (z - f[1]) ** 2 < f[2]);
   }
+  // what one stands on in a year with the stadium's paving in: the highest sheet or deck there (data/yards.js; `yards` set by roads.js)
+  floorAt(x, z, year = Infinity) {
+    const g = (a, b) => this.heightAt(a, b, 0, year);
+    let h = g(x, z);
+    if (this.yards && year < Infinity) h = Math.max(h, sheetOver(x, z, year, g) ?? h);
+    return h;
+  }
+  // where one stands in the year shown (`now`, main.js onYear)
+  standAt(x, z) { return this.floorAt(x, z, this.now ?? Infinity); }
+  // the ground as it is drawn: on the flat triangles of its meshes, which cut the corners of the smooth surface they are taken from and in
+  // a hollow stand over it. What is laid on the ground (streets, walks) goes by the higher of the two, or the lawn comes up through it
+  // (`grid`: on another mesh's squares, { x0, z0, step })
+  drawnAt(x, z, year = Infinity, grid = null) {
+    const now = this.todayAt(x, z, year);
+    if (now != null) return now;
+    const FINE = grid ? grid.step : this.fine, c = this.cut, fine = c && x > c.x0 + c.step && x < c.x1 - c.step && z > c.z0 + c.step && z < c.z1 - c.step;
+    if (!fine && (x <= MAPPED.x0 || x >= MAPPED.x1 - FINE || z <= MAPPED.z0 || z >= MAPPED.z1 - FINE)) return this.groundAt(x, z, year);
+    const s = fine ? c.step : FINE, x0 = fine ? c.x0 : (grid || MAPPED).x0, z0 = fine ? c.z0 : (grid || MAPPED).z0, before = fine && year < c.year;
+    const fx = (x - x0) / s, fz = (z - z0) / s, i = Math.floor(fx), j = Math.floor(fz), a = fx - i, b = fz - j;
+    const at = (p, q) => {
+      const k = (p * 4096 + q) * 4 + (fine ? 2 : 0) + (before ? 1 : 0) + (grid && !fine ? 0.5 : 0);
+      let h = this._drawn.get(k);
+      if (h === undefined) this._drawn.set(k, h = this.groundAt(x0 + p * s, z0 + q * s, before ? c.year - 1 : Infinity));
+      return h;
+    };
+    this._drawn ||= new Map();
+    const p10 = at(i + 1, j), p01 = at(i, j + 1);
+    if (a + b <= 1) { const p = at(i, j); return p + a * (p10 - p) + b * (p01 - p); }
+    const p = at(i + 1, j + 1);
+    return p + (1 - a) * (p01 - p) + (1 - b) * (p10 - p);
+  }
   // the ground itself (under a bridge: the freeway's floor)
   // The streets beside a levelled pad keep their own ground. A pad (Grant Field's bowl) eases back
   // to the hillside over its `blend`, 26 m at the stadium, and Techwood Drive, 8 m from the east
@@ -284,24 +375,22 @@ export class Terrain {
     }
   }
   groundAt(x, z, year = Infinity) {
+    const now = this.todayAt(x, z, year);
+    if (now != null) return now;
     let h = this.hf.at(x, z) + this.cutAt(x, z, year);
     for (const f of this.flats) {
-      if (year < f.from) continue;
+      if (year < f.from || (year >= f.to && f.to < Infinity)) continue;
       const dx = x - f.cx, dz = z - f.cz;
       const u = Math.abs(dx * f.ex + dz * f.ez) - f.L, v = Math.abs(-dx * f.ez + dz * f.ex) - f.W;
-      const d = Math.hypot(Math.max(u, 0), Math.max(v, 0));
+      let d = Math.hypot(Math.max(u, 0), Math.max(v, 0));
+      // (its corners cut off: [a, b, c], a x + b z = c with (a, b) of length one, outward)
+      if (f.cuts) for (const [a, b, c] of f.cuts) d = Math.max(d, a * x + b * z - c);
       if (d >= f.blend) continue;
       const t = d / f.blend;
       let w = 1 - t * t * (3 - 2 * t);
       // (a street beside the pad keeps its own ground: keepStreets)
       if (f.keep) {
-        let m = Infinity;
-        for (const [ax, az, bx, bz, hw] of f.keep) {
-          const ux = bx - ax, uz = bz - az, q = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz || 1)));
-          const e = Math.hypot(x - ax - ux * q, z - az - uz * q) - hw;
-          if (e < m) m = e;
-        }
-        const k = Math.max(0, Math.min(1, (m - 1.5) / 5));
+        const k = Math.max(0, Math.min(1, (streetsOff(f, x, z) - 1.5) / 5));
         w *= k * k * (3 - 2 * k);
       }
       h += (f.h - h) * w;
@@ -313,34 +402,40 @@ export class Terrain {
   // (trim: metres taken off a side again, { n, s, w, e } for a rectangle whose long axis runs
   // north-south: the cut need not be the same on every side: a stand built against a hillside
   // has the hill behind it, not a level yard)
-  addFlat(O, padL, padW, blend, from = -Infinity, trim = {}) {
+  addFlat(O, padL, padW, blend, from = -Infinity, trim = {}, to = Infinity) {
     const h = O.h ?? this.hf.at(O.cx, O.cz);       // (O.h: a height measured, e.g. by the lidar)
     // the long axis (ex, ez) points south or north; the cross axis (-ez, ex) west or east
     const south = O.ez >= 0 ? 1 : -1;
     const tn = trim.n || 0, ts = trim.s || 0, tw = trim.w || 0, te = trim.e || 0;
     const du = south * (tn - ts) / 2, dv = south * (te - tw) / 2;
     this.flats.push({ cx: O.cx + O.ex * du - O.ez * dv, cz: O.cz + O.ez * du + O.ex * dv, ex: O.ex, ez: O.ez,
-      L: O.L + padL - (tn + ts) / 2, W: O.W + padW - (tw + te) / 2, h, blend, from });
+      L: O.L + padL - (tn + ts) / 2, W: O.W + padW - (tw + te) / 2, h, blend, from, to });
   }
-  // the hillside before a platform was cut: a patch of ground over it, drawn only before that year
+  // the ground before a platform was cut: a patch over it, drawn only before that year, with any
+  // smaller level cut before it (`to`: the year a flat gave way to the next)
   // (the main ground leaves the same rectangle out then: see the material's uPit)
   pitPatch() {
     const f = this.flats.find((q) => q.from > -Infinity);
     if (!f) return null;
-    const hl = f.L + f.blend + 8, hw = f.W + f.blend + 8, step = 4;
+    const hl = f.L + f.blend + 8, hw = f.W + f.blend + 8, step = 2;
     const ext = [Math.abs(f.ex) * hl + Math.abs(f.ez) * hw, Math.abs(f.ez) * hl + Math.abs(f.ex) * hw];   // (L runs along (ex, ez))
-    const line = (c, e) => { const a = []; for (let v = c - e; v < c + e + step; v += step) a.push(v); return a; };
-    return gridGeometry(line(f.cx, ext[0]), line(f.cz, ext[1]), (x, z) => this.hf.at(x, z) + this.cutAt(x, z, f.from - 1));
+    // (on the lines of the other two meshes, and on their triangles along its edge: it stood a hand over them or under, a dark line on the grass)
+    const line = (c, e) => { const a = []; for (let v = Math.floor((c - e) / step) * step; v < c + e + step; v += step) a.push(v); return a; };
+    return gridGeometry(line(f.cx, ext[0]), line(f.cz, ext[1]), (x, z) => {
+      const px = x - f.cx, pz = z - f.cz, in_ = Math.min(f.L + f.blend - Math.abs(px * f.ex + pz * f.ez), f.W + f.blend - Math.abs(pz * f.ex - px * f.ez));
+      const t = Math.max(0, Math.min(1, (in_ - 2) / 5)), h = this.groundAt(x, z, f.from - 1);
+      return t >= 1 ? h : h * t + this.drawnAt(x, z, f.from - 1) * (1 - t);
+    });
   }
 
   build(quality = 'high') {
-    const fine = quality === 'low' ? 12 : quality === 'medium' ? 10 : 8;    // the elevation model is 8 m
+    const fine = this.fine;
     const xs = gridLines(GRID.x0, GRID.x1, MAPPED.x0, MAPPED.x1, fine);
     const zs = gridLines(GRID.z0, GRID.z1, MAPPED.z0, MAPPED.z1, fine);
     const h = (x, z) => this.heightAt(x, z);
     const geometry = gridGeometry(xs, zs, h);
-    const skirt = this.far ? ringGeometry(xs, zs, (x, z) => this.landAt(x, z), [-150, 250])
-      : skirtGeometry(xs, zs, h, { center: [-150, 250], yFar: () => -160 });
+    const skirt = this.far ? ringGeometry(xs, zs, (x, z) => this.landAt(x, z), MID)
+      : skirtGeometry(xs, zs, h, { center: MID, yFar: () => -160 });
     // (the far land's samples are dropped once the trees past the rim stand: main.js)
     return { geometry, skirt };
   }
@@ -409,36 +504,46 @@ export class Terrain {
       // (its lines are painted on the field itself, landmarks.js: this map is metres to the pixel)
       this.field = O;
     }
-    // the streets themselves are geometry (roads.js); the map keeps a soft
-    // verge under them, and the freeway's footprint (red clay before 1951)
+    // the streets themselves are geometry (roads.js); the map keeps their bed under them, and the freeway's footprint (red clay before 1951).
+    // (the bed two metres narrower to each side than the street: its soft rim passes through every value below it, and the one in the middle
+    // means a car park, so a bed wider than the street lay beside it as a strip of dark asphalt, in 1913 too)
     g1.lineCap = g2.lineCap = 'round'; g1.lineJoin = g2.lineJoin = 'round';
     for (const cls of ORDER) {
       const w = ROADW[cls];
-      if (['footway', 'path', 'cycleway', 'steps', 'pedestrian', 'track'].includes(cls)) continue;
+      if (['footway', 'path', 'cycleway', 'steps', 'pedestrian', 'track', 'service'].includes(cls)) continue;
       for (const r of osm.roads) {
         if (r.c !== cls || r.tunnel) continue;
         const g = cls.startsWith('motorway') ? g2 : g1;
         g.strokeStyle = cls.startsWith('motorway') ? '#0000ff' : '#ff0000';
-        g.lineWidth = Math.max(1, (w + 1.5) * k);
+        const wide = g === g2 ? w + 1.5 : (r.lanes ? Math.max(w * 0.7, Math.min(w * 1.7, r.lanes * 3.4 + 1.2)) : w) - 4;
+        if (wide < 1) continue;
+        g.lineWidth = Math.max(1, wide * k);
         g.beginPath();
         r.p.forEach((p, i) => { const [u, v] = P(p); if (i) g.lineTo(u, v); else g.moveTo(u, v); });
         g.stroke();
       }
     }
     // a street a map proves was not there yet: its verge waits for its year too (land3 red)
-    g3.lineCap = 'butt'; g3.lineJoin = 'round';
+    // (the later year wins: a plaza of 2003 beside it keeps its own)
+    g3.lineCap = 'butt'; g3.lineJoin = 'round'; g3.globalCompositeOperation = 'lighten';
     for (const f of from.streets || []) {
       const inBox = ([x, z]) => x / S > f.box[0] && x / S < f.box[2] && z / S > f.box[1] && z / S < f.box[3];
       g3.strokeStyle = `rgb(${Math.round(Math.min(1, (f.y - 1880) / 150) * 255)},0,0)`;
+      const ends = new Set();
       for (const r of osm.roads) {
         // (the walks along it too: their paving is in the same map)
         if (r.tunnel || !ROADW[r.c] || f.name && !(r.name || '').startsWith(f.name)) continue;
         g3.lineWidth = Math.max(1, ((r.w > 0.8 && r.w < 15 ? r.w : ROADW[r.c]) + 3) * k);
-        for (let i = 1; i < r.p.length; i++) {
-          if (!inBox(r.p[i - 1]) && !inBox(r.p[i])) continue;
-          const [u0, v0] = P(r.p[i - 1]), [u1, v1] = P(r.p[i]);
-          g3.beginPath(); g3.moveTo(u0, v0); g3.lineTo(u1, v1); g3.stroke();
+        // (one line from end to end: piece by piece it left a wedge without a year on the outside of every bend)
+        g3.beginPath();
+        for (let i = 1, on = false; i < r.p.length; i++) {
+          if (!inBox(r.p[i - 1]) && !inBox(r.p[i])) { on = false; continue; }
+          if (!on) g3.moveTo(...P(r.p[i - 1]));
+          g3.lineTo(...P(r.p[i])); on = true;
         }
+        g3.stroke();
+        // (where one way of it ends at the next, a round joint: the two square ends left a lens without a year between them)
+        for (const e of [r.p[0], r.p.at(-1)]) if (ends.has(e.join())) { g3.beginPath(); g3.arc(...P(e), g3.lineWidth / 2, 0, 7); g3.fillStyle = g3.strokeStyle; g3.fill(); } else ends.add(e.join());
       }
     }
     // today's drives (service roads): the verge under them waits as the drives themselves do
@@ -469,19 +574,19 @@ export class Terrain {
       }
     }
     g3.globalCompositeOperation = 'source-over';
-    // the walks (land3 green): where the lawn's blades stop, and the worn edge beside them
+    // the walks and the streets (land3 green): where the lawn's blades stop, and the worn edge beside them
     g3.globalCompositeOperation = 'lighter';
     g3.lineCap = 'round'; g3.lineJoin = 'round'; g3.strokeStyle = '#00ff00';
     for (const r of osm.roads) {
-      if (!['footway', 'path', 'cycleway', 'steps', 'pedestrian', 'track', 'service'].includes(r.c) || r.tunnel) continue;
-      const w = r.w > 0.8 && r.w < 15 ? r.w : ROADW[r.c];
+      if (!ROADW[r.c] || r.c.startsWith('motorway') || r.tunnel || (r.bridge && r.c === 'footway' && !r.fw)) continue;
+      const w0 = ROADW[r.c], w = r.w > 0.8 && r.w < 15 ? r.w : r.lanes && r.c !== 'service' ? Math.max(w0 * 0.7, Math.min(w0 * 1.7, r.lanes * 3.4 + 1.2)) : w0;
       g3.lineWidth = Math.max(1, (w + 0.4) * k);
       g3.beginPath();
       r.p.forEach((p, i) => { const [u, v] = P(p); if (i) g3.lineTo(u, v); else g3.moveTo(u, v); });
       g3.stroke();
     }
     g3.globalCompositeOperation = 'source-over';
-    const tex = (c) => { const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t; };
+    const tex = (c) => { const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.onUpdate = () => { c.width = c.height = 0; t.onUpdate = null; }; return t; };   // (once on the card the canvas is let go)
     this.land1 = tex(c1); this.land2 = tex(c2); this.land3 = tex(c3);
     return { land1: this.land1, land2: this.land2 };
   }
@@ -498,13 +603,17 @@ export class Terrain {
       tCob: { value: TEX.cobble }, tCobN: { value: TEX.cobbleN }, tAsph: { value: TEX.asphalt },
       uPit: { value: new THREE.Vector4(f?.cx ?? 0, f?.cz ?? 0, f?.ex ?? 1, f?.ez ?? 0) },
       uPitS: { value: new THREE.Vector4(f ? f.L + f.blend : 0, f ? f.W + f.blend : 0, f ? f.from : -1e9, patch === true ? 1 : 0) },
+      // the first ground's bare earth: its box, and the last year of it (data/stadium.js)
+      uBare: { value: new THREE.Vector4(...(this.bare || [1, 1, 0, 0])) }, uBareTo: { value: patch === true && this.bare ? this.bare[4] : -1e9 },
       // the cut's box (inset a cell: the patches overlap the main ground by that much, drawn
       // behind it), and (its year, which mesh this is: 0 main, 1 today's patch, 2 the one before, 3 the hillside)
       uCut: { value: this.cut ? new THREE.Vector4(this.cut.x0 + this.cut.step, this.cut.z0 + this.cut.step, this.cut.x1 - this.cut.step, this.cut.z1 - this.cut.step) : new THREE.Vector4(1, 1, 0, 0) },
       // (4: a park deck's top, from its year, without the freeway's paint under it)
-      uCutS: { value: patch === 'deck' ? new THREE.Vector2(this.parkFrom ?? 0, 4) : new THREE.Vector2(this.cut?.year ?? -1e9, patch === 'now' ? 1 : patch === 'before' ? 2 : patch ? 3 : 0) },
+      // (the grid of the present ground: its rectangle, and whether this is its mesh; setToday)
+      uNow: { value: this.today ? new THREE.Vector4(this.today.x0, this.today.z0, this.today.x1, this.today.z1) : new THREE.Vector4(1, 1, 0, 0) },
+      uCutS: { value: patch === 'deck' ? new THREE.Vector2(this.parkFrom ?? 0, 4) : new THREE.Vector2(this.cut?.year ?? -1e9, patch === 'now' ? 1 : patch === 'before' ? 2 : patch === 'today' ? 3.4 : patch === 'south' ? 3.3 : patch ? 3 : 0) },
     };
-    if (patch === 'now' || patch === 'before') { m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 2; }
+    if (patch !== 'deck') { m.polygonOffset = true; m.polygonOffsetFactor = 1; m.polygonOffsetUnits = 2; }
     this.uniforms = U;
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, U);
@@ -515,19 +624,23 @@ export class Terrain {
         .replace('#include <common>', `#include <common>
           varying vec3 vWPos; varying vec3 vWNrm;
           uniform sampler2D uNoise, tLand1, tLand2, tLand3, tLeaf, tCover, tGrass, tGrassN, tSoil, tSoilN, tCob, tCobN, tAsph;
-          uniform vec3 uLand; uniform float uYear, uSource; uniform vec4 uPit, uPitS, uCut; uniform vec2 uCutS;
+          uniform vec3 uLand; uniform float uYear, uSource; uniform vec4 uPit, uPitS, uCut, uBare, uNow; uniform vec2 uCutS; uniform float uBareTo;
           float wGrass, wRoad, wPave, wSoil;`)
         .replace('void main() {', `void main() {
           vec2 pd = vWPos.xz - uPit.xy;
           bool inPit = uYear < uPitS.z && abs(dot(pd, uPit.zw)) < uPitS.x && abs(pd.y * uPit.z - pd.x * uPit.w) < uPitS.y;
           if (inPit != (uPitS.w > 0.5)) discard;
+          // (the two lie over one another by a hand at the rim: cut at one line, the light came through in a row of dots)
+          float lap = uCutS.y > 3.2 && uCutS.y < 3.5 ? -0.05 : 0.2;
+          bool laterG = uYear > ${(SOUTH - 0.5).toFixed(1)} && vWPos.x > uNow.x + lap && vWPos.x < uNow.z - lap && vWPos.z > uNow.y + lap && vWPos.z < uNow.w - lap && (uYear > ${(TODAY - 0.5).toFixed(1)} || vWPos.z > ${(SPLIT - 4).toFixed(1)} + lap);
+          if (uCutS.y < 3.5 && (laterG != (uCutS.y > 3.2) || (laterG && (uYear > ${(TODAY - 0.5).toFixed(1)}) != (uCutS.y > 3.35)))) discard;
           if (uCutS.y < 0.5) { if (vWPos.x > uCut.x && vWPos.x < uCut.z && vWPos.z > uCut.y && vWPos.z < uCut.w) discard; }
           else if (uCutS.y < 2.5 && (uYear < uCutS.x) != (uCutS.y > 1.5)) discard;
           else if (uCutS.y > 3.5 && uYear < uCutS.x - 0.5) discard;`)
         .replace('#include <map_fragment>', ALBEDO)
         .replace('#include <normal_fragment_maps>', NORMAL);
     };
-    m.customProgramCacheKey = () => 'gt-ground-12';
+    m.customProgramCacheKey = () => 'gt-ground-23';
     return m;
   }
 }
@@ -549,7 +662,18 @@ const ALBEDO = /* glsl */`
   if (mpp < 3.0) { gr2 = textureGrad(tGrass, wp / 11.0, gx / 11.0, gy / 11.0).rgb; so2 = textureGrad(tSoil, wp / 12.0, gx / 12.0, gy / 12.0).rgb; }
   cb = grain ? textureGrad(tCob, wp / 1.6, gx / 1.6, gy / 1.6).rgb : textureLod(tCob, vec2(0.5), 12.0).rgb;
   as0 = grain ? textureGrad(tAsph, wp / 6.0, gx / 6.0, gy / 6.0).rgb : textureLod(tAsph, vec2(0.5), 12.0).rgb;
+  // (the field of Grant Field and its rim, set against their own photographs: The Flats, the model of the stadium alone, has the same)
+  float onField = step(140.0, wp.x) * step(wp.x, 215.0) * step(-60.0, wp.y) * step(wp.y, 125.0);
   vec3 grass = mix(gr1, gr2, 0.35) * vec3(1.42, 1.16, 1.5);   // (a lawn's green, not a billiard table's: red and blue against green as in dated photographs, 0.88 and 0.47 on the screen)
+  grass = mix(grass, mix(gr1, gr2, 0.35) * vec3(0.92, 0.80, 1.34), onField);   // (as the photographs of the field of 2006-08 have it in sun: hue 0.22-0.25, saturation 0.4-0.5, value 0.39-0.54)
+  if (onField > 0.0) { // (close by, single blades: long one way and the other, light tips over the dark between them; gone before they shimmer)
+    vec2 fw = fwidth(wp); float gp = sqrt(max(fw.x * fw.y, 1e-9)), near_ = 1.0 - smoothstep(0.004, 0.022, gp), mid_ = 1.0 - smoothstep(0.03, 0.16, gp);
+    if (mid_ > 0.0) {
+      float turn = texture2D(uNoise, wp / 1.7).r * 6.0; mat2 R = mat2(cos(turn), -sin(turn), sin(turn), cos(turn));
+      float b1 = texture2D(uNoise, R * wp * vec2(1.9, 0.42)).g, b2 = texture2D(uNoise, wp.yx * vec2(1.1, 0.33) + 0.3).r, tuft = texture2D(uNoise, wp / 0.9 + 0.17).b;
+      grass *= mix(1.0, 0.42 + 1.16 * smoothstep(0.25, 0.75, b1 * 0.6 + b2 * 0.4), near_) * mix(1.0, 0.72 + 0.56 * tuft, mid_);
+    }
+  }
   vec3 soil = mix(so1, so2, 0.4) * vec3(1.08, 0.86, 0.72);   // Georgia red clay
   vec3 asph = vec3(dot(as0, vec3(0.3333))) * vec3(1.06, 1.0, 0.91) * 1.7 * mix(0.85, 1.08, nz2.r);   // (grey: the picture's own cast was violet)
   vec3 pave = mix(cb * 1.7, vec3(0.72, 0.7, 0.66), 0.55);
@@ -575,10 +699,24 @@ const ALBEDO = /* glsl */`
   // lawns: greener and drier patches (Atlanta's lawns are rarely even), a little darker by the walks
   vec4 nzl = texture2D(uNoise, wp / 17.0 + 0.61);
   vec3 lawn = grass * mix(0.85, 1.05, nz.g);
-  lawn = mix(lawn, lawn * vec3(1.12, 1.04, 0.72), smoothstep(0.55, 0.8, nzl.r) * 0.55);        // drier, yellower
-  lawn = mix(lawn, lawn * vec3(0.82, 0.95, 0.8), smoothstep(0.5, 0.75, nzl.g) * 0.45);          // lusher, darker
+  // (the field itself since 1995 is one kept turf: even and deeper on the photographs of 2007 to 2018)
+  float kept = step(1994.5, uYear) * step(144.0, wp.x) * step(wp.x, 211.0) * step(-48.0, wp.y) * step(wp.y, 77.0);
+  lawn = mix(lawn, grass * vec3(0.80, 0.86, 0.84), kept);
+  lawn = mix(lawn, lawn * mix(vec3(1.12, 1.04, 0.72), vec3(1.08, 1.03, 0.82), onField), smoothstep(0.55, 0.8, nzl.r) * mix(0.55, 0.45, onField) * (1.0 - 0.85 * kept));        // drier, yellower
+  lawn = mix(lawn, lawn * vec3(0.82, 0.95, 0.8), smoothstep(0.5, 0.75, nzl.g) * 0.45 * (1.0 - 0.7 * kept));          // lusher, darker
   float walkNear = L3.g;
   lawn *= 1.0 - smoothstep(0.05, 0.4, walkNear) * 0.12;
+  vec4 g1 = clamp((nz2 - 0.5) * 2.8 + 0.5, 0.0, 1.0), g2 = clamp((nzl - 0.5) * 2.8 + 0.5, 0.0, 1.0), g3 = clamp((nz3 - 0.5) * 2.6 + 0.5, 0.0, 1.0);
+  // the grass years of the field after the track was laid: worn through before the benches and in the half circles behind the goals, thin between
+  // the hash marks (the aerial of 1952). The field's middle: 180.5, 21 (179, 24.7 before 1947)
+  if (uYear > 1914.5 && uYear < 1970.99) {
+    vec2 f = abs(wp - (uYear < 1946.5 ? vec2(179.0, 24.7) : vec2(180.5, 21.0))); float n = g3.r * 0.45 + g3.b * 0.3 + g2.g * 0.25;
+    float bench = (1.0 - smoothstep(1.2, 3.4, abs(f.x - 28.3) + (n - 0.5) * 2.0)) * (1.0 - smoothstep(11.0, 19.0, f.y + (n - 0.5) * 8.0));
+    float ends = smoothstep(63.0, 68.0, f.y) * (1.0 - smoothstep(77.0, 82.0, f.y)) * (1.0 - smoothstep(17.0, 27.0, f.x)) * smoothstep(0.3, 0.75, n);
+    float mid = (1.0 - smoothstep(4.0, 14.0, f.x)) * (1.0 - smoothstep(30.0, 52.0, f.y)) * smoothstep(0.42, 0.8, n) * 0.45;
+    float bare1 = clamp(max(max(bench, ends * 0.85), mid), 0.0, 1.0) * (uYear < 1946.5 ? 0.6 : 0.9);
+    lawn = mix(lawn, mix(lawn * vec3(1.5, 1.25, 0.95), dirt * mix(0.62, 0.85, g3.a), smoothstep(0.35, 0.8, bare1)), bare1);
+  }
   yard = mix(yard, lawn, 0.6);
   col = yard;
   col = mix(col, lawn, wGrass);
@@ -604,6 +742,11 @@ const ALBEDO = /* glsl */`
   pasture = mix(pasture, vec3(0.42, 0.42, 0.2), smoothstep(0.6, 0.8, nzp.a) * 0.4);                 // drier
   pasture = mix(pasture, vec3(0.5, 0.36, 0.24), smoothstep(0.72, 0.86, nzp.b) * 0.5);               // bare, trodden clay
   col = mix(col, pasture, past * (1.0 - wRoad) * (1.0 - wPave) * (1.0 - road));
+  // (the ground convicts were still levelling in 1905: bare clay, and the bank they cut it from)
+  if (uYear < uBareTo + 0.99) {
+    vec2 e = max(uBare.xy - wp, wp - uBare.zw); float ed = max(e.x, e.y) + (nz2.g - 0.5) * 5.0, b = 1.0 - smoothstep(3.0, 9.0, ed);
+    wGrass *= 1.0 - b; col = mix(col, mix(soil, dirt, nz.g) * (0.78 + 0.4 * nzl.r) * mix(0.9, 1.1, nz3.r), b);
+  }
   // a running track or a pool with a recorded first year (AREA_FROM, data/history.js): the year
   // over the mark, both painted with the same edge; without one, a rule (not a record: guidebook
   // 4.23): the track's red surface from the 1960s, swimming pools from 1950. Ponds and the
@@ -654,7 +797,7 @@ const NORMAL = /* glsl */`
     }
     vec3 tn = mix(nS, nG, clamp(wGrass + (1.0 - wSoil) * 0.0, 0.0, 1.0));
     tn = mix(tn, nC * 0.5, wPave);
-    tn = mix(tn, vec3(0.0, 0.0, 1.0), wRoad * 0.85);
+    tn = mix(tn, vec3(0.0, 0.0, 1.0), max(wRoad * 0.85, beyond));          // (past the mapped blocks it is the tops of trees: a soil's grain, seen flat and far, looks like waves)
     vec3 Nw = normalize(normalize(vWNrm) + vec3(tn.x, 0.0, -tn.y) * 0.55);
     normal = normalize((viewMatrix * vec4(Nw, 0.0)).xyz);
   }

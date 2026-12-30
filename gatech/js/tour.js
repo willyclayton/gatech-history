@@ -21,7 +21,7 @@ export function frameRecords(app, recs, { az = null, elev = 0.62, minR = 28, pad
   const vfov = THREE.MathUtils.degToRad(cam.fov) * 0.72;
   const hfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * cam.aspect) * 0.9;
   const d = R / Math.sin(Math.min(vfov, hfov) / 2);
-  const g = app.terrain.heightAt(cx, cz);
+  const g = app.terrain.standAt(cx, cz);
   const t = app.controls.target, p = cam.position;
   const a = az ?? Math.atan2(p.x - t.x, p.z - t.z);
   const target = new THREE.Vector3(cx, g + top * 0.25, cz);
@@ -83,7 +83,7 @@ export function boxOf(app, recs) {
   const B = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity, y0: Infinity, y1: -Infinity };
   for (const r of recs) {
     for (const [x, z] of r.polys[0][0]) { B.x0 = Math.min(B.x0, x); B.x1 = Math.max(B.x1, x); B.z0 = Math.min(B.z0, z); B.z1 = Math.max(B.z1, z); }
-    const g = app.terrain.heightAt(r.cx, r.cz);
+    const g = app.terrain.standAt(r.cx, r.cz);
     B.y0 = Math.min(B.y0, g); B.y1 = Math.max(B.y1, g + r.h + (r.rise || 0));
   }
   return isFinite(B.x0) ? B : null;
@@ -315,7 +315,7 @@ export function gtTour(app, { view }, { quick = false } = {}) {
   // Grant Field's stands are not buildings in the catalog: stand-ins, so the stop frames them
   const ring = [[g.cx - 70, g.cz - 95], [g.cx + 70, g.cz - 95], [g.cx + 70, g.cz + 95], [g.cx - 70, g.cz + 95]];
   const stands = [[1913, 'Grant Field, the west stands'], [1924, 'Grant Field, the east stands'], [1925, 'Grant Field, the south stands']]
-    .map(([y, name]) => ({ id: 'stands-' + y, name, built: y, yt: String(y), cx: g.cx, cz: g.cz, area: 140 * 190, h: 12, base: app.terrain.heightAt(g.cx, g.cz), polys: [[ring]] }));
+    .map(([y, name]) => ({ id: 'stands-' + y, name, built: y, yt: String(y), cx: g.cx, cz: g.cz, area: 140 * 190, h: 12, base: app.terrain.standAt(g.cx, g.cz), polys: [[ring]] }));
   const campusOrTechwood = (r) => r.campus || r.techwood;
 
   // The highlights: a stop per landmark the campus is known by, each seen close, the clock running
@@ -389,7 +389,7 @@ export function gtTour(app, { view }, { quick = false } = {}) {
 export function stadiumTour(app) {
   const g = app.terrain.field || { cx: 177, cz: 14 };
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
-  const y0 = app.terrain.heightAt(g.cx, g.cz);
+  const y0 = app.terrain.standAt(g.cx, g.cz);
   // A stop is one or more views, each `[year, box, az]`: the part of the stadium that changes then
   // (a box in the frame: west, east, north, south, and its height over the field; the stands' own
   // lines are in data/stadium.js), seen from a side its seats face (az: where the camera may
