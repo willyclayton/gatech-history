@@ -227,6 +227,19 @@ function pitchedRoof(B, ring, y, kind, base, life, look, rise, style, O = obb(ri
 // its gable walls, the ceiling under it and the soffit of its overhanging eaves
 function skelRoof(B, r, poly, y1, life, look) {
   const S = r.skel, b0 = r.base;
+  if (S.over) {      // a thin roof that hangs over its walls (history, `over`): its top, its underside, its edge
+    const { ring, top, thick } = S.over, lf = [life[0], life[1], life[2], b0 + Math.max(...top)], P = ring.map(([x, z], i) => [x, b0 + top[i], z]), D = P.map(([x, y, z]) => [x, y - thick, z]), n = P.length;
+    const [mx, mz] = ring.reduce((a, q) => [a[0] + q[0] / n, a[1] + q[1] / n], [0, 0]);
+    flatCap(B, poly, y1, KIND.flat, life, look);
+    for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(ring.map((q) => new THREE.Vector2(q[0], q[1])), [])) {
+      tri(B, P[i], P[j], P[k], ...[i, j, k].map((q) => [P[q][0], P[q][2], 1, KIND.flat]), lf, look, [0, 1, 0]); tri(B, D[i], D[j], D[k], ...[i, j, k].map((q) => [P[q][0], P[q][2], 0, KIND.under]), lf, look, [0, -1, 0]);
+    }
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n, L = Math.hypot(P[j][0] - P[i][0], P[j][2] - P[i][2]) || 1; let nx = (P[j][2] - P[i][2]) / L, nz = -(P[j][0] - P[i][0]) / L; if (nx * (P[i][0] - mx) + nz * (P[i][2] - mz) < 0) { nx = -nx; nz = -nz; }
+      const w = (u, q) => [u, q[1] - b0, 0.5, 0.02]; tri(B, D[i], D[j], P[j], w(0, D[i]), w(L, D[j]), w(L, P[j]), lf, look, [nx, 0, nz]); tri(B, D[i], P[j], P[i], w(0, D[i]), w(L, P[j]), w(0, P[i]), lf, look, [nx, 0, nz]);
+    }
+    return;
+  }
   const top = b0 + r.h + (r.rise || 0);
   const lifeR = [life[0], life[1], life[2], top];
   flatCap(B, poly, y1, KIND.flat, life, look);            // the ceiling, in case the roof leaves gaps

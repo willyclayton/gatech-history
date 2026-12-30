@@ -188,3 +188,5 @@ This takes things off the front that the owner asked for at other times, so it i
 - 30 December 2026, phase 4, **step 10: new pictures** (guidebook 4.32). Some 350 pictures and plans found and filed in the private archive. Peterson Hall modelled from its floor plans; Zbar, Nelson-Shell, Maulding, the Fourth Street houses, Tenth and Home,
   Molecular Science, Stamps Health, the Student Center's wing, North Avenue's recreation center and Alpha Delta Chi drawn.
   **Not finished**: buildings with no picture (end of `evidence/facades/group-d.md`); sides carried from those seen; wrong heights on some decks.
+- 30 December 2026, phase 4, **step 11** (guidebook 4.33): George and Scheller Towers with their base, 75 Fifth Street, the Reck Garage, the Veterans Resource Center; the Student Center's wing redrawn with upright columns; Champions Hall in brick; blinds that differ from window to window.
+  Open: the raised walk by the Veterans Resource Center, Champions Hall's glazed corner tower.

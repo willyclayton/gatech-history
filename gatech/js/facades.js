@@ -121,8 +121,8 @@ export function addFronts(B, r, F, look, life, tri) {
       B.fine = false;
     };
     const pane = (u0, u1, y0, y1, kind, o = 0.1) => {
-      if (u1 - u0 > 120) { const m = (PANES[kind]?.m || 1) * 40; for (let u = u0; u < u1 - 0.01; u += m) pane(u, Math.min(u1, u + m), y0, y1, kind, o); return; }     // (a pane's width travels with its kind in one number: up to 127)
-      const W = Math.min(127.9, u1 - u0), z = (PI_[kind] ?? 0) * 128 + W, w = (u, y) => [u - u0, y - y0, z, FRONT_KIND.pane], lf = [life[0], life[1], life[2], base + y1];
+      if (u1 - u0 > 120) { const m = (PANES[kind]?.m || 1) * 40; for (let u = u0; u < u1 - 0.01; u += m) pane(u, Math.min(u1, u + m), y0, y1, kind, o); return; }     // (a pane's width travels with its kind and a number of its own, 0 to 7, in one: width up to 127, 64 kinds)
+      const W = Math.min(127.9, u1 - u0), z = ((PI_[kind] ?? 0) + 64 * Math.floor(Math.abs(Math.sin((S[0].a[0] + u0 * 1.7 + S[0].a[1]) * 12.9) * 97) % 8)) * 128 + W, w = (u, y) => [u - u0, y - y0, z, FRONT_KIND.pane], lf = [life[0], life[1], life[2], base + y1];
       if (PI_[kind] === undefined) console.warn('facades: no pane', kind, r.id);
       each(u0, u1, (g, a, b) => quad(g, a, b, y0, y1, o, o, w, lf, [g.n[0], 0, g.n[1]]));
     };
@@ -180,7 +180,7 @@ export const FRONT_GLSL = /* glsl */`
       vec4 M = F_MAT[int(vWall.z + 0.5)]; gOut = 1.6 * vec3(cos(vWall.x), 0.0, sin(vWall.x));
       return frontStuff(M.a < 0.5 ? wallC : S2L(M.rgb), max(M.a, 1.0), along, up, abs(Nw.y) > 0.7 ? 9.0 : gy, seed, px, 1.0 - smoothstep(0.015, 0.09, px));
     }
-    int i = int(floor(vWall.z / 128.0)); vec4 A = F_PANE[i], G = F_GLASS[i], E = F_FRAME[i]; float W = vWall.z - 128.0 * float(i), x = vWall.x, y = vWall.y, H = y + vH;
+    int i = int(floor(vWall.z / 128.0)); float own = float(i / 64); i -= (i / 64) * 64; vec4 A = F_PANE[i], G = F_GLASS[i], E = F_FRAME[i]; float W = mod(vWall.z, 128.0), x = vWall.x, y = vWall.y, H = y + vH;
     float ax = max(fwidth(x), 1e-4), ay = max(fwidth(y), 1e-4), aa = max(ax, ay), near = 1.0 - smoothstep(0.015, 0.09, aa);
     vec3 Tw = normalize(vec3(-Nw.z, 0.0, Nw.x) + vec3(1e-5)); if (dot(Tw, dFdx(vWPos)) * dFdx(x) + dot(Tw, dFdy(vWPos)) * dFdy(x) < 0.0) Tw = -Tw;
     vec3 V = normalize(vWPos - cameraPosition), d = vec3(dot(V, Tw), V.y, max(-dot(V, Nw), 0.04)); vec2 sun = vec2(0.0); float sunny = 0.0;
@@ -209,7 +209,7 @@ export const FRONT_GLSL = /* glsl */`
     if (G.a > 2.5) {                                                                                 // (3: glass behind level sunshades)
       float lv = fract(q.y / 0.45), sh = smoothstep(0.0, 0.05 + ay * 2.0, lv) * (1.0 - smoothstep(0.42, 0.47 + ay * 2.0, lv)); bars = max(bars, mix(sh, 0.44, smoothstep(0.12, 0.4, ay)));
     }
-    float fl = floor(up / 3.8), cell = floor(q.x / max(m * floor(3.2 / m + 0.5), 1.2)); float id = h21(vec2(cell, fl) + seed * 31.0), id2 = h21(vec2(fl, cell) + seed * 71.0);
+    float fl = floor(up / 3.8), cell = floor(q.x / max(m * floor(3.2 / m + 0.5), 1.2)) + own * 3.0; float id = h21(vec2(cell, fl) + seed * 31.0), id2 = h21(vec2(fl, cell) + seed * 71.0);
     // the room behind
     float D = open > 0.5 ? 11.0 : 6.0, cy = min(H, 3.6), yy = mod(H - q.y, cy + 0.001), ty = d.y > 1e-4 ? yy / d.y : d.y < -1e-4 ? -(max(cy - yy, 0.05) + 0.4) / d.y : 1e5, t = min(D / d.z, ty), z = clamp(d.z * t / D, 0.0, 1.0);
     vec3 rc = t < ty ? S2L(mix(vec3(0.74, 0.7, 0.62), vec3(0.66, 0.7, 0.72), id)) * 0.75 : d.y > 0.0 ? S2L(vec3(0.8, 0.8, 0.77)) : S2L(vec3(0.36, 0.32, 0.27));

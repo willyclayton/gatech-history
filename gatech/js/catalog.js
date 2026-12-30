@@ -41,6 +41,10 @@ const BY_ID = {
   w42706814: { y: 1930, src: 'Georgia Tech Fact Books (“162 Fourth Street”: 1930); the number on the house in a photograph', note: 'The house of Alpha Delta Chi. Roof and porch from a photograph; its height is judged by the door, to about half a metre.' },
   w43890921: { nm: 'North Avenue Apartments, recreation center', note: 'The hall with the green metal roof on the apartments’ terrace.' },
   w43890922: { nm: 'North Avenue Apartments, gatehouse', note: 'A stair tower of brick piers under a green metal roof, from the drive up to the terrace.' },
+  w1280334945: { hide: true, nm: 'Reck Garage (roof)', note: 'OpenStreetMap’s outline is the roof’s; the walls stand inside it (TRACED, reck23).' },
+  w1355836113: { hide: true, nm: 'George Tower and Scheller Tower (site)', note: 'OpenStreetMap’s outline is the whole site, plaza included; the building is drawn from its photographs (TRACED, techsq3).' },
+  w792229255: { y: 2003, nm: '75 Fifth Street', src: 'Midtown Alliance: Centergy One, completed in 2003; both blocks stand in the county’s photograph of 2005', note: 'The five-storey block of Centergy One at Fifth and Spring Streets.' },
+  w792229254: { y: 2003, nm: 'Centergy One', src: 'Midtown Alliance: Centergy One, completed in 2003; both blocks stand in the county’s photograph of 2005', note: 'The office tower of Technology Square; ATDC, Georgia Tech’s incubator, moved in when it opened.' },
   w28961738: { note: 'Richard Meier’s building of 1983. The outline includes Renzo Piano’s wings of 2005.' },
   w40741532: { note: 'The year is the northern tower’s. The southern part is older.' },
   w28912103: { note: 'Opened in November 2005. The outline includes a later west wing.' },
@@ -110,7 +114,8 @@ const BY_ID = {
   // roof are on the county's photograph of 2000 (gen_aerial.py did not read it) (guidebook 4.23.4)
   // (read off the county's photographs on 30 December 2026: [first on, last without])
   w951519945: { air: [2018, 2016], look: 'house', roof: 'hip', lv: 3, campus: true, note: 'Alpha Phi’s house on Techwood Drive, being built on the photograph of 2017.' },
-  w837935643: { air: [2020, 2018] }, w974793133: { air: [2020, 2018] }, w974793134: { air: [2020, 2018] }, w1258405684: { air: [2020, 2018] }, w974793135: { air: [2020, 2018] }, w1258398253: { air: [2007, 2005] },
+  w837935643: { air: [2020, 2018] }, w974793133: { air: [2020, 2018] }, w974793134: { air: [2020, 2018] }, w1258405684: { air: [2020, 2018] }, w974793135: { air: [2020, 2018] },
+  w1258398253: { hide: true, nm: 'Veterans Resource Center (court)', note: 'OpenStreetMap’s outline takes in the court behind; the building is drawn from the survey and a photograph (TRACED, vets07).' },
   w367735780: { air: [2005, 2000] }, w367735786: { air: [2005, 2000] }, w269845589: { air: [2005, 2000] }, w269845748: { air: [2012, 2005] }, w329957940: { air: [2012, 2005] }, w270006550: { air: [2000, 0] }, w269885911: { air: [2000, 0] }, w552509048: { air: [2012, 2005] }, 'ml-7f176724-3df5-0': { air: [2005, 2000] }, w367735715: { air: [2012, 2005] }, w367735716: { air: [2012, 2005] }, w367735717: { air: [2012, 2005] }, w367735719: { air: [2012, 2005] }, w693548998: { air: [2018, 2012] }, w42706775: { air: [2000, 0], lv: 3, look: 'brick', campus: true },
   w536719882: { air: [2000, 0] },
   // Big Bethel's car park, round the apartment tower: on every photograph from 2000 (so the survey of
@@ -525,6 +530,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       h: T.h ?? lv * storey + 1.2, levels: lv, storey, look, roof: T.roof || 'flat', note: T.note, arch: '', from: 'traced', lost: gone != null, maplost: !T.nm,
       cx, cz, area: Math.abs(ringArea(ring)), base: 0, hidden: !!T.hide, fac: T.fac || null, ridge: T.ridge || '', domeRise: T.domeRise || 0, wallC: T.wall ? hex(T.wall) : null, domeC: T.domeC ? hex(T.domeC) : null,
     };
+    if (T.over) { rec.roof = 'hip'; rec.rise = Math.max(0.1, Math.max(...T.over.top) - rec.h); rec.skel = { over: T.over, e: rec.h, eave: [], f: [], g: [] }; }
     out.push(rec);
     (T.parts || []).forEach((p, k) => {
       const pr = p.ring.map(([x, z]) => [x, z]);

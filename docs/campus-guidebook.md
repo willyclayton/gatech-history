@@ -3889,6 +3889,21 @@ A curve of facets more than 26 degrees apart is cut into its facets: give it a s
 **The house of Alpha Delta Chi** (`w42706814`) has no survey returns: it stands under trees (the county's photographs of 2012 to 2022 show its roof). Its year is the Fact Books' for "162 Fourth Street"
 (1930), the number on the house in the photograph; its height is judged by the door, to about half a metre.
 
+### 4.33 Technology Square's towers of 2026, and a camera checked on the survey (30 December 2026)
+
+**George Tower and Scheller Tower** (`techsq3` in `TRACED`) are on no map as buildings (OpenStreetMap has the whole site, plaza included) and newer than the survey. They are placed by one photograph
+from Fifth and Spring Streets: its camera is solved on the architects' south elevation (proportions) and on **75 Fifth Street**, which stands in the same picture and in the survey.
+
+- **Check a solved camera on something the survey measured.** The first solution fitted every point within a few pixels and was still 25% too far from 75 Fifth Street: it gave that roof 26.9 m, the survey 21.5 m. Small residuals prove
+  the shape, not the scale. With that roof held, the same picture gives 21.6 m, and the towers moved some 6 m. Expect them to be right to about 2 m. Not seen, and so carried or worked out: the north and east sides, George Tower's east end (from the floor area).
+- `w792229255` and `w792229254` are 75 Fifth Street and Centergy One's tower (2003; both stand on the photograph of 2005), not "2019", which was only the survey's year.
+- **`over`** on a traced building: a thin roof that hangs over its walls (`ring`, a height for each of its corners in `top`, `thick`). The Reck Garage (2023) and the Veterans Resource Center use it; the latter's roof falls from 5.4 to 4.3 m on the survey, and covers
+  only the north-west part of OpenStreetMap's outline. The raised walk it stands on is not modelled.
+- The blinds of a front's windows went by floor alone where a window is one pane, so a whole row was drawn alike. Each opening now carries a number of its own (0 to 7) in the same value as its kind and width (`facades.js`: at most 64 kinds of pane). Working it out in the
+  shader from positions gave speckled windows wherever one began exactly on a step.
+- The Student Center's wing was redrawn from a view from above (facilities.gatech.edu, camera solved): its columns are **upright**; they had been drawn leaning after a wide-angle picture.
+- `facilities.gatech.edu/projects/completed` has a photograph of each finished project. **Read a site's robots file before the first download**: gpb.org refuses AI readers; two of its pictures were fetched before that was read, and were deleted unused.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -8048,3 +8063,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-30** (night): Weber, Kappa Sigma, Sigma Phi Epsilon and Phi Kappa Tau drawn from photographs; the tennis hall's arch (4.31.2); three sheds in Home Park end between 2012 and 2018.
 - **2026-12-30** (later that night): nineteen halls drawn from photographs, among them Carnegie, Lyman, Swann, Guggenheim, D. M. Smith, Coon, Hinman, the O'Keefe Building and gymnasium, Daniel, the Academy of Medicine, Chapin, the old Y.M.C.A. and Holland; roofs of Hinman, O'Keefe, Daniel and the Academy from the survey (4.31.2; what each picture shows: `evidence/facades/group-d.md`). Fitted roofs no longer switch off a building's stages: Coon from 1911, Hinman from 1939 and the recreation center from 1996 stand in their parts again; Daniel's gable from 1994 (4.31.3).
 - **2026-12-30**: Peterson Hall from its floor plans, and sixteen buildings drawn from the Housing office's and other new pictures: Zbar, Nelson-Shell, Maulding, the Fourth Street houses, Tenth and Home, Molecular Science, Stamps Health, the Student Center's wing and its plaza side since 2021, North Avenue's recreation center and gatehouse, Alpha Delta Chi (4.32).
+- **2026-12-30**: Technology Square's two towers of 2026, 75 Fifth Street and Centergy One's tower (2003), the Reck Garage and the Veterans Resource Center drawn; the Student Center's wing redrawn; blinds differ window by window (4.33).

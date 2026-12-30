@@ -179,3 +179,15 @@ Pictures are in the private archive under the ids given. "Carried": the seen sid
   `w128365779` with `w1500953357` and `ml-1db3dc78-65f4-0`), `w1223062894` with `w269748209`, `w884945601` with `w884945607`.
 - The recreation center's curved roofs.
 - Houses without a picture have the usual rows of windows, each wall up to its measured eaves; their colour is the style's, not a reading.
+
+## Technology Square and two pavilions (30 December 2026)
+
+| Building | Seen | Carried or worked out |
+|---|---|---|
+| George Tower, Scheller Tower (2026) | south and west, a photograph of 2026; south, the architects' elevation | north and east; George Tower's east end from the floor area |
+| 75 Fifth Street (2003) | south, the same photograph (window places measured) | the other sides |
+| Centergy One, tower (2003) | as Centergy One's west part | all sides carried from it |
+| Reck Garage (2023) | east end and north side, Georgia Tech and Gilbane | the west end (doors at both ends, says the builder); the south side from the panels' return |
+| Veterans Resource Center (there in 2007) | south corner, Georgia Tech | north and east |
+| John Lewis Student Center, wing | from above, Georgia Tech; replaces the first reading (its columns are upright) | |
+
