@@ -3792,6 +3792,21 @@ second blind, both said that the building there today is the one of 1949 (outlin
 - Left out: three of which half the outline is newer (`same, half of it`). In all 234 buildings show from 1949.
 - "Not there in 1949" is not used to date anything.
 
+### 4.30 Measured walls as data, and the houses' own roofs (30 December 2026)
+
+82 buildings have walls drawn from photographs, piece by piece, where the general style only repeated a window. All of it is data: `gatech/js/data/facades.js`
+(the language is at its top), built into the buildings' own mesh by `gatech/js/facades.js`, so year, picking, shadows and distance need nothing new.
+
+- **A side** is a line, left to right as one stands before it, and its pieces: panes (a kind of `PANES`) and solids (a material of `MATS`). `all(L, w)` gives the
+  pieces of every wall no side covers; `w.top` is the roof over that wall and `w.foot` the roof it stands on, so a set-back storey is told apart.
+- **What was seen and what was carried** from it stands in `evidence/facades/group-d.md`, building by building. Keep that table true (its generator only counts sides).
+- **Which way a photograph looks**: Commons gives many cameras' positions (`prop=coordinates`). It settled seven houses' fronts; the outline's own steps then
+  matched the porticoes to the metre. Without a position or a street in the picture, no porch is placed.
+- **Roofs**: `gen_roofs.py` now looks only at the returns within 60 m of a building: 5 s a house instead of two minutes, so the fraternity houses are measured, not
+  7.4 m "by rule". `"at": null` in `roof_units.json` measures every unit of a cut building plane by plane. `ROOFS_OUT` lets several runs go side by side.
+  Not taken: roofs under trees (ΧΦ, ΣΑΕ), and fits that leave a wall without a roof (ΤΚΕ, ΚΑ).
+- **Levels**: `tools/square_zones.py` squares the survey's levels to the building's own walls.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -6875,6 +6890,11 @@ take over 50 ms (`feelSlow`, for the visit). While the view moves it is drawn at
   `HeapProfiler.startSampling` over a whole load, read by the function that allocated, finds such a thing in a minute.
 - `packStill(group)` (`cells.js`): normals in four bytes, arrays given up once on the card, for what no ray is sent at (the stadium: 27 MB).
 
+### 8.19 The buildings' positions kept small (30 December 2026)
+
+Clicks need the buildings' corners after they are on the card. They are kept in 16 bits (`quickRays(…, small)`, steps of some 10 cm) and the full ones given up:
+phone heap 226 MB instead of 241 with the walls of 4.30. **Nothing else may read `bmesh`'s positions once it is drawn.**
+
 ## 9. Verification
 
 Measured, not assumed (Georgia Tech, November 2026).
@@ -7939,3 +7959,4 @@ Append newest last, one line per change, with the date.
   lamp pools seen on the walks, shafts of sunlight, a light grade, calmer asphalt (5.38).
 - **2026-12-23**: walls and trees close up (5.39): windows set back in the wall with the sun's shadow in them, brick with pale joints,
   relief on brick only; the nearest trees with twigs, finer leaves and real bark.
+- **2026-12-30**: 4.30 measured walls for 82 buildings and measured roofs for the houses (`facades.js`, `gen_roofs.py` quicker); 8.19 the buildings' positions kept small.

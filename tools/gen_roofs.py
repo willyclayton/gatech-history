@@ -591,10 +591,7 @@ def fit(site, catfn, only):
     spec = json.load(open(spec_fn)) if os.path.exists(spec_fn) else {}
     spec = {k: v for k, v in spec.items() if not k.startswith('_')}
     X, Z, Y, C = load_points(site)
-    b6 = C == 6; g2 = C == 2
-    X6, Z6, Y6 = X[b6], Z[b6], Y[b6]
-    gx, gz, gy = X[g2], Z[g2], Y[g2]
-    out_fn = os.path.join(ROOT, site, 'data', 'pitched.json')
+    out_fn = os.environ.get('ROOFS_OUT') or os.path.join(ROOT, site, 'data', 'pitched.json')     # (ROOFS_OUT: a file of its own, for several runs at once)
     old = json.load(open(out_fn)) if os.path.exists(out_fn) else {'b': {}}
     res = old['b'] if only else {}
     rep = []
@@ -605,7 +602,11 @@ def fit(site, catfn, only):
         r = by.get(bid)
         if not r: print(bid, 'not in the catalogue'); continue
         ring = r['ring']
-        B0 = base_of(ring, gx, gz, gy)
+        # (only the returns round the building: looking through the whole campus's took two minutes a roof)
+        rx0, rx1 = min(p[0] for p in ring) - 60, max(p[0] for p in ring) + 60; rz0, rz1 = min(p[1] for p in ring) - 60, max(p[1] for p in ring) + 60
+        near = (X > rx0) & (X < rx1) & (Z > rz0) & (Z < rz1); b6, g2 = near & (C == 6), near & (C == 2)
+        X6, Z6, Y6 = X[b6], Z[b6], Y[b6]
+        B0 = base_of(ring, X[g2], Z[g2], Y[g2])
         # returns over a tower that stands through the roof (drawn as its own part) are left out
         X6s, Z6s, Y6s = X6, Z6, Y6
         if S.get('skip'):
@@ -635,7 +636,8 @@ def fit(site, catfn, only):
             for U in Us:
                 c = Polygon(U['ring']).centroid
                 for O in S.get('roofs', []):
-                    if math.hypot(O['at'][0] - c.x, O['at'][1] - c.y) < 4: U['roof'] = O.get('roof'); U['fit'] = O.get('fit')
+                    if O['at'] is None or math.hypot(O['at'][0] - c.x, O['at'][1] - c.y) < 4:     # (null: every unit)
+                        U['roof'] = O.get('roof'); U['fit'] = O.get('fit')
         for U in Us:
             ur = U.get('ring') or ring
             if U.get('fit') == 'planes':

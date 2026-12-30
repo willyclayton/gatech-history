@@ -83,8 +83,9 @@ material goes in as new subsections, never renumbering.
   Graphics memory is counted in Safari's engine (`tests/gpu/safari.cjs`; an iPhone lost The Flats at about 440 MB). **Never ask the owner to test on a phone.**
 - How smoothly it runs: `?fps=1`, `?bench` and `tests/perf_frame.js` (guidebook 8.4); trees, parked cars, lamp posts, walkers, traffic and the streets are in cells, most with far forms, and the shadows are drawn only when they change (`gatech/js/cells.js`, 8.5, 8.7: a new kind of many small things goes through `cell()`, never one unculled mesh); the plan for
   detail by distance from the camera is `docs/rendering-plan.md` (hold each step against its figures).
+- **Walls drawn from photographs are data** (`gatech/js/data/facades.js`, guidebook 4.30; which sides were seen: `evidence/facades/group-d.md`): add a building there, never in the shader.
 - **The stadium, its ground and the nine halls beside it are The Flats' own** (guidebook 5.41): change them in `../the-flats` and copy; `tests/gpu/stadium_same.mjs` proves the two alike.
-  The ground depends on the year (`heightAt(x, z, 0, year)`; what a visitor stands on: `standAt`). Shaders are built once, for the target they draw into (8.18). Phone heap 224 MB on 29 December.
+  The ground depends on the year (`heightAt(x, z, 0, year)`; what a visitor stands on: `standAt`). Shaders are built once, for the target they draw into (8.18). Phone heap 226 MB on 30 December.
 - Phones: every control must stay tappable at 390 px; panels become compact sheets
   (`@media (max-width: 760px)`); never cover the year bar or the toolbar (one exception, the
   owner's choice: the Yearbook is a full-screen layer with Map, ×, Esc and the phone's Back to close; 6.27).

@@ -656,6 +656,11 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 127. **Take a pixel's size (`fwidth`) from what runs on, not from what starts again** (5.39): at each bay's edge it leapt and
      drew a hair line down every wall.
 128. **A relief needs a mask as much as a colour does** (5.39): brick courses showed on the glass, the blinds and the doors.
+129. **Commons: walk the building categories, then search by place** (`list=geosearch`): full-text search with `filetype:` finds nothing, and
+     pictures in no category (the recreation center, the 1996 pool) turned up by place or by a plain name.
+130. **`laspy` wants a newer Python than macOS's**: a venv of python3.12 with `laspy[lazrs] shapely scipy matplotlib` runs `gen_roofs.py`.
+131. **A long job prints nothing if its output is buffered** (`python -u`), and one slow building hides the rest: one process a building, each with a time limit.
+132. **A fitted roof can lack a wall under its edge**: the facade raises the wall itself (`'#'` in `facades.js`), but a wall standing free means a bad fit: drop it.
 
 ## 9. Outstanding work, and which model it suits
 

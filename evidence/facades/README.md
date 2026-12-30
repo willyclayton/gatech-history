@@ -12,5 +12,6 @@ were read on are in `tools/.evidence-cache/facades/` (gitignored; remade with
 - `group-b`: the 1920s–50s (Brittain to O'Keefe), 3 December 2026.
 - `group-c`: the modern buildings (1955 on) and the second readings, 3 December 2026 (findings
   only: nothing went into the model).
+- `group-d`: the later campus wall by wall (`gatech/js/data/facades.js`), 30 December 2026: which sides a picture shows, which are carried.
 
 What went into the model, and what did not, is in guidebook 4.15.1.

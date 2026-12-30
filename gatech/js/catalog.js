@@ -17,6 +17,7 @@ import { DATED } from './data/dated.js';
 import { ARCHITECTS } from './data/architects.js';
 import { CLARK_HOWELL_PLAN } from './data/clarkhowell.js';
 import { HALLS, hallTop } from './data/halls.js';
+import { FRONTS, HOUSE } from './data/facades.js';
 
 const TAX_SRC = 'Fulton County’s structures map (the year in the county’s tax records)';
 const CITY_SRC = 'City of Atlanta’s parcel map (the year in the county’s tax records)';
@@ -358,10 +359,11 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       // measured by lidar, unless the history table gives this building's height or shape itself
       // (nor where its height over the county's storeys shows it measured the trees)
       // (nor the halls fitted block by block: data/halls.js, below)
-      lid: LID[b.id] && !SY && !H?.h && !H?.roof && !PIT[b.id] && !HALLS[b.id] ? LID[b.id] : null,
+      lid: LID[b.id] && !SY && !H?.h && (!H?.roof || H.roof === 'green') && !PIT[b.id] && !HALLS[b.id] ? LID[b.id] : null,
       // a roof fitted to the survey takes the place of the survey's flat levels; the table's own
       // height or roof still wins (a building altered since, a roof the survey cannot trace)
-      pit: PIT[b.id] && !H?.h && !H?.roof && !HALLS[b.id] ? PIT[b.id] : null,
+      // (a house's `hip` in the table is only a style, and the measured roof is the better one)
+      pit: PIT[b.id] && !H?.h && (!H?.roof || H.look === 'house') && !HALLS[b.id] ? PIT[b.id] : null,
       // (a colour the table gives, where the latest photograph has the roof in shadow, wins)
       roofC: H?.roofC ? hex(H.roofC) : ROOFC[b.id] && !H?.crown ? hex(ROOFC[b.id]) : null,
       pyr: H?.pyr || null, wallC: H?.wall ? hex(H.wall) : null, glassC: H?.glass ? hex(H.glass) : null, domeC: H?.domeC ? hex(H.domeC) : null, about: H?.about || '', fac: H?.fac || null,
@@ -782,7 +784,30 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   for (const r of out) if (!r.arch && ARCHITECTS[r.id]) r.arch = ARCHITECTS[r.id];
   // the nine halls beside the field, drawn from their measured blocks (halls.js)
   for (const r of out) { const H = HALLS[r.id]; if (H) Object.assign(r, { hall: H, look: H.look, base: H.base, h: hallTop(H), rise: 0, roof: 'flat', skel: null, plant: null }); }
+  // the later buildings whose walls photographs show (facades.js): their material, and a front to the wall; one that was changed later is a part of its own with its years
+  for (const r of [...out]) {
+    const L = FRONTS[r.partOf || r.id] || (r.look === 'house' && r.skel && !r.zone ? HOUSE : null); if (!L || r.wing) continue;
+    [L].flat().forEach((F, k) => {
+      if (k === 0) { if (F.look) r.look = F.look; if (F.wall) r.wallC = hex(F.wall); if (F.bare) r.bare = true; r.front = F; r.fac = F.fac || r.fac; const P = F.parts?.[r.id.split('~')[1]]; if (P) { r.look = P.look || r.look; r.wallC = hex(P.wall); } }
+      if (r.partOf || F.from === undefined && F.to === undefined) return;
+      if (k === 0) r.front = { sides: [L].flat().flatMap((q) => q.sides), plain: F.plain };      // (behind any of its facades: no windows of the style's)
+      out.push({ ...r, id: r.id + '~f' + k, partOf: r.id, zone: true, frontOnly: true, front: F, plant: null, built: F.from ?? r.built, gone: F.to ?? r.gone });
+    });
+  }
+  // a building of several roofs: which stands where (buildings.js, topAt); a part that stands in from all the walls and is small (a penthouse) has no windows, as none are known
+  const parts = new Map(); for (const r of out) if (r.zone && !r.frontOnly) { let L = parts.get(r.partOf); if (!L) parts.set(r.partOf, (L = [])); L.push(r); }
+  for (const r of out) {
+    const L = parts.get(r.id); if (!L || r.hall) continue;
+    const tops = L.map((z) => { const ring = z.polys[0][0], X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]); return { ring, h: z.h, x0: Math.min(...X), x1: Math.max(...X), z0: Math.min(...Z), z1: Math.max(...Z) }; });
+    for (const z of [r, ...L]) z.tops = tops;
+    for (const z of L) z.blank = z.area < r.area * 0.45 && z.polys[0][0].every((p) => r.polys.every((q) => q.every((ring) => awayFrom(p, ring) > 1.2)));
+  }
   return out;
+}
+function awayFrom(p, r) {
+  let d = Infinity;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const a = r[j], b = r[i], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz)); }
+  return d;
 }
 
 // Heights and roof shapes measured by the USGS lidar survey (data/lidar.json, made by
@@ -825,7 +850,7 @@ function applyLidar(out, surveyYear) {
       if (r.pyr) { const zt = zs.reduce((a, z) => (z.top > a.top ? z : a)); zt.top = r.pyr[0]; zt.shape = 'hip'; zt.ridge = r.pyr[1]; }
       // the whole outline up to the lowest roof; the higher roofs as parts on top of it
       const low = Math.max(2.4, Math.min(...zs.map((z) => z.top)));
-      r.h = low; r.roof = 'flat';
+      const planted = r.roof === 'green'; r.h = low; r.roof = planted ? 'green' : 'flat';      // (a planted roof is the lowest one: Clough's garden over Tech Green)
       r.zoneTop = Math.max(...zs.map((z) => z.ridge ?? z.top));
       zs.forEach((z, k) => {
         if (!z.shape && z.top - low < 0.6) return;

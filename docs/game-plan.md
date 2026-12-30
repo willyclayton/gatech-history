@@ -171,3 +171,6 @@ This takes things off the front that the owner asked for at other times, so it i
   brick that is brick-coloured on the whole campus, and no more corner stones that no picture shows.
   First picture on a busy machine, in turn: published 24.4 s, new 37.3 s, and 25.6 s once every shader was built once. Phone heap 224 MB (181 before; budget 250).
   **Next: the same standard for the rest**: walls measured on photographs as data (`fac`, then `hallParts`), building by building, the most walked past first.
+- 30 December 2026, phase 4, **step 5: the rest of the campus, first 82 buildings** (guidebook 4.30; `evidence/facades/group-d.md`). Library, Clough, Klaus, Tech Square, the dormitories,
+  the laboratories, Kendeda, Marcus, the recreation center, and the fraternity houses with roofs from the survey. Phone heap 226 MB (224 before; 8.19).
+  Building the model takes some 2 s longer. **Not finished**: buildings with no picture yet are listed at the end of `group-d.md`; most walls no picture shows are carried from those seen.

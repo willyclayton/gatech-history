@@ -19,6 +19,7 @@ import * as THREE from 'three';
 import { TEX } from '../../shared/engine/materials.js';
 import { ELEVATIONS } from '../../shared/render/elevations.js';
 import { addHall, hallSheet } from './halls.js';
+import { topAt, addFronts, covered, FRONT_GLSL } from './facades.js';
 
 export const LOOKS = ['oldbrick', 'brick', 'buff', 'concrete', 'modern', 'glass', 'house', 'deck', 'shed', 'mech', 'brickglass', 'granite', 'brick30s', 'chimney', 'gothic', 'dorm'];   // (the last two: halls.js)
 const KIND = { wall: 0, door: 0.25, flat: 1, pitched: 2, under: 3, green: 4, solar: 5 };
@@ -106,6 +107,8 @@ function bandFlat(B, inner, outer, y, kind, life, look, wallV) {
 
 
 
+// the highest roof of a building's parts over a place (metres over its base; -1: none)
+
 // walls round one ring, in runs of edges that turn gently (so curved walls
 // get windows along their whole length)
 function walls(B, ring, hole, y0, y1, base, life, look, door = false) {
@@ -137,15 +140,19 @@ function walls(B, ring, hole, y0, y1, base, life, look, door = false) {
       if (s.u1 - s.u0 < 0.05) continue;
       const dx = s.b[0] - s.a[0], dz = s.b[1] - s.a[1];
       const out = [dz * o, 0, -dx * o];
-      const w = (u, y) => [u, y - base, len, kindW];
-      const pieces = B.ground ? Math.max(1, Math.ceil((s.u1 - s.u0) / 8)) : 1;
+      // (a wall that a photograph shows, data/facades.js: without the style's windows, which want a wall longer than this says)
+      const bare = B.blank || B.front && covered(B.front, s.a, s.b), w = (u, y) => [u, y - base, bare ? 0.5 : len, bare && B.front && !B.edging ? 0.02 : bare ? KIND.wall : kindW];
+      const pieces = B.ground ? Math.max(1, Math.ceil((s.u1 - s.u0) / (B.tops ? 2.5 : 8))) : 1, ol = Math.hypot(out[0], out[2]);
       for (let k = 0; k < pieces; k++) {
         const t0 = k / pieces, t1 = (k + 1) / pieces;
         const a = [s.a[0] + dx * t0, s.a[1] + dz * t0], b = [s.a[0] + dx * t1, s.a[1] + dz * t1];
         const u0 = s.u0 + (s.u1 - s.u0) * t0, u1 = s.u0 + (s.u1 - s.u0) * t1;
+        // (a building of several roofs, `tops`: this stretch of wall belongs to the roof over it; what trims a lower roof's edge is not drawn against a higher part's wall)
+        let lf = life;
+        if (B.tops) { const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, top = topAt(B.tops, mx - out[0] / ol * 0.5, mz - out[2] / ol * 0.5); if (B.edging) { if (Math.max(top, topAt(B.tops, mx + out[0] / ol * 0.5, mz + out[2] / ol * 0.5)) > B.edging + 0.3) continue; } else if (top > y1 - base) lf = [life[0], life[1], life[2], base + top]; }
         const A0 = [a[0], y0, a[1]], B0 = [b[0], y0, b[1]], B1 = [b[0], y1, b[1]], A1 = [a[0], y1, a[1]];
-        tri(B, A0, B0, B1, w(u0, y0), w(u1, y0), w(u1, y1), life, look, out);
-        tri(B, A0, B1, A1, w(u0, y0), w(u1, y1), w(u0, y1), life, look, out);
+        tri(B, A0, B0, B1, w(u0, y0), w(u1, y0), w(u1, y1), lf, look, out);
+        tri(B, A0, B1, A1, w(u0, y0), w(u1, y1), w(u0, y1), lf, look, out);
       }
     }
   });
@@ -283,6 +290,8 @@ function addRecord(B, r, idx, look) {
   const seed = look[1], selIdx = look[3];
   B.look = look;
   if (r.hall) { addHall(B, r, r.hall, look, tri, KIND); return; }
+  B.front = r.front || null; B.tops = r.tops || null; B.blank = !!r.blank; B.edging = 0;
+  if (r.front && (!r.partOf || r.frontOnly || r.front.all && !r.blank)) { addFronts(B, r, r.front, look, life, tri); if (r.frontOnly) return; }
   // walls down to below the lowest ground under them
   const y0 = r.minH > 0 ? r.base + r.minH : Math.min(r.base, r.low ?? r.base) - 1.5;
   const y1 = r.base + r.h;
@@ -340,6 +349,7 @@ function addRecord(B, r, idx, look) {
         const lifeC = [life[0], life[1], life[2], y1];
         for (let i = 0; i < ringC.length; i++) {
           const a = ringC[i], b = ringC[(i + 1) % ringC.length];
+          if (r.tops) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, o = ringOrientation(poly[0]) * (proj + 0.5), mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2; if (Math.max(topAt(r.tops, mx - (b[1] - a[1]) / l * o, mz + (b[0] - a[0]) / l * o), topAt(r.tops, mx, mz)) > r.h + 0.3) continue; }
           const A0 = [a[0], c0, a[1]], B0 = [b[0], c0, b[1]], B1 = [b[0], c1, b[1]], A1 = [a[0], c1, a[1]];
           const out = [(b[1] - a[1]) * ringOrientation(poly[0]), 0, -(b[0] - a[0]) * ringOrientation(poly[0])];
           const w = () => [0, r.h, 1, KIND.wall];
@@ -354,7 +364,7 @@ function addRecord(B, r, idx, look) {
       if (r.look !== 'house' && r.area > 60 && !r.pitchHost && r.crown !== 'pencil') {
         const para = r.look === 'deck' ? 1.1 : 0.9;
         const lifeP = [life[0], life[1], life[2], y1 + para];
-        B.fine = true;
+        B.fine = true; B.edging = r.h;
         poly.forEach((ring, k) => {
           // (0.3 m thick under its coping, which catches the light; only a surface's thickness, no source needed; not past the campus and its blocks, where it is finer than a pixel)
           const back = r.cx > -1450 && r.cx < 1050 && r.cz > -1450 && r.cz < 650 && insetRing(ring, 0.3, k > 0), clear = back && r.look !== 'deck' && insetRing(ring, 1.9, k > 0);
@@ -362,7 +372,7 @@ function addRecord(B, r, idx, look) {
           if (back) bandFlat(B, back, ring, y1 + para, KIND.wall, lifeP, look, r.h + para);
           if (clear) roofEdge(B, back, clear, y1 + 0.05, lifeP, look);
         });
-        B.fine = false;
+        B.fine = false; B.edging = 0;
       }
     }
   }
@@ -483,7 +493,7 @@ export function buildBuildings(records, terrain = null, fineOf = () => true) {
   const n = B.count;
   const { index, count: nv, ids } = shareCorners(B, ranges, n);
   const g = new THREE.BufferGeometry();
-  // (the positions stay in memory for picking: a copy of their exact size, not a view that
+  // (a copy of the exact size, not a view that
   // would keep the whole doubled buffer alive)
   g.setAttribute('position', new THREE.BufferAttribute(B.pos.slice(0, nv * 3), 3));
   B.pos = null;
@@ -493,8 +503,8 @@ export function buildBuildings(records, terrain = null, fineOf = () => true) {
   g.setAttribute('aId', new THREE.BufferAttribute(ids, 2));
   g.setIndex(new THREE.BufferAttribute(index, 1));
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 1e5);
-  // once on the graphics card, the browser need not keep its own copy (positions stay, for picking)
-  for (const k of ['aWall', 'aGround', 'aTop', 'aId']) freeAfterUpload(g.attributes[k]);
+  // once on the graphics card, the browser need not keep its own copy (the rays have a small one, `quickRays`)
+  for (const k of ['position', 'aWall', 'aGround', 'aTop', 'aId']) freeAfterUpload(g.attributes[k]);
   const tex = new THREE.DataTexture(data, W, rows, THREE.RGBAFormat, THREE.FloatType);
   tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.needsUpdate = true;
   REC.tRec.value = tex;
@@ -511,7 +521,7 @@ export function buildBuildings(records, terrain = null, fineOf = () => true) {
   // picking: a ray is tried against each record's box, and only the triangles of the records
   // it passes through are tested (three's own test walks every triangle of the campus and the
   // city, 14 ms a ray on a laptop: on foot, the name under the crosshair cost more than the frame)
-  quickRays(mesh, ranges.map((rg) => [rg.start, rg.end]));
+  quickRays(mesh, ranges.map((rg) => [rg.start, rg.end]), 128, true);
   // what is drawn: a mesh a cell, each a range of the same arrays (no copy) with its own sphere.
   // `mesh` itself is not in the scene: it answers the rays and carries the records' texture
   const shown = new THREE.Group(); shown.name = 'buildings';
@@ -774,11 +784,13 @@ function buildingMaterial() {
         uniform sampler2D tBrick, tBrickN, tConc, uNoise; uniform highp sampler2D tFac; uniform float uSel, uYear, uDim, uNight, uGT, uWeather, uLate;
         varying vec4 vWall; flat varying vec4 vLook; varying float vK; varying float vH; varying vec3 vWPos; varying float vGround; varying vec4 vTint; varying vec4 vWallC; varying float vLevel; varying float vAge;
         vec2 paneSlope = vec2(0.0); float gGlass = 0.0; float gRough = 0.86; vec3 gEmis = vec3(0.0);
-        float gBump = 0.0; vec2 gBUV = vec2(0.0); float gSun = 1.0;   // (gSun: how much of the sun a set-back or overhung spot gets)
+        float gBump = 0.0; vec2 gBUV = vec2(0.0); float gSun = 1.0; vec3 gOut = vec3(0.0);
+        #define SKY_OUT gOut
+        // (gSun: how much of the sun a set-back or overhung spot gets)
         ${FRAG}
         ${ELEVATIONS}
         ${STYLE}`)
-      .replace('void main() {', HALL + '\nvoid main() {\n  if (vK <= 0.0 || vWPos.y > vLevel) discard;')   // (after the lights are declared: its windows' shade needs the sun)
+      .replace('void main() {', HALL + FRONT_GLSL + '\nvoid main() {\n  if (vK <= 0.0 || vWPos.y > vLevel) discard;')   // (after the lights are declared: its windows' shade needs the sun)
       .replace('#include <map_fragment>', `#include <map_fragment>
         {
           int st = int(vLook.x + 0.5);
@@ -806,9 +818,10 @@ function buildingMaterial() {
           vec3 col = vec3(0.7);
           vec3 ws = mix(wallA, wallB, seed);
           if (st == 4) ws = seed < 0.45 ? wallA * mix(1.0, 1.12, seed * 2.0) : wallB * mix(0.94, 1.0, seed);
+          if (st == 6 && seed < 0.2 && vWallC.a < 0.5) brickT = 1.0;
           if (st == 6) ws = seed < 0.2 ? wallB : mix(wallA, vec3(0.83, 0.78, 0.68), fract(seed * 3.7));
           // the material a source gives: its colour, with a little variation between buildings
-          if (vWallC.a > 0.5 && vWallC.a < 1.5) { ws = vWallC.rgb * mix(0.97, 1.03, seed); trimC = min(ws * 1.12, vec3(1.0)); }
+          if (vWallC.a > 0.5 && vWallC.a < 1.5) { ws = vWallC.rgb * mix(0.97, 1.03, seed); trimC = brickT > 0.5 ? vec3(0.60, 0.58, 0.54) : min(ws * 1.12, vec3(1.0)); }
           // curtain walls: the glass a source gives, else one of the usual tints (blue-grey,
           // green-grey, neutral or bronze-grey), so the towers are not all alike
           if (vWallC.a > 1.5) glassC = vWallC.rgb;
@@ -822,7 +835,8 @@ function buildingMaterial() {
           if (brickT > 0.0) ws = mix(vec3(dot(ws, vec3(0.3, 0.59, 0.11))), ws, 0.52) * mix(vec3(0.88, 0.9, 0.87), vec3(1.0, 0.97, 0.91), fract(seed * 11.3));
           vec3 wallC = S2L(ws);
           vec3 trim = S2L(trimC), frame = S2L(frameC), glass = S2L(glassC);
-          if (kind > 0.05 && kind < 0.22 || kind > 0.28 && kind < 0.5) col = hallWall(kind, seed, wallC, trim, frame, glass);
+          if (kind > 0.05 && kind < 0.22 || kind > 0.28 && kind < 0.455) col = hallWall(kind, seed, wallC, trim, frame, glass);
+          else if (kind > 0.455 && kind < 0.5) col = frontWall(kind, seed, wallC);
           else if (kind < 0.5) {
             // ------------------------------------------------ walls
             float nb = max(1.0, floor(len / bay + 0.5));
@@ -1003,7 +1017,7 @@ function buildingMaterial() {
             // an arched head has its arch (a ring of brick or stone over the opening) instead
             if (head > 0.5) lintel = stoneSill * ok * step(abs(lx), winW * 0.5 + 0.24) * step(winH - (head < 1.5 ? 0.5 : head < 2.5 ? 0.14 : 0.866) * winW, ly) * headIn(head, lx, ly, winW, winH, 0.24, aa) * (1.0 - inX * inY);
             float plinth = step(gy, 0.7);
-            float coping = step(H - 0.35, y);
+            float coping = step(H - 0.35, y) * (1.0 - step(0.01, kind) * step(kind, 0.03));   // (0.02: a wall drawn from a photograph, whose parapet has the only coping)
             float course = max(quoin * step(fract((y - yb) / storey), 0.028) * step(abs(fl - 1.0), 0.1),          // one band over the ground floor
               band * step(fract((y - yb) / storey) - 0.2, 0.06) * step(0.19, fract((y - yb) / storey)) * step(abs(fl - 2.0), 0.1)) * step(0.7, y);   // or at the third-floor sills
             col = wc;
@@ -1255,7 +1269,7 @@ function buildingMaterial() {
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         reflectedLight.directDiffuse *= gSun; reflectedLight.directSpecular *= gSun;`);
   };
-  m.customProgramCacheKey = () => 'gt-buildings-29';
+  m.customProgramCacheKey = () => 'gt-buildings-37';
   return m;
 }
 
@@ -1314,10 +1328,12 @@ export function buildSkirts(records, terrain) {
 
 // `spans`: [first vertex, end) of each piece (a record; a run of the ground's triangles); with
 // none given, runs of `run` triangles in the geometry's own order (a grid's rows lie together)
-export function quickRays(mesh, spans = null, run = 128) {
+export function quickRays(mesh, spans = null, run = 128, small = false) {
   const g = mesh.geometry, P = g.attributes.position.array, I = g.index ? g.index.array : null;
   const count = I ? I.length : P.length / 3;
   if (!spans) { spans = []; for (let v = 0; v < count; v += run * 3) spans.push([v, Math.min(count, v + run * 3)]); }
+  // (`small`: the positions kept in 16 bits, steps of some 10 cm, which a click never tells: half the memory, and the full ones are given up once on the card)
+  let C = null;
   const boxes = new Float32Array(spans.length * 6), sp = new Uint32Array(spans.length * 2);
   spans.forEach(([from, to], k) => {
     let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
@@ -1327,12 +1343,20 @@ export function quickRays(mesh, spans = null, run = 128) {
     }
     boxes.set([x0, y0, z0, x1, y1, z1], k * 6); sp[k * 2] = from; sp[k * 2 + 1] = to;
   });
-  mesh.raycast = (raycaster, hits) => rayPieces(mesh, P, I, boxes, sp, raycaster, hits);
+  if (small) {
+    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (let v = 0; v < P.length; v++) { const k = v % 3; if (P[v] < lo[k]) lo[k] = P[v]; if (P[v] > hi[k]) hi[k] = P[v]; }
+    C = [...lo, ...hi.map((h, k) => (h - lo[k]) / 65535 || 1)]; const Q = new Uint16Array(P.length); for (let v = 0; v < P.length; v++) { const k = v % 3; Q[v] = Math.round((P[v] - C[k]) / C[k + 3]); }
+    mesh.raycast = rayOf(mesh, Q, I, boxes, sp, C); return;
+  }
+  mesh.raycast = rayOf(mesh, P, I, boxes, sp, null);
 }
 
 const _box = new THREE.Box3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _p = new THREE.Vector3();
 // (at the module's level: a function made inside a builder would keep all it built)
-function rayPieces(mesh, P, I, boxes, spans, raycaster, hits) {
+const rayOf = (mesh, P, I, boxes, sp, C) => (raycaster, hits) => rayPieces(mesh, P, I, boxes, sp, C, raycaster, hits);
+const NONE = [0, 0, 0, 1, 1, 1];
+function rayPieces(mesh, P, I, boxes, spans, C, raycaster, hits) {
+  const [cx, cy, cz, sx, sy, sz] = C || NONE;
   const ray = raycaster.ray, cull = mesh.material.side === THREE.FrontSide;
   for (let k = 0, n = spans.length / 2; k < n; k++) {
     const o = k * 6;
@@ -1340,7 +1364,7 @@ function rayPieces(mesh, P, I, boxes, spans, raycaster, hits) {
     if (!ray.intersectsBox(_box)) continue;
     for (let v = spans[k * 2], e = spans[k * 2 + 1]; v < e; v += 3) {
       const i = (I ? I[v] : v) * 3, j = (I ? I[v + 1] : v + 1) * 3, l = (I ? I[v + 2] : v + 2) * 3;
-      _a.set(P[i], P[i + 1], P[i + 2]); _b.set(P[j], P[j + 1], P[j + 2]); _c.set(P[l], P[l + 1], P[l + 2]);
+      _a.set(P[i] * sx + cx, P[i + 1] * sy + cy, P[i + 2] * sz + cz); _b.set(P[j] * sx + cx, P[j + 1] * sy + cy, P[j + 2] * sz + cz); _c.set(P[l] * sx + cx, P[l + 1] * sy + cy, P[l + 2] * sz + cz);
       if (!ray.intersectTriangle(_a, _b, _c, cull, _p)) continue;
       const distance = ray.origin.distanceTo(_p);
       if (distance < raycaster.near || distance > raycaster.far) continue;

@@ -145,6 +145,9 @@ export function installLight({ sky = true, wide = false } = {}) {
       vec3 skyDiffuse = vec3( 1.0 ); float skySpecular = 1.0;
       #ifdef STANDARD
         vec3 skyWP = ( ( vec4( geometryPosition, 1.0 ) - viewMatrix[ 3 ] ) * viewMatrix ).xyz;
+        #ifdef SKY_OUT
+          skyWP += SKY_OUT;   // (a small thing that stands out from a wall asks before the wall, not in it)
+        #endif
         vec3 skyWN = inverseTransformDirection( geometryNormal, viewMatrix );
         vec4 skyS = skySeen( skyWP, skyWN );
         skyDiffuse = skyShare( skyS, skyWN, skyWP );
