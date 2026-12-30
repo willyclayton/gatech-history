@@ -3856,6 +3856,16 @@ from 6 January 1980. This explains the old riddle of buildings "of 2019 to 2021"
 Two shapes `gen_roofs.py` cannot fit: a steep one-sided roof round a sunken flat (Kappa Sigma: it overshot the ridge by 3 m) and an arch (the Ken Byers hall: it drew a fold). Read the returns cell by cell or fit one curve, write the faces into
 `pitched.json`, and say so in the building's `set` in `roof_units.json`. **A new run of the tool over these ids undoes it.** The arch: 99% of 7,743 returns within 25 cm. In `facades.js` a gable takes a depth (`['^stone', u0, u1, y0, y1, out, deep]`): a coping, not a roof.
 
+The same day: Swann's portico, Guggenheim's front range and the Hall Building (`set` in `roof_units.json`). Hinman's vault is thirteen level strips in `lidar.json`.
+**Cut a roof with lines that cross the whole outline** (`cuts`): a line that ends 2 cm inside cuts nothing, and nothing is said. A box in the middle (the Academy) takes two lines right across, then two between them. A hip with a flat deck is fitted better by the pitch than plane by plane (no `fit`): 100% of returns against slivers at the corner.
+Points are cached for the campus only; for a building outside it, `gen_roofs.py points gatech x0 z0 x1 z1` first.
+
+#### 4.31.3 Fitted roofs and drawn fronts in a building's early years (30 December 2026)
+
+A building with `stages` used to lose them as soon as its roof was fitted: the console said so, nobody read it, and Coon's front of 1911 was missing until 1920 and the recreation center had its wings of 2005 in 1996. Now a fitted roof is cut by the unit's boxes (`clipSkel`, `catalog.js`),
+with a wall along each cut, and the photographed fronts inside the boxes stand from the unit's year (`wasParts`). A floor added later: `raised: { y, was }` in the history (Daniel: flat at 11 m until 1994).
+**After drawing a building, look at it in each of its years, not only today's; and read the console: `stages: not applied` must not appear.**
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -8013,3 +8023,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-30**: the campus measured from above (4.31): the survey's ground, 105 more fitted roofs, 132 roofs' levels read again, McCamish and the Coliseum, walks on the drawn ground, Couch, Emerson, the Catholic Center.
 - **2026-12-30** (evening): the survey's true date, 22 April 2019 (4.31.1); the Student Center as two buildings of 1970 and 2022; the Commons, the Flag Building, the Beringause Building, two earlier chapter houses; some thirty years corrected on the photographs.
 - **2026-12-30** (night): Weber, Kappa Sigma, Sigma Phi Epsilon and Phi Kappa Tau drawn from photographs; the tennis hall's arch (4.31.2); three sheds in Home Park end between 2012 and 2018.
+- **2026-12-30** (later that night): nineteen halls drawn from photographs, among them Carnegie, Lyman, Swann, Guggenheim, D. M. Smith, Coon, Hinman, the O'Keefe Building and gymnasium, Daniel, the Academy of Medicine, Chapin, the old Y.M.C.A. and Holland; roofs of Hinman, O'Keefe, Daniel and the Academy from the survey (4.31.2; what each picture shows: `evidence/facades/group-d.md`). Fitted roofs no longer switch off a building's stages: Coon from 1911, Hinman from 1939 and the recreation center from 1996 stand in their parts again; Daniel's gable from 1994 (4.31.3).

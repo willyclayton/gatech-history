@@ -182,4 +182,6 @@ This takes things off the front that the owner asked for at other times, so it i
   some thirty years corrected (Phi Sigma Kappa's house was shown only in 2026; it stood by 2010). Every campus building dated by the automatic reading was looked at.
   **Not finished**: the Student Center's new walls (no picture), the same look at buildings off the campus, Peterson Hall (no outline).
 - 30 December 2026, phase 4, **step 8**: Weber (32 prints of 1966 to 1968), Kappa Sigma, Sigma Phi Epsilon and Phi Kappa Tau drawn; the tennis hall's arched roof.
-  **Next**: eighteen of the older halls (Hinman, Carnegie, Swann, Coon, French, Lyman, Savant, Guggenheim...) have their windows' rhythm from photographs (`evidence/facades/group-a.md`, `group-b.md`) but not their doors, porches, arches and stone, though the archive holds pictures of each.
+- 30 December 2026, phase 4, **step 9**: nineteen older halls drawn from their photographs, doors, porches, arches and stone (list and sources: `evidence/facades/group-d.md`); four roofs fitted (Hinman's vault, O'Keefe, Daniel, the Academy of Medicine, whose outline moved 1 m).
+  Buildings that went up in parts keep their parts in the old years (guidebook 4.31.3). Heights: 91% of the roof area within 1 m of the survey of April 2019.
+  **The archive has no outside picture of any campus building still undrawn.** The rest (some 85, half of them decks, sheds and houses) need new pictures first.

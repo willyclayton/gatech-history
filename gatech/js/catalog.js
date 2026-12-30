@@ -382,7 +382,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       // (a colour the table gives, where the latest photograph has the roof in shadow, wins)
       roofC: H?.roofC ? hex(H.roofC) : ROOFC[b.id] && !H?.crown ? sunlit(hex(ROOFC[b.id])) : null,
       pyr: H?.pyr || null, wallC: H?.wall ? hex(H.wall) : null, glassC: H?.glass ? hex(H.glass) : null, domeC: H?.domeC ? hex(H.domeC) : null, about: H?.about || '', fac: H?.fac || null,
-      stages: H?.stages || null,
+      stages: H?.stages || null, raised: H?.raised || null,
     });
     return out[out.length - 1];
   };
@@ -808,6 +808,10 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       if (k === 0) r.front = { sides: [L].flat().flatMap((q) => q.sides), plain: F.plain };      // (behind any of its facades: no windows of the style's)
       out.push({ ...r, id: r.id + '~f' + k, partOf: r.id, zone: true, frontOnly: true, front: F, plant: null, built: F.from ?? r.built, gone: F.to ?? r.gone });
     });
+    for (const [k, W] of (r.wasParts || []).entries()) {
+      const F = [L].flat()[0], sides = F.sides.filter(({ p }) => { const x = (p[0] + p[p.length - 2]) / 2, z = (p[1] + p[p.length - 1]) / 2; return W.boxes.some((b) => x > b[0] - 1 && x < b[2] + 1 && z > b[1] - 1 && z < b[3] + 1); });
+      if (sides.length) out.push({ ...r, id: r.id + '~w' + k, partOf: r.id, zone: true, frontOnly: true, front: { ...F, sides, all: null }, plant: null, built: W.y, gone: W.to, swap: true, stage: true, show: undefined });
+    }
   }
   // a building of several roofs: which stands where (buildings.js, topAt); a part that stands in from all the walls and is small (a penthouse) has no windows, as none are known
   const parts = new Map(); for (const r of out) if (r.zone && !r.frontOnly) { let L = parts.get(r.partOf); if (!L) parts.set(r.partOf, (L = [])); L.push(r); }
@@ -915,7 +919,10 @@ function applyPitched(out, r, P) {
   U.forEach((u, k) => {
     if (!u.skel && u.e - low < 0.6) return;
     const [cx, cz] = centroid(u.ring);
-    out.push({ ...r, id: r.id + '~' + k, partOf: r.id, zone: true, polys: [[u.ring]], minH: low, h: u.e,
+    // (a floor added later, history: `raised`: until its year the piece ends in the flat roof a photograph shows)
+    const R = r.raised && u.top > r.raised.was + 0.5 ? r.raised : null, own = { partOf: r.id, zone: true, polys: [[u.ring]], minH: low, plant: null, cx, cz, area: Math.abs(ringArea(u.ring)), hidden: false, tower: false, spire: false, pitchHost: false };
+    if (R) out.push({ ...r, id: r.id + '~' + k + 'was', ...own, h: R.was, roof: 'flat', gone: R.y, swap: true });
+    out.push({ ...r, id: r.id + '~' + k, partOf: r.id, zone: true, ...(R ? { built: R.y } : {}), polys: [[u.ring]], minH: low, h: u.e,
       roof: u.skel ? u.kind : 'flat', rise: u.skel ? Math.max(0.3, u.top - u.e) : undefined, skel: u.skel, plant: null, cx, cz, area: Math.abs(ringArea(u.ring)), hidden: false, tower: false, spire: false, pitchHost: false });
   });
   r.levels = r.levels || Math.max(1, Math.round(r.wallH / r.storey));
@@ -965,6 +972,28 @@ function clipBox(ring, [x0, z0, x1, z1]) {
   return rings;
 }
 
+// the part of a fitted roof (faces and gable walls, corners [x, height, z]) inside a box, with a wall up to it along each cut
+function clipSkel(S, [x0, z0, x1, z1]) {
+  const cut = (P) => {
+    for (const [a, lim, sg] of [[0, x1, 1], [0, x0, -1], [2, z1, 1], [2, z0, -1]]) {
+      const O = [];
+      P.forEach((p, i) => {
+        const q = P[(i + 1) % P.length], d = (p[a] - lim) * sg, e = (q[a] - lim) * sg;
+        if (d <= 0) O.push(p);
+        if ((d < 0 && e > 0) || (d > 0 && e < 0)) { const t = d / (d - e), c = p.map((v, k) => v + (q[k] - v) * t); c[a] = lim; O.push(c); }
+      });
+      P = O; if (P.length < 3) return [];
+    }
+    return P;
+  };
+  const f = S.f.map(cut).filter((P) => P.length), g = S.g.map(cut).filter((P) => P.length);
+  for (const P of f) P.forEach((p, i) => {
+    const q = P[(i + 1) % P.length]; if (Math.hypot(p[0] - q[0], p[2] - q[2]) < 0.05 || Math.max(p[1], q[1]) < S.e + 0.05) return;
+    if ([[0, x0], [0, x1], [2, z0], [2, z1]].some(([a, l]) => p[a] === l && q[a] === l)) g.push([[p[0], S.e, p[2]], [q[0], S.e, q[2]], q, p]);
+  });
+  return { ...S, f, g, eave: clipBox(S.eave, [x0, z0, x1, z1])[0] || S.eave };
+}
+
 // A building that went up in parts (history: `stages`): until the year it stood whole it is
 // drawn unit by unit, each unit the part of today's outline and roofs inside its boxes, from
 // its own year. A unit hands over to the whole building without being pulled down (`swap`),
@@ -975,7 +1004,7 @@ function applyStages(out, groundOf) {
     const S = host.stages;
     delete host.stages;
     const kids = out.filter((r) => r.partOf === host.id);
-    if (host.hidden || host.skel || kids.some((k) => k.skel || !k.zone) || host.polys.length !== 1 || host.polys[0].length !== 1) {
+    if (host.hidden || kids.some((k) => !k.zone) || host.polys.length !== 1 || host.polys[0].length !== 1) {
       console.warn('stages: not applied to', host.id, '(drawn by parts, a fitted roof, or an outline with a court)');
       continue;
     }
@@ -998,9 +1027,9 @@ function applyStages(out, groundOf) {
         for (const ring of clipBox(host.polys[0][0], box)) {
           if (!mains[k] && !to) {
             // the unit's own record: what its source calls it, and what became of it
-            mains[k] = piece(host, ring, { name: u.nm, fullName: u.full || u.nm, yt: '', seenBy: u.by ? u.y : null, seenHow: u.by ? (u.how || 'record') : '', src: u.src || '',
+            mains[k] = piece(host, ring, { name: u.nm, fullName: u.full || u.nm, yt: '', ...(host.skel ? { skel: clipSkel(host.skel, box) } : null), seenBy: u.by ? u.y : null, seenHow: u.by ? (u.how || 'record') : '', src: u.src || '',
               note: u.what || '', goneText: u.later || `not gone: part of ${host.name} since ${whole}`, roofOn: undefined, arch: u.arch || '' });
-          } else piece(host, ring, { partOf: (to || mains[k]).id, name: (to || mains[k]).name, zone: false });
+          } else piece(host, ring, { partOf: (to || mains[k]).id, name: (to || mains[k]).name, zone: false, ...(host.skel ? { skel: clipSkel(host.skel, box) } : null) });
         }
         // (a roof's edge is known to a metre or two: a rim of a neighbouring unit's roof inside
         // this box is that unit's, not a wall of this one)
@@ -1008,12 +1037,13 @@ function applyStages(out, groundOf) {
           for (const ring of clipBox(z.polys[0][0], box)) {
             const xs = ring.map((p) => p[0]), zs = ring.map((p) => p[1]);
             const thin = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs));
-            if (thin < 3 || Math.abs(ringArea(ring)) < z.area * 0.12) continue;
-            piece(z, ring, { partOf: (to || mains[k] || host).id, name: (to || mains[k] || host).name });
+            if ((thin < 3 && Math.abs(ringArea(ring)) < z.area * 0.95) || Math.abs(ringArea(ring)) < z.area * 0.12) continue;      // (a strip of a curved roof, whole in the box, is kept)
+            piece(z, ring, { partOf: (to || mains[k] || host).id, name: (to || mains[k] || host).name, ...(z.skel ? { skel: clipSkel(z.skel, box) } : null) });
           }
         }
       }
       if (!mains[k]) mains[k] = to;
+      if (to === host) (host.wasParts ||= []).push({ y: u.y, to: whole, boxes: u.boxes });      // (the fronts photographs show stand from then too)
     });
     // a unit that stands in its own right stands on its own ground: its heights are reckoned
     // from there (the tops stay where the survey measured them)

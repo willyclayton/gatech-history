@@ -140,9 +140,30 @@ Record `ml-ed171bd7-3054-0`, until 30 December 2026 an unnamed outline known onl
 - **Kappa Sigma** (2019): the Fowler Street front and the north gable. The south side and the back are carried; the back's gables, balconies and porch are on the county's photograph from above, the porch's openings are not.
 - **Sigma Phi Epsilon** (2019): the Fowler Street front with its porch and three dormers; the south side of the porch carried. **Phi Kappa Tau** (undated): the Fourth Street front; ends and back carried.
 
+## Drawn on 30 December 2026: the old campus's halls
+
+Pictures are in the private archive under the ids given. "Carried": the seen sides' windows repeated on walls no picture shows.
+
+- **Carnegie, 1906** (`web-6574188580`, `web-47a8413936`): the porch and the walls beside it. The back carried.
+- **Lyman Hall, 1906** (`web-5adfcdc776`): the front and its pediment. Sides and back carried.
+- **Swann, 1900** (`web-19d0c8c025`, `web-e35c74b728`, `web-924a5b6189`): the east portico, the wall over it, one stone doorway. West side carried. **Savant, 1901** (`web-bdb85edb15`, `web-6740b88e5c`): both long sides; ends carried.
+- **Guggenheim, 1930** (`web-d5238fe9fc`, `web-32da73d1ef`): the front range. The wing behind carried.
+- **D. M. Smith, 1923** (`web-f05a8d554d`, `web-da8bb271f4`, `web-95e2037e29`): the west front with its bays and arch. Other sides carried.
+- **A. French, 1898** (`web-39bd6a0438`, `web-804765a3cc`), **Coon, 1920** (`web-6f7e445c12`), **Old Civil Engineering, 1939** (`web-310fb80a59`, `web-bb4b3d0bca`), **Hall Building** (`web-9e61aa5de0`, `web-f6d0bd5a64`): the front of each; the rest carried.
+- **O'Keefe Gymnasium** (`web-39b9158d36`, `web-487d66cca5`): the south front, its low range and the strip of glass in the gable; the east side to the Connector. North and west plain.
+- **Hinman, 1939** (`gt-015694` to `gt-015732`, `web-1f586fb932`): the west front, the arched wall of the high hall, the north side; the hall's long north side from the north-west. The hall's south side carried; its east end plain. The brick's colour is assumed (black and white prints).
+  The roof was three steps; it is now the survey's curve in thirteen strips. The Calculator building's roof is 0.5 m over the base, not 2.7 m: its air plant had been counted in.
+- **O'Keefe Building, 1924** (`web-33ff20dd57` of 1967, `web-117bbdaa14`, `web-8a33e529bb`): the east front with its two porches, the three arched doors on the south wing's east end. West, north and south sides carried.
+- **Daniel, 1942** (`web-77560d7784` of 1944, `web-23af86246b`): the north side. The gabled floor over its east part is later than 1944 (flat then). The Fact Books list a "Daniel Lab Addition" of 1994 (22A) and the outline has not changed since 1949, so the gable is taken to be that addition: shown from 1994, a flat roof before. Other sides carried.
+- **Academy of Medicine, 1941** (`web-0958ec7ff4`, `web-9da7f3b11f`): the west front, the raised middle. The other sides carry the niche windows; the porch on the east is plain. The outline moved 1 m east (survey).
+- **Chapin, 1910** (`web-7c61428053`, `web-5e9ef2b8d4`, `web-bdc0613994`): the west front; the south side seen in 1913 (its door is not drawn). The rest carried.
+- **Alumni and Faculty House, the Y.M.C.A. of 1911** (`web-52e68a1b92`, `web-7486d7127d`): the north front and porch, the east side and the wing. As in 1917 and 1918: no later picture found. West and south carried.
+- **Holland, 1914** (`web-8b601b518b` of 1916): the north gable, the east side over today's low deck, the low range's north side. As in 1916. The south gable and the low range's south carried.
+- **Bill Moore Student Success Center, 1992** (`web-e41e4e7971`, 2019): the south end. The long sides carry its bays; the wall to the stadium was not seen.
+
 ## Still to do
 
-- No picture found yet: Molecular Science, Cherry Emerson, Instructional Center, Groseclose, Allen, the new Student Center (2022). In the archive, still to be drawn: Kappa Sigma's arcade, Sigma Phi Epsilon's porch, Phi Kappa Tau, Weber.
+- No picture found yet: Molecular Science, Cherry Emerson, Instructional Center, Groseclose, Allen, the new Student Center (2022). The archive has no outside picture of any campus building that is still undrawn (30 December 2026; Tech Tower and the halls by the field are drawn elsewhere).
 - Peterson Hall (2026) has seven pictures (Commons, 2025 and 2026) but no outline: OpenStreetMap had none on 30 December 2026. Not in the model until one exists.
 - Off the campus, outlines that stand twice on one place (found on 30 December, none on the campus now): Turner's blocks (`w128365777` with `w1500953356` and `ml-7f176724-3df5-0`;
   `w128365779` with `w1500953357` and `ml-1db3dc78-65f4-0`), `w1223062894` with `w269748209`, `w884945601` with `w884945607`.

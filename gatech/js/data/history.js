@@ -54,7 +54,7 @@ export const BY_NUM = {
   '29B': { y: 1925, lv: 3, look: 'oldbrick', nm: 'Emerson Building', note: 'Added to the Lyman Hall chemistry laboratories; named for William Henry Emerson, head of chemistry. (The preservation plan of 2023 lists it under 1906, Lyman Hall’s year; the Sanborn map of 1911 still draws two wooden dormitories on its ground, and the Fact Books give 1925.)',
     overPlan: true, src: 'Georgia Tech Fact Books (1925); Sanborn fire-insurance map of 1911 (two frame dormitories on its ground)' },
   '26': { y: 1914, lv: 2, look: 'oldbrick', fac: { bay: 6.0, ww: 0.56, sill: 0.12, head: 0.74, top: 'flat', topUp: 'segmental', on: 'photographs of 1916 and 1920' }, nm: 'Holland Building', note: 'The campus power plant, built in 1914; now the Archibald D. Holland Plant.', src: 'GT Campus Historic Preservation Plan, 2009' },
-  '22; 22A': { y: 1942, lv: 2, look: 'brick', fac: { ww: 0.68, top: 'flat', on: 'a photograph of 1944' }, nm: 'Daniel Laboratory', src: 'GT Campus Historic Preservation Plan, 2009' },
+  '22; 22A': { y: 1942, lv: 2, look: 'brick', fac: { ww: 0.68, top: 'flat', on: 'a photograph of 1944' }, nm: 'Daniel Laboratory', raised: { y: 1994, was: 11 }, note: 'The gabled floor over its east end is taken to be the addition of 1994 that the Fact Books list (22A): the roof was flat on a photograph of 1944, and the outline has not changed since 1949.', src: 'GT Campus Historic Preservation Plan, 2009; Georgia Tech Fact Books' },
   '23A': { lv: 2, look: 'brick' },
   '58': { y: 1938, lv: 3, look: 'brick', fac: { bay: 3.6, ww: 0.6, top: 'flat', on: 'photographs of 1953 and 2010' }, nm: 'Old Civil Engineering Building', note: 'The Civil Engineering Building.' },
   '59': { lv: 3, look: 'brick', nm: 'Hall Building', note: 'The Stephen C. Hall Building, designed by the architecture faculty. (The archives also describe building work here in 1938–1939 for the Naval ROTC and Ceramic Engineering.)' },
@@ -183,7 +183,7 @@ export const BY_NUM = {
   '67A': { lv: 1, look: 'shed' }, '83C': { lv: 1, look: 'shed' }, '161': { lv: 1, look: 'shed' },
   '152': { lv: 2, look: 'house' }, '155': { lv: 2, look: 'house' }, '155B': { lv: 2, look: 'house' },
   '168': { lv: 1, look: 'brick' }, '185': { lv: 1, look: 'shed' }, '189': { lv: 1, look: 'shed' },
-  '198': { y: 1941, lv: 2, look: 'oldbrick', roof: 'hip', nm: 'Academy of Medicine', note: 'The Medical Association of Atlanta’s neoclassical hall of 1941, now Georgia Tech’s.' },
+  '198': { y: 1941, lv: 2, look: 'concrete', roof: 'hip', roofC: '8fa99c', nm: 'Academy of Medicine', note: 'The Medical Association of Atlanta’s neoclassical hall of 1941, now Georgia Tech’s.' },
   '720': { y: 1927, overPlan: true, src: 'Georgia Tech Campus Historic Preservation Plan Update (2023); Georgia Tech Fact Books', note: 'A bungalow of 1927, remade in 1946 by the architect Paul Heffernan as his own modern house. Drawn as remade.', lv: 2, look: 'house', roof: 'gable', nm: 'Heffernan House' },
   // Technology Square, across the Connector
   '170': { y: 2003, lv: 4, look: 'brickglass', nm: 'Global Learning Center' },
@@ -764,6 +764,7 @@ export const TECHWOOD = { y: 1936, g: 1996, gNorth: 1995, x0: 140, x1: 420, z0: 
 // map's, only its place changes, and the card says so. The lidar zones of gen_lidar.py were cut
 // on the unmoved outline: such a building needs its roof from gen_roofs.py.
 export const OUTLINE_MOVE = {
+  w42725820: { by: [1.0, -0.3], on: 'OpenStreetMap, moved 1 m east and 0.3 m north: the lidar survey of 2019 has its walls and its raised middle there' },
   w42706716: { by: [2.6, 0.2], on: 'OpenStreetMap, moved 2.6 m east: the lidar survey of 2019 has the main block’s roof (23.6 m by 16.6 m, its eaves overhanging) centred there, and the south wing’s east side' },
   r3178621: { ring: [[-396, -205.2], [-354.2, -205], [-354.2, -122.7], [-396.3, -122.9]], on: 'the west building of OpenStreetMap’s outline, squared to the lidar survey; its east part is a wing of 2022' },
   w42726641: { ring: WALLS, on: 'OpenStreetMap; its glass front from the lidar survey of 2019 and a photograph' },

@@ -31,7 +31,36 @@
  },
  "w42830610": {
   "name": "Swann Building",
-  "on": "the panorama of 1909"
+  "on": "the panorama of 1909",
+  "cuts": [
+   [
+    [
+     -40.2,
+     85
+    ],
+    [
+     -40.2,
+     120
+    ]
+   ]
+  ],
+  "roofs": [
+   {
+    "at": [
+     -48,
+     104
+    ],
+    "fit": "planes"
+   },
+   {
+    "at": [
+     -39,
+     104
+    ],
+    "kind": "flat"
+   }
+  ],
+  "set": "The portico's flat roof (8.7 m) was set by hand: the tool leaves out so small a unit."
  },
  "w42830641": {
   "name": "Chapin Building",
@@ -80,7 +109,8 @@
     ],
     "fit": "planes"
    }
-  ]
+  ],
+  "set": "The front range was set by hand from sections of the survey: one gabled roof, 10.4 m at the eaves on both sides, its ridge at 13.7 m (the tool had the street eaves 1.2 m too high)."
  },
  "w42706752": {
   "name": "Cloudman Hall",
@@ -301,8 +331,101 @@
  },
  "w42831047": {
   "name": "Coon Building",
-  "on": "",
-  "fit": "planes"
+  "on": "photographs of 1913 to 2021",
+  "cuts": [
+   [
+    [
+     -130,
+     3.2
+    ],
+    [
+     -70,
+     3.2
+    ]
+   ],
+   [
+    [
+     -104.7,
+     -40
+    ],
+    [
+     -104.7,
+     3.2
+    ],
+    [
+     -130,
+     3.2
+    ]
+   ],
+   [
+    [
+     -97,
+     -40
+    ],
+    [
+     -97,
+     3.2
+    ],
+    [
+     -70,
+     3.2
+    ]
+   ],
+   [
+    [
+     -102,
+     -70
+    ],
+    [
+     -102,
+     30
+    ]
+   ]
+  ],
+  "roofs": [
+   {
+    "at": [
+     -90,
+     10
+    ],
+    "fit": "planes"
+   },
+   {
+    "at": [
+     -90,
+     -30
+    ],
+    "fit": "planes"
+   },
+   {
+    "at": [
+     -113,
+     -25
+    ],
+    "fit": "planes"
+   },
+   {
+    "at": [
+     -111,
+     10
+    ],
+    "kind": "flat"
+   },
+   {
+    "at": [
+     -99.5,
+     -10
+    ],
+    "kind": "flat"
+   },
+   {
+    "at": [
+     -103.3,
+     -10
+    ],
+    "kind": "flat"
+   }
+  ]
  },
  "w42726177": {
   "name": "O’Keefe Gymnasium",
@@ -468,70 +591,66 @@
  },
  "w42706678": {
   "name": "Old Civil Engineering Building",
-  "on": "photographs of 1953 and 2010",
+  "on": "photographs of 1953, 2010 and 2016",
   "cuts": [
    [
     [
-     -8.5,
-     -181.3
+     0.3,
+     -150
     ],
     [
-     5.3,
-     -181.3
+     0.3,
+     -160.5
+    ],
+    [
+     1.2,
+     -160.5
+    ],
+    [
+     1.2,
+     -165.2
+    ],
+    [
+     19.15,
+     -165.2
+    ],
+    [
+     19.15,
+     -150
     ]
    ],
    [
     [
-     -1,
-     -160.2
+     -20,
+     -183.5
     ],
     [
-     20,
-     -160.2
-    ]
-   ],
-   [
-    [
-     -8.5,
-     -166.2
-    ],
-    [
-     28.5,
-     -166.2
-    ]
-   ],
-   [
-    [
-     22.3,
-     -182
-    ],
-    [
-     22.3,
-     -166.2
+     10,
+     -183.5
     ]
    ]
   ],
   "roofs": [
    {
     "at": [
-     7,
-     -174
+     10,
+     -172
     ],
     "fit": "planes"
    },
    {
     "at": [
-     27,
-     -174
+     -1,
+     -190
     ],
     "fit": "planes"
    },
    {
     "at": [
      10,
-     -163
+     -161
     ],
-    "fit": "planes"
+    "kind": "flat"
    }
   ]
  },
@@ -1534,5 +1653,423 @@
   "on": "",
   "fit": "planes",
   "_note": "the west wing's two slopes set by hand on the survey (ridge z -178.6, 16.6 m): a rerun of gen_roofs.py leaves one plane there; keep pitched.json's"
+ },
+ "w42706679": {
+  "name": "Hall Building",
+  "on": "photographs of 2019",
+  "set": "Set by hand from sections of the survey and the photograph from above of 2022: slate slopes from 3.8 m round a flat roof at 6.9 m, the east range a gable of 8 m, the additions to the north flat at 3.8 m."
+ },
+ "w42726100": {
+  "name": "O’Keefe Building",
+  "on": "photographs of 1967 and 2019",
+  "cuts": [
+   [
+    [
+     252.6,
+     -750
+    ],
+    [
+     252.6,
+     -728
+    ]
+   ],
+   [
+    [
+     228,
+     -720.6
+    ],
+    [
+     256,
+     -720.6
+    ]
+   ],
+   [
+    [
+     228,
+     -701.4
+    ],
+    [
+     253.35,
+     -701.4
+    ]
+   ],
+   [
+    [
+     228,
+     -682.95
+    ],
+    [
+     253.2,
+     -682.95
+    ]
+   ],
+   [
+    [
+     228,
+     -663.2
+    ],
+    [
+     256,
+     -663.2
+    ]
+   ],
+   [
+    [
+     195,
+     -647
+    ],
+    [
+     256,
+     -647
+    ]
+   ],
+   [
+    [
+     203.3,
+     -650
+    ],
+    [
+     203.3,
+     -626
+    ]
+   ],
+   [
+    [
+     212,
+     -628.6
+    ],
+    [
+     220,
+     -628.6
+    ]
+   ],
+   [
+    [
+     253.3,
+     -706
+    ],
+    [
+     253.1,
+     -677
+    ]
+   ]
+  ],
+  "roofs": [
+   {
+    "at": [
+     262,
+     -736
+    ],
+    "kind": "flat"
+   },
+   {
+    "at": [
+     242,
+     -735
+    ],
+    "kind": "flat"
+   },
+   {
+    "at": [
+     242,
+     -711
+    ],
+    "fit": "planes"
+   },
+   {
+    "at": [
+     242,
+     -692
+    ],
+    "fit": "planes"
+   },
+   {
+    "at": [
+     242,
+     -672
+    ],
+    "fit": "planes"
+   },
+   {
+    "at": [
+     242,
+     -655
+    ],
+    "kind": "flat"
+   },
+   {
+    "at": [
+     225,
+     -637
+    ],
+    "kind": "flat"
+   },
+   {
+    "at": [
+     201.5,
+     -637
+    ],
+    "kind": "flat"
+   },
+   {
+    "at": [
+     216,
+     -626.5
+    ],
+    "kind": "flat"
+   },
+   {
+    "at": [
+     216,
+     -649
+    ],
+    "kind": "flat"
+   },
+   {
+    "at": [
+     254.4,
+     -701
+    ],
+    "kind": "flat"
+   },
+   {
+    "at": [
+     254.4,
+     -681.5
+    ],
+    "kind": "flat"
+   }
+  ]
+ },
+ "w179212361": {
+  "name": "Daniel Laboratory",
+  "on": "an undated photograph of its north gable",
+  "cuts": [
+   [
+    [
+     50,
+     -114.45
+    ],
+    [
+     90,
+     -114.8
+    ]
+   ],
+   [
+    [
+     76.9,
+     -130
+    ],
+    [
+     76.9,
+     -114.0
+    ]
+   ],
+   [
+    [
+     69.8,
+     -115
+    ],
+    [
+     69.8,
+     -105
+    ]
+   ],
+   [
+    [
+     72.4,
+     -115
+    ],
+    [
+     72.4,
+     -105
+    ]
+   ],
+   [
+    [
+     73,
+     -108.4
+    ],
+    [
+     77.2,
+     -108.4
+    ]
+   ]
+  ],
+  "roofs": [
+   {
+    "at": [
+     65,
+     -121
+    ],
+    "kind": "flat"
+   },
+   {
+    "at": [
+     62,
+     -111
+    ],
+    "kind": "flat"
+   },
+   {
+    "at": [
+     71,
+     -111
+    ],
+    "kind": "flat"
+   },
+   {
+    "at": [
+     80,
+     -111
+    ]
+   },
+   {
+    "at": [
+     81,
+     -121
+    ]
+   },
+   {
+    "at": [
+     75,
+     -107
+    ],
+    "kind": "flat"
+   }
+  ],
+  "set": "The gabled floor and the range on its south are set by hand from the returns: ridges at 14.8 m and 14.0 m; the returns below the eaves mix with the ground there."
+ },
+ "w42725820": {
+  "name": "Academy of Medicine",
+  "on": "photographs of 2011 and 2019",
+  "cuts": [
+   [
+    [
+     731,
+     -643.9
+    ],
+    [
+     755,
+     -642.9
+    ]
+   ],
+   [
+    [
+     730,
+     -630.75
+    ],
+    [
+     754,
+     -628.2
+    ]
+   ],
+   [
+    [
+     738.0,
+     -645
+    ],
+    [
+     738.0,
+     -627
+    ]
+   ],
+   [
+    [
+     747.1,
+     -645
+    ],
+    [
+     747.1,
+     -626
+    ]
+   ],
+   [
+    [
+     737,
+     -640.7
+    ],
+    [
+     748,
+     -640.7
+    ]
+   ],
+   [
+    [
+     737,
+     -631.6
+    ],
+    [
+     748,
+     -631.6
+    ]
+   ],
+   [
+    [
+     763.3,
+     -639
+    ],
+    [
+     763.0,
+     -629
+    ]
+   ]
+  ],
+  "roofs": [
+   {
+    "at": [
+     742,
+     -636.5
+    ],
+    "kind": "flat"
+   },
+   {
+    "at": [
+     734.5,
+     -636.5
+    ],
+    "fit": "planes"
+   },
+   {
+    "at": [
+     753,
+     -636
+    ],
+    "fit": "planes"
+   },
+   {
+    "at": [
+     745,
+     -649
+    ]
+   },
+   {
+    "at": [
+     740,
+     -623
+    ]
+   },
+   {
+    "at": [
+     742,
+     -642
+    ],
+    "kind": "flat"
+   },
+   {
+    "at": [
+     742,
+     -630.6
+    ],
+    "kind": "flat"
+   },
+   {
+    "at": [
+     765,
+     -634
+    ],
+    "kind": "flat"
+   }
+  ]
  }
 }
