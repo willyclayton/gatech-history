@@ -3919,6 +3919,18 @@ The check from above (4.31) listed every building whose middle stood over 0.7 m 
 - Grants & Contracts, a block of offices on Tenth Street, was drawn as a white timber house. No picture of its walls was found: it is now plain concrete with four rows of windows, **its material and windows not known**. Delta Tau Delta's walls are not known either.
 - Still off: `w270006563` (its ground was open in 2019), `w269845628` and `w269845348` (Home Park, under trees), Solid Waste & Recycling (part of its roof, 1.3 m). The parking decks show some 20% "wrong", but their middles are right to 0.2 m: ramps and parked cars.
 
+### 4.35 Three halls against new photographs (30 December 2026)
+
+The archive's new pictures were laid beside the halls already drawn. Hinman agreed. Three did not:
+
+- **Couch** (`w42825797`): two photographs from the street, with the survey's ground (-1.0 m), landing (0.8 m) and roofs (9.9, 9.3, 7.9, 5.0 and 3.9 m) in them. New: the two copper-hooded doors, the stone gables and cornice, the arched doors at the head of
+  the long steps; its windows stood 0.5 m too low. `lid: { clean: 1 }`: levels that cover the whole plan each stand on the ground. `WIDE_STEPS` in `roads.js` widens a mapped stair. The north, west and south sides are carried.
+- **Architecture West** (`w179220688`): the "tower" on its south-east corner is an open stair, two lanes either side of a wall with round landings, up to a terrace over the door. `awStair` builds it from slabs; `over.more` lists more slabs of one piece; `blank: 1` leaves a traced wall without windows.
+  The inner lanes, behind the wall in the picture, follow from the landings' heights.
+- **760 Spring Street** (`w42706863`): its street front, set by the jog in the outline (29 m from the south end), which the photograph shows as a step in the eave: bays of 9 m. The two northern bays, and the other sides, are carried.
+
+**A second, winter photograph is worth looking for**: with the leaves off, one picture gave Couch's whole front.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -8081,3 +8093,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-30**: Technology Square's two towers of 2026, 75 Fifth Street and Centergy One's tower (2003), the Reck Garage and the Veterans Resource Center drawn; the Student Center's wing redrawn; blinds differ window by window (4.33).
 - **2026-12-30**: the Caddell Building's glass and slatted canopy of 2015, its outline set on the survey (4.33).
 - **2026-12-30**: ten buildings at a wrong height put right from the survey (4.34); 92.1% of the roof area within 1 m.
+- **2026-12-30**: Couch, Architecture West and 760 Spring Street redrawn from new photographs (4.35).

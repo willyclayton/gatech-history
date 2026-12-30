@@ -24,6 +24,8 @@ const CLS = {
   living_street: [6, 0, 0, 0.06], service: [5, 5, 0, 0.055], pedestrian: [6, 2, 0, 0.085],
   footway: [2.6, 2, 0, 0.12], path: [2.0, 2, 0, 0.1], cycleway: [2.8, 2, 0, 0.12], steps: [2.8, 4, 0, 0.13], track: [3, 5, 0, 0.055],
 };
+// steps wider than the map's line says, by a point of theirs: the long steps up to Couch's doors (a photograph from the street)
+const WIDE_STEPS = [[-882.1, -645.4]];
 // what a walk is made of (OSM surface; untagged walks are concrete)
 const SURF = { concrete: 0, pavers: 1, brick: 2, asphalt: 3, gravel: 4, dirt: 5, wood: 6, grass: 5, metal: 0, rubber: 3 };
 
@@ -247,6 +249,7 @@ export function buildRoads(osm, terrain, nearYear = () => 0, old = {}) {
     const H = r.gone ? (x, z) => terrain.heightAt(x, z, false, r.gone - 1) : code === 1 ? (x, z) => terrain.groundAt(x, z) : (x, z) => terrain.heightAt(x, z);
     // a walk's mapped width where given (the wide walks of Tech Green)
     if ((code === 2 || code === 4) && r.w > 0.8 && r.w < 15) w = r.w;
+    if (code === 4 && WIDE_STEPS.some(([x, z]) => r.p.some((q) => Math.abs(q[0] / S - x) < 1 && Math.abs(q[1] / S - z) < 1))) w = 4.6;
     // (two walks that lie over each other at one height flicker: each a few millimetres off the next)
     if (code === 2) lift += (nth++ % 5) * 0.004;
     // walks carry their surface where the streets carry their lanes

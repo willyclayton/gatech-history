@@ -535,6 +535,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     };
     if (T.over) { rec.roof = 'hip'; rec.rise = Math.max(0.1, Math.max(...T.over.top) - rec.h); rec.skel = { over: T.over, e: rec.h, eave: [], f: [], g: [] }; }
     if (T.of) { rec.partOf = T.of; rec.wing = true; }
+    if (T.blank) rec.blank = true;
     out.push(rec);
     (T.parts || []).forEach((p, k) => {
       const pr = p.ring.map(([x, z]) => [x, z]);
@@ -884,11 +885,11 @@ function applyLidar(out, surveyYear) {
       // a pyramid read off the returns by hand: the highest roof is its base
       if (r.pyr) { const zt = zs.reduce((a, z) => (z.top > a.top ? z : a)); zt.top = r.pyr[0]; zt.shape = 'hip'; zt.ridge = r.pyr[1]; }
       // the whole outline up to the lowest roof; the higher roofs as parts on top of it
-      const low = Math.max(least, Math.min(...zs.map((z) => z.top)));
+      const low = L.clean ? least : Math.max(least, Math.min(...zs.map((z) => z.top)));     // (`clean`: the levels cover the whole plan and each stands on the ground, so no edge runs round the higher walls at the lowest roof's height)
       // (levels that cover the whole plan, `v`: the common foot ends on a whole storey and each level, the lowest too, stands on it, so that no row of windows is cut in two and shown
       // twice; a building drawn from photographs has its own rule)
       const st = r.storey || 3.5, foot = L.v && !r.fac && !FRONTS[r.id] && st <= 6 && r.roof !== 'green' ? Math.floor(low / st + 0.05) * st : 0, split = foot >= st && low - foot > 0.05;
-      const planted = r.roof === 'green'; r.h = split ? foot : low; if (split) r.pitchHost = true; r.roof = planted ? 'green' : 'flat';      // (a planted roof is the lowest one: Clough's garden over Tech Green)
+      const planted = r.roof === 'green'; r.h = split ? foot : low; if (split || L.clean) r.pitchHost = true; r.roof = planted ? 'green' : 'flat';      // (a planted roof is the lowest one: Clough's garden over Tech Green)
       r.zoneTop = Math.max(...zs.map((z) => z.ridge ?? z.top));
       zs.forEach((z, k) => {
         if (!split && !z.shape && z.top - low < 0.6) return;

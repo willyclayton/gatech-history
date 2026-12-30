@@ -193,3 +193,4 @@ This takes things off the front that the owner asked for at other times, so it i
   Open: the raised walk by the Veterans Resource Center, Champions Hall's glazed corner tower.
   `tests/gpu/stills.mjs` run after step 11: desktop under 0.05%; phone 1.0% (overview) and 3.5% (North Avenue) of pixels differ by over 12 of 255, 0.3% at most by over 40, the same before the step: open.
 - 30 December 2026, phase 4, **step 12** (guidebook 4.34): ten buildings at a wrong height put right from the survey; heights now 92.1% within 1 m. No large campus building's middle is over 0.7 m off.
+- 30 December 2026, phase 4, **step 13** (guidebook 4.35): Couch with its steps and arched doors, Architecture West's open stair and terrace, 760 Spring Street's front.

@@ -230,7 +230,8 @@ function skelRoof(B, r, poly, y1, life, look) {
   if (S.over) {      // a thin roof that hangs over its walls (history, `over`): its top, its underside, its edge
     const { ring, top, thick } = S.over, lf = [life[0], life[1], life[2], b0 + Math.max(...top)], P = ring.map(([x, z], i) => [x, b0 + top[i], z]), D = P.map(([x, y, z]) => [x, y - thick, z]), n = P.length;
     const [mx, mz] = ring.reduce((a, q) => [a[0] + q[0] / n, a[1] + q[1] / n], [0, 0]);
-    flatCap(B, poly, y1, KIND.flat, life, look);
+    if (!S.extra) flatCap(B, poly, y1, KIND.flat, life, look);
+    for (const O of S.over.more || []) skelRoof(B, { ...r, skel: { over: O, extra: true } }, poly, y1, life, look);      // (more slabs of the same piece: an outside stair's)
     const plain = (Q, no) => { const L = Math.hypot(Q[1][0] - Q[0][0], Q[1][2] - Q[0][2]), w = (u, q) => [u, q[1] - b0, 0.5, 0.02]; tri(B, Q[0], Q[1], Q[2], w(0, Q[0]), w(L, Q[1]), w(L, Q[2]), lf, look, no); tri(B, Q[0], Q[2], Q[3], w(0, Q[0]), w(L, Q[2]), w(0, Q[3]), lf, look, no); };
     if (S.over.slats) {      // open slats in a frame, `at` degrees from east toward south, `pitch` apart, `wide` across; the braces under them
       const { at, pitch, wide, braces = [] } = S.over.slats, a = (at * Math.PI) / 180, d = [Math.cos(a), Math.sin(a)], m = [-d[1], d[0]], y = b0 + top[0] - 0.08, K = ring.map((q) => q[0] * m[0] + q[1] * m[1]);

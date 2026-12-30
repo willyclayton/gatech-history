@@ -86,7 +86,7 @@ export const BY_NUM = {
   // the core: library, classrooms, student center
   '77': { y: 1953, lv: 4, look: 'buff', nm: 'Price Gilbert Library', note: 'The library from 1953; designed by Bush-Brown, Gailey & Heffernan. Renewed with Crosland Tower in 2018–2020.' },
   '100': { y: 1968, lv: 8, look: 'concrete', nm: 'Crosland Tower', was: [[1985, 'Graduate Addition (the library’s)']], note: 'The library’s Graduate Addition, completed in 1968 and named for Dorothy Crosland in 1985.' },
-  '75': { lv: 3, look: 'modern', nm: 'Architecture West' },
+  '75': { lid: { clean: 1, z: [[[-1467, -4028, -1473, -3659, -1007, -3655, -1007, -3837, -912, -3837, -912, -3859, -931, -3859, -930, -3914, -902, -3914, -904, -4027], 132], [[-1025, -3912, -1385, -3915, -1394, -3730, -1025, -3727], 159]] }, lv: 3, look: 'modern', nm: 'Architecture West' },
   '76': { y: 1952, lv: 3, look: 'modern', nm: 'Architecture East', note: 'The Architecture Building of 1952, the first home of the College of Architecture.' },
   '2': { y: 1959, lv: 4, look: 'buff', nm: 'Skiles Building', note: 'Built in 1959 for the humanities and mathematics.' },
   '85': { y: 1961, lv: 4, look: 'buff', nm: 'Van Leer Building', note: 'The Electrical Engineering Building, occupied in January 1962; named for President Blake Van Leer.' },
@@ -155,7 +155,7 @@ export const BY_NUM = {
   '117': { lv: 3, look: 'buff', nm: 'Freeman Hall' },
   '118': { lv: 3, look: 'buff', nm: 'Montag Hall' },
   '119': { y: 1972, lv: 4, look: 'buff', nm: 'Fitten Hall' },
-  '115': { lv: 2, look: 'oldbrick', nm: 'Couch Building', note: 'Built as Couch School; now the School of Music.' },
+  '115': { lid: { clean: 1, z: [[[-9073, -5872, -8885, -5866, -8869, -6404, -8945, -6407, -8976, -6407, -8976, -6376, -9058, -6373], 99], [[-8976, -6380, -8976, -6544, -9139, -6545, -9144, -6380], 93], [[-8976, -6407, -8945, -6407, -8944, -6446, -8976, -6446], 79], [[-8976, -6446, -8944, -6446, -8942, -6514, -8976, -6515], 50], [[-9114, -6545, -9173, -6546, -9172, -6585, -9113, -6583], 39], [[-9144, -6380, -9178, -6381, -9180, -6342, -9120, -6340, -9119, -6375], 39], [[-8946, -6153, -8940, -6170, -8938, -6246, -8950, -6258, -8975, -6259, -8993, -6255, -8998, -6237, -9001, -6162, -8989, -6149], 127]] }, lv: 2, look: 'oldbrick', nm: 'Couch Building', note: 'Built as Couch School; now the School of Music.' },
   '116': { y: 1984, lv: 5, look: 'brick', nm: 'Woodruff Hall' },
   '116A': { y: 1984, lv: 2, look: 'brick', nm: 'Woodruff Dining Hall' },
   '130': { y: 1996, lv: 5, look: 'brick', nm: 'Eighth Street Apartments', note: 'Built for the 1996 Olympic Village.' },
@@ -371,6 +371,19 @@ export const LOST72 = [
 // building year), in the outline traced on it. `nm` only where a source names it; `map`: the id of
 // the USGS map shape this replaces (data/topo.json), which then gives the years it was last seen;
 // `g`, `gt`: the year it was gone by and the evidence, where there is no such shape.
+// Architecture West's outside stair and the terrace over its south door: two lanes either side of a wall, round landings at both ends, in slabs ([x, z] corners, a height each). The survey of 2019 has the terrace's floor (8.8 m),
+// the county's photograph of 2012 the round end; the flights and their walls are a photograph's, its heights held on the terrace, the roofs and the ground
+const awStair = (() => {
+  const X = -97, R = 1.8, S = -369, N = -374.4, out = [], half = (s, f0, f1, k = 8) => Array.from({ length: k + 1 }, (_, i) => { const a = ((f0 + ((f1 - f0) * i) / k) * Math.PI) / 180; return [X + R * Math.cos(a), (s > 0 ? S : N) + s * R * Math.sin(a)]; });
+  const rail = (P) => { for (let i = 0; i + 1 < P.length; i++) { const [a, b] = [P[i], P[i + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ex = (-(b[1] - a[1]) / L) * 0.16, ez = ((b[0] - a[0]) / L) * 0.16; out.push({ ring: [[a[0], a[1]], [b[0], b[1]], [b[0] - ex, b[1] - ez], [a[0] - ex, a[1] - ez]], top: [a[2] + 1, b[2] + 1, b[2] + 1, a[2] + 1], thick: 1.55 }); } };
+  const lane = (x0, x1, yS, yN) => out.push({ ring: [[x0, S], [x1, S], [x1, N], [x0, N]], top: [yS, yS, yN, yN], thick: 0.4 }), round = (s, y) => { const ring = half(s, 0, 180); out.push({ ring, top: ring.map(() => y), thick: 0.4 }); };
+  for (const [y0, y1, y2, end] of [[0.45, 2.5, 4.6, 180], [4.6, 6.7, 8.8, 90]]) {
+    lane(X - R, X - 0.15, y1, y0); lane(X + 0.15, X + R, y1, y2); round(1, y1); round(-1, y2);
+    rail([[X - R, N, y0], [X - R, S, y1], ...half(1, 180, 0).map((q) => [...q, y1]), [X + R, N, y2], ...half(-1, 0, end).slice(1).map((q) => [...q, y2])]);
+  }
+  rail([[-96.9, -376.1, 8.8], [-96.4, -376.1, 8.8], [-96.4, -383.7, 8.8]]);
+  return { ring: [[-100.7, -383.7], [-96.4, -383.7], [-96.4, -375.9], [-100.7, -375.9]], top: [8.8, 8.8, 8.8, 8.8], thick: 0.85, more: out };
+})();
 export const TRACED = [
   // the brick ring built round the Coliseum's dome: OpenStreetMap still has its outline
   { id: 'coliseumring', y: 2000, g: 2011, gt: 'rebuilt as McCamish Pavilion, 2011 to 2012', nm: 'Alexander Memorial Coliseum', lv: 2, h: 7.7, look: 'brick', ring: OLD_RING,
@@ -409,6 +422,8 @@ export const TRACED = [
   { id: 'vets07', nm: 'Veterans Resource Center', y: 2007, lv: 1, h: 3.9, look: 'modern', wall: '8d9290', ring: [[-154.6, -757.6], [-137.2, -767.1], [-133.0, -760.7], [-150.6, -751.0]],
     over: { ring: [[-157.6, -757.9], [-137.4, -768.9], [-131.9, -760.1], [-152.6, -749.0]], top: [5.5, 4.3, 4.3, 5.5], thick: 0.34 },
     src: 'Fulton County aerial photographs (not there in 2005, there in 2007); its roof on the survey from above; a photograph of its south corner', note: 'A glass pavilion on the walk to the molecular science building. The Veterans Resource Center moved in in August 2020.' },
+  { id: 'aw80stair', blank: 1, of: 'w179220688', nm: 'Architecture West', y: 1980, built: 1980, lv: 1, h: 8.6, look: 'concrete', wall: 'a39a88', ring: [[-97.15, -374.4], [-96.85, -374.4], [-96.85, -369], [-97.15, -369]], over: awStair,
+    src: 'the lidar survey of 2019, the county’s photograph of 2012, and a photograph from the court' },
   // the canopy round the Caddell Building: 8.8 m up on the survey; its slats lie at 45 degrees (the photograph's two vanishing points)
   { id: 'cad15e', of: 'w42706130', nm: 'Caddell Building', y: 2015, built: 2015, lv: 1, h: 7.95, minH: 7.9, look: 'modern', wall: 'b4b8b7', ring: [[-199, -469], [-190, -469], [-190, -432], [-199, -432]],
     over: { ring: [[-198, -430.2], [-189.3, -430.2], [-189.3, -471.3], [-180.2, -471.3], [-180.2, -426.3], [-198, -426.3]], top: [8.8, 8.8, 8.8, 8.8, 8.8, 8.8], thick: 0.55, slats: { at: -45, pitch: 0.38, wide: 0.24, braces: [[-189.1, -471, -180.4, -465.4], [-180.4, -465.4, -189.1, -459.8], [-189.1, -459.8, -180.4, -454.2], [-180.4, -454.2, -189.1, -448.6], [-189.1, -448.6, -180.4, -443.0], [-180.4, -443.0, -189.1, -437.4], [-189.1, -437.4, -180.4, -431.8], [-180.4, -431.8, -189.1, -426.5], [-197.8, -430, -189.1, -426.5]] } }, src: 'the lidar survey of 2019 (outline and height); a photograph for the slats; Georgia Tech (dedicated in April 2015)' },
@@ -782,6 +797,7 @@ export const TECHWOOD = { y: 1936, g: 1996, gNorth: 1995, x0: 140, x1: 420, z0: 
 // map's, only its place changes, and the card says so. The lidar zones of gen_lidar.py were cut
 // on the unmoved outline: such a building needs its roof from gen_roofs.py.
 export const OUTLINE_MOVE = {
+  w179220688: { ring: [[-146.7, -402.8], [-147.3, -365.9], [-100.7, -365.5], [-100.7, -383.7], [-91.2, -383.7], [-91.2, -385.9], [-93.1, -385.9], [-93, -391.4], [-90.2, -391.4], [-90.4, -402.7], [-143.4, -402.8]], on: 'OpenStreetMap; its open stair and terrace, on the south-east corner, are drawn apart' },
   w40811925: { ring: [[-410.7, 198.6], [-348.1, 173.6], [-336.7, 202.2], [-399.3, 227.2]], on: 'the roof on the lidar survey of 2019 (OpenStreetMap’s outline stands 6 m further west and is 2 m longer)' },
   w42725820: { by: [1.0, -0.3], on: 'OpenStreetMap, moved 1 m east and 0.3 m north: the lidar survey of 2019 has its walls and its raised middle there' },
   w42706716: { by: [2.6, 0.2], on: 'OpenStreetMap, moved 2.6 m east: the lidar survey of 2019 has the main block’s roof (23.6 m by 16.6 m, its eaves overhanging) centred there, and the south wing’s east side' },

@@ -86,7 +86,7 @@ carry the bays of those it does show; that is a reading, not a sight. Where it d
 | w42706834 | Scheller College of Business | none | carried from the seen sides | survey levels or table |
 | r3321072 | Georgia Tech Hotel | 1 | carried from the seen sides | survey levels or table |
 | r3321073 | Global Learning Center | 1 | carried from the seen sides | survey levels or table |
-| w42706863 | Economic Development Building | none | carried from the seen sides | survey levels or table |
+| w42706863 | Economic Development Building | east (Spring Street), a photograph on 760 Spring Street's page | the north bays and other sides carried | survey levels |
 | w42706824 | TSRB | none | carried from the seen sides | survey levels or table |
 | w42706826 | Centergy One | none | carried from the seen sides | survey levels or table |
 | w43890894 | North Avenue Apartments | none | carried from the seen sides | measured (2018 survey) |
@@ -128,7 +128,7 @@ Record `ml-ed171bd7-3054-0`, until 30 December 2026 an unnamed outline known onl
 ## Drawn on 30 December 2026, later
 
 - **McCamish Pavilion and the Coliseum** (`pavilion.js`): dome, ribs, canopy and roofs measured on the 2018 survey; the glass front and brick walls from photographs. The walls round the back are plain.
-- **Couch (1935)**: the east side seen (two floors of schoolroom windows, the middle bay forward, two small stepped gables). Other sides carried: the same windows, evenly spaced.
+- **Couch (1935)**, redrawn 30 December from two photographs of the street front (guidebook 4.35); before that: the east side seen (two floors of schoolroom windows, the middle bay forward, two small stepped gables). Other sides carried: the same windows, evenly spaced.
 - **Emerson (1925)**: leaded windows in pairs with pale stone, the canted bay on the north gable. Sides not seen carry the same windows.
 - **Catholic Center**: the front and its turn seen; the wing carried.
 
