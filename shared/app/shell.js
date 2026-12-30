@@ -197,7 +197,7 @@ export class SpotApp {
     // (a finger moving the map on a phone: the frames go to the map's own movement, and the
     // shadows follow at the half second)
     const busy = this.coarse && this.touchMap?.busy;
-    if (!(this.STILL || (changed && S.n >= every && !busy) || S.t > 0.5)) return false;
+    if (!(this.STILL || (changed && S.n >= every && !busy) || S.t > (this.slow ? 1.5 : 0.5))) return false;
     S.f.copy(focus); S.sun.copy(sky.sunDir); S.r = radius; S.key = key; S.cast = cast; S.n = 0; S.t = 0;
     return true;
   }

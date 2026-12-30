@@ -196,3 +196,5 @@ This takes things off the front that the owner asked for at other times, so it i
 - 30 December 2026, phase 4, **step 13** (guidebook 4.35): Couch with its steps and arched doors, Architecture West's open stair and terrace, 760 Spring Street's front.
 - 30 December 2026, phase 4, **step 14** (guidebook 4.36): every campus building compared with nine flights of the county; rebuilt houses and wings given their years; Phi Gamma Delta from its photograph.
 - 30 December 2026, phase 4, **step 15** (guidebook 4.37): small outlines one floor high instead of 7 to 9 m; Paper Tricentennial's entrance.
+- 30 December 2026, phase 4, **step 16** (guidebook 4.38): the years 1911 to 1965 from the city's atlas of 1928: real houses for the 1,100 invented ones (4,955 buildings in 1928, not 2,193), 114 lost streets, 30 stretches of
+  later streets out of 1928. Next: the houses of 1928 to 1949, then the urban-renewal map of March 1965 for each house's end.

@@ -7,7 +7,7 @@ Every record of the catalogue has an evidence class (`evidenceOf` in gatech/js/c
   dated    a source gives its year; the outline is today's
   seen     no recorded year: shown from the first map or photograph that has it, today's outline
   today    nothing before today's map shows it: shown only today
-  rule     shown by a rule, not by a source of its own (the schematic West Hemphill houses;
+  rule     shown by a rule, not by a source of its own (
            Home Park's houses before their own first evidence)
 
 This tool counts them by precinct and era and lists what is to be checked against that era's
@@ -114,7 +114,6 @@ def main():
     rule = [r for r in mains if r['ev'] == 'rule']
     c = collections.Counter(('schematic' if r['schematic'] else r['nbhd']) for r in rule)
     out += ['## Shown by a rule', '',
-            f"- {c['schematic']:,} schematic houses of the West Hemphill neighbourhood (pattern and years 1905–1965 from the neighbourhood's history, not from a picture of each house): to be replaced precinct by precinct, as on Sanborn sheet 57.",
             f"- {c['homepark']:,} houses of Home Park shown from 1925 (the neighbourhood was built up from 1901); each one's own first evidence is the year the switch \"only what a source shows\" uses.", '']
     own = collections.Counter(r['own'] for r in rule if r['nbhd'])
     if own: out += ['Home Park\'s houses by their own first evidence: ' + ', '.join(f'{y}: {k}' for y, k in sorted(own.items(), key=lambda t: (t[0] or 0))) + '.', '']

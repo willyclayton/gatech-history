@@ -464,7 +464,7 @@ def main():
         if debug:
             draw(sh, cat, os.path.join(debug, sh['name'] + '.png'))
 
-    # the catalogue's outlines (not parts, not the schematic neighbourhoods)
+    # the catalogue's outlines (not parts)
     # (and not what was itself read off these sheets or off a later picture: the units of a
     # building that went up in parts, the roofs traced on the photograph of 1949; matching a
     # Sanborn outline to one of those would date a picture by the map)

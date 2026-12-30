@@ -108,7 +108,7 @@ const read = (text) => Math.round(THREE.MathUtils.clamp(1 + text.length / 26, 4,
 
 // the buildings a span of years added (by default Georgia Tech's own)
 const builtIn = (app, from, to, test = (r) => r.campus) => app.records.filter((r) =>
-  !r.partOf && !r.hidden && !r.schematic && !r.undated && r.built > from && r.built <= to && test(r));
+  !r.partOf && !r.hidden && !r.undated && r.built > from && r.built <= to && test(r));
 
 // A span's buildings as "places": the buildings of one year in one part of the campus (a year
 // that built in far-apart places, like the Olympic Village of 1996, makes several, up to four).

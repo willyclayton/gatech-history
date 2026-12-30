@@ -218,7 +218,7 @@ function waves(records) {
   const m = new Map();
   for (const r of records) {
     if (r.partOf || r.hidden) continue;
-    const key = r.schematic ? 'schematic' : r.nbhd ? 'nbhd:' + r.nbhd : r.undated ? 'src:' + (r.src || '') : r.tax ? 'tax' : null;
+    const key = r.nbhd ? 'nbhd:' + r.nbhd : r.undated ? 'src:' + (r.src || '') : r.tax ? 'tax' : null;
     if (!key) continue;
     const y = Math.floor(r.built), k = y + '|' + key;
     if (!m.has(k)) m.set(k, { y, key, src: r.src || '', n: 0 });
@@ -231,9 +231,9 @@ function waves(records) {
 }
 function waveText(w, fwd) {
   const n = w.n.toLocaleString('en-US'), Y = w.y;
-  if (w.key === 'schematic') return fwd
-    ? `${Y}: the West Hemphill neighbourhood appears as a whole (${n} houses, drawn schematically: its street plan and the houses’ dates are not recorded)`
-    : `Before ${Y}: the schematic West Hemphill neighbourhood (${n} houses) leaves the map`;
+  if (w.src.startsWith('Atlas of Atlanta')) return fwd
+    ? `${Y}: ${n} buildings appear together, all those of the city’s atlas of 1928 with no recorded date of their own. Many are older`
+    : `Before ${Y}: ${n} buildings leave the map: they are known from the city’s atlas of 1928, and many are older`;
   if (w.key === 'nbhd:homepark') return fwd
     ? `${Y}: ${n} houses of Home Park appear together. The neighbourhood was built up from 1901; these have no recorded date of their own`
     : `Before ${Y}: ${n} houses of Home Park leave the map. The neighbourhood was built up from 1901, but these have no recorded date of their own`;

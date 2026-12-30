@@ -238,6 +238,9 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   // the Sanborn fire-insurance maps of 1899 and 1911 (tools/gen_sanborn.py): buildings of today
   // they draw (standing by then) and the buildings since demolished
   const SB = more.sanborn || {}, SBSEEN = SB.seen || {};
+  // the Atlas of Atlanta of 1928 (tools/gen_atlas28.py, guidebook 4.38): every building of that year in its own outline. `seen`: records of today it draws;
+  // `sb`: the Sanborn houses, moved onto its place, or 0 where it has none; `new`: the houses nothing else recorded
+  const A28 = more.atlas28 || {}, A28SEEN = new Set(A28.seen || []), A28SB = A28.sb || {}, in28 = (x, z) => (A28.cover || []).some(([a, b, c, d]) => x > a && x < c && z > b && z < d);
   const EDS = topo?.editions || [];
   const conv = (polys) => polys.map((p) => p.map((r) => r.map(([x, z]) => [x / S, z / S])));
   const out = [];
@@ -332,8 +335,10 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     // a year only from a source: the history table or the map data; otherwise undated
     const WK = !H?.y && !b.year ? WIKI[b.id] : null;
     const SV = !H?.y && !b.year && !WK && !REPLACED.has(b.id) ? survey[b.id] : null;
-    const TX = !H?.y && !b.year && !WK && !SV && !H?.by ? TAX[b.id] : null;
-    const year = H?.y ?? b.year ?? WK?.[0] ?? SV?.[0] ?? TX ?? null;
+    // (the city's atlas draws the building in 1928: the county's later year is a round one, or a rebuilding's)
+    const by28 = A28SEEN.has(b.id) && !(H?.y <= 1928);
+    const TX = !H?.y && !b.year && !WK && !SV && !H?.by && !by28 ? TAX[b.id] : null;
+    const year = by28 ? null : H?.y ?? b.year ?? WK?.[0] ?? SV?.[0] ?? TX ?? null;
     const undated = year === null;
     // no recorded date: shown from the first map that draws it, the USGS maps of 1954–1983 or
     // OpenStreetMap (it stood by then), else only today
@@ -356,10 +361,11 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     // the USGS maps aside where the shape they draw on the ground is not this building (Sigma Chi,
     // 324: every edition draws a narrow block inside today's wider outline, the campus map of 1972
     // another house, and today's house is on the county's photograph of 2000)
-    const ms = undated && !H?.noMap ? mapSeen[b.id] : null;
+    const ms = undated && !H?.noMap && !by28 ? mapSeen[b.id] : null;
     const mapBy = ms && (!seenBy || ms[0] < seenBy) ? ms[0] : null;
     if (mapBy) { seenBy = mapBy; seenHow = 'usgs'; }
     if (undated && LIDAR19.has(b.id) && (!seenBy || seenBy > 2019)) { seenBy = 2019; seenHow = 'lidar'; }
+    if (by28 && (!seenBy || seenBy > 1928)) { seenBy = 1928; seenHow = 'atlas28'; }
     const built = undated ? (seenBy || TODAY) : year;
     const approx = false;
     // (an outbuilding, a tank, a kiosk: too small for the survey to measure under trees. The ones it does measure stand one floor high, 3 m in the middle under 45 m²; guidebook 4.37)
@@ -379,14 +385,14 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     // Home Park's houses: the neighbourhood was built up from 1901 for Atlantic Steel's workers
     // (houses of the 1910s–20s); single houses there have no recorded dates of their own
     let nbhd = '';
-    if (!campus && undated && look === 'house' && inRect(HOME_PARK, b.cx, b.cz)) { nbhd = 'homepark'; }
+    if (!campus && undated && look === 'house' && inRect(HOME_PARK, b.cx, b.cz) && !in28(b.cx, b.cz)) { nbhd = 'homepark'; }
     out.push({
       id: b.id, outlineOn: b.outlineOn, name: H?.nm || b.short || tidy(b.name) || SV?.[1] || OFFICIAL[b.id] || '', fullName: tidy(b.name) || SV?.[1] || OFFICIAL[b.id] || '', was: H?.was || null, address: SV?.[2] || '', num: b.num || '', campus,
       built: nbhd ? 1925 : built, gone: H?.g ?? READ.gone?.[b.id]?.[1] ?? FOREVER, ...(READ.gone?.[b.id] && !H?.g ? { goneText: `between ${READ.gone[b.id][0]} and ${READ.gone[b.id][1]} (aerial photographs)` } : H?.gt ? { goneText: H.gt } : null), approx, undated, tax: !!TX, seenBy: nbhd ? 1925 : seenBy, nbhd, yt: H?.yt || '',
       seenOwn: nbhd ? seenBy || TODAY : 0,       // (the house's own first evidence: the switch "only what a source shows" goes by it)
       mapBy: nbhd ? null : mapBy, mapAfter: mapBy && !nbhd ? ms[1] : 0, seenHow: nbhd ? '' : seenHow,
       airAfter: seenHow === 'aerial' ? AY[1] : 0,
-      src: (seenHow === 'air49' ? 'Aerial survey of Atlanta, 1 March 1949 (Georgia State University Library)' : seenHow === 'sanborn' && !H?.y ? `Sanborn fire-insurance map of ${seenBy} (Library of Congress)` : mapBy && !H?.y ? 'USGS topographic maps' : H?.src) || (H?.y && WIKI[b.id]?.[0] === H.y ? `Wikipedia: ${WIKI[b.id][1]}` : '')
+      src: (seenHow === 'atlas28' ? 'Atlas of Atlanta, 1928 (Emory University)' : seenHow === 'air49' ? 'Aerial survey of Atlanta, 1 March 1949 (Georgia State University Library)' : seenHow === 'sanborn' && !H?.y ? `Sanborn fire-insurance map of ${seenBy} (Library of Congress)` : mapBy && !H?.y ? 'USGS topographic maps' : H?.src) || (H?.y && WIKI[b.id]?.[0] === H.y ? `Wikipedia: ${WIKI[b.id][1]}` : '')
         || (H?.y && campus ? 'Georgia Tech’s histories (the National Register nomination of 1978, the preservation plans, the Archives, Georgia Tech News)' : '') || (WK ? `Wikipedia: ${WK[1]}` : SV ? 'City of Atlanta survey of historic buildings (2005–2006)' : TX ? (CITY.has(b.id) ? CITY_SRC : TAX_SRC) : b.year && !H?.y ? 'OpenStreetMap (start date)' : nbhd ? '' : seenHow === 'aerial' ? 'Fulton County aerial photographs' : seenHow === 'lidar' ? 'USGS lidar survey (2019)' : seenHow === 'gt' ? 'Georgia Tech’s building data (in OpenStreetMap, 2009)' : seenBy ? 'first mapped in OpenStreetMap' : ''), polys, minH: b.minH ?? (b.minLevel ? b.minLevel * storey : 0), h,
       levels: lv, storey, look: look2, roof: roof || 'flat', note: H?.note || '', arch: H?.arch || '', from: 'osm', type: b.type, crown: H?.crown || '',
       cx: b.cx, cz: b.cz, area: b.area, base: 0, ...extra,
@@ -513,7 +519,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       const pr = p.ring.map(([x, z]) => [x, z]);
       if (ringArea(pr) < 0) pr.reverse();
       const [cx, cz] = centroid(pr), plv = p.lv ?? lv;
-      out.push({ ...rec, id: rec.id + '~' + (k + 1), partOf: rec.id, wing: true, built: p.y, polys: [[pr]], h: p.h ?? plv * storey + 1.2, levels: plv,
+      out.push({ ...rec, id: rec.id + '~' + (k + 1), partOf: rec.id, wing: true, built: p.y ?? rec.built, polys: [[pr]], h: p.h ?? plv * storey + 1.2, levels: plv,
         roof: p.roof || rec.roof, cx, cz, area: Math.abs(ringArea(pr)), spire: false, dome: false, domeRise: 0 });
     });
   }
@@ -521,7 +527,8 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   // buildings traced on a registered picture that nothing else records (TRACED): shown from the
   // picture's year, in the traced outline; where the USGS maps draw the same building, their
   // editions say until when
-  for (const T of TRACED) {
+  for (const T0 of TRACED) {
+    const T = A28SEEN.has('seen-' + T0.id) && !T0.built ? { ...T0, y: Math.min(T0.y, 1928), src: 'Atlas of Atlanta, 1928 (Emory University); ' + T0.src } : T0;
     const ring = T.ring.map(([x, z]) => [x, z]);
     if (ringArea(ring) < 0) ring.reverse();
     const [cx, cz] = centroid(ring);
@@ -639,6 +646,13 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       // shapes the sheet letters as something other than a building, or as part of one
       if (SB_NOT_BUILDINGS[L0.id] === null || STAGED.has(L0.id)) continue;
       let L = SB_NOT_BUILDINGS[L0.id] ? { ...L0, ...SB_NOT_BUILDINGS[L0.id] } : L0;
+      // (the city's atlas of 1928: the house's place on it, whether it still stood, and what the photograph of 1949 shows there)
+      const Q = A28SB[L.id];
+      if (Q === 0) { if (!L.gone || L.gone > 1928) L = { ...L, gone: 1928, goneWhy: 'not on the city’s atlas of 1928' }; }
+      else if (Q) {
+        L = { ...L, ring: L.ring.map(([x, z]) => [x + Q[0], z + Q[1]]), last28: Q[2] || 0, nm28: Q[4] || '' };
+        if (Q[3] && (!L.gone || L.gone > 1949)) L = { ...L, gone: 1949, goneWhy: 'not on the aerial photograph of 1949' };
+      }
       // gone on a registered photograph before anything recorded took its ground
       const G = SB_GONE[L.id], NM = SB_NAMED[L.id];
       const off = G && (!L.gone || G[0] < L.gone);
@@ -653,14 +667,14 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       // (seen on a photograph after the end the tool inferred from a housing project's hull:
       // the hull took in a house the project left standing)
       if (seen && L.gone && L.gone <= seen && /^its site/.test(L.goneWhy || '')) L = { ...L, gone: null, goneWhy: '' };
-      const lastSeen = Math.max(lastMap, ...(L.usgs || []), ...(L.tint || []), seen);
+      const lastSeen = Math.max(lastMap, ...(L.usgs || []), ...(L.tint || []), seen, L.last28 || 0);
       // (with no recorded end: whole through the last year of evidence; the renderer takes a
       // building down in the months before its end)
       const gone = L.gone || lastSeen + 1.4;
       if (gone <= first) continue;
       const named = L.goneWhy && !/^(not on|its site)/.test(L.goneWhy);
       const successor = named ? (/^[wr]\d+$|^map-|^air-/.test(L.goneWhy) ? 'a later building' : L.goneWhy) : '';
-      const goneText = !L.gone ? `not recorded (last seen ${seen && seen >= lastSeen ? `on the aerial photograph of ${seen}` : lastSeen > lastMap ? `on the USGS map of ${lastSeen}` : `on the Sanborn map of ${lastMap}`})`
+      const goneText = !L.gone ? `not recorded (last seen ${seen && seen >= lastSeen ? `on the aerial photograph of ${seen}` : lastSeen === L.last28 ? (lastSeen === 1949 ? 'on the aerial photograph of 1949' : 'on the city’s atlas of 1928') : lastSeen > lastMap ? `on the USGS map of ${lastSeen}` : `on the Sanborn map of ${lastMap}`})`
         : named ? `before ${L.gone} (${successor} stands on its ground)` : /^its site/.test(L.goneWhy) ? `by ${L.gone}: ${L.goneWhy}` : `by ${L.gone} (${L.goneWhy})`;
       const house = L.mat === 'frame' && area < 260;
       const lv = L.mat === 'frame' ? (area < 125 ? 1 : 2) : area < 120 ? 1 : 2;
@@ -678,7 +692,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
         + (off ? ` The aerial photograph of 1 March ${G[0]} shows ${G[1]} in its place; when it went is not recorded.` : '')
         + (NM?.what ? ' ' + NM.what : '');
       out.push({
-        id: L.id, name: NM?.nm || (campus ? 'Georgia Tech building' : house ? 'House' : 'Building'), fullName: '', num: '', campus: NM?.campus ?? campus, built: first, gone, approx: false, undated: true,
+        id: L.id, name: NM?.nm || L.nm28 || (campus ? 'Georgia Tech building' : house ? 'House' : 'Building'), fullName: '', num: '', campus: NM?.campus ?? campus, built: first, gone, approx: false, undated: true,
         seenBy: first, seenHow: first < sheet1 ? 'record' : 'sanborn', mapBy: null, mapAfter: 0, goneText, yt: '', src: (first < sheet1 ? NM.by[1] + '; ' : '') + `Sanborn fire-insurance ${eds} (Library of Congress)`,
         polys: [[ring]], minH: 0, h: lv * (house ? 3.1 : 3.8) + (house ? 0.4 : 1.2), levels: lv, storey: house ? 3.1 : 3.8,
         look: house ? 'house' : 'oldbrick', roof: house || (L.mat === 'frame' && area < 400) ? ((cx * 7 + cz * 13) % 2 > 1 ? 'gable' : 'hip') : 'flat',
@@ -745,37 +759,37 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     });
   });
 
-  // The neighbourhood west of Hemphill Avenue: homes, churches and schools between Tenth Street,
-  // Hemphill, North Avenue and Marietta Street, cleared by Georgia Tech's urban renewal projects
-  // (R-85, R-111) of the 1960s for West Campus (the first new halls opened in 1969). Drawn
-  // schematically: rows of one- and two-storey houses on lots; its street plan and the houses'
-  // dates are not recorded here (shown from 1905 to 1965).
+  // The buildings of the city's atlas of 1928 that nothing else records: the neighbourhood west of Hemphill Avenue (homes, churches and schools, cleared by
+  // Georgia Tech's urban renewal projects R-85 and R-111 in the 1960s), Home Park, Marietta Street, the streets south and east of the Hill. Shown from 1928,
+  // the year of the survey, until the last evidence that they stood; `sanborn` is the class of old houses that give way to any building of a later year
   {
-    const poly = [[-575, 120], [-575, -640], [-815, -980], [-1215, -980], [-1215, 120]];
-    const rnd = (() => { let a = 1965; return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; })();
-    const earlier = out.filter((r) => (!r.undated || r.mapBy) && r.built < 1966);
-    const clash = (x, z) => earlier.some((r) => Math.abs(r.cx - x) < 80 && Math.abs(r.cz - z) < 80 && inPolys(r.polys, x, z));
-    let k = 0;
-    for (let z = 100; z > -975; z -= 46) {
-      for (const side of [-1, 1]) {
-        const zz = z + side * 12;
-        for (let x = -1205 + rnd() * 6; x < -585; x += 15 + rnd() * 5) {
-          if (!inRing(poly, x, zz) || rnd() < 0.12 || clash(x, zz)) continue;
-          const w = 8 + rnd() * 3, d = 10 + rnd() * 4, two = rnd() < 0.25;
-          const ring = rectRing(x, zz + side * (d / 2 - 2), w, d, 0);
-          out.push({
-            id: 'hemphill-' + k++, name: 'West Hemphill neighbourhood', fullName: 'West Hemphill neighbourhood', num: '', campus: false,
-            built: 1905, gone: 1965, approx: false, undated: false, yt: 'schematic: shown 1905–1965', polys: [[ring]], minH: 0,
-            h: two ? 6.6 : 3.4, levels: two ? 2 : 1, storey: 3.1, look: 'house', roof: rnd() < 0.6 ? 'gable' : 'hip', from: 'schematic', schematic: true,
-            note: 'A multi-racial, working-class neighbourhood of homes, churches and schools between Tenth Street, Hemphill Avenue, North Avenue and Marietta Street, cleared by Georgia Tech’s urban renewal projects of the 1960s (more than doubling the campus); West Campus stands here now. The houses here are drawn schematically: the old street plan and their dates are not recorded in this map.',
-            cx: x, cz: zz, area: w * d, base: 0,
-          });
-        }
+    const WEST = [[-575, 120], [-575, -640], [-815, -980], [-1215, -980], [-1215, 120]], SRC = 'Atlas of Atlanta, 1928 (Emory University)';
+    const LAST = { 1928: 'on the atlas of 1928', 1949: 'on the aerial photograph of 1949' }, ends = new Map(), paint = ['e6e1d4', 'efe6cf', 'cfcbc2', 'dccfa8', 'e9e4da'].map(hex);
+    const endOf = (last, why, west) => {
+      const k = last + '|' + why + '|' + west;
+      if (!ends.has(k)) {
+        const E = why === 49 ? { gone: 1949, t: 'by 1949 (not on the aerial photograph of that year)' } : why ? { gone: +/\((\d+)\)/.exec(why)[1], t: 'by ' + /\((\d+)\)/.exec(why)[1] + ': ' + why }
+          : west && last === 1954 ? { gone: 1965, t: 'in the 1960s, for Georgia Tech’s West Campus (the year of each house is not recorded)' } : { gone: last + 1.4, t: `not recorded (last seen ${LAST[last] || 'on the USGS map of ' + last})` };
+        ends.set(k, { ...E, note: west ? 'A house of the neighbourhood that West Campus replaced, in the outline the city’s atlas of 1928 gives.' : 'In the outline the city’s atlas of 1928 gives.' });
       }
+      return ends.get(k);
+    };
+    for (const [r0, last, why, nm] of A28.new || []) {
+      const ring = r0.map(([x, z]) => [x, z]);
+      if (ringArea(ring) < 0) ring.reverse();
+      const [cx, cz] = centroid(ring), area = Math.abs(ringArea(ring)), E = endOf(last, why, inRing(WEST, cx, cz));
+      const campus = cx > -62 && cx < 95 && cz > -140 && cz < 143 && area >= 40;       // (as for the Sanborn maps' buildings: the Institute's own block)
+      const house = area < 260 && !nm && !campus, lv = area < 125 ? 1 : 2, k = Math.abs(Math.round(cx * 3 + cz * 7));
+      out.push({
+        id: `a28_${Math.round(cx * 2)}_${Math.round(cz * 2)}`, name: nm || (campus ? 'Georgia Tech building' : house ? 'House' : 'Building'), fullName: '', num: '', campus, built: 1928, gone: E.gone, approx: false, undated: true,
+        seenBy: 1928, seenHow: 'atlas28', mapBy: null, mapAfter: 0, goneText: E.t, yt: '', src: SRC, polys: [[ring]], minH: 0,
+        h: lv * (house ? 3.1 : 3.8) + (house ? 0.4 : 1.2), levels: lv, storey: house ? 3.1 : 3.8, look: house ? 'house' : 'oldbrick', roof: house ? ((cx * 7 + cz * 13) % 2 > 1 ? 'gable' : 'hip') : 'flat',
+        note: E.note, arch: '', from: 'atlas28', lost: true, maplost: true, sanborn: true, cx, cz, area, base: 0, wallC: house ? paint[k % 5] : null,
+      });
     }
   }
 
-  // An old house (the Sanborn maps', the schematic West Hemphill's) never stands inside another
+  // An old house (the Sanborn maps', the atlas of 1928's) never stands inside another
   // building. Where one already stands on its ground in the house's first year, the house is a
   // misfit of the maps (a campus building drawn twice, a house fitted a few metres off) and is
   // left out; where one goes up later, the house is gone before that building's work begins.
@@ -1097,11 +1111,10 @@ export const standing = (r, year) => year >= r.built && year < r.gone;
 //   'dated'    a source gives its year; the outline is today's
 //   'seen'     no recorded year: shown from the first map or photograph that has it, in today's outline
 //   'today'    nothing before today's map shows it: shown only today
-//   'rule'     shown by a rule, not by a source of its own: the schematic West Hemphill houses
-//              (pattern and years), Home Park's houses before their own first evidence (from 1925)
+//   'rule'     shown by a rule, not by a source of its own: Home Park's houses north of the atlas of 1928 before their own first evidence (from 1925)
 // (a part takes its host's class where it has no date of its own)
 export function evidenceOf(r) {
-  if (r.schematic || r.nbhd) return 'rule';
+  if (r.nbhd) return 'rule';
   if (r.from !== 'osm') return 'picture';
   if (!r.undated) return 'dated';
   return r.seenBy ? 'seen' : 'today';
@@ -1114,7 +1127,7 @@ function oldHousesClear(out) {
   const C = 60, cells = new Map();
   const box = (ring) => ring.reduce((b, [x, z]) => [Math.min(b[0], x), Math.min(b[1], z), Math.max(b[2], x), Math.max(b[3], z)], [1e9, 1e9, -1e9, -1e9]);
   for (const o of out) {
-    if (o.partOf || o.hidden || o.sanborn || o.schematic || !o.polys?.length) continue;
+    if (o.partOf || o.hidden || o.sanborn || !o.polys?.length) continue;
     const b = box(o.polys[0][0]);
     o._box = b;
     for (let i = Math.floor(b[0] / C); i <= Math.floor(b[2] / C); i++) for (let j = Math.floor(b[1] / C); j <= Math.floor(b[3] / C); j++) {
@@ -1123,7 +1136,7 @@ function oldHousesClear(out) {
   }
   const drop = new Set();
   for (const h of out) {
-    if (!(h.sanborn || h.schematic) || h.partOf || h.hidden) continue;
+    if (!h.sanborn || h.partOf || h.hidden) continue;
     const ring = h.polys[0][0], b = box(ring);
     const step = Math.max(1, Math.sqrt(((b[2] - b[0]) * (b[3] - b[1])) / 300));
     const pts = [];
@@ -1139,8 +1152,7 @@ function oldHousesClear(out) {
         if (o.gone <= h.built || o.built - 0.85 >= h.gone) continue;          // never both standing
         let n = 0; for (const [x, z] of pts) if (inPolys(o.polys, x, z)) n++;
         if (n < pts.length * 0.3) continue;
-        // (a schematic house is placed by pattern, not evidence: one in a real building's way goes)
-        if (o.built - 0.85 <= h.built || h.schematic) { drop.add(h); break; }
+        if (o.built - 0.85 <= h.built) { drop.add(h); break; }
         if (o.built - 0.85 < end) { end = o.built - 0.85; by = o; }
       }
       if (drop.has(h)) break;

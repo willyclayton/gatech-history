@@ -1029,9 +1029,6 @@ export const OLD_STREETS = [
     why: 'Clough Commons', src: 'aerial photograph of 1949; USGS maps of 1954-1983; aerial photograph of 2000' },
   { name: '', p: [[-206, -165], [-208, -152], [-215, -118], [-221, -88]], w: 9, y: 1949, gone: 2000,
     why: 'a car park and walks, on the aerial photograph of 2000', src: 'aerial photograph of 1949; USGS maps of 1954-1983' },
-  // Cherry Street ran on north of Fourth Street between two rows of trees, to the street at
-  // z -470; the Architecture Building of 1952 stands on its line
-  { name: '', p: [[-63.5, -300], [-63.5, -470]], w: 8, y: 1949, gone: 1952, why: 'the Architecture Building', src: 'aerial photograph of 1949' },
   // an oval on the open ground north of the road: a light line about two metres wide, closed,
   // 110 m by 60 m, lying north-east to south-west. What it was is not recorded here (a walk, a
   // drive, a track); it is drawn as an earth path, for the year of the photograph only

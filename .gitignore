@@ -23,3 +23,5 @@ tools/.evidence-cache/
 .claude/worktrees/
 tools/.structures-cache/
 tools/.sources-cache/
+tools/.atlas1928-cache/
+tools/.aerial1949-cache/

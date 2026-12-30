@@ -57,9 +57,9 @@ const norm = (v) => { const l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / 
 // (a unit handing over to the whole building: `swap`), otherwise pulled down before y
 const lifeX = (r) => (r.show ? -r.show : r.undated ? -r.built : r.built);
 const lifeY = (r) => (r.swap ? -r.gone : r.gone);
-// the first year a building's own source shows it, for one shown earlier by a rule (a schematic
-// house: never; a house of Home Park: its own first map, photograph or survey); 0 for the rest
-export const sourceYear = (r) => (r.schematic ? 99990 : r.nbhd ? Math.max(r.built, r.seenOwn || 0) : 0);
+// the first year a building's own source shows it, for one shown earlier by a rule (a house
+// of Home Park north of the atlas of 1928: its own first map, photograph or survey); 0 for the rest
+export const sourceYear = (r) => (r.nbhd ? Math.max(r.built, r.seenOwn || 0) : 0);
 
 function tri(B, a, b, c, wa, wb, wc, life, look, out) {
   // (only which way it faces is wanted, for a million triangles: no arrays are made for it)

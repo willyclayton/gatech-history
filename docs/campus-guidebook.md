@@ -3957,6 +3957,35 @@ Seen and left: AWPL's west half (2007 to 2010, a skewed cut), Grinnell's south-e
 - **Paper Tricentennial** (`w43330481`): one photograph of the entrance (2014, CC0). Ten bays of glass 1.45 m wide in dark red frames (the outline's 14.5 m to the centimetre), floors 4.15 m apart, the brick porch and its low wall, the dark brick bands.
   The survey's bare ground before the door, 5.5 m wide, is where the porch was put. Above the picture's top the pattern repeats; the windows of the other sides are carried from nothing but the floors, so they are the building's least certain part.
 
+### 4.38 The city's atlas of 1928: every house and street between the maps of 1911 and the photograph of 1949 (30 December 2026)
+
+The Atlas of Atlanta and vicinity (S. P. Floore, City of Atlanta Construction Department; surveyed in 1928, dated 1930; Emory University Libraries, "No Copyright, United States")
+draws every building, street, contour and tree line. Four sheets cover the campus: 3, 4, 17 and 18 (x -1104 to 747, z -1193 to 1024). Before it the model filled the years from 1911 to 1949 with
+1,100 invented houses west of State Street and left out most others.
+
+- **Registered** by the latitude and longitude printed at the sheets' corners, one shift for the old datum (-10.7, +9.2 m) and one small affine: 1.4 m off (median) on 24 buildings that still stand
+  (`tools/data/atlas1928_fit.json`).
+- **Buildings** (`tools/atlas28_trace.py`, `tools/gen_atlas28.py`): 3,608 outlines traced from the hatching. Those that are a record of today, of the Sanborn maps or drawn by hand date that record; the
+  others are new houses. The invented ones are gone. Couch was standing by 1928 ("J. Allen Couch School"), not first in 1935.
+- **Until when**: looked for on the aerial photograph of 1 March 1949 (`tools/data/atlas1928_1949.json`: 570 stand, 264 are gone, 446 not certain; six of twenty tiles are not read yet), then the
+  built-up tint of the USGS maps; west of State Street 1965, when the neighbourhood was cleared.
+- **Streets** (`tools/data/atlas1928_streets.txt`, `tools/gen_atlas28_streets.py`): 114 streets and alleys that today's map and the Sanborn maps have not, 20 km, each shown through the last source that has it.
+  Reading the USGS maps by program gave patchwork ends, 30 m to a year; reading the four editions and the photographs of 1949 and 2000 by eye with the lines laid over them did not.
+- **And today's streets that were not there** (`tools/data/atlas1928_late.txt`): 30 boxes, 5 km: Ferst Drive's curves, Northside Drive's diagonal, Williams Street along the expressway, Centennial Place's streets.
+  They stood in 1928 with houses cut out of them; each now waits for the first source that shows it.
+
+To see a year against its source: `tools/year_overlay.py CAT.json SOURCE YEAR X Z SIZE OUT.png` lays the model's outlines of that year over the atlas (`1928`), the photograph of 1949, a USGS map or a county flight.
+
+| Buildings shown | Before | After |
+|---|---|---|
+| End of 1928 | 2,193 | 4,955 |
+| 1935 | 2,636 | 5,204 |
+| 1949 | 3,037 | 5,240 |
+| 1954 | 3,213 | 5,395 |
+| 1970, 2024 | the same | the same |
+
+Not done: houses built between 1928 and 1949 (only the photograph has them); the widths of State Street's two carriageways; North Avenue's two carriageways west of the railway, drawn in every year.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -7045,6 +7074,11 @@ take over 50 ms (`feelSlow`, for the visit). While the view moves it is drawn at
 Clicks need the buildings' corners after they are on the card. They are kept in 16 bits (`quickRays(…, small)`, steps of some 10 cm) and the full ones given up:
 phone heap 226 MB instead of 241 with the walls of 4.30. **Nothing else may read `bmesh`'s positions once it is drawn.**
 
+### 8.20 Shadows on slow machines (30 December 2026)
+
+The shadows were redrawn at every step of the Wreck and the walkers. On a machine too slow for it (`slow` in the shell) they now follow once a second, except within 100 m of the car, and at most every 1.5 s
+while the sun moves. Turning the view: 217 ms a picture instead of 267 to 283 in the test that has no graphics card.
+
 ## 9. Verification
 
 Measured, not assumed (Georgia Tech, November 2026).
@@ -8122,3 +8156,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-30**: Couch, Architecture West and 760 Spring Street redrawn from new photographs (4.35).
 - **2026-12-30**: 217 buildings compared with nine flights; seven rebuilt chapter houses given their true years and their earlier houses, two wings and a roof dated, five buildings moved from 2009 to 2000; Phi Gamma Delta drawn (4.36).
 - **2026-12-30**: 569 small outlines brought down from 7 to 9 m to one floor; the four Towers at their surveyed height; Paper Tricentennial's entrance from its photograph (4.37).
+- **2026-12-30**: the city's atlas of 1928 traced: 1,100 invented houses replaced by the real ones, 114 lost streets drawn with their ends, 30 stretches of later streets taken out of 1928 (4.38); shadows drawn less often on slow machines (8.20).

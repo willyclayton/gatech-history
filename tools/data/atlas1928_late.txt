@@ -1,0 +1,31 @@
+# Streets of today's map that the atlas of 1928 has not, found by laying the model's streets of 1928 over its sheets: first year shown | start of the name (or nothing) | box x0,z0,x1,z1 | the first source that has it
+2022 | | -474,-776,-412,-768 | the county's photograph of 2022 (the link from Dalney Street to State Street)
+2022 | | 95,200,238,243 | the county's photograph of 2022
+2008 | | 78,284,238,316 | the county's photograph of 2008
+2008 | | 137,284,164,410 | the county's photograph of 2008
+2008 | | 0,352,158,382 | the county's photograph of 2008
+2000 | Merritts | -118,400,160,440 | the county's photograph of 2000 (Clark Howell Homes stood there from 1941)
+2000 | | 110,425,130,531 | the county's photograph of 2000 (Centennial Place)
+2000 | McAfee | 5,412,35,531 | the county's photograph of 2000 (Centennial Place)
+1983 | McAfee | 5,534,35,808 | the USGS map revised in 1983
+2000 | | 311,515,340,555 | the county's photograph of 2000 (the turning circle)
+2000 | | 312,645,340,682 | the county's photograph of 2000 (the turning circle)
+2003 | | 392,-580,548,-572 | the county's photograph of 2003 (Technology Square)
+2000 | | 557,-556,682,-540 | the county's photograph of 2000
+2003 | | -100,-622,-58,-545 | the county's photograph of 2003
+1951 | Williams | 386,-572,446,-277 | the expressway
+1949 | | -128,-1090,-118,-990 | the aerial photograph of 1949
+1949 | Techwood | 250,-1190,266,-990 | the aerial photograph of 1949
+2000 | | 268,-1190,298,-990 | the county's photograph of 2000
+1973 | Ferst | -500,-655,-418,-618 | the USGS map revised in 1973
+1973 | Ferst | -712,-645,-612,-520 | the USGS map revised in 1973
+1983 | | -1104,-520,-945,-300 | the USGS map revised in 1983
+1973 | | -945,-335,-905,-290 | the USGS map revised in 1973
+1973 | | -533,-72,-500,-14 | the USGS map revised in 1973
+1954 | | -1104,60,-934,230 | the USGS map of 1954
+1954 | | -945,218,-885,281 | the USGS map of 1954
+1951 | | 548,475,610,560 | the expressway
+1951 | | 600,545,650,582 | the expressway
+1983 | | 585,470,650,700 | the USGS map revised in 1983
+2000 | | 300,660,532,900 | the county's photograph of 2000
+2000 | | 552,316,615,336 | the county's photograph of 2000

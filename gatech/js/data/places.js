@@ -82,7 +82,7 @@ const STORIES = {
 };
 
 const groupFor = (r) => {
-  if (r.lost || r.techwood || r.clarkhowell || r.schematic) return 'lost';
+  if (r.lost || r.techwood || r.clarkhowell) return 'lost';
   if (!r.campus) return 'around';
   const y = r.built;
   return y < 1920 ? 'hill' : y < 1946 ? 'growth' : y < 1980 ? 'postwar' : y < 2000 ? 'olympic' : 'now';
@@ -94,6 +94,7 @@ export function yearText(r) {
   if (r.undated && r.mapBy) return r.mapAfter ? `not recorded; between ${r.mapAfter} and ${r.mapBy} (USGS maps)` : `not recorded; standing by ${r.mapBy} (USGS map)`;
   if (r.undated && r.seenHow === 'aerial') return `not recorded; standing by ${r.seenBy} (aerial photograph)`;
   if (r.undated && r.seenHow === 'air49') return 'not recorded; standing by 1949 (aerial survey)';
+  if (r.undated && r.seenHow === 'atlas28') return 'not recorded; standing by 1928 (the city’s atlas)';
   if (r.undated && r.seenHow === 'lidar') return 'not recorded; standing by April 2019 (lidar survey)';
   if (r.undated && r.seenHow === 'record' && /^the Blue Print/.test(r.src || '')) return `not recorded; standing by ${r.seenBy} (Blue Print yearbook)`;
   if (r.undated && r.seenHow === 'record' && /campus map of 1908/.test(r.src || '')) return `not recorded; standing by ${r.seenBy} (students’ campus map)`;
@@ -126,6 +127,7 @@ export function placeFor(r, terrain) {
     : r.seenHow === 'sanborn' ? `on the fire-insurance map of ${r.seenBy}`
     : r.seenHow === 'aerial' ? `on the county’s aerial photograph of ${r.seenBy}`
     : r.seenHow === 'air49' ? 'on the aerial survey of 1949'
+    : r.seenHow === 'atlas28' ? 'on the city’s atlas of 1928'
     : r.seenHow === 'lidar' ? 'in the lidar survey of 2019'
     : r.seenHow === 'gt' ? `on Georgia Tech’s map of ${r.seenBy}`
     : r.seenHow !== 'record' && r.seenBy ? `on OpenStreetMap in ${r.seenBy}` : '';
@@ -194,11 +196,11 @@ export function makePlaces(records, terrain, extras) {
       facts: [['Built', '1940–1941'], ['Homes', '630'], ['Architects', 'Hentz, Adler and Shutze'], ['Now', 'Centennial Place']], year: 1940, gone: 1996,
       photos: [HABS.ch.street, HABS.ch.opening, HABS.ch.building, HABS.aerial1940, HABS.ch.plan].map(ph) });
   }
-  if (records.some((r) => r.schematic)) {
+  if (records.some((r) => r.from === 'atlas28')) {
     const cx = -900, cz = -430;
     out.push({ id: 'westhemphill', name: 'West Hemphill neighbourhood', group: 'lost', kind: 'tomb', prio: 2, world: [cx, terrain.heightAt(cx, cz) + 12, cz], view: { dist: 520, yaw: 150, pitch: 30 },
-      desc: 'Until the 1960s a multi-racial, working-class neighbourhood of homes, churches and schools filled the land between Tenth Street, Hemphill Avenue, North Avenue and Marietta Street. Georgia Tech’s urban renewal projects (R-85 and R-111, planned from 1962 and approved in 1963) cleared it and more than doubled the campus; the West Campus halls opened in 1969. Its houses are drawn here schematically: the old street plan is not in the map data.',
-      facts: [['Cleared', '1960s (urban renewal)'], ['Now', 'West Campus'], ['Drawn', 'schematically, 1905–1965']], year: 1950, gone: 1965 });
+      desc: 'Until the 1960s a multi-racial, working-class neighbourhood of homes, churches and schools filled the land between Tenth Street, Hemphill Avenue, North Avenue and Marietta Street. Georgia Tech’s urban renewal projects (R-85 and R-111, planned from 1962 and approved in 1963) cleared it and more than doubled the campus; the West Campus halls opened in 1969. Its houses are drawn from the city’s atlas of 1928.',
+      facts: [['Cleared', '1960s (urban renewal)'], ['Now', 'West Campus'], ['Drawn from', 'Atlas of Atlanta, 1928']], year: 1950, gone: 1965 });
   }
   out.push({ id: 'campanile', name: 'Kessler Campanile', group: 'olympic', kind: 'pyramid', prio: 2, world: [campanile[0], terrain.heightAt(campanile[0], campanile[1]) + 26, campanile[1]], view: story('campanile').view, desc: story('campanile').desc, facts: [['Built', '1996'], ['Artist', 'Richard Hill'], ['Height', '80 ft (24 m)']], year: 1996 });
   out.push({ id: 'techgreen', name: 'Tech Green', group: 'now', kind: 'temple', prio: 2, world: [techgreen[0], terrain.heightAt(techgreen[0], techgreen[1]) + 4, techgreen[1]], view: story('techgreen').view, desc: story('techgreen').desc, facts: [['Laid out', '2002'], ['Before', 'The Hightower Textile Building (1949–2002)']], year: 2003 });

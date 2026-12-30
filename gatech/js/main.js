@@ -120,10 +120,10 @@ class GaTech extends SpotApp {
     // (each data file with its content hash, from tools/stamp.py: a changed one is fetched afresh)
     const ver = stamped;
     const opt = (u) => fetch(ver(u)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    const [osm, topo, survey, aerial, lidar, roofs, wiki, photos, canopy, hist, inventory, factbook, sanborn, commons, openverse, pitched, streetMaps, cut, signals, structures, airread, today] = await Promise.all([
+    const [osm, topo, survey, aerial, lidar, roofs, wiki, photos, canopy, hist, inventory, factbook, sanborn, commons, openverse, pitched, streetMaps, cut, signals, structures, airread, today, atlas28] = await Promise.all([
       fetch(ver('data/osm.json')).then((r) => r.json()),
       opt('data/topo.json'), opt('data/atlsurvey.json'), opt('data/aerial.json'), opt('data/lidar.json'), opt('data/roofs.json'), opt('data/wiki.json'), opt('data/photos.json'), opt('data/canopy.json'), opt('data/histphotos.json'), opt('data/inventory.json'), opt('data/factbook.json'), opt('data/sanborn.json'),
-      opt('data/commons.json'), opt('data/openverse.json'), opt('data/pitched.json'), opt('data/streets.json'), opt('data/cut.json'), opt('data/signals.json'), opt('data/structures.json'), opt('data/airread.json'), opt('data/today.json'),
+      opt('data/commons.json'), opt('data/openverse.json'), opt('data/pitched.json'), opt('data/streets.json'), opt('data/cut.json'), opt('data/signals.json'), opt('data/structures.json'), opt('data/airread.json'), opt('data/today.json'), opt('data/atlas1928.json'),
       loadTextures({ grass: ['grass_albedo.jpg', 'grass_normal.jpg'], soil: ['soil_albedo.jpg', 'soil_normal.jpg'], cobble: ['cobble_albedo.jpg', 'cobble_normal.jpg'], asphalt: ['asphalt_albedo.jpg', null], brick: ['oldbrick_albedo.jpg', 'oldbrick_normal.jpg'] }, mgr, renderer, 'textures/'),
     ]);
     // Georgia Tech's own: American brick, Southern lawn, road asphalt, sidewalk concrete
@@ -164,7 +164,7 @@ class GaTech extends SpotApp {
     terrain.keepStreets(osm.roads, osm.scale);
     // (the ground round today's stadium, from the survey of 2018)
     terrain.setToday(today);
-    const records = buildCatalog(osm, terrain, topo, { survey: survey || {}, aerial, lidar, roofs, wiki: wiki || {}, inventory, factbook, sanborn, pitched, structures, airread });
+    const records = buildCatalog(osm, terrain, topo, { survey: survey || {}, aerial, lidar, roofs, wiki: wiki || {}, inventory, factbook, sanborn, pitched, structures, airread, atlas28 });
     this.records = records;
     // Anchor close views to the reconstructed features rather than the map origin.
     const tower = records.find(r => r.tower);
@@ -248,11 +248,12 @@ class GaTech extends SpotApp {
     // a stretch first drawn on a later edition waits for that edition's year; one drawn on none
     // of them, for the first county photograph that shows it (late, with that year: guidebook
     // 4.20.1), or where the photographs were read two ways, for the first dated building beside
-    // it after the last edition. What lies within 14 m of such a stretch waits with it)
+    // it after the last edition. What lies within 14 m of such a stretch waits with it. And those
+    // the atlas of 1928 has not: tools/data/atlas1928_late.txt)
     const mapLate = [];
     if (streetMaps) {
       const after = streetMaps.editions[streetMaps.editions.length - 1] + 1;
-      for (const [y, name, c] of [...streetMaps.late, ...streetMaps.none.map((n) => [0, ...n])]) {
+      for (const [y, name, c] of [...(atlas28?.late || []), ...streetMaps.late, ...streetMaps.none.map((n) => [0, ...n])]) {
         const p = [], bb = [1e9, 1e9, -1e9, -1e9];
         for (let i = 0; i < c.length; i += 2) {
           const x = c[i] / 10, z = c[i + 1] / 10; p.push([x, z]);
@@ -368,7 +369,7 @@ class GaTech extends SpotApp {
         parts = parts.flatMap((q) => (q.fixed ? [q] : fix.box ? cutStreet(q, fix) : [{ ...q, gone: fix.gone, why: fix.why, fixed: true }]));
       }
       return parts;
-    }).concat(OLD_STREETS);
+    }).concat(OLD_STREETS, atlas28?.streets || []);   // (the atlas of 1928's: tools/gen_atlas28_streets.py)
     this.roads = buildRoads(osm, terrain, nearYear, { streets: oldStreets, until: sbUntil, ground: oldGround, yards: YARDS });
     this.oldStreets = oldStreets; this.streetUntil = sbUntil; this.oldGround = oldGround;
     scene.add(this.roads);
@@ -1218,7 +1219,7 @@ class GaTech extends SpotApp {
   // campus today), seen from the direction of the configured overview
   campusFrame() {
     const y = this.clock.year;
-    let recs = this.records.filter((r) => r.campus && !r.partOf && !r.hidden && !r.techwood && !r.clarkhowell && !r.schematic && standing(r, y));
+    let recs = this.records.filter((r) => r.campus && !r.partOf && !r.hidden && !r.techwood && !r.clarkhowell && standing(r, y));
     if (!recs.length) recs = this.records.filter((r) => r.num === '35');
     // the campus's core: a few far-flung buildings (a house across town) are left out of the frame
     if (recs.length > 8) {
@@ -1264,7 +1265,7 @@ class GaTech extends SpotApp {
       const scale = this.camera.aspect < 0.8 ? 1.5 : 1;
       return { target, pos: new THREE.Vector3(64, 48, 132).multiplyScalar(scale).add(target) };
     }
-    let recs = this.records.filter((r) => r.campus && !r.partOf && !r.hidden && !r.techwood && !r.clarkhowell && !r.schematic && r.built > y - 10 && r.built <= y + 1.5 && r.gone > y);
+    let recs = this.records.filter((r) => r.campus && !r.partOf && !r.hidden && !r.techwood && !r.clarkhowell && r.built > y - 10 && r.built <= y + 1.5 && r.gone > y);
     if (!recs.length) return null;
     if (recs.length > 3) {
       const xs = recs.map((r) => r.cx).sort((a, b) => a - b), zs = recs.map((r) => r.cz).sort((a, b) => a - b);
@@ -1343,7 +1344,6 @@ class GaTech extends SpotApp {
   setCityVisible(on) { this.applyLife(); }
   // "Only what a source of each year shows" (the accuracy plan, section 8): the buildings the
   // model places by a rule are held back to the year their own source shows them. That is the
-  // schematic houses of the West Hemphill neighbourhood (never: no picture of each) and the
   // houses of Home Park, shown from 1925 (each from its own first map, photograph or survey);
   // and on the ground, the tracks and pools without a record (from today's map). guidebook 4.25
   setSourceOnly(on, quiet = false) {
@@ -1380,11 +1380,18 @@ class GaTech extends SpotApp {
   // what casts shadows changes with the year, and with the Wreck or the scooter where it is near
   // enough for its shadow to be seen (the shell's shadowDue; guidebook 8.7)
   shadowKey() {
-    let k = this.clock?.year ?? 0;
-    const near = (o) => { if (!o?.visible) return; const f = this.sky.sun.target.position, d = Math.hypot(o.position.x - f.x, o.position.z - f.z); if (d < 250) k += o.position.x * 1.37 + o.position.z * 2.11; };
-    near(this.wreck?.car); near(this.scooter?.mesh);
-    // (the people near by walk, and their shadows with them: a computer's only)
-    if (this.fine && this.humans?.count) k += MOVE.uTime.value * 1e-3;
+    const near = (o) => { if (!o?.visible) return 0; const f = this.sky.sun.target.position, d = Math.hypot(o.position.x - f.x, o.position.z - f.z); return d < 250 ? o.position.x * 1.37 + o.position.z * 2.11 : 0; };
+    // (every shadow is drawn anew for one that moved, 0.13 s of a 0.3 s frame on this project's Mac: on a slow machine once a second,
+    // unless the car is near enough for its shadow to be seen lagging; guidebook 8.20)
+    const car = this.wreck?.car, close = car?.visible && this.camera.position.distanceToSquared(car.position) < 100 * 100, now = performance.now();
+    let k = this._moved?.k ?? 0;
+    if (!this.slow || close || !(now - this._moved?.t < 1000)) {
+      k = near(car) + near(this.scooter?.mesh);
+      // (the people near by walk, and their shadows with them: a computer's only)
+      if (this.fine && this.humans?.count) k += MOVE.uTime.value * 1e-3;
+      this._moved = { k, t: now };
+    }
+    k += this.clock?.year ?? 0;
     return k;
   }
   // what stands, for the light of the sky and the wide shadows: the year alone

@@ -23,10 +23,10 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 
   // a view of the West Hemphill neighbourhood and Home Park beyond it, in 1950
   await page.evaluate(async () => { const app = window.__app, V = app.camera.position.clone(); await app.flyTo(V.clone().set(-700, 520, -150), V.clone().set(-700, 0, -720), 0, { free: true }); app.step(); });
-  // the per-building first years, a schematic house and a Home Park house, and what a click finds
+  // the per-building first years, a West Hemphill house (the atlas of 1928) and a Home Park house, and what a click finds
   const state = () => page.evaluate(() => {
     const app = window.__app, d = app.bmesh.userData.recData, R = app.records;
-    const iS = R.findIndex((r) => r.schematic && !r.partOf && !r.hidden && r.built <= 1950 && r.gone > 1950);
+    const iS = R.findIndex((r) => r.from === 'atlas28' && r.gone === 1965 && r.area > 90);
     const iH = R.findIndex((r) => r.nbhd === 'homepark' && !r.partOf && !r.hidden && r.seenOwn > 1950);
     const pick = (r) => {
       const p = app.camera.position.clone().set(r.cx, app.terrain.heightAt(r.cx, r.cz) + r.h * 0.6, r.cz).project(app.camera);
@@ -36,17 +36,17 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     };
     let sum = 0; for (let i = 0; i < R.length; i++) sum += d[i * 16];
     const g = app.grounds.find((q) => q.ev === 'rule' && q.kind === 'pool');
-    return { sum, sch: [R[iS].id, d[iS * 16], pick(R[iS])], hp: [R[iH].id, d[iH * 16], R[iH].seenOwn, pick(R[iH])], rule: R.filter((r) => r.schematic || r.nbhd).length,
+    return { sum, sch: [R[iS].id, d[iS * 16], pick(R[iS])], hp: [R[iH].id, d[iH * 16], R[iH].seenOwn, pick(R[iH])], rule: R.filter((r) => r.nbhd).length,
       poolRule: !!g, checked: document.querySelector('[data-toggle="source"]')?.checked };
   });
   const off0 = await state();
   await page.screenshot({ path: 'source_off.png', timeout: 150000 });
-  ok('off: a schematic house and a Home Park house stand in 1950 and take a click', off0.sch[1] < 1951 && off0.sch[2] === off0.sch[0] && Math.abs(off0.hp[1]) < 1951, JSON.stringify([off0.sch, off0.hp]));
+  ok('off: a West Hemphill house and a Home Park house stand in 1950 and take a click', Math.abs(off0.sch[1]) === 1928 && off0.sch[2] === off0.sch[0] && Math.abs(off0.hp[1]) < 1951, JSON.stringify([off0.sch, off0.hp]));
   await page.evaluate(() => { window.__app.setToggle('source', true); window.__app.step(); });
   const on = await state();
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'source_on.png', timeout: 150000 });
-  ok('on: the schematic house is never shown and takes no click', on.sch[1] >= 99990 && on.sch[2] !== on.sch[0], JSON.stringify(on.sch));
+  ok('on: the West Hemphill house stays, its own source shows it', Math.abs(on.sch[1]) === 1928 && on.sch[2] === on.sch[0], JSON.stringify(on.sch));
   ok('on: the Home Park house waits for its own first evidence', Math.abs(on.hp[1]) === on.hp[2] && on.hp[3] !== on.hp[0], JSON.stringify(on.hp));
   ok('on: the box in the menu is ticked', on.checked === true);
   // a pool shown by a rule: clickable in 1990 with the switch off, not with it on

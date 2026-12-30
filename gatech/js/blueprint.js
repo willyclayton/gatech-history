@@ -40,7 +40,7 @@ export class Blueprint {
   // ---------------------------------------------------------------- data --
   prepare() {
     const app = this.app, S = app.osm.scale;
-    this.recs = app.records.filter((r) => (!r.partOf || r.wing) && !r.schematic).map((r) => {
+    this.recs = app.records.filter((r) => (!r.partOf || r.wing)).map((r) => {
       const path = new Path2D();
       let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
       for (const poly of r.polys) for (const ring of poly) {
@@ -48,11 +48,6 @@ export class Blueprint {
         path.closePath();
       }
       return { r, path, bb: [x0, x1, z0, z1] };
-    });
-    // the West Hemphill houses are drawn too (schematic), so the plan matches the 3D view
-    this.schem = app.records.filter((r) => r.schematic).map((r) => {
-      const path = new Path2D(); for (const ring of r.polys[0]) { ring.forEach(([x, z], i) => (i ? path.lineTo(x, z) : path.moveTo(x, z))); path.closePath(); }
-      return { r, path };
     });
     // streets, with the year each appears, as in roads.js
     this.roads = [];
@@ -162,9 +157,6 @@ export class Blueprint {
       ctx.strokeStyle = C.line;
       ctx.stroke(o.path);
     }
-    // the neighbourhood west of Hemphill (schematic) while it stood
-    ctx.lineWidth = 0.8 * px;
-    for (const it of this.schem) if (standing(it.r, year)) { ctx.fillStyle = C.fill; ctx.fill(it.path); ctx.strokeStyle = C.lineCity; ctx.stroke(it.path); }
     // the buildings of the year
     const sel = this.app.state.selected;
     const inView = (bb) => bb[1] > wx0 - 50 && bb[0] < wx1 + 50 && bb[3] > wz0 - 50 && bb[2] < wz1 + 50;

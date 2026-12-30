@@ -104,6 +104,10 @@ building lists against our Tech years (A2); (4) the photographs of 2023 and 2024
 - An automatic test (edge similarity) does NOT separate them (24% of old against 9% of new above z 2): it must be read by eye, about 25 to a sheet. Effort: about 100 contact sheets for the undated.
 - Rights: in copyright, holder not located: keep the pictures in the cache, publish only the reading (as the site already does).
 
+### 1a. The city's atlas of 1928 (Emory University Libraries) — every building and street, no copyright — USED (guidebook 4.38)
+- https://digital.library.emory.edu/purl/511xd257tc-cor . Sheets 3, 4, 17, 18 cover the campus; the others go on over the whole city. The image server gives about 16 megapixels a request: fetch in tiles.
+- Sanborn volumes of the 1920s at the Digital Library of Georgia (https://dlg.usg.edu/record/dlg_sanb_atlanta-1923): not opened yet; they would give storeys and materials, which the atlas has not.
+
 ### 2. Urban-renewal maps with every building's outline (same library, same server) — shapes and end dates of lost houses
 - **Georgia Tech R-85, "Project Area Map", March 1965, PlanATL:1696** (10,127 x 13,721 px; one of a set of 16, also 1632, 1669, 1673, 1678, 1682, 1687, 1690, 1725, 1731, 1740, 1746, 1754, 1788, 1796, 1798 [property maps, land use, disposal]). Draws each house and shop from Eighth Street to North Avenue, Ponders/Hemphill to State, with lots, use and condition. **The site draws this very ground with 1,347 "schematic" houses** (x -1205..-585, z -970..112): real outlines standing in 1965 could replace those in its frame. 
 - **Vine City GA A-2-5, Building Conditions, 1970 revised 1972, PlanATL:1818** (8,718 x 12,913): 896 buildings on a topographic base, clearance areas of 1970-1972. Others: 1810, 1825, 1832, 1836, 1839, 1670, 1724.

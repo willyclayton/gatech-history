@@ -674,6 +674,8 @@ section 5: list them in the `.md`; do not fix a roof from a facade count alone.
 142. **A data set's name is not its date.** Read the time stamps: the "2018" survey was flown on 22 April 2019 (guidebook 4.31.1).
 143. **One outline can hold two buildings of different years** (the Student Center): compare today's outline with a photograph from before each rebuilding.
 144. **Look at a contact sheet before believing an automatic year**: one building a row, one photograph a column, its outline over each. 83 buildings took ten minutes.
+145. **Lay the model over the map both ways**: what the map has and the model lacks, and what the model has and the map lacks. The second list found 30 stretches of street 25 to 90 years too early.
+146. **Read a street's end over its whole length, by eye.** Thirty metres at a time, lettering and crossings turn one street into five years.
 
 ## 9. Outstanding work, and which model it suits
 
