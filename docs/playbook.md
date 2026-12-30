@@ -819,3 +819,5 @@ mechanical, checkable work. Every task is picked up through sections 2–6 above
 Never give a smaller model: anything that writes a year or a shape without a named sheet or
 photograph behind it; shader changes; anything touching `nearYear`, `STREET_FROM` or the Sanborn
 ending rules without the tests.
+
+**A building's strip of nine flights** (guidebook 4.36): crop the same square from every county year and lay them side by side. A rebuilt house on the same lot shows at once; a yearbook, a tax year or one photograph hides it.

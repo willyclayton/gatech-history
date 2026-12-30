@@ -3931,6 +3931,22 @@ The archive's new pictures were laid beside the halls already drawn. Hinman agre
 
 **A second, winter photograph is worth looking for**: with the leaves off, one picture gave Couch's whole front.
 
+### 4.36 Every campus building against nine flights, and the houses that were rebuilt (30 December 2026)
+
+217 campus buildings were looked at on the county's photographs of 2000, 2003, 2005, 2007, 2008, 2010, 2012, 2015 and 2017, one strip each. Nearly all agreed with their records. What did not:
+
+- **Rebuilt on the same lot**, so today's house was shown too early: Phi Gamma Delta, Kappa Sigma, Alpha Gamma Delta, Tau Kappa Epsilon's north half (2015), Sigma Phi Epsilon and Sigma Nu (2008), Phi Kappa Tau (2009).
+  Today's house has `noMap` and `air: [first seen, last without]`; the earlier one is in `TRACED`, its outline off the photographs (1 to 2 m), its floors assumed (two) and its card says what is not known.
+  A yearbook's date belongs to the house of its time: it does not date the one that stands there now.
+- **Enlarged**: Alpha Chi Omega's east wing (2007) and the Hall Building's east end (2015), as `stages`.
+- **A new roof on an old house**: Lambda Chi Alpha, flat until 2003 and pitched by 2005. `raised: { y }` now also works on a house with one fitted roof.
+- **Dated 2009 from the map data alone but on the photograph of 2000**: Zeta Tau Alpha, Tech Wesley, CCF, GTRI Parking, North Avenue's recreation center.
+- **Lost**: a building with cut corners where Tenth and Home stands, gone by 2004; its name and height are not known.
+- **Tenth and Home's blocks E, F and G** carried the Graduate Living Center's number, name and year (`NUM` in `catalog.js` corrects it).
+
+Phi Gamma Delta's house is drawn from the builder's photograph (porch, tower, dormers, terrace; `HAND_ROOF`, `front:` and `level: 1` in `facades.js`); its back is carried.
+Seen and left: AWPL's west half (2007 to 2010, a skewed cut), Grinnell's south-east corner, Delta Sigma Phi's court roofed by 2022, Theta Xi's new roof of 2022.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -8094,3 +8110,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-30**: the Caddell Building's glass and slatted canopy of 2015, its outline set on the survey (4.33).
 - **2026-12-30**: ten buildings at a wrong height put right from the survey (4.34); 92.1% of the roof area within 1 m.
 - **2026-12-30**: Couch, Architecture West and 760 Spring Street redrawn from new photographs (4.35).
+- **2026-12-30**: 217 buildings compared with nine flights; seven rebuilt chapter houses given their true years and their earlier houses, two wings and a roof dated, five buildings moved from 2009 to 2000; Phi Gamma Delta drawn (4.36).

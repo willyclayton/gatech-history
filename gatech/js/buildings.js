@@ -314,7 +314,7 @@ function addRecord(B, r, idx, look) {
   B.look = look;
   if (r.hall) { addHall(B, r, r.hall, look, tri, KIND); return; }
   B.front = r.front || null; B.tops = r.tops || null; B.blank = !!r.blank; B.edging = 0;
-  if (r.front && (!r.partOf || r.frontOnly || r.front.all && !r.blank)) { addFronts(B, r, r.front, look, life, tri); if (r.frontOnly) return; }
+  if (r.front && (!r.partOf || r.frontOnly || (r.front.all || r.frontOf) && !r.blank)) { addFronts(B, r, r.front, look, life, tri); if (r.frontOnly) return; }
   // walls down to below the lowest ground under them
   const y0 = r.minH > 0 ? r.base + r.minH : Math.min(r.base, r.low ?? r.base) - 1.5;
   const y1 = r.base + r.h;

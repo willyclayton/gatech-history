@@ -8,7 +8,7 @@
 // topo (data/topo.json, from tools/gen_topo.py) is what the USGS topographic
 // maps of 1954–1983 show: which of today's buildings each edition draws
 // (`seen`) and the outlines of buildings since demolished (`lost`).
-import { BY_NUM, BY_NAME, LOST, LOST72, TRACED, TECHWOOD, SB_GONE, SB_SEEN, SB_NAMED, MAP_AUDIT, OUTLINE_MOVE } from './data/history.js';
+import { BY_NUM, BY_NAME, LOST, LOST72, TRACED, TECHWOOD, SB_GONE, SB_SEEN, SB_NAMED, MAP_AUDIT, OUTLINE_MOVE, HAND_ROOF } from './data/history.js';
 import { PLAN, PLAN_SRC } from './data/gtplan.js';
 import { PENCIL, pencilShaft, pencilCorners } from './data/pencil.js';
 import { TOWERS } from './data/towers.js';
@@ -39,7 +39,7 @@ const BY_ID = {
   // 2000 shows the west hall of the Congress Center as a building site, so its outline is that of 2002
   r7692012: { note: 'First hall opened in 1976, later ones in 1985, 1992 and 2002. Drawn as it was in 2002.' },
   w42706814: { y: 1930, src: 'Georgia Tech Fact Books (“162 Fourth Street”: 1930); the number on the house in a photograph', note: 'The house of Alpha Delta Chi. Roof and porch from a photograph; its height is judged by the door, to about half a metre.' },
-  w43890921: { nm: 'North Avenue Apartments, recreation center', note: 'The hall with the green metal roof on the apartments’ terrace.' },
+  w43890921: { air: [2000, 0], nm: 'North Avenue Apartments, recreation center', note: 'The hall with the green metal roof on the apartments’ terrace.' },
   w43890922: { nm: 'North Avenue Apartments, gatehouse', note: 'A stair tower of brick piers under a green metal roof, from the drive up to the terrace.' },
   w1280334945: { hide: true, nm: 'Reck Garage (roof)', note: 'OpenStreetMap’s outline is the roof’s; the walls stand inside it (TRACED, reck23).' },
   w1355836113: { hide: true, nm: 'George Tower and Scheller Tower (site)', note: 'OpenStreetMap’s outline is the whole site, plaza included; the building is drawn from its photographs (TRACED, techsq3).' },
@@ -221,7 +221,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   const LID_YEAR = more.lidar?.year || 2019;
   // pitched roofs over plans that are not plain rectangles, fitted to the same survey where a
   // photograph or the survey itself shows the pitch (data/pitched.json, tools/gen_roofs.py)
-  const PIT = more.pitched?.b || {};
+  const PIT = { ...(more.pitched?.b || {}), ...HAND_ROOF };      // (HAND_ROOF: a roof written out from the same survey's returns)
   // roof colours on the county's 2022 aerial photograph
   const ROOFC = more.roofs?.c || {};
   // years from Wikipedia articles about the buildings (completed or opened)
@@ -246,7 +246,10 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   // so are two pieces of Saint Luke's Church, inside its outline)
   const DROP = new Set([...(INV.drop || []), ...(more.airread?.none || []), 'w1163746274', 'w1456370767', 'w1456370773', 'w43331469', 'ml-22fd074e-dd63-0']), LIDAR19 = new Set(INV.lidar2019 || []), OFFICIAL = INV.names || {};
   // (an outline the survey shows displaced is moved as a whole, and the card says so: OUTLINE_MOVE)
-  const blds = osm.buildings.filter((b) => !DROP.has(b.id)).map((b) => {
+  // (Buildings E, F and G of Tenth and Home carry the Graduate Living Center's number in the map data, and with it had its name and its year, 1992: the county's photograph of 2000 has none of them)
+  const NUM = { w42796148: '180', w42795946: '180', w42795190: '180' };
+  const blds = osm.buildings.filter((b) => !DROP.has(b.id)).map((b0) => {
+    const b = NUM[b0.id] ? { ...b0, num: NUM[b0.id] } : b0;
     const M = OUTLINE_MOVE[b.id], polys = conv(b.polys);
     return M?.ring ? { ...b, outlineOn: M.on, polys: [[M.ring]] } : M ? { ...b, outlineOn: M.on, polys: polys.map((q) => q.map((r) => r.map(([x, z]) => [x + M.by[0], z + M.by[1]]))) } : { ...b, polys };
   });
@@ -536,13 +539,15 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     if (T.over) { rec.roof = 'hip'; rec.rise = Math.max(0.1, Math.max(...T.over.top) - rec.h); rec.skel = { over: T.over, e: rec.h, eave: [], f: [], g: [] }; }
     if (T.of) { rec.partOf = T.of; rec.wing = true; }
     if (T.blank) rec.blank = true;
+    if (T.front) rec.frontOf = T.front;      // (a wing with a front of its own in facades.js)
+    if (T.skel) { rec.skel = T.skel; rec.rise = T.rise; }
     out.push(rec);
     (T.parts || []).forEach((p, k) => {
       const pr = p.ring.map(([x, z]) => [x, z]);
       if (ringArea(pr) < 0) pr.reverse();
       const [px, pz] = centroid(pr), plv = p.lv ?? lv;
       out.push({ ...rec, id: rec.id + '~' + (k + 1), partOf: rec.id, wing: true, built: p.y ?? rec.built, gone: p.g ?? rec.gone, goneText: p.gt || rec.goneText, polys: [[pr]], minH: p.minH || 0,
-        h: p.h ?? plv * storey + 1.2, levels: plv, roof: p.roof || rec.roof, cx: px, cz: pz, area: Math.abs(ringArea(pr)) });
+        h: p.h ?? plv * storey + 1.2, levels: plv, roof: p.roof || rec.roof, ...(p.skel ? { skel: p.skel, rise: p.rise } : null), cx: px, cz: pz, area: Math.abs(ringArea(pr)) });
     });
   }
 
@@ -815,7 +820,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   for (const r of out) { const H = HALLS[r.id]; if (H) Object.assign(r, { hall: H, look: H.look, base: H.base, h: hallTop(H), rise: 0, roof: 'flat', skel: null, plant: null }); }
   // the later buildings whose walls photographs show (facades.js): their material, and a front to the wall; one that was changed later is a part of its own with its years
   for (const r of [...out]) {
-    const L = FRONTS[r.partOf || r.id] || (r.look === 'house' && r.skel && !r.zone ? HOUSE : null); if (!L || (r.wing && !L.wings)) continue;
+    const L = FRONTS[r.frontOf || r.partOf || r.id] || (r.look === 'house' && r.skel && !r.zone ? HOUSE : null); if (!L || (r.wing && !L.wings && !r.frontOf)) continue;
     [L].flat().forEach((F, k) => {
       if (k === 0) { if (F.set && !r.partOf) Object.assign(r, F.set); if (F.roofC) r.roofC = hex(F.roofC); if (F.look) r.look = F.look; if (F.wall) r.wallC = hex(F.wall); if (F.bare) r.bare = true; r.front = F; r.fac = F.fac || r.fac; const P = r.zone && F.parts?.find(({ box: b }) => r.cx > b[0] && r.cx < b[2] && r.cz > b[1] && r.cz < b[3] && r.h > b[4]); if (P) { r.look = P.look || r.look; r.wallC = hex(P.wall); } }
       if (r.partOf || F.from === undefined && F.to === undefined) return;
@@ -920,6 +925,11 @@ function applyPitched(out, r, P) {
   if (U.length === 1) {
     const u = U[0];
     r.h = u.e;
+    // (a flat roof until a pitched one was built over it, `raised`: the walls are the building's from the first, the new roof a part with its own year)
+    if (u.skel && r.raised) {
+      out.push({ ...r, id: r.id + '~roof', partOf: r.id, zone: true, built: r.raised.y, undated: true, seenBy: r.raised.y, minH: Math.max(0, u.e - 0.4), h: u.e, roof: u.kind, rise: Math.max(0.3, u.top - u.e), skel: u.skel, plant: null });
+      r.roof = 'flat'; r.levels = r.levels || Math.max(1, Math.round(r.h / r.storey)); return;
+    }
     if (u.skel) { r.roof = u.kind; r.rise = Math.max(0.3, u.top - u.e); r.skel = u.skel; } else r.roof = 'flat';
     r.levels = r.levels || Math.max(1, Math.round(r.h / r.storey));
     return;

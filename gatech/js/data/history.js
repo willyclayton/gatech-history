@@ -57,7 +57,8 @@ export const BY_NUM = {
   '22; 22A': { y: 1942, lv: 2, look: 'brick', fac: { ww: 0.68, top: 'flat', on: 'a photograph of 1944' }, nm: 'Daniel Laboratory', raised: { y: 1994, was: 11 }, note: 'The gabled floor over its east end is taken to be the addition of 1994 that the Fact Books list (22A): the roof was flat on a photograph of 1944, and the outline has not changed since 1949.', src: 'GT Campus Historic Preservation Plan, 2009; Georgia Tech Fact Books' },
   '23A': { lv: 2, look: 'brick' },
   '58': { y: 1938, lv: 3, look: 'brick', fac: { bay: 3.6, ww: 0.6, top: 'flat', on: 'photographs of 1953 and 2010' }, nm: 'Old Civil Engineering Building', note: 'The Civil Engineering Building.' },
-  '59': { lv: 3, look: 'brick', nm: 'Hall Building', note: 'The Stephen C. Hall Building, designed by the architecture faculty. (The archives also describe building work here in 1938–1939 for the Naval ROTC and Ceramic Engineering.)' },
+  '59': { lv: 3, look: 'brick', nm: 'Hall Building', note: 'The Stephen C. Hall Building, designed by the architecture faculty. (The archives also describe building work here in 1938–1939 for the Naval ROTC and Ceramic Engineering.)',
+    stages: { whole: 2015, note: 'The east end was added between the aerial photographs of 2012 and 2015.', units: [{ y: 1924, boxes: [[46, -180, 73.4, -154]] }] } },
   '40': { y: 1931, lv: 3, look: 'oldbrick', fac: { bay: 3.62, ww: 0.62, sill: 0.27, head: 0.91, top: 'flat', rows: 2, storey: 4.9, base: 0.17, on: 'photographs of 1939 and 1950' }, nm: 'Guggenheim Building', note: 'The Daniel Guggenheim School of Aeronautics, founded with a grant of March 1930; the building was dedicated on 8 June 1931.' },
   // its year is not recorded (a 1969 photograph of it was once taken for one); the 1954 USGS map already shows it
   '41': { lv: 3, look: 'concrete', nm: 'ESM Building', note: 'The Engineering Science and Mechanics Building.' },
@@ -209,7 +210,7 @@ Object.assign(BY_NUM, {
   '304': { ...GREEK, y: 1929, note: 'The Omega Chapter of Chi Phi’s house at 720 Fowler Street, built from June 1928 to the autumn of 1929 to designs by William Parsons, a 1922 graduate of the architecture school; Tudor Revival. On the National Register of Historic Places since 1982.', src: 'National Register of Historic Places (Omega Chapter of the Chi Phi Fraternity)' },
   '303': { ...GREEK, y: 1926, yt: 'a Beta house on Fowler since 1926', note: 'Beta Theta Pi built its house on Fowler Street in 1926, starting the fraternities’ move to Fowler from the Williams and Spring Street area; the chapter is at 764 Fowler Street. Whether today’s building is the 1926 house is not recorded here.', src: 'Omega Chapter of the Chi Phi Fraternity (Wikipedia, from its National Register nomination)' },
   '314': { ...GREEK, y: 1945, yt: 'the 1940s', note: 'Phi Delta Theta’s house at 734 Fowler Street. The National Register nomination of the Chi Phi house next door (1982) gives the Phi Delta Theta house to its north as built in the 1940s (shown from 1945); whether today’s building is that house is not recorded here.', src: 'National Register nomination of the Chi Phi house (1982)' },
-  '315': { ...GREEK, y: 1962, yt: 'a chapter house here since 1962', note: 'Phi Gamma Delta (FIJI) at 841 Fowler Street: its house, Creighton-Vail Hall, was built here in 1962. The architects Hodges & Hicks later designed a new three-storey house of 46 beds for the chapter; its year is not recorded here.', src: 'Phi Gamma Delta graduates’ capital campaign (gtfijigrads.com)' },
+  '315': { ...GREEK, noMap: true, air: [2015, 2012], note: 'Phi Gamma Delta (FIJI) at 841 Fowler Street: brick and stucco round a raised terrace, with a round tower in the corner. It took the place of the chapter’s house of 1962.', src: 'Fulton County aerial photographs of 2012 (the earlier house) and 2015; the builders’ photograph (Hodges & Hicks, general contractors)' },
   '316': { ...GREEK, y: 1972, note: 'Phi Kappa Sigma’s house at 783 Techwood Drive, built and opened in 1972; remodelled for the 1996 Olympics. The chapter’s page in the 1972 Blue Print, photographed in 1971, holds a mock funeral with a tombstone for the “Old House — R.I.P. 1948-1971”; where that house stood is not recorded here.', src: 'Phi Kappa Sigma housing corporation (gtskulls.org); the Blue Print 1972, p. 406' },
   '300': { ...GREEK, roof: 'flat', noMap: true, air: [2018, 2017], note: 'Alpha Epsilon Pi’s house at 714 Techwood Drive. The chapter chose in 2016 to rebuild; its new house was going up on the county’s photograph of 2018.' },
   '319': { ...GREEK, noMap: true, air: [2010, 2008], note: 'Phi Sigma Kappa’s house at Techwood Drive and Fifth Street, in place of a smaller flat-roofed one.' },
@@ -224,7 +225,7 @@ Object.assign(BY_NUM, {
 // The map draws Georgia Tech's buildings filled and everyone else's in outline. It shows the
 // houses stood by 1972, not when they went up.
 const MAP72 = { by: 1972, src: 'Georgia Tech campus map of 1972 (Georgia Tech Archives, Campus Map Collection VAC355)' };
-for (const [n, who] of [['308', 'Delta Tau Delta'], ['307', 'Delta Sigma Phi'], ['311', 'Kappa Sigma'], ['312', 'Lambda Chi Alpha'], ['323', 'Sigma Alpha Epsilon'], ['326', 'Sigma Phi Epsilon'], ['317', 'Phi Kappa Tau'], ['321', 'Psi Upsilon']]) {
+for (const [n, who] of [['308', 'Delta Tau Delta'], ['307', 'Delta Sigma Phi'], ['312', 'Lambda Chi Alpha'], ['323', 'Sigma Alpha Epsilon'], ['321', 'Psi Upsilon']]) {
   BY_NUM[n] = { ...GREEK, ...MAP72, note: `${who}’s house. Georgia Tech’s campus map of 1972 draws it in today’s outline, so it stood by then; when it went up is not recorded here.` };
 }
 BY_NUM['308'].storey = 2.7;     // (the front bar's eaves stand 5.4 m up on the survey of 2019, its roof is two storeys' wall high)
@@ -235,16 +236,8 @@ BY_NUM['308'].storey = 2.7;     // (the front bar's eaves stand 5.4 m up on the 
 // earlier year (guidebook 4.9h). A chapter that moved, or a house rebuilt since, is left alone.
 const BP = 'the Blue Print yearbooks (Georgia Tech Library, SMARTech)';
 Object.assign(BY_NUM, {
-  '325': { ...GREEK, by: 1951, src: `${BP}, 1952, 1955 and 1985; Georgia Tech campus map of 1972`,
-    note: 'Sigma Nu’s house at 750 Fowler Street. The Blue Print of 1985 gives the chapter’s “acquisition of present house” as 1951, and those of 1952 and 1955 place the chapter at 750 Fowler Street; the USGS map of 1954 and Georgia Tech’s campus map of 1972 draw this courtyard house. Shown from 1951; when it was built is not recorded here.' },
   '307': { ...GREEK, by: 1955, src: `${BP}, 1955, 1956, 1966, 1981 and 1985; Georgia Tech campus map of 1972`,
     note: 'Delta Sigma Phi’s house on Fourth Street. The Blue Print of 1955 reports “the long-awaited opening of the new estate on Fourth Street” that winter (1954–55), that of 1956 the chapter’s first year in the new house, that of 1966 the chapter at 165 Fourth Street, that of 1981 the house’s 25th anniversary, and that of 1985 its acquisition in 1955. Georgia Tech’s campus map of 1972 draws today’s courtyard outline. Renovated in 1985–86.' },
-  '311': { ...GREEK, by: 1960, src: `${BP}, 1960, 1962, 1969, 1985 and 1994; Georgia Tech campus map of 1972`,
-    note: 'Kappa Sigma’s house at the corner of Sixth and Fowler Streets. The Blue Print of 1960 calls it the chapter’s new home on Sixth and Fowler, and that of 1985 gives the house’s acquisition as 1957; those of 1962 and 1969 place the chapter on the same corner, and Georgia Tech’s campus map of 1972 draws today’s outline. A floor was added in 1993–94 (the Blue Print of 1994): it is drawn at today’s height in every year.' },
-  '317': { ...GREEK, y: 1968, yt: 'built 1967–68', src: `${BP}, 1964, 1966, 1967, 1969, 1976 and 1985; Georgia Tech campus map of 1972`,
-    note: 'Phi Kappa Tau’s house on Fourth Street. The Blue Prints follow it going up: planned for 1967 (1964), the brothers rushing in tents on the site of the new chapter house (1967), and “well settled into their new chapter house” in the autumn of 1968, not yet finished (1969). The 1985 volume gives its acquisition as 1967, that of 1976 the chapter at 175 Fourth Street, and Georgia Tech’s campus map of 1972 draws today’s outline.' },
-  '326': { ...GREEK, by: 1967, src: `${BP}, 1956, 1964, 1967 and 1985; Georgia Tech campus map of 1972`,
-    note: 'Sigma Phi Epsilon’s house at Fifth and Fowler Streets. In the spring of 1964 the chapter was still waiting for its new house to be begun; the Blue Print of 1967 tells of a greeting painted on “the front wall of their new house”, and that of 1985 gives the house’s acquisition as 1964. Georgia Tech’s campus map of 1972 draws today’s outline. Shown from 1967.' },
 });
 // on the county's aerial photographs in today's outline, which the photograph comparison of
 // gen_aerial.py had left undated (compared by eye, 3 December 2026)
@@ -264,6 +257,22 @@ Object.assign(BY_NUM, {
 for (const [n, who] of [['331', 'Alpha Chi Omega'], ['329A', 'Theta Xi']]) {
   BY_NUM[n] = { ...GREEK, by: 2000, src: 'Fulton County aerial photograph of 2000 (compared by eye)', note: `${who}’s house. It is on Fulton County’s aerial photograph of 2000, the earliest the county has, in today’s outline, so it stood by then; when it went up is not recorded here.` };
 }
+
+// The county's photographs of 2000, 2003, 2005, 2007, 2008, 2010, 2012, 2015 and 2017 laid side by side, building by building (30 December 2026, guidebook 4.36): six chapters'
+// houses are younger than the years their lots go back to (their earlier houses are in TRACED: `ks57`, `agd00`, `tke00`, `spe64`, `pkt68`, `sn51`), and four buildings dated by
+// the map data of 2009 stand on the photograph of 2000
+const NINE = 'Fulton County aerial photographs of 2000 to 2017 (compared by eye)';
+Object.assign(BY_NUM, {
+  '311': { ...GREEK, noMap: true, air: [2015, 2012], src: NINE, note: 'Kappa Sigma’s house at the corner of Sixth and Fowler Streets, on the photograph of 2015. The chapter’s earlier house on this corner is still on that of 2012.' },
+  '333': { ...GREEK, noMap: true, air: [2015, 2012], src: NINE, note: 'Alpha Gamma Delta’s house. Its walls were being laid on the photograph of 2012; the chapter’s earlier house is on that of 2010.' },
+  '327': { ...GREEK, noMap: true, air: [2015, 2012], src: NINE, note: 'Tau Kappa Epsilon’s house. Its north half was being built anew on the photograph of 2012; the front half stands on that of 2000.' },
+  '326': { ...GREEK, noMap: true, air: [2008, 2007], src: NINE, note: 'Sigma Phi Epsilon’s house at Fifth and Fowler Streets, in this form since 2008. On the photographs to 2007 a smaller, flat-roofed house stands here.' },
+  '317': { ...GREEK, noMap: true, air: [2010, 2008], src: NINE, note: 'Phi Kappa Tau’s house on Fourth Street, on the photograph of 2010. The chapter’s house of 1968 is still on that of 2008.' },
+  '325': { ...GREEK, noMap: true, air: [2008, 2007], src: NINE, note: 'Sigma Nu’s house at 750 Fowler Street. It was being built on the photograph of 2007 and stands on that of 2008; the chapter’s courtyard house is on that of 2005.' },
+  '312': { ...GREEK, by: 1972, raised: { y: 2005 }, src: `Georgia Tech campus map of 1972 (Georgia Tech Archives, Campus Map Collection VAC355); ${NINE}`, note: 'Lambda Chi Alpha’s house. It stood by 1972. Its roof was flat on the photograph of 2003 and is pitched on that of 2005.' },
+  '331': { ...BY_NUM['331'], stages: { whole: 2007, note: 'The east wing is first on the photograph of 2007.', units: [{ y: 2000, by: true, boxes: [[160, -270, 177.2, -236]] }] } },
+  '338': { ...GREEK, air: [2000, 0], src: NINE }, '332': { ...BY_NUM['332'], air: [2000, 0], src: NINE }, '344': { ...BY_NUM['344'], air: [2000, 0], src: NINE }, '141B': { ...BY_NUM['141B'], air: [2000, 0], src: NINE },
+});
 
 // ---------------------------------------- by name (buildings without a number)
 export const BY_NAME = {
@@ -384,7 +393,47 @@ const awStair = (() => {
   rail([[-96.9, -376.1, 8.8], [-96.4, -376.1, 8.8], [-96.4, -383.7, 8.8]]);
   return { ring: [[-100.7, -383.7], [-96.4, -383.7], [-96.4, -375.9], [-100.7, -375.9]], top: [8.8, 8.8, 8.8, 8.8], thick: 0.85, more: out };
 })();
+// Phi Gamma Delta's present house (w42726143), off the lidar survey of 2019 metre by metre and the builders' photograph from Fowler Street: a hipped roof over two wings, long dormers
+// under its ridges, the round tower in the corner, the porch under the roof's own eave, the pergola, the terrace's brick wall. Heights over the house's base.
+const FIJI = { of: 'w42726143', nm: 'ΦΓΔ', full: 'Phi Gamma Delta', y: 2015, lv: 1, look: 'modern', src: 'The lidar survey of 2019; the builders’ photograph from Fowler Street', note: '' };
+const box4 = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], round = (x, z, r, n = 8) => Array.from({ length: n }, (_, i) => [x + r * Math.cos((2 * Math.PI * (i + 0.5)) / n), z + r * Math.sin((2 * Math.PI * (i + 0.5)) / n)]);
+// a dormer: its face from a to b (level at y), its roof rising to `top` over c, d (behind b, a)
+const dormer = (a, b, c, d, foot, y, top) => ({ ring: [a, b, c, d], minH: foot, h: y, roof: 'hip', rise: top - y, skel: { eave: [a, b, c, d], e: y, f: [[[a[0], y, a[1]], [b[0], y, b[1]], [c[0], top, c[1]], [d[0], top, d[1]]]], g: [[[b[0], y, b[1]], [c[0], y, c[1]], [c[0], top, c[1]]], [[a[0], y, a[1]], [d[0], y, d[1]], [d[0], top, d[1]]]] } });
+export const HAND_ROOF = {
+  w42726143: { on: 'the lidar survey of 2019', u: [{ kind: 'hip', e: 79, top: 126, ring: [1256, -5690, 1536, -5690, 1536, -5403, 1412, -5403, 1412, -5550, 1256, -5550], eave: [1244, -5700, 1547, -5700, 1547, -5391, 1401, -5391, 1401, -5515, 1244, -5515], g: [], f: [
+    [1244, -5700, 80, 1547, -5700, 80, 1474, -5607, 126, 1290, -5607, 126], [1547, -5700, 80, 1547, -5391, 80, 1474, -5436, 126, 1474, -5607, 126], [1547, -5391, 80, 1401, -5391, 80, 1474, -5436, 126],
+    [1401, -5391, 80, 1401, -5515, 80, 1474, -5607, 126, 1474, -5436, 126], [1401, -5515, 80, 1244, -5515, 80, 1290, -5607, 126, 1474, -5607, 126], [1244, -5515, 80, 1244, -5700, 80, 1290, -5607, 126]] }] },
+};
+
 export const TRACED = [
+  { ...FIJI, id: 'fijidormers', front: 'fijidormer', wall: 'a18a70', ...dormer([130, -567], [151, -567], [147.4, -560.75], [130, -560.75], 9.3, 11.1, 12.55), parts: [
+    dormer([128.6, -555.4], [137.5, -555.4], [137.5, -560.7], [128.6, -560.7], 9.7, 11.2, 12.5), dormer([141.9, -551.4], [141.9, -543.8], [147.3, -543.8], [147.3, -551.4], 9.0, 11.1, 12.55),
+    dormer([151.8, -566], [151.8, -544.8], [147.5, -544.8], [147.5, -560.7], 9.7, 11.0, 12.5), dormer([136, -569.6], [142.6, -569.6], [142.6, -565.5], [136, -565.5], 7.9, 10.6, 11.35)] },
+  { ...FIJI, id: 'fijitower', front: 'fijitower', wall: 'c9c0ae', h: 11.6, ring: round(139.1, -553.4, 2.5, 24), over: { ring: round(139.1, -553.4, 3.0, 24), top: Array(24).fill(12.05), thick: 0.45 } },
+  { ...FIJI, id: 'fijiporch', blank: 1, wall: 'cfccc2', minH: 4.0, h: 5.2, ring: box4(125.6, -555, 137.2, -552.1), parts: [
+    { ring: box4(125.6, -555, 137.2, -552.1), minH: 7.4, h: 7.95 }, ...[126.05, 129.6, 133.1, 136.6].flatMap((x) => [{ ring: round(x, -552.6, 0.36), h: 4.05 }, { ring: round(x, -552.6, 0.24), minH: 5.1, h: 7.45 }]), { ring: round(126.0, -554.7, 0.36), h: 4.05 }, { ring: round(126.0, -554.7, 0.24), minH: 5.1, h: 7.45 },
+    { ring: box4(125.8, -552.4, 137, -552.3), minH: 5.95, h: 6.03 }, { ring: box4(125.75, -554.6, 125.85, -552.4), minH: 5.95, h: 6.03 },
+    { ring: box4(139.5, -550.4, 141.2, -540.6), minH: 3.55, h: 3.95 }, ...[-547.3, -543.9, -540.95].map((z) => ({ ring: round(139.8, z, 0.3), h: 3.6 }))] },
+  { ...FIJI, id: 'fijiterrace', blank: 1, look: 'brick', wall: '8d4a3a', h: 1.05, ring: box4(125.6, -552.1, 125.95, -540.3), parts: [{ ring: box4(125.6, -540.6, 135.6, -540.25), h: 1.05 }, { ring: box4(125.6, -555, 137.2, -552.1), h: 0.62 }, ...[0.35, 0.05, -0.25].map((h, i) => ({ ring: box4(125.2 - i * 0.4, -554.6, 125.6 - i * 0.4, -552.3), h }))] },
+  // the chapter's house of 1962: two gabled blocks (their ridges in the low light of 2005) and a low front porch, traced on the county's photographs of 2000 to 2012; heights and slopes are not known: two floors
+  // (more earlier houses, off the same photographs, to 1 to 2 m; two floors unless a source says otherwise, their roofs' slopes not known)
+  { id: 'ks57', nm: 'ΚΣ (earlier house)', full: 'Kappa Sigma', num: '311', y: 1960, g: 2015, gt: 'between 2012 and 2015 (aerial photographs), for the present house', lv: 2, look: 'brick', roof: 'hip', ring: [[127, -597], [155, -597], [160, -592], [166.5, -590], [166.5, -580], [145.5, -580], [145.5, -576.5], [131, -576.5], [127.5, -580], [124.2, -582], [124.2, -591], [127, -591]],
+    src: `${BP}, 1960, 1962, 1969, 1985 and 1994; outline from the county’s aerial photographs of 2000 to 2010`, note: 'The Blue Print of 1960 calls it the chapter’s new home on Sixth and Fowler; that of 1985 dates it 1957. A floor was added in 1993–94.' },
+  { id: 'agd00', nm: 'ΑΓΔ (earlier house)', full: 'Alpha Gamma Delta', num: '333', y: 2000, g: 2012, gt: 'between 2010 and 2012 (aerial photographs), for the present house', lv: 2, look: 'house', roof: 'gable', ring: [[153, -519.5], [160, -519.5], [160, -493.5], [153, -493.5]], parts: [{ ring: [[160, -511], [169.5, -511], [169.5, -497], [160, -497]], roof: 'gable' }],
+    src: 'Fulton County aerial photographs of 2000 to 2010', note: 'An L-shaped house on this lot. It may be much older.' },
+  { id: 'tke00', nm: 'TKE (as before 2012)', full: 'Tau Kappa Epsilon', num: '327', y: 2000, g: 2015, gt: 'rebuilt between 2010 and 2015 (aerial photographs)', lv: 2, look: 'house', roof: 'hip', ring: [[208.5, -507], [235.7, -507], [235.7, -490.5], [208.5, -490.5]], parts: [{ ring: [[207.5, -524.5], [236, -524.5], [236, -514.3], [207.5, -514.3]], roof: 'flat', g: 2012 }, { ring: [[229, -514.3], [235.7, -514.3], [235.7, -507], [229, -507]], roof: 'flat', g: 2012 }],
+    src: 'Fulton County aerial photographs of 2000 to 2012', note: 'The house with its flat-roofed north block, which was pulled down by 2012.' },
+  { id: 'spe64', nm: 'ΣΦΕ (earlier house)', full: 'Sigma Phi Epsilon', num: '326', y: 1967, g: 2008, gt: 'between 2007 and 2008 (aerial photographs): rebuilt, or enlarged under a new roof', lv: 2, look: 'brick', ring: [[122, -461], [141, -461], [141, -437.8], [125, -437.8], [125, -450], [122, -450]],
+    src: `${BP}, 1964, 1967 and 1985; outline from the county’s aerial photographs of 2003 and 2007`, note: 'The flat-roofed house of the 1960s. The Blue Print of 1985 dates it 1964; that of 1967 writes of “their new house”.' },
+  { id: 'pkt68', nm: 'ΦΚΤ (earlier house)', full: 'Phi Kappa Tau', num: '317', built: 1968, yt: 'built 1967–68', g: 2009, gt: 'between 2008 and 2009 (an aerial photograph, then Georgia Tech’s map data), for the present house', lv: 2, look: 'brick', ring: [[159.5, -399.5], [175, -393.5], [172.5, -386.5], [166, -389], [162.5, -379], [168.3, -376.7], [165.7, -369.5], [150, -375.7]],
+    src: `${BP}, 1964 to 1969 and 1985; outline from the county’s aerial photographs of 2007 and 2008`, note: 'The chapter was “well settled” in this house, not yet finished, in the autumn of 1968.' },
+  { id: 'sn51', nm: 'ΣΝ (earlier house)', full: 'Sigma Nu', num: '325', y: 1951, g: 2007, gt: 'between 2005 and 2007 (aerial photographs), for the present house', lv: 2, look: 'brick', ring: [[24.5, -283.3], [45.5, -288.3], [52, -265.5], [44, -263.3], [41, -275], [32, -272.8], [35.5, -261.2], [31, -259.8]], parts: [{ ring: [[27.5, -258.7], [53.5, -265], [55.5, -255], [29.5, -248.2]] }],
+    src: `${BP}, 1952, 1955 and 1985; outline from the county’s aerial photographs of 2000 and 2003`, note: 'A flat-roofed house round a courtyard, with a pool behind it. The Blue Print of 1985 dates its acquisition 1951.' },
+  { id: 'tenth00', nm: 'Building (name not recorded here)', y: 2000, g: 2004, gt: 'between 2003 and 2005 (aerial photographs), for Tenth and Home', lv: 2, look: 'brick', ring: [[-170, -1121], [-149, -1121], [-149, -1103], [-153.5, -1098], [-164.5, -1098], [-170, -1104]],
+    src: 'Fulton County aerial photographs of 2000 and 2003', note: 'A building with cut corners on a paved terrace, where Tenth and Home stands now. Its height is not known.' },
+  { id: 'fiji62', nm: 'ΦΓΔ (earlier house)', full: 'Phi Gamma Delta', num: '315', built: 1962, g: 2015, gt: 'between 2012 and 2015 (aerial photographs), for the present house', lv: 2, look: 'brick', roof: 'gable', ring: box4(126.6, -570, 138.5, -540.5),
+    parts: [{ ring: box4(138.5, -554.4, 153.4, -540.4), h: 8.4, roof: 'gable' }, { ring: box4(122.9, -563.2, 126.6, -546.3), lv: 1, h: 3.6, roof: 'flat' }],
+    src: 'Phi Gamma Delta graduates’ capital campaign (gtfijigrads.com); outline from Fulton County’s aerial photographs of 2000 to 2012', note: 'The chapter’s house of 1962, named Creighton-Vail Hall.' },
   // the brick ring built round the Coliseum's dome: OpenStreetMap still has its outline
   { id: 'coliseumring', y: 2000, g: 2011, gt: 'rebuilt as McCamish Pavilion, 2011 to 2012', nm: 'Alexander Memorial Coliseum', lv: 2, h: 7.7, look: 'brick', ring: OLD_RING,
     src: 'Fulton County aerial photographs of 2000 and 2005; photographs of 2010', note: 'The brick concourse round the Coliseum’s dome of 1956.' },
@@ -797,6 +846,7 @@ export const TECHWOOD = { y: 1936, g: 1996, gNorth: 1995, x0: 140, x1: 420, z0: 
 // map's, only its place changes, and the card says so. The lidar zones of gen_lidar.py were cut
 // on the unmoved outline: such a building needs its roof from gen_roofs.py.
 export const OUTLINE_MOVE = {
+  w42726143: { ring: [[125.6, -569], [153.6, -569], [153.6, -540.3], [141.2, -540.3], [141.2, -555], [125.6, -555]], on: 'the lidar survey of 2019 and a photograph (OpenStreetMap’s outline takes in the terrace and the porch)' },
   w179220688: { ring: [[-146.7, -402.8], [-147.3, -365.9], [-100.7, -365.5], [-100.7, -383.7], [-91.2, -383.7], [-91.2, -385.9], [-93.1, -385.9], [-93, -391.4], [-90.2, -391.4], [-90.4, -402.7], [-143.4, -402.8]], on: 'OpenStreetMap; its open stair and terrace, on the south-east corner, are drawn apart' },
   w40811925: { ring: [[-410.7, 198.6], [-348.1, 173.6], [-336.7, 202.2], [-399.3, 227.2]], on: 'the roof on the lidar survey of 2019 (OpenStreetMap’s outline stands 6 m further west and is 2 m longer)' },
   w42725820: { by: [1.0, -0.3], on: 'OpenStreetMap, moved 1 m east and 0.3 m north: the lidar survey of 2019 has its walls and its raised middle there' },
@@ -852,6 +902,7 @@ export const STREET_FROM = [
 // GROUND_FROM: today's paving (plazas, courts) inside a box, known from a picture of an earlier
 // year not to have been there: shown from the year given
 export const GROUND_FROM = [
+  { box: [125, -553, 142, -540], y: 2015, src: 'on the aerial photograph of 2015, not on that of 2012' },
   // round Grant Field: none of today's plazas is on the photographs of 1949, 1952 or 1974
   // (the gymnasium, the armory and their yards stood there); they date from the rebuilding of
   // 2001-03 at the earliest
@@ -1001,6 +1052,8 @@ export const OLD_STREETS = [
 ];
 // NEW_GROUND: lawns and paving of a site too new for today's map (c: as gen_osm.py's classes), from a registered site plan; the paving waits for its year (GROUND_FROM)
 export const NEW_GROUND = [
+  // Phi Gamma Delta's terrace, on the county's photographs of 2017 to 2022
+  { c: 'plaza', ring: [[125.7, -552.1], [141.2, -552.1], [141.2, -540.4], [125.7, -540.4]] },
   // Technology Square's third phase: the open east half of its site (OpenStreetMap's outline), a plaza in the architects' elevation
   { c: 'plaza', ring: [[638, -546], [677, -546], [677, -477.5], [638, -477.5]] },
   // the Student Center's plaza, from a photograph from above, its camera solved on the wing's corners (guidebook 4.32): to about a metre

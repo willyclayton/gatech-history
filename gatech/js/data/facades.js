@@ -5,14 +5,14 @@
 //  all(L, w): the pieces of every wall no side covers, w: { top, peak (a gable's), foot (the roof it stands on), x, z: its middle, n: its way out, bend: a curve }   min: the shortest wall drawn so   parts: { 2: { wall, look } }: a part (zone) of another colour
 //    ['^material', u0, u1, y0, y1, out, deep?]: a gable, so far back into the roof
 //  eave: [[material, y0, y1, out]]: bands all round the outline   plain: the walls no side covers have no windows (as photographed)
-//  flush: the roof has no parapet over its eave
+//  flush: the roof has no parapet over its eave   level: the walls end level under eaves that hang far over them
 //  from, to: years, where a front was changed later (an array of fronts then)
 const each = (n, f) => Array.from({ length: n }, (_, i) => f(i)).flat();
 const along = (a, b, n, f) => each(n, (i) => f(a + ((b - a) * i) / n, a + ((b - a) * (i + 1)) / n, i));   // n equal stretches from a to b
 
 // name: [colour, class]   class 0: the building's own wall, 1 brick, 2 concrete, 3 metal or panel, 4 glazed tile
 export const MATS = {
-  own: ['000000', 0], brick: ['8a4b38', 1], concrete: ['a39a88', 2], pale: ['aba598', 2], tile: ['c4c4bf', 4], white: ['c6c4bc', 3], steel: ['8b9196', 3], dark: ['3a3c3e', 3], stone: ['cfc4ab', 2], tan: ['b98a60', 1], dim: ['4b4640', 2], conc: ['bfb8a8', 2], brickm: ['8f5b4f', 1], dimgrey: ['6d6f6c', 3], darkmetal: ['4a4a46', 3], sand: ['ab9a7c', 2], cream: ['d6cab6', 2], stucco: ['cdc1ac', 2], greenmetal: ['6f9486', 3], redmetal: ['8f4a42', 3], slate: ['566369', 3], ochre: ['a88d6a', 2], umber: ['6f5c50', 3], solar: ['2a3038', 3], silver: ['b9bdbe', 3], timber: ['a37f4c', 3], loam: ['8f7d6e', 3], petdark: ['2c2e32', 3], petmid: ['5d5f64', 3], petlight: ['86888e', 3], rust: ['4f3026', 3], brickdk: ['4a2c27', 1], limestone: ['b0a796', 2], redshut: ['8e2429', 3], navy: ['1b2236', 3], finw: ['b1b6b9', 3], tealskin: ['2c4a53', 3], tealjoint: ['47666e', 3], sandstone: ['aca28c', 2], scmetal: ['727376', 3], scrib: ['828386', 3],
+  own: ['000000', 0], fijitan: ['a18a70', 2], brick: ['8a4b38', 1], concrete: ['a39a88', 2], pale: ['aba598', 2], tile: ['c4c4bf', 4], white: ['c6c4bc', 3], steel: ['8b9196', 3], dark: ['3a3c3e', 3], stone: ['cfc4ab', 2], tan: ['b98a60', 1], dim: ['4b4640', 2], conc: ['bfb8a8', 2], brickm: ['8f5b4f', 1], dimgrey: ['6d6f6c', 3], darkmetal: ['4a4a46', 3], sand: ['ab9a7c', 2], cream: ['d6cab6', 2], stucco: ['cdc1ac', 2], greenmetal: ['6f9486', 3], redmetal: ['8f4a42', 3], slate: ['566369', 3], ochre: ['a88d6a', 2], umber: ['6f5c50', 3], solar: ['2a3038', 3], silver: ['b9bdbe', 3], timber: ['a37f4c', 3], loam: ['8f7d6e', 3], petdark: ['2c2e32', 3], petmid: ['5d5f64', 3], petlight: ['86888e', 3], rust: ['4f3026', 3], brickdk: ['4a2c27', 1], limestone: ['b0a796', 2], redshut: ['8e2429', 3], navy: ['1b2236', 3], finw: ['b1b6b9', 3], tealskin: ['2c4a53', 3], tealjoint: ['47666e', 3], sandstone: ['aca28c', 2], scmetal: ['727376', 3], scrib: ['828386', 3],
 };
 // m: mullions' spacing   t: a rail so far over the foot, or (under 0) rails at that spacing   f: a bar's width   deep: how far the glass stands back   shade: share of rooms with a blind
 // kind: 0 glass, 1 a screen of pierced blocks (m: a block), 2 an open ground floor, 3 glass behind level sunshades
@@ -48,6 +48,8 @@ export const PANES = {
   tall: { m: 1.05, t: -1.25, f: 0.07, deep: 0.15, glass: '2b5558', frame: 'c0c2bc', shade: 0.15 },
   mint: { m: 1.25, t: -1.0, f: 0.09, deep: 0.05, glass: '5f7f78', frame: 'cfd4d2', shade: 0.3 },
   leaded: { m: 0.52, t: -0.75, f: 0.06, deep: 0.16, glass: '27343c', frame: '6f7672', shade: 0.15 },
+  pairw: { m: 0.85, t: 0.85, f: 0.08, deep: 0.12, glass: '2e3a42', frame: 'c9c7c0', shade: 0.35 },
+  tallw: { m: 0.87, t: -1.2, f: 0.09, deep: 0.12, glass: '2b3640', frame: 'c9c7c0', shade: 0.15 },
   steelDoor: { m: 0.8, f: 0.09, deep: 0.03, glass: '232a30', frame: 'b9bcbb', shade: 0 },
   school: { m: 1.15, t: -1.3, f: 0.07, deep: 0.18, glass: '28323a', frame: '5b5a55', shade: 0.25 },
   front: { m: 3.1, t: -2.1, f: 0.06, deep: 0.04, glass: '45616e', frame: '8f979b', shade: 0 },
@@ -531,7 +533,18 @@ const couchDoors = () => [...arched(1.9, 0.85, 0.8, 2.6, 0.75, 'dark', 'stone', 
 const couch = (L, w) => (w.foot > 1 || L < 3 ? [] : [...along(0.5, L - 0.5, Math.max(1, Math.round((L - 1) / 5.4)), (a, b) => { const m = (a + b) / 2, h = Math.min(1.7, (b - a) / 2 - 0.5); return cW(m - h, m + h); }), ['+stone', 0, L, 9.5, 9.66, 0.08]]);
 
 // (`parts`: levels of another material, by where they stand: the middle within box x0, z0, x1, z1 and the roof above its fifth number, metres over the base)
+// Phi Gamma Delta, first seen 2017 (the builders' photograph from Fowler Street): brick to a stone band, tan stucco over it, white windows, tall ones on the ground floor of the west end; French doors to the porch and the terrace. Its north, east and south sides are not in the picture: they carry the same bands and windows
+const fijiBands = (L) => [['+fijitan', 0, L, 5.4, 7.95, 0.03], ['+stone', 0, L, 4.45, 4.75, 0.07], ['+stone', 0, L, 5.2, 5.42, 0.09], ['+stone', 0, L, 0.42, 0.6, 0.07]];
+const fijiWin = (m, y0, y1, w = 0.85, kind = 'pairw') => [['+white', m - w - 0.12, m + w + 0.12, y0 - 0.1, y1 + 0.14, 0.06], [kind, m - w, m + w, y0, y1, 0.08]];
+const fijiWest = (L) => [...fijiBands(L), ...[2, 5.7, 9.4, 12.9].flatMap((m) => [...fijiWin(m, 0.7, 4.2, 0.87, 'tallw'), ...fijiWin(m, 5.45, 7.05)])];
+const fijiDoors = (ms, y0 = 0.65, top = 3.0) => (L) => [...fijiBands(L), ...ms.flatMap((m) => [...fijiWin(m, y0, top, 0.85, 'tallw'), ...fijiWin(m, 5.45, 7.05)])];
+const fijiAll = (L, w) => [...fijiBands(L), ...along(0.8, L - 0.8, Math.max(1, Math.round((L - 1.6) / 3.7)), (a, b) => [...fijiWin((a + b) / 2, 1.5, 3.4), ...fijiWin((a + b) / 2, 5.45, 7.05)])];
+const fijiDormer = (L, w) => [['+fijitan', 0, L, w.foot, w.top, 0.02], ...(L < 5.9 ? [] : along(0.5, L - 0.5, Math.max(2, Math.round((L - 1) / 3.6)), (a, b) => fijiWin((a + b) / 2, w.top - 1.65, w.top - 0.45, 0.72))), ['+white', 0, L, w.top - 0.25, w.top + 0.02, 0.12]];
+const fijiTower = (L) => { const at = (deg) => ((deg + 82.5) / 360) * L; return [['+fijitan', 0, L, 10.75, 11.5, 0.03], ['+stone', 0, L, 10.6, 10.78, 0.08], ['+stone', 0, L, 8.95, 9.12, 0.08], ['+white', 0, L, 11.35, 11.65, 0.25], ['+stone', 0, L, 3.9, 4.1, 0.05], ...each(8, (k) => [['pairw', at(-67.5 + 45 * k) - 0.7, at(-67.5 + 45 * k) + 0.7, 9.2, 10.5, 0.05]]), ...[22.5, 67.5].flatMap((d) => [['tallw', at(d) - 0.55, at(d) + 0.55, 4.25, 7.0, 0.05], ['tallw', at(d) - 0.55, at(d) + 0.55, 0.6, 2.5, 0.05]])]; };
 export const FRONTS = {
+  w42726143: { look: 'brick', wall: '8d4a3a', bare: 1, flush: 1, level: 1, sides: [{ p: [125.6, -569, 125.6, -555], q: fijiWest, reach: 0.4 }, { p: [125.6, -555, 141.2, -555], q: fijiDoors([2.2, 5.8, 9.3]), reach: 0.4 }, { p: [141.2, -555, 141.2, -540.3], q: fijiDoors([6.0, 9.4, 12.9], 0.35, 2.5), reach: 0.4 }], all: fijiAll, min: 2 },
+  fijidormer: { look: 'modern', wall: 'a18a70', bare: 1, flush: 1, sides: [], all: fijiDormer, min: 2 },
+  fijitower: { look: 'modern', wall: 'c9c0ae', bare: 1, flush: 1, sides: [{ p: Array.from({ length: 25 }, (_, i) => { const a = Math.PI * 2 * ((i + 0.5) / 24); return [139.1 + 2.5 * Math.cos(-Math.PI / 2 - a), -553.4 + 2.5 * Math.sin(-Math.PI / 2 - a)]; }).flat(), q: fijiTower, reach: 0.4 }] },
   r302115: { look: 'brick', wall: '96573f', bare: 1, sides: [
     { p: [-95, -135.5, -117.6, -135.7], q: skiles(0) }, { p: [-119.7, -135.7, -179, -136.3], q: skiles(1) },
     { p: [-179.5, -80.4, -121.3, -79.9], q: skiles(1) }, { p: [-113.5, -79.8, -95.3, -79.6], q: skiles(0) },
@@ -566,9 +579,9 @@ export const FRONTS = {
   w42831079: { look: 'brick', wall: '96614c', bare: 1, plain: 1, sides: [{ p: [-114.1, 40.2, -119.2, 40.1], q: knightNorth }, { p: [-125, 42.8, -125, 47, -125.4, 78.7], q: knightWest }] },
   w43332730: { look: 'brick', wall: 'a35039', bare: 1, plain: 1, sides: [{ p: [-430.1, -238.6, -391.3, -238.2], q: ferst, reach: 1.6 }] },
   w42795626: { look: 'brick', wall: 'ab7448', bare: 1, sides: [], all: graduate, min: 3 },
-  w42795946: { look: 'brick', wall: 'ab7448', bare: 1, sides: [], all: graduate, min: 3 },
-  w42795190: { look: 'brick', wall: 'ab7448', bare: 1, sides: [], all: graduate, min: 3 },
-  w42796148: { look: 'brick', wall: 'ab7448', bare: 1, sides: [], all: graduate, min: 3 },
+  w42795946: { look: 'brick', wall: '94483a', bare: 1, sides: [], all: tenth, min: 1.2 },
+  w42795190: { look: 'brick', wall: '94483a', bare: 1, sides: [], all: tenth, min: 1.2 },
+  w42796148: { look: 'brick', wall: '94483a', bare: 1, sides: [], all: tenth, min: 1.2 },
   w43330545: { look: 'brick', wall: '96503f', bare: 1, sides: [], all: center, min: 2 },
   w43330596: { look: 'brick', wall: '96503f', bare: 1, sides: [], all: center, min: 2 },
   w42825900: { look: 'brick', wall: '964a3a', bare: 1, sides: [], all: dorm96, min: 2.2 },

@@ -191,3 +191,4 @@ Pictures are in the private archive under the ids given. "Carried": the seen sid
 | Veterans Resource Center (there in 2007) | south corner, Georgia Tech | north and east |
 | John Lewis Student Center, wing | from above, Georgia Tech; replaces the first reading (its columns are upright) | |
 | Caddell Building (rebuilt 2015) | east and south, Georgia Tech; canopy on the survey of 2019 | north and west plain; before 2015 the hall's windows are the style's |
+| Phi Gamma Delta (2015) | front and porch side, Hodges & Hicks | the back and north side |

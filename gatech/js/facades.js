@@ -80,10 +80,10 @@ function rounds(r, F) {
     for (let i = s0; i < s0 + n;) {
       const pts = [P[i % n]]; let j = i; do { pts.push(P[(j + 1) % n]); j++; } while (j < s0 + n && soft(j)); const bend = Math.acos(Math.min(1, D[i % n][0] * D[(j - 1) % n][0] + D[i % n][1] * D[(j - 1) % n][1])) > 0.5; const out90 = (k) => { const a = D[(k + n - 1) % n], b = D[k % n]; return a[0] * b[1] - a[1] * b[0] < 0; }, juts = out90(i) && out90(j), nook = !out90(i) && !out90(j); i = j;
       const l = line(pts.flat()), at = (u) => { const g = l.S.find((q) => u <= q.u1) || l.S[l.S.length - 1]; return [g.a[0] + g.t[0] * (u - g.u0), g.a[1] + g.t[1] * (u - g.u0), g.n]; };
-      const N = Math.max(1, Math.ceil(l.L / (r.skel ? 1 : 1.5))), H = []; for (let k = 0; k < N; k++) { const [x, z, m] = at(((k + 0.5) / N) * l.L); H.push([r.skel && !r.zone ? Math.max(r.h, skelAt(r.skel, x - m[0] * 0.25, z - m[1] * 0.25)) : r.zone ? r.h : r.tops ? topAt(r.tops, x - m[0] * 0.5, z - m[1] * 0.5) : r.h, r.tops ? topAt(r.tops, x + m[0] * 0.6, z + m[1] * 0.6) : -1]); }
+      const N = Math.max(1, Math.ceil(l.L / (r.skel ? 1 : 1.5))), H = []; for (let k = 0; k < N; k++) { const [x, z, m] = at(((k + 0.5) / N) * l.L); H.push([r.skel && !r.zone && !F.level ? Math.max(r.h, skelAt(r.skel, x - m[0] * 0.25, z - m[1] * 0.25)) : r.zone ? r.h : r.tops ? topAt(r.tops, x - m[0] * 0.5, z - m[1] * 0.5) : r.h, r.tops ? topAt(r.tops, x + m[0] * 0.6, z + m[1] * 0.6) : -1]); }
       for (let k = 0; k < N;) {
         // (under a fitted roof the height is its own over the wall, and a gable's climbs: the wall is square up to the lowest of it, `peak` the highest)
-        const own = r.skel && !r.zone; let e = k + 1; while (e < N && Math.abs(H[e][0] - H[own ? e - 1 : k][0]) < (own ? 1.5 : 1) && Math.abs(H[e][1] - H[k][1]) < 1) e++;
+        const own = r.skel && !r.zone && !F.level; let e = k + 1; while (e < N && Math.abs(H[e][0] - H[own ? e - 1 : k][0]) < (own ? 1.5 : 1) && Math.abs(H[e][1] - H[k][1]) < 1) e++;
         const u0 = (k / N) * l.L, u1 = (e / N) * l.L, foot = H[k][1], hs = H.slice(k, e).map((q) => q[0]), peak = Math.max(...hs), top = own ? Math.min(...hs) : Math.max(r.h, H[k][0]); k = e;
         if (u1 - u0 < (F.min ?? 2.5) || top < 0 || (r.zone ? foot < 0 : foot >= 0) || foot > top - 2) continue;     // (a part's own walls are those that stand on another part's roof; the outer ones are the outline's)
         const a = at(u0), b = at(u1), p = [a[0], a[1]]; for (const g of l.S) if (g.u1 > u0 + 0.01 && g.u1 < u1 - 0.01) p.push(g.a[0] + g.t[0] * (g.u1 - g.u0), g.a[1] + g.t[1] * (g.u1 - g.u0)); p.push(b[0], b[1]);
@@ -99,7 +99,7 @@ function rounds(r, F) {
 export function addFronts(B, r, F, look, life, tri) {
   const base = r.base;
   if (F.eave && !r.partOf) for (const poly of r.polys) for (const [mat, y0, y1, out] of F.eave) eave(B, r, poly[0], look, life, tri, mat, y0 + base, y1 + base, out);
-  for (const s of [...(r.partOf && !r.frontOnly ? [] : F.sides), ...(F.all ? rounds(r, F) : [])]) {
+  for (const s of [...(r.partOf && !r.frontOnly && !r.frontOf ? [] : F.sides), ...(F.all ? rounds(r, F) : [])]) {
     const { S, L } = lineOf(s);
     const quad = (g, u0, u1, y0, y1, o0, o1, w, lf, out) => {     // (from o0 at y0 to o1 at y1; level when y0 = y1, across the wall when u0 = u1)
       const P = (u, y, o) => [g.a[0] + g.t[0] * (u - g.u0) + g.n[0] * o, y + base, g.a[1] + g.t[1] * (u - g.u0) + g.n[1] * o];
