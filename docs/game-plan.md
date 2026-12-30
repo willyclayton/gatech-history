@@ -146,3 +146,9 @@ This takes things off the front that the owner asked for at other times, so it i
   **A warning on timings in Safari's engine here**: pictures sometimes took seconds, then the same page ran at 85 ms. The Mac has 8 GB and was short of it. Trust the memory count; time only in Chrome, or after several steady runs.
 - 29 December 2026, phase 1, **contact shadows** (`buildSkirts`, `buildings.js`): their corners shared too, two a step instead of six, each ground height worked out once.
   No pixel changes in eight views (`same.mjs`). Graphics memory, settled, 440 MB (472 before this and the edges' change). Phone heap 181.6 MB.
+- 29 December 2026, phase 2, **the light, the colours, the ground** (guidebook 5.40). The Flats' light and finish; lawns, leaves and asphalt set against dated
+  photographs; roofs no longer burnt out; paving and bare ground read from the county's photographs instead of lawn everywhere.
+  Desktop, turning, `cost.mjs`: old 223 and 252 ms, new 200 and 215 (the ground drawn last paid for the light). Phone size, turning: 67 ms old and new that evening.
+  Graphics memory 446 MB settled, 474 after four years (540 before). Phone heap 181.6 MB.
+  **Timing**: macOS's own services were busy that evening, so compare only runs made in turn. A page takes some 15 s after its first picture to settle and keep it.
+  Open: bare ground close up is smeared; trees black at dusk; roofs from straight above need their machinery; tennis courts on the Peters deck are one slab.

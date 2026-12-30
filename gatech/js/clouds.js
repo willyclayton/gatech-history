@@ -7,7 +7,7 @@
 // (Until 23 December 2026: a flat sheet of noise 1.8 km up.)
 import * as THREE from 'three';
 
-const NOISE = 64, STRIPS = 8, COVER = 0.36;
+const NOISE = 64, STRIPS = 8, COVER = 0.45;
 const VERT = 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }';
 
 const NOISE_FRAG = /* glsl */`
@@ -108,20 +108,27 @@ export function buildClouds(renderer, sky, size = 1024) {
     r.setRenderTarget(keep.rt); r.autoClear = keep.auto; r.shadowMap.needsUpdate = keep.need; r.info.render.calls = keep.calls; r.info.render.triangles = keep.tris;
     if (++strip >= STRIPS) { strip = -1; shown = 1 - shown; U.tMap.value = to.texture; mesh.visible = inEnv.visible = true; sky.needsEnv = true; }
   };
+  let hid = false;
   return {
     mesh,
     // now: all of it at once (a still picture)
     update(now = false) {
       const s = sky.sunDir;
+      if (sky.grey) { mesh.visible = inEnv.visible = false; hid = true; return; }   // (an overcast sky is the dome's own: sky.js)
+      if (hid) { hid = false; mesh.visible = inEnv.visible = !!U.tMap.value; }      // (none yet if the page opened on the grey day)
       if (strip < 0 && s.y > -0.25 && forSun.dot(s) < Math.cos(1.5 * Math.PI / 180)) { forSun.copy(s); strip = 0; }
       if (strip >= 0) do step(); while (now && strip >= 0);
       // the light on them: the sun's, whitened by the cloud; the sky's; at night the city's glow
       const c = sky.sun.color, I = sky.sunIntensity ?? 0, h = sky.horizon, d = THREE.MathUtils.clamp((s.y + 0.08) / 0.3, 0, 1);
       U.uLit.value.setRGB(c.r * I * 0.36, c.g * I * 0.36, c.b * I * 0.36);
+      // (after sunset the sun still reaches them from below: rose, then nothing)
+      const af = THREE.MathUtils.smoothstep(-s.y, -0.05, 0.02) * (1 - THREE.MathUtils.smoothstep(-s.y, 0.05, 0.17));
+      U.uLit.value.r += 0.42 * af; U.uLit.value.g += 0.13 * af; U.uLit.value.b += 0.13 * af;
       if (h) {
         const g = (h.r + h.g + h.b) / 3;
-        U.uShade.value.setRGB(g * 0.62 * d + 0.012, g * 0.66 * d + 0.010, g * 0.74 * d + 0.010);
-        U.uHaze.value.copy(h);
+        U.uShade.value.setRGB(g * 0.62 * d + 0.010 + 0.025 * af, g * 0.66 * d + 0.011 + 0.03 * af, g * 0.74 * d + 0.018 + 0.075 * af);
+        // (the horizon's mean light is brighter than the sky behind most of them once the sun is down)
+        U.uHaze.value.copy(h).multiplyScalar(THREE.MathUtils.lerp(0.22, 1, THREE.MathUtils.smoothstep(s.y, -0.10, 0.05)));
       }
     },
   };

@@ -111,6 +111,7 @@ export class SpotApp {
 
     const { lat, lon, utcOffset, timeZone } = cfg.site;
     this.sky = new SkySystem(renderer, scene, { lat, lon, utcOffset, timeZone, shadowSize: quality === 'high' ? 4096 : 2048, wide: this.fine });
+    this.sky.lazy = !this.STILL;
     if (cfg.fogDensity) this.sky.fog.density = cfg.fogDensity;
 
     this.state = {
@@ -212,6 +213,7 @@ export class SpotApp {
     // (shafts of sunlight, on the better screens: strongest with the sun low)
     if (this.fine) { const S = this.sky.sunDir, up = THREE.MathUtils.smoothstep(S.y, 0.0, 0.08); (this.post.sun ??= new THREE.Vector4()).set(S.x, S.y, S.z, up * THREE.MathUtils.lerp(1.1, 0.25, THREE.MathUtils.smoothstep(S.y, 0.1, 0.6)) * (1 - this.sky.interior)); }
     this.post.night = 1 - THREE.MathUtils.smoothstep(this.sky.sunDir.y, -0.1, 0.12);
+    { const y = this.sky.sunDir.y, s = THREE.MathUtils.smoothstep; this.post.warm = s(y, -0.06, 0.03) * (1 - s(y, 0.16, 0.56)); }
     this.post.render(this.renderer, this.scene, camera, opt);
   }
 

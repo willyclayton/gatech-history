@@ -478,7 +478,7 @@ export class Terrain {
     const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.96 });
     const f = this.flats.find((q) => q.from > -Infinity);
     const U = {
-      uNoise: { value: TEX.noise }, tLand1: { value: this.land1 }, tLand2: { value: this.land2 }, tLand3: { value: this.land3 }, tLeaf: { value: this.leafTex || null },
+      uNoise: { value: TEX.noise }, tLand1: { value: this.land1 }, tLand2: { value: this.land2 }, tLand3: { value: this.land3 }, tLeaf: { value: this.leafTex || null }, tCover: { value: TEX.cover },
       uLand: { value: new THREE.Vector3(LAND.x0, LAND.z0, LAND.size) }, uYear: BUILD.uYear, uSource: BUILD.uSource,
       tGrass: { value: TEX.lawn || TEX.grass }, tGrassN: { value: TEX.lawnN || TEX.grassN }, tSoil: { value: TEX.soil }, tSoilN: { value: TEX.soilN },
       tCob: { value: TEX.cobble }, tCobN: { value: TEX.cobbleN }, tAsph: { value: TEX.asphalt },
@@ -500,7 +500,7 @@ export class Terrain {
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
           varying vec3 vWPos; varying vec3 vWNrm;
-          uniform sampler2D uNoise, tLand1, tLand2, tLand3, tLeaf, tGrass, tGrassN, tSoil, tSoilN, tCob, tCobN, tAsph;
+          uniform sampler2D uNoise, tLand1, tLand2, tLand3, tLeaf, tCover, tGrass, tGrassN, tSoil, tSoilN, tCob, tCobN, tAsph;
           uniform vec3 uLand; uniform float uYear, uSource; uniform vec4 uPit, uPitS, uCut; uniform vec2 uCutS;
           float wGrass, wRoad, wPave, wSoil;`)
         .replace('void main() {', `void main() {
@@ -513,25 +513,36 @@ export class Terrain {
         .replace('#include <map_fragment>', ALBEDO)
         .replace('#include <normal_fragment_maps>', NORMAL);
     };
-    m.customProgramCacheKey = () => 'gt-ground-9';
+    m.customProgramCacheKey = () => 'gt-ground-12';
     return m;
   }
 }
 
 const ALBEDO = /* glsl */`
-  vec2 wp = vWPos.xz;
+  vec2 wp = vWPos.xz, gx = dFdx(wp), gy = dFdy(wp);
+  #define NG(s, o) textureGrad(uNoise, wp / s + o, gx / s, gy / s)
+  // (how many metres a pixel covers: past a few the grain of grass, earth and stone is less than one, and its mean does)
+  float mpp = max(length(gx), length(gy));
+  bool grain = mpp < 0.9;
   vec2 luv = (wp - uLand.xy) / uLand.z;
   vec4 L1 = texture2D(tLand1, luv), L2 = texture2D(tLand2, luv);
   float inside = step(0.0, luv.x) * step(luv.x, 1.0) * step(0.0, luv.y) * step(luv.y, 1.0);
   L1 *= inside; L2 *= inside;
   vec4 nz = texture2D(uNoise, wp / 300.0), nz2 = texture2D(uNoise, wp / 41.0 + 0.37), nz3 = texture2D(uNoise, wp / 7.0);
-  vec3 grass = mix(texture2D(tGrass, wp / 3.0).rgb, texture2D(tGrass, wp / 11.0).rgb, 0.35) * vec3(1.22, 1.02, 0.95) * 1.05;   // (a lawn's green, not a billiard table's)
-  vec3 soil = mix(texture2D(tSoil, wp / 3.0).rgb, texture2D(tSoil, wp / 12.0).rgb, 0.4) * vec3(1.08, 0.86, 0.72);   // Georgia red clay
-  vec3 asph = texture2D(tAsph, wp / 6.0).rgb * 1.45 * mix(0.85, 1.08, nz2.r);
-  vec3 pave = mix(texture2D(tCob, wp / 1.6).rgb * 1.7, vec3(0.72, 0.7, 0.66), 0.55);
+  vec3 gr0 = textureLod(tGrass, vec2(0.5), 12.0).rgb, so0 = textureLod(tSoil, vec2(0.5), 12.0).rgb;
+  vec3 gr1 = gr0, gr2 = gr0, so1 = so0, so2 = so0, cb = vec3(0.0), as0 = vec3(0.0);
+  if (grain) { gr1 = textureGrad(tGrass, wp / 3.0, gx / 3.0, gy / 3.0).rgb; so1 = textureGrad(tSoil, wp / 3.0, gx / 3.0, gy / 3.0).rgb; }
+  if (mpp < 3.0) { gr2 = textureGrad(tGrass, wp / 11.0, gx / 11.0, gy / 11.0).rgb; so2 = textureGrad(tSoil, wp / 12.0, gx / 12.0, gy / 12.0).rgb; }
+  cb = grain ? textureGrad(tCob, wp / 1.6, gx / 1.6, gy / 1.6).rgb : textureLod(tCob, vec2(0.5), 12.0).rgb;
+  as0 = grain ? textureGrad(tAsph, wp / 6.0, gx / 6.0, gy / 6.0).rgb : textureLod(tAsph, vec2(0.5), 12.0).rgb;
+  vec3 grass = mix(gr1, gr2, 0.35) * vec3(1.42, 1.16, 1.5);   // (a lawn's green, not a billiard table's: red and blue against green as in dated photographs, 0.88 and 0.47 on the screen)
+  vec3 soil = mix(so1, so2, 0.4) * vec3(1.08, 0.86, 0.72);   // Georgia red clay
+  vec3 asph = vec3(dot(as0, vec3(0.3333))) * vec3(1.06, 1.0, 0.91) * 1.7 * mix(0.85, 1.08, nz2.r);   // (grey: the picture's own cast was violet)
+  vec3 pave = mix(cb * 1.7, vec3(0.72, 0.7, 0.66), 0.55);
   // the year decides what the streets and lots are made of
   float paved = smoothstep(1912.0, 1932.0, uYear);
-  float lotYear = 1880.0 + texture2D(tLand3, luv).r * 150.0;
+  vec4 L3 = texture2D(tLand3, luv);
+  float lotYear = 1880.0 + L3.r * 150.0;
   float lots = step(lotYear, uYear);
   float fwy = L2.b * step(1951.0, uYear) * step(uCutS.y, 3.5);
   float road = smoothstep(0.78, 0.95, L1.r) * lots;      // (a street not there yet: its year is in the lots' map)
@@ -552,14 +563,24 @@ const ALBEDO = /* glsl */`
   vec3 lawn = grass * mix(0.85, 1.05, nz.g);
   lawn = mix(lawn, lawn * vec3(1.12, 1.04, 0.72), smoothstep(0.55, 0.8, nzl.r) * 0.55);        // drier, yellower
   lawn = mix(lawn, lawn * vec3(0.82, 0.95, 0.8), smoothstep(0.5, 0.75, nzl.g) * 0.45);          // lusher, darker
-  float walkNear = texture2D(tLand3, luv).g;
+  float walkNear = L3.g;
   lawn *= 1.0 - smoothstep(0.05, 0.4, walkNear) * 0.12;
   yard = mix(yard, lawn, 0.6);
   col = yard;
   col = mix(col, lawn, wGrass);
+  // what lies between the mapped things, as the county's photographs show it (tools/gen_cover.py): paved (red: by 2005, green:
+  // by 2022) or not, and how light. Before 2000 no photograph has been read for it: lawn and yard, as above
+  vec3 K = texture2D(tCover, luv).rgb * inside;
+  float seen = smoothstep(1990.0, 2000.0, uYear) * (1.0 - wGrass);
+  float kp = smoothstep(0.42, 0.62, mix(K.r, K.g, smoothstep(2005.0, 2012.0, uYear)) + (nz3.r - 0.5) * 0.16) * seen;
+  // (not paved and dark: leaves, pine straw and ivy under the trees, not mown grass)
+  vec3 litter = mix(vec3(0.155, 0.108, 0.062), vec3(0.085, 0.11, 0.042), smoothstep(0.35, 0.65, nz2.b)) * mix(0.8, 1.25, nz3.g)
+    * clamp(dot(so1 + gr1, vec3(1.6)), 0.55, 1.6);
+  col = mix(col, litter, seen * (1.0 - kp) * smoothstep(0.37, 0.27, K.b + (nz3.b - 0.5) * 0.24 + (nz2.g - 0.5) * 0.1) * 0.85);
+  col = mix(col, mix(asph, vec3(0.42, 0.4, 0.365) * mix(0.9, 1.06, nz2.g), smoothstep(0.45, 0.85, K.b)), kp);
   col = mix(col, dirt, road * (1.0 - paved));
   col = mix(col, grass * 0.9, park * (1.0 - lots));
-  col = mix(col, asph * vec3(0.93, 0.93, 0.96), wRoad);
+  col = mix(col, asph * 0.94, wRoad);
   col = mix(col, pave, wPave);
   // before the city reached here (the 1880s–1910s): pasture and old fields, not mown lawn
   float past = 1.0 - smoothstep(1898.0, 1930.0, uYear);
@@ -573,7 +594,6 @@ const ALBEDO = /* glsl */`
   // over the mark, both painted with the same edge; without one, a rule (not a record: guidebook
   // 4.23): the track's red surface from the 1960s, swimming pools from 1950. Ponds and the
   // reservoirs always (their shapes and years are not recorded here: today's)
-  vec4 L3 = texture2D(tLand3, luv);
   float poolL = L3.b;
   float dated = step(0.004, L3.r) * step(0.02, max(L2.g, poolL));
   float areaYear = 1880.0 + clamp(L3.r / max(max(L2.g, poolL), 0.02), 0.0, 1.0) * 150.0;
@@ -586,9 +606,11 @@ const ALBEDO = /* glsl */`
   // beyond the mapped area: Atlanta's tree canopy over the neighbourhoods, roofs showing through
   vec2 dd = max(vec2(${(MAPPED.x0 + 30).toFixed(1)}, ${(MAPPED.z0 + 30).toFixed(1)}) - wp, wp - vec2(${(MAPPED.x1 - 30).toFixed(1)}, ${(MAPPED.z1 - 30).toFixed(1)}));
   float beyond = smoothstep(-60.0, 40.0, max(dd.x, dd.y));
-  vec4 nzc = texture2D(uNoise, wp / 90.0), nzd = texture2D(uNoise, wp / 23.0 + 0.5);
+  // (read only out there: on the campus these were six pictures a pixel for nothing; gx, gy keep the edge right)
+  if (beyond > 0.0) {
+  vec4 nzc = NG(90.0, 0.0), nzd = NG(23.0, 0.5);
   // seen from above, a forest of crowns: clumps of light and shade at tree scale, darker gaps
-  vec4 nzt = texture2D(uNoise, wp / 14.0), nzs = texture2D(uNoise, wp / 5.5 + 0.21);
+  vec4 nzt = NG(14.0, 0.0), nzs = NG(5.5, 0.21);
   float crowns = smoothstep(0.35, 0.75, nzt.r * 0.6 + nzs.g * 0.55);
   vec3 canopy = mix(vec3(0.07, 0.1, 0.05), vec3(0.2, 0.27, 0.11), crowns) * mix(0.75, 1.2, nzc.g);
   canopy = mix(canopy, vec3(0.26, 0.27, 0.14), smoothstep(0.62, 0.8, nzc.b) * 0.5);                 // pines and lawns
@@ -596,21 +618,26 @@ const ALBEDO = /* glsl */`
   // (from a low view the canopy read as a lawn over bare hills: it is flat ground in full sun
   // beside trees that shade themselves. Darker, and uneven at the scale of a neighbourhood: woods,
   // and streets of houses where more roof and yard shows; 9 December 2026)
-  vec4 nzL = texture2D(uNoise, wp / 430.0 + 0.13);
-  canopy *= 0.7 * mix(0.6, 1.25, nzL.r) * mix(0.8, 1.18, texture2D(uNoise, wp / 140.0 + 0.61).g);
+  vec4 nzL = NG(430.0, 0.13);
+  canopy *= 0.7 * mix(0.6, 1.25, nzL.r) * mix(0.8, 1.18, NG(140.0, 0.61).g);
   canopy = mix(canopy, vec3(0.3, 0.3, 0.26), smoothstep(0.5, 0.75, nzL.b) * 0.45);
   col = mix(col, canopy, beyond);
+  }
   wGrass = mix(wGrass, 0.0, beyond); wRoad = mix(wRoad, 0.0, beyond); wPave = mix(wPave, 0.0, beyond);
   col *= mix(0.9, 1.06, nz.b) * 1.12;
+  wRoad = max(wRoad, kp * (1.0 - beyond));
   wSoil = (1.0 - max(max(wGrass, wRoad), wPave));
   diffuseColor.rgb *= col;
 `;
 const NORMAL = /* glsl */`
   {
     vec2 wp2 = vWPos.xz;
-    vec3 nG = texture2D(tGrassN, wp2 / 3.0).xyz * 2.0 - 1.0;
-    vec3 nS = texture2D(tSoilN, wp2 / 3.0).xyz * 2.0 - 1.0;
-    vec3 nC = texture2D(tCobN, wp2 / 1.6).xyz * 2.0 - 1.0;
+    vec3 nG = vec3(0.0, 0.0, 1.0), nS = nG, nC = nG;
+    if (grain) {
+      nG = textureGrad(tGrassN, wp2 / 3.0, gx / 3.0, gy / 3.0).xyz * 2.0 - 1.0;
+      nS = textureGrad(tSoilN, wp2 / 3.0, gx / 3.0, gy / 3.0).xyz * 2.0 - 1.0;
+      nC = textureGrad(tCobN, wp2 / 1.6, gx / 1.6, gy / 1.6).xyz * 2.0 - 1.0;
+    }
     vec3 tn = mix(nS, nG, clamp(wGrass + (1.0 - wSoil) * 0.0, 0.0, 1.0));
     tn = mix(tn, nC * 0.5, wPave);
     tn = mix(tn, vec3(0.0, 0.0, 1.0), wRoad * 0.85);

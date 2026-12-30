@@ -9,6 +9,8 @@ Serve the site first (`python3 -m http.server 8461 --bind 127.0.0.1` in the repo
 | `turn.mjs 8461 NAME phone` | pictures a second at rest and while turning (`prof` as a last word: where the load goes) |
 | `stills.mjs phone`, `stale.mjs phone` | the kept picture against a whole one at one moment; and that a change (year, hour, a building chosen...) shows |
 | `survey.mjs desktop` | the same ten views each time, for before and after |
+| `above.mjs X0 Z0 SIZE YEAR HOUR OUT.jpg` | the model from straight above, to lay beside a county photograph |
+| `cost.mjs PORT 'NAME=js'` | what a part costs while turning (how to write one: its first lines) |
 
 `phone` is a phone's size and pixels on this computer, not a phone. Compare old and new in turn, twice: figures move in steps of 16.7 ms.
 

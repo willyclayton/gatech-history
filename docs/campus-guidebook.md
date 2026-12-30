@@ -4664,6 +4664,23 @@ Trees (`trees.js`):
   runs' own scatter; desktop about +6% at street level, about +8% in the overview, none from the air or on the Connector. Heap 197.5 MB
   (197.4 before). Not measured on a real phone or graphics card.
 
+### 5.40 The light of The Flats, and the ground as photographed (29 December 2026)
+
+- **Light, sky, finish**: `light.js`, `atmosphere.js`, `sky.js`, `post.js` and `clouds.js` are The Flats' (cut from here on 23 December, improved
+  there): shade with depth, shadow edges as wide as the sun makes them (`sunSoft`, computers), contact shading that takes the sky's light and not
+  the sun's, a bluer sky, dusk in rose and blue, a print curve. Haze 0.00023 to 0.00015. The city's glow at night follows the year.
+- **Colours set against photographs**: lawns (red against green 0.88, blue 0.47 on the screen, as in four dated photographs), leaves a fifth
+  lighter, asphalt grey (its texture had a violet cast: its colour is taken out in `roads.js` and `ground.js`).
+- **Roofs**: a white roof is burnt out on the county's photograph, so the measured colour is pressed at the light end (`r / (1 + 0.45 r)`), with dust in washes.
+- **The ground between the mapped things** (`tools/gen_cover.py`, `textures/cover.webp`): paved or not, and how light, read from seven county
+  photographs by a classifier taught on what OpenStreetMap names; right on 92 % of paved and 88 % of unpaved places it had not seen (2000-05: 84 and
+  76 %, leaves on; `tools/data/cover_report.md`). It shows from 1990-2000 on; before that no photograph has been read for it. A mapped lawn wins.
+  Dark and unpaved is leaves and straw under trees. Its edges are 2.5 m soft: from eye height they still look smeared (open).
+- **Straight-down check**: `tests/gpu/above.mjs` pictures the model over a rectangle of the frame, to lay beside the county's photograph of it.
+- **Cost**: the ground's shader was the dearest thing in a picture (about 80 ms of 300 on the Mac). It is drawn last now (`renderOrder` 5), so what hides
+  it saves it, and reads its fine pictures only where they show. `tests/gpu/cost.mjs` gives the cost of any part.
+- Pitfall: a backtick in a comment inside a shader's text ends the text. `node --check` on a copy named `.mjs` finds it.
+
 ## 6. Navigation and UX
 
 ### 6.1 Modes

@@ -54,19 +54,68 @@ export function zoneOffset(timeZone, date) {
   } catch (e) { return null; }
 }
 
+// The low sun and the hour after it. The day's formula (Preetham) knows only a sun that is up: as it
+// sank the whole sky went brown and then black. Here, by the sun's height: gold along the horizon
+// under a low sun; after it has set, orange and rose where it went down, a deep blue overhead, the
+// earth's own shadow opposite; then night, with the city's glow low down (uCity: 0 none, 1 today's).
+// The colours are set by eye, in the scene's own light.
+const TWILIGHT = /* glsl */`
+  vec3 twilight( vec3 day, vec3 d, vec3 sun ) {
+    float e = sun.y, h = max( d.y, 0.0 );
+    vec2 a = normalize( d.xz + vec2( 1e-5 ) ), b = normalize( sun.xz + vec2( 1e-5 ) );
+    float az = 0.5 + 0.5 * dot( a, b );
+    float gold = smoothstep( 0.34, 0.05, e ) * smoothstep( -0.07, 0.03, e );
+    vec3 c = day * smoothstep( -0.045, 0.05, e );
+    c += vec3( 0.80, 0.34, 0.075 ) * gold * exp( -h * 5.5 ) * ( 0.10 + 0.90 * az * az * az );
+    c += vec3( 0.20, 0.075, 0.085 ) * gold * exp( -h * 2.6 ) * az;
+    float dusk = smoothstep( 0.05, -0.03, e ), late = smoothstep( -0.05, -0.27, e );
+    if ( dusk > 0.0 ) {
+      vec3 t = mix( vec3( 0.030, 0.070, 0.205 ), vec3( 0.135, 0.175, 0.330 ), exp( -h * 3.2 ) );
+      t += vec3( 0.42, 0.135, 0.150 ) * exp( -h * 5.0 ) * ( 0.12 + 0.88 * az );
+      t += vec3( 1.50, 0.50, 0.105 ) * exp( -h * 11.0 ) * az * az * az;
+      t *= mix( vec3( 1.0 ), vec3( 0.72, 0.78, 0.95 ), ( 1.0 - az ) * exp( -h * 9.0 ) );
+      vec3 n = vec3( 0.0045, 0.0095, 0.0290 ) + vec3( 0.050, 0.030, 0.022 ) * uCity * exp( -h * 8.0 );
+      // (the glow of the sunset sinks to the horizon and goes last)
+      c += dusk * mix( t, n + t * 0.10 * exp( -h * 6.0 ), late );
+    }
+    return c;
+  }
+`;
+
 // three's Sky, changed: its light kept within what the picture's buffer holds; as a light on things
 // (`env`) without the sun's disc and the glare close round it (the sun is a light of its own), with
 // ground below the horizon, and a little less blue than it looks, as a camera set for daylight sees it
+// (the sky as seen, not as it lights: Preetham's is a pale cyan; a camera's is blue, deepest away from the sun and high up.
+// Matched to photographs of 13 October 2007 and November 2016: evidence/grant-field/fits/cm0584-2007, cmd47f-2016; and muted on
+// 27 December 2026 to that of August 2025, cmfan2-2025: 85, 125, 179 high up and 110, 152, 198 low down, of 255)
+const SKY_SEEN = `{
+        float k = smoothstep( 0.02, 0.32, vSunDirection.y ), up = smoothstep( -0.06, 0.34, direction.y ), off = 0.5 - 0.5 * dot( direction, vSunDirection );
+        float g = dot( retColor, vec3( 0.2126, 0.7152, 0.0722 ) ), deep = up * ( 0.45 + 0.55 * off );
+        vec3 c = max( mix( vec3( g ), retColor, 1.0 + 0.10 * k ), 0.0 );
+        c *= mix( vec3( 0.86, 0.83, 0.90 ), vec3( 0.35, 0.345, 0.55 ), deep );
+        retColor = mix( retColor, c, k ); }`;
+// (an overcast sky, uGrey 1: no sun to be seen, brighter toward the horizon's gaps and mottled by the cloud's own thickness)
+const OVERCAST = `
+  float gN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); vec4 h = fract( sin( vec4( dot( i, vec2( 12.99, 78.23 ) ), dot( i + vec2( 1.0, 0.0 ), vec2( 12.99, 78.23 ) ), dot( i + vec2( 0.0, 1.0 ), vec2( 12.99, 78.23 ) ), dot( i + 1.0, vec2( 12.99, 78.23 ) ) ) ) * 43758.5 ); return mix( mix( h.x, h.y, f.x ), mix( h.z, h.w, f.x ), f.y ); }
+  vec3 overcast( vec3 c, vec3 d, vec3 sun ) {
+    if ( uGrey <= 0.0 ) return c;
+    vec2 p = d.xz / ( max( d.y, 0.0 ) + 0.16 ); float m = gN( p * 0.9 ) * 0.5 + gN( p * 2.1 + 7.0 ) * 0.3 + gN( p * 4.7 + 3.0 ) * 0.2, k = smoothstep( -0.08, 0.4, sun.y );
+    vec3 g = mix( vec3( 0.34, 0.36, 0.39 ), vec3( 0.66, 0.68, 0.70 ), smoothstep( 0.2, 0.8, m ) ) * mix( 1.12, 0.92, smoothstep( 0.0, 0.5, d.y ) );
+    return mix( c, max( g * k, c * 0.3 * ( 1.0 - k ) ), uGrey );
+  }
+`;
 function makeSky(env) {
   const s = new Sky(), m = s.material;
   m.uniforms.uGround = { value: new THREE.Color(0, 0, 0) };
-  m.fragmentShader = 'uniform vec3 uGround;\n' + m.fragmentShader
+  m.uniforms.uCity = { value: 1 }; m.uniforms.uGrey = { value: 0 };
+  m.fragmentShader = 'uniform vec3 uGround; uniform float uCity, uGrey;\n' + TWILIGHT + OVERCAST + m.fragmentShader
     .replace('L0 += ( vSunE * 19000.0 * Fex ) * sundisk;', env ? '' : '$&')
     .replace('gl_FragColor = vec4( retColor, 1.0 );', env ? `
+      retColor = overcast( twilight( retColor, direction, vSunDirection ), direction, vSunDirection );
       retColor = min( retColor, vec3( 4.0 ) );
       retColor = mix( retColor, vec3( dot( retColor, vec3( 0.2126, 0.7152, 0.0722 ) ) ), 0.3 );
       retColor = mix( retColor, uGround, smoothstep( 0.0, -0.12, direction.y ) );
-      gl_FragColor = vec4( retColor, 1.0 );` : 'gl_FragColor = vec4( min( retColor, vec3( 60.0 ) ), 1.0 );');
+      gl_FragColor = vec4( retColor, 1.0 );` : SKY_SEEN + '\n retColor = overcast( twilight( retColor, direction, vSunDirection ), direction, vSunDirection );\n gl_FragColor = vec4( min( retColor, vec3( 60.0 ) ), 1.0 );');
   return s;
 }
 
@@ -128,7 +177,7 @@ export class SkySystem {
 
     this.interior = 0;           // 0 outdoors .. 1 deep inside (eye adaptation)
     this.exposureBase = 0.62;
-    this.envDay = 0.8;       // (0.46 until 11 December 2026: shade under a clear sky was near black)
+    this.envDay = 0.60;       // (0.46 until 11 December 2026: shade under a clear sky was near black; 0.62 until 27 December: shade was as light as an overcast day)
     this.date = new Date();
     this.hours = 15.5;
     this.updateOffset();
@@ -174,21 +223,22 @@ export class SkySystem {
     for (const uu of [u, ue]) {
       uu.sunPosition.value.copy(this.sunDir);
       uu.turbidity.value = u.turbidity.value; uu.rayleigh.value = u.rayleigh.value;
+      uu.uCity.value = this.city ?? 1; uu.uGrey.value = this.grey ?? 0;
       uu.mieCoefficient.value = u.mieCoefficient.value; uu.mieDirectionalG.value = u.mieDirectionalG.value;
     }
     const altDeg = alt / RAD;
     const day = smoothstep(-4, 6, altDeg);
-    const low = 1 - smoothstep(2, 32, altDeg);
+    const low = 1 - smoothstep(3, 42, altDeg);
     // sun colour: warm near the horizon (Mie + Rayleigh extinction)
     const c = new THREE.Color().setRGB(1.0, lerp(0.95, 0.55, low), lerp(0.88, 0.32, low));
     this.sun.color.copy(c);
-    this.sunIntensity = 4.2 * day * lerp(1, 0.6, low * low);
+    this.sunIntensity = 4.7 * day * lerp(1, 0.86, low * low) * (1 - 0.93 * (this.grey ?? 0));
     this.sun.intensity = this.sunIntensity * (1 - this.interior);
     // the sky dome itself comes from the environment map; the hemisphere light
     // only adds warm light bounced off the sand (upward-facing surfaces get none)
     this.hemiIntensity = lerp(0.05, 0.75, day) * lerp(1, 0.75, low);
     this.hemi.intensity = this.hemiIntensity * (1 - this.interior * 0.97);
-    this.nightIntensity = (HDR ? 2 : 1) * lerp(1.15, 0, smoothstep(-8, 8, altDeg)) + 0.35 * low * day;   // (and a lift at dusk)
+    this.nightIntensity = (HDR ? 2.2 : 1) * lerp(1.15, 0, smoothstep(-8, 8, altDeg)) + 0.35 * low * day;   // (and a lift at dusk)
     this.night.intensity = this.nightIntensity * (1 - this.interior * 0.97);
     this.hemi.color.setRGB(0.10, 0.11, 0.13);
     if (HDR) this.hemi.groundColor.setRGB(0.40, 0.36, 0.27); else this.hemi.groundColor.setRGB(0.80, 0.62, 0.42);
@@ -206,11 +256,28 @@ export class SkySystem {
     this.scene.environment = this.envRT.texture;
     // horizon colour for fog
     this.cubeCam.update(this.renderer, this.envScene);
-    const buf = new Uint16Array(16 * 4);
+    // (read without waiting, but the first time: the wait for the graphics card stopped the picture for a third of a second)
+    if (this.lazy && this.horizon) {
+      const n = this._reads = (this._reads || 0) + 1, R = this.renderer;
+      // (three leaves its buffer bound, and every plain reading after it would fail)
+      const gl = R.getContext(), free = (v) => { gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); return v; };
+      const reads = [0, 1, 4, 5].map((f) => R.readRenderTargetPixelsAsync(this.cubeRT, 0, 7, 16, 1, new Uint16Array(64), f).then(free));
+      free();
+      Promise.all(reads).then((bufs) => { if (n === this._reads) this.setHorizon(bufs); }, () => {});
+      return;
+    }
+    const bufs = [];
     try { this.renderer.getContext().getError(); } catch (e) { /* ignore */ }
-    let r = 0, g = 0, b = 0, n = 0;
     for (const face of [0, 1, 4, 5]) {
-      this.renderer.readRenderTargetPixels(this.cubeRT, 0, 7, 16, 1, buf, face);
+      const buf = new Uint16Array(16 * 4);
+      this.renderer.readRenderTargetPixels(this.cubeRT, 0, 7, 16, 1, buf, face); bufs.push(buf);
+    }
+    this.setHorizon(bufs);
+  }
+
+  setHorizon(bufs) {
+    let r = 0, g = 0, b = 0, n = 0;
+    for (const buf of bufs) {
       for (let i = 0; i < 16; i++) {
         r += THREE.DataUtils.fromHalfFloat(buf[i * 4]);
         g += THREE.DataUtils.fromHalfFloat(buf[i * 4 + 1]);
@@ -234,7 +301,7 @@ export class SkySystem {
     if (!this.horizon) return;
     const inside = this.interior;
     this.fog.color.copy(this.horizon).multiplyScalar(1 - inside * 0.98);
-    this.scene.environmentIntensity = (lerp(this.envDay, 0.02, inside) * smoothstep(-6, 4, this.alt / RAD) + 0.03);
+    this.scene.environmentIntensity = (lerp(this.envDay * (1 + 1.1 * (this.grey ?? 0)) * (1 + 0.75 * (1 - smoothstep(8, 34, this.alt / RAD))), 0.02, inside) * smoothstep(-16, 1, this.alt / RAD) + 0.03);   // (a low sun leaves more of the light to the sky: the shaded field of 2016 and 2020)
   }
 
   setInterior(v) {
@@ -283,5 +350,7 @@ export class SkySystem {
     cam.updateProjectionMatrix();
     light.shadow.normalBias = texel * 1.2;
     light.shadow.bias = -0.00015;
+    // (the map's width against its depth: how wide a shadow's edge gets, light.js sunSoft; 0 leaves it hard)
+    if (this.sunWide) light.shadow.radius = this.soft === false ? 0 : (2 * r) / (cam.far - cam.near);
   }
 }

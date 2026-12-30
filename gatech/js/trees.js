@@ -33,7 +33,7 @@ import { BALLPARKS } from './data/history.js';
 // than it sends it back, and the light goes from leaf to leaf, so the side away from the sun and
 // the inside of a crown are a glowing green, not black; less where the place itself sees little sky.
 // And the greens of the leaf picture brought down to an oak's: less saturated, more olive.
-const LEAF_COLOR = 'diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))), diffuseColor.rgb, 0.78) * vec3(1.32, 1.10, 1.05);';
+const LEAF_COLOR = 'diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))), diffuseColor.rgb, 0.78) * vec3(1.55, 1.30, 1.30);';
 const LEAF_LIGHT = `#include <lights_fragment_end>
   #if NUM_DIR_LIGHTS > 0
   { float nl = dot(geometryNormal, directionalLights[0].direction);

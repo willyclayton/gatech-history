@@ -4,7 +4,7 @@
 // among them.
 import * as THREE from 'three';
 import { SpotApp } from '../../shared/app/shell.js';
-import { loadTextures, stamped } from '../../shared/engine/materials.js';
+import { TEX, loadTextures, stamped } from '../../shared/engine/materials.js';
 import { Stories } from './stories.js';
 import { SITE, HEIGHTMAP, YEAR0, YEAR1, MILESTONES } from './data/site.js';
 import { STREET_FROM, OLD_STREETS, STREET_FIX, GROUND_FROM, OLD_GROUND, WALK_FROM, AREA_FROM, BALLPARKS } from './data/history.js';
@@ -57,7 +57,7 @@ const CONFIG = {
   fly: { margin: 500, yMax: 1800, style: 'block', lock: false },   // creative-mode flight; drag to look (the mouse is never captured)
   maxDistance: 4600,
   hour: 15.2,
-  fogDensity: 0.00023,
+  fogDensity: 0.00015,
   noFitViews: ['sideline'],
   views: {
     default: [[300, 300, 360], [-170, 0, -300]],
@@ -123,7 +123,9 @@ class GaTech extends SpotApp {
       loadTextures({ grass: ['grass_albedo.jpg', 'grass_normal.jpg'], soil: ['soil_albedo.jpg', 'soil_normal.jpg'], cobble: ['cobble_albedo.jpg', 'cobble_normal.jpg'], asphalt: ['asphalt_albedo.jpg', null], brick: ['oldbrick_albedo.jpg', 'oldbrick_normal.jpg'] }, mgr, renderer, 'textures/'),
     ]);
     // Georgia Tech's own: American brick, Southern lawn, road asphalt, sidewalk concrete
-    await loadTextures({ gtbrick: ['brick_albedo.jpg', 'brick_normal.jpg'], lawn: ['lawn_albedo.jpg', 'lawn_normal.jpg'], road: ['road_albedo.jpg', null], concrete: ['concrete_albedo.jpg', null] }, mgr, renderer, 'textures/');
+    await loadTextures({ gtbrick: ['brick_albedo.jpg', 'brick_normal.jpg'], lawn: ['lawn_albedo.jpg', 'lawn_normal.jpg'], road: ['road_albedo.jpg', null], concrete: ['concrete_albedo.jpg', null], coverMap: [null, quality === 'high' ? 'cover.webp' : 'cover_s.webp'] }, mgr, renderer, 'textures/');
+    // (what the county's photographs show the ground to be: tools/gen_cover.py; laid like the land's own maps, not turned over)
+    { const t = TEX.cover = TEX.coverMapN; t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true; }
     progress(0.2, 'Surveying the Hill'); await this.nextFrame();
     const terrain = new Terrain();
     await terrain.load(HEIGHTMAP.url);
@@ -392,6 +394,8 @@ class GaTech extends SpotApp {
     this.crowd = new Crowd(this.landmarks.group, this.landmarks.painted, { ...(this.fine ? { reach: [18, 42, 300], cap: 240 } : this.coarse || quality === 'low' ? { reach: [9, 20, 70], cap: 40 } : { reach: [13, 30, 160], cap: 100 }), shadow: this.fine, small: this.coarse });
     scene.add(this.crowd.group);
     // grass blades round the viewer at street level
+    // (the ground is drawn after everything that stands on it: most of it lies behind something, and its shader is the dearest)
+    scene.traverse((o) => { if (/^terrain/.test(o.name)) o.traverse((m) => { if (m.isMesh) m.renderOrder = 5; }); });
     this.grass = new Grass({ breeze: CROWD.uBreeze, terrain, land: terrain.land1, walks: terrain.land3, landFrame: new THREE.Vector3(LAND.x0, LAND.z0, LAND.size), quality });
     scene.add(this.grass.mesh);
     // fair-weather clouds
@@ -628,6 +632,8 @@ class GaTech extends SpotApp {
   }
 
   onYear(year) {
+    // the city's glow in the night sky, by the year (by rule: its brightness is not recorded)
+    { const c = Math.round(THREE.MathUtils.smoothstep(year, 1895, 1995) * 20) / 20; if (this.sky && c !== this.sky.city) { this.sky.city = c; this.sky.apply(); } }
     // (the Connector's ground before and after: the shader shows one of the two; the other is
     // not sent to be drawn at all, 270 thousand triangles; a year's margin for the change itself)
     if (this.cutMeshes) { const cy = this.terrain.cut?.year ?? -1e9; if (this.cutMeshes.now) this.cutMeshes.now.visible = year >= cy - 1; if (this.cutMeshes.before) this.cutMeshes.before.visible = year < cy + 1; }
@@ -1610,7 +1616,7 @@ class GaTech extends SpotApp {
   lighten(G, quiet = false) {
     G.level++; G.wait = quiet ? 0 : 2.5;
     const R = this.renderer;
-    if (G.level === 1 && this.post) this.post.ao = false;   // (the contact shading goes with the first pixels)
+    if (G.level === 1) { this.sky.soft = false; if (this.post) this.post.ao = false; }   // (the contact shading and the soft edges of the shadows go with the first pixels)
     if (G.level === 1) R.setPixelRatio(Math.max(1, G.base * 0.7));
     else if (G.level === 2) { R.setPixelRatio(Math.min(1, G.base)); this.sky.sun.castShadow = false; if (this.sky.sunWide) this.sky.sunWide.castShadow = false; this.skyvis = null; SKYVIS.uSkyK.value.z = 0; }
     else if (G.level === 3) {

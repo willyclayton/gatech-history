@@ -1039,7 +1039,13 @@ function buildingMaterial() {
               gGlass = (1.0 - gap) * 0.7;
             }
             // the colour measured on the aerial photograph, with the same membrane/gravel grain
-            if (mod(floor(vTint.a + 0.5), 2.0) > 0.5 && kind < 3.5) r = S2L(vTint.rgb) * 0.92 * mix(0.97, 1.03, nz.g) * (1.0 - seam * 0.1);
+            if (mod(floor(vTint.a + 0.5), 2.0) > 0.5 && kind < 3.5) {
+              // (a white roof is burnt out on the photograph: old white membrane sends back about 0.6 of the light, and it is
+              // never even: dust lies in washes a few metres wide and the laps between its sheets keep it)
+              r = S2L(vTint.rgb) * 0.92; r /= 1.0 + 0.45 * r;
+              float pale = smoothstep(0.3, 0.55, r.g), wash = texture2D(uNoise, vWall.xy / 37.0 + 0.71).b * 0.6 + nz2.r * 0.4;
+              r *= mix(vec3(mix(0.95, 1.04, nz.g)), mix(vec3(0.74, 0.72, 0.67), vec3(1.05), smoothstep(0.28, 0.66, wash)), pale) * (1.0 - seam * mix(0.08, 0.16, pale));
+            }
             col = r * mix(0.94, 1.05, nz2.g);
             // ponding: faint rings where water stands, and the membrane browns with the years
             // (until 9 December 2026 the rings were 30% dark and 20 m across: from the air every
@@ -1057,7 +1063,7 @@ function buildingMaterial() {
             vec4 nz = texture2D(uNoise, vWall.xy / 9.0);
             float rows = step(0.85, fract(vWall.z / 0.3));
             vec3 r = st == 6 ? mix(vec3(0.2, 0.19, 0.18), vec3(0.34, 0.25, 0.2), seed) : mix(vec3(0.2, 0.21, 0.23), vec3(0.27, 0.28, 0.3), nz.r);
-            if (mod(floor(vTint.a + 0.5), 2.0) > 0.5) r = S2L(vTint.rgb) * 0.85 * mix(0.9, 1.1, nz.r);
+            if (mod(floor(vTint.a + 0.5), 2.0) > 0.5) { r = S2L(vTint.rgb) * 0.85; r *= mix(0.9, 1.1, nz.r) / (1.0 + 0.45 * r); }
             r *= 1.0 - rows * 0.28 * (1.0 - smoothstep(0.05, 0.2, fwidth(vWall.z / 0.3)));
             col = r * mix(0.85, 1.1, nz.g);
             // the black streaks of algae on Southern shingle roofs, running down the slope, and

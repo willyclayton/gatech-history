@@ -456,7 +456,8 @@ function roadMaterial(cutYear) {
           float fine = texture2D(uNoise, wp * 3.1).r, patchy = texture2D(uNoise, wp / 23.0 + 0.37).b;
           // (the picture's own dark spots came round every 4 m as stains: two sizes of it, turned, evened out)
           vec3 as1 = texture2D(tRoad, wp / 4.0).rgb, as2 = texture2D(tRoad, mat2(0.8, 0.6, -0.6, 0.8) * wp / 9.7).rgb, asM = textureLod(tRoad, vec2(0.5), 12.0).rgb;
-          vec3 asph = mix(asM, (as1 + as2) * 0.5, 0.62) * 2.7 * mix(0.88, 1.12, nz.r) * mix(0.9, 1.1, fine);
+          vec3 asph = mix(asM, (as1 + as2) * 0.5, 0.62) * mix(0.88, 1.12, nz.r) * mix(0.9, 1.1, fine);
+          asph = vec3(dot(asph, vec3(0.3333))) * vec3(1.06, 1.0, 0.91) * 3.0;   // (worn asphalt is grey: the picture's own cast was violet)
           asph *= mix(1.0, 0.74, smoothstep(0.6, 0.72, patchy));
           vec3 conc = texture2D(tConc, wp / 2.0).rgb;
           vec3 dirt = S2Lr(vec3(0.62, 0.47, 0.36)) * mix(0.85, 1.1, nz.g);
@@ -567,6 +568,6 @@ function roadMaterial(cutYear) {
           totalEmissiveRadiance += vec3(0.02, 0.18, 0.5) * uHi * (code > 1.5 && code < 4.5 ? 1.0 : 0.3);
         }`);
   };
-  m.customProgramCacheKey = () => 'gt-roads-5';
+  m.customProgramCacheKey = () => 'gt-roads-6';
   return m;
 }

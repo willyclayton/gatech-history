@@ -39,18 +39,20 @@ export class Grass {
     this.attr.setUsage(THREE.DynamicDrawUsage);
     ig.setAttribute('aOff', this.attr);
     const mat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.8 });
-    const U = { uBreeze: breeze, tLand: { value: land }, tWalk: { value: walks }, uNoiseG: { value: TEX.noise }, tLawn: { value: TEX.lawn || TEX.grass }, uLand: { value: landFrame }, uCam: { value: new THREE.Vector3() }, uR: { value: this.R }, uYear: BUILD.uYear };
+    const U = { uBreeze: breeze, tLand: { value: land }, tWalk: { value: walks }, tCover: { value: TEX.cover }, uNoiseG: { value: TEX.noise }, tLawn: { value: TEX.lawn || TEX.grass }, uLand: { value: landFrame }, uCam: { value: new THREE.Vector3() }, uR: { value: this.R }, uYear: BUILD.uYear };
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', `#include <common>
-          attribute vec4 aOff; attribute float aTip; uniform float uBreeze; uniform sampler2D tLand, tWalk, uNoiseG, tLawn; uniform vec3 uLand; uniform vec3 uCam; uniform float uR, uYear;
+          attribute vec4 aOff; attribute float aTip; uniform float uBreeze; uniform sampler2D tCover, tLand, tWalk, uNoiseG, tLawn; uniform vec3 uLand; uniform vec3 uCam; uniform float uR, uYear;
           varying float vTip; flat out vec3 vBlade; flat out vec3 vLean;`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           vec2 luv = (aOff.xz - uLand.xy) / uLand.z;
           vec4 L = texture2D(tLand, luv), W = texture2D(tWalk, luv);
           // lawn and yards: not on streets, lots, plazas or walks
           float lawn = (1.0 - smoothstep(0.15, 0.4, L.r)) * (1.0 - smoothstep(0.15, 0.4, L.b)) * (1.0 - smoothstep(0.08, 0.3, W.g)) * step(luv.x, 1.0) * step(0.0, luv.x) * step(luv.y, 1.0) * step(0.0, luv.y);
+          { vec3 K = texture2D(tCover, luv).rgb; lawn *= 1.0 - smoothstep(0.35, 0.5, mix(K.r, K.g, smoothstep(2005.0, 2012.0, uYear))) * smoothstep(1990.0, 2000.0, uYear) * (1.0 - L.g);
+            lawn *= 1.0 - 0.95 * smoothstep(0.42, 0.28, K.b) * smoothstep(1990.0, 2000.0, uYear) * (1.0 - L.g); }   // (paved, or leaves and straw, by the photographs: ground.js)
           float d = length(aOff.xz - uCam.xz);
           float k = lawn * (1.0 - smoothstep(uR * 0.45, uR, d)) * step(1925.0, uYear);
           transformed.xz = mat2(gC, -gS, gS, gC) * transformed.xz * step(0.02, k);
@@ -61,7 +63,7 @@ export class Grass {
           vTip = aTip;
           // the colour is the lawn's own under it (ground.js: its picture, its greener and drier patches)
           vec4 nz = textureLod(uNoiseG, aOff.xz / 300.0, 0.0), nzl = textureLod(uNoiseG, aOff.xz / 17.0 + 0.61, 0.0);
-          vBlade = textureLod(tLawn, aOff.xz / 3.0, 3.0).rgb * vec3(1.22, 1.02, 0.95) * 1.05 * mix(0.85, 1.05, nz.g)
+          vBlade = textureLod(tLawn, aOff.xz / 3.0, 3.0).rgb * vec3(1.42, 1.16, 1.5) * mix(0.85, 1.05, nz.g)
             * mix(vec3(1.0), vec3(1.12, 1.04, 0.72), smoothstep(0.55, 0.8, nzl.r) * 0.55) * mix(vec3(1.0), vec3(0.82, 0.95, 0.8), smoothstep(0.5, 0.75, nzl.g) * 0.45)
             * mix(vec3(1.0), vec3(1.16, 1.06, 0.78), fract(aOff.w * 17.1) * 0.7);`)
         .replace('#include <beginnormal_vertex>', `float gA = aOff.w * 6.2831, gC = cos(gA), gS = sin(gA);
