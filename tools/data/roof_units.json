@@ -2071,5 +2071,89 @@
     "kind": "flat"
    }
   ]
+ },
+ "w42706669": {
+  "name": "Chi Phi",
+  "on": "a photograph of 2016",
+  "cuts": [
+   [
+    [
+     54.2,
+     -191.3
+    ],
+    [
+     61.0,
+     -190.4
+    ],
+    [
+     60.3,
+     -184.2
+    ]
+   ],
+   [
+    [
+     57.9,
+     -200.1
+    ],
+    [
+     64.5,
+     -201.5
+    ]
+   ]
+  ],
+  "roofs": [
+   {
+    "at": [
+     61.4,
+     -191.2
+    ],
+    "set": {
+     "e": 7.4,
+     "s": 0.5
+    },
+    "from": "the main roof is under trees in the survey: its eaves and gable are the photograph's"
+   }
+  ]
+ },
+ "w42830020": {
+  "name": "Delta Tau Delta",
+  "on": "",
+  "cuts": [
+   [
+    [
+     -8.0,
+     -368.6
+    ],
+    [
+     5.2,
+     -375.2
+    ]
+   ]
+  ],
+  "roofs": [
+   {
+    "at": [
+     -2.5,
+     -367.5
+    ],
+    "roof": "pitched"
+   }
+  ]
+ },
+ "w42706781": {
+  "name": "Phi Kappa Sigma",
+  "on": "",
+  "roof": "flat"
+ },
+ "w43330347": {
+  "name": "Grants & Contracts",
+  "on": "",
+  "fit": "planes"
+ },
+ "w42725962": {
+  "roof": "pitched"
+ },
+ "w269845715": {
+  "fit": "planes"
  }
 }

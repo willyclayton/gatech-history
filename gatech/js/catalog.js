@@ -124,7 +124,10 @@ const BY_ID = {
   w269845620: { air: [2005, 2000], g: 2018, gt: 'between 2012 and 2018 (aerial photographs)' }, w269845621: { g: 2018, gt: 'between 2012 and 2018 (aerial photographs)' }, w269747972: { g: 2018, gt: 'between 2012 and 2018 (aerial photographs)' },
   w42726485: { h: 2.1, lv: 1, note: 'The first-base dugout of Mewborn Field. First on the county’s aerial photograph of 2010, with the field.' },
   w43332687: { air: [2010, 2008], h: 2.1, lv: 1, note: 'The third-base dugout of Mewborn Field. The county’s aerial photographs of 2000–2008 show a car park on its ground; it is first on that of 2010, with the field.' },
-  r4578449: { y: 1955, lv: 2, look: 'buff', fac: { ww: 1, sill: 0.35, head: 0.72, top: 'flat', on: 'photographs of 1955 and 1956' }, nm: 'Rich Computer Center', note: 'The Rich Electronic Computer Center, dedicated in 1955 as a wing of the Hinman building; the first of its kind in the South.', src: 'Georgia Tech Archives; GTRI history' },
+  // (levels and edges off the survey's returns, 30 December 2026: guidebook 4.34)
+  w40811925: { lid: { z: [[[-4107, 1986, -3481, 1736, -3367, 2022, -3993, 2272], 394], [[-4019, 2017, -3629, 1861, -3558, 2037, -3949, 2193], 457]] } },
+  w536717630: { lid: { z: [[[-1953, 1716, -1480, 1716, -1480, 2190, -1953, 2190], 1158], [[-1876, 1716, -1480, 2112, -1480, 2190, -1515, 2190, -1953, 1752, -1953, 1716], 1225]] } },
+  r4578449: { lid: { z: [[[-563, -3239, 143, -3239, 143, -2475, -563, -2475], 0], [[-377, -2992, 55, -2992, 55, -2790, 82, -2790, 82, -2738, -127, -2738, -127, -2689, -165, -2689, -165, -2615, -130, -2615, -130, -2476, -420, -2476, -420, -2643, -498, -2643, -498, -2738, -300, -2738, -300, -2790, -377, -2790], 45]] }, y: 1955, lv: 2, look: 'buff', fac: { ww: 1, sill: 0.35, head: 0.72, top: 'flat', on: 'photographs of 1955 and 1956' }, nm: 'Rich Computer Center', note: 'The Rich Electronic Computer Center, dedicated in 1955 as a wing of the Hinman building; the first of its kind in the South.', src: 'Georgia Tech Archives; GTRI history' },
 };
 export const FOREVER = 99999;
 // buildings with no confirmed year appear from today

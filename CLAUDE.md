@@ -83,7 +83,7 @@ material goes in as new subsections, never renumbering.
   Graphics memory is counted in Safari's engine (`tests/gpu/safari.cjs`; an iPhone lost The Flats at about 440 MB). **Never ask the owner to test on a phone.**
 - How smoothly it runs: `?fps=1`, `?bench` and `tests/perf_frame.js` (guidebook 8.4); trees, parked cars, lamp posts, walkers, traffic and the streets are in cells, most with far forms, and the shadows are drawn only when they change (`gatech/js/cells.js`, 8.5, 8.7: a new kind of many small things goes through `cell()`, never one unculled mesh); the plan for
   detail by distance from the camera is `docs/rendering-plan.md` (hold each step against its figures).
-- **Check heights against the survey from above** (`tools/model_heights.mjs`, `tools/check_heights.py`, guidebook 4.31: 91% of the roof area within 1 m on 30 December) after any change to ground, roofs or levels.
+- **Check heights against the survey from above** (`tools/model_heights.mjs`, `tools/check_heights.py`, guidebook 4.31: 92% of the roof area within 1 m on 30 December) after any change to ground, roofs or levels.
 - **The lidar survey was flown on 22 April 2019** (its name says 2018; guidebook 4.31.1). Older notes and comments that say "the survey of 2018" mean it.
 - **Walls drawn from photographs are data** (`gatech/js/data/facades.js`, guidebook 4.30; which sides were seen: `evidence/facades/group-d.md`): add a building there, never in the shader.
 - **The stadium, its ground and the nine halls beside it are The Flats' own** (guidebook 5.41): change them in `../the-flats` and copy; `tests/gpu/stadium_same.mjs` proves the two alike.

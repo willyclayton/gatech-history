@@ -181,10 +181,10 @@ export const BY_NUM = {
   '156': { lv: 2, look: 'concrete' }, '184': { lv: 2, look: 'concrete' }, '164': { lv: 2, look: 'brick' },
   '142': { lv: 2, look: 'brick' }, '32': { lv: 1, look: 'shed' }, '67': { lv: 1, look: 'shed' },
   '67A': { lv: 1, look: 'shed' }, '83C': { lv: 1, look: 'shed' }, '161': { lv: 1, look: 'shed' },
-  '152': { lv: 2, look: 'house' }, '155': { lv: 2, look: 'house' }, '155B': { lv: 2, look: 'house' },
+  '152': { lv: 2, look: 'house' }, '155': { lv: 2, look: 'house' }, '155B': { lv: 4, look: 'concrete' },
   '168': { lv: 1, look: 'brick' }, '185': { lv: 1, look: 'shed' }, '189': { lv: 1, look: 'shed' },
   '198': { y: 1941, lv: 2, look: 'concrete', roof: 'hip', roofC: '8fa99c', nm: 'Academy of Medicine', note: 'The Medical Association of Atlanta’s neoclassical hall of 1941, now Georgia Tech’s.' },
-  '720': { y: 1927, overPlan: true, src: 'Georgia Tech Campus Historic Preservation Plan Update (2023); Georgia Tech Fact Books', note: 'A bungalow of 1927, remade in 1946 by the architect Paul Heffernan as his own modern house. Drawn as remade.', lv: 2, look: 'house', roof: 'gable', nm: 'Heffernan House' },
+  '720': { y: 1927, overPlan: true, src: 'Georgia Tech Campus Historic Preservation Plan Update (2023); Georgia Tech Fact Books', note: 'A bungalow of 1927, remade in 1946 by the architect Paul Heffernan as his own modern house. Drawn as remade.', lv: 1, look: 'house', roof: 'gable', nm: 'Heffernan House' },
   // Technology Square, across the Connector
   '170': { y: 2003, lv: 4, look: 'brickglass', nm: 'Global Learning Center' },
   '171': { y: 2003, lv: 8, look: 'brickglass', nm: 'Georgia Tech Hotel' },
@@ -227,6 +227,7 @@ const MAP72 = { by: 1972, src: 'Georgia Tech campus map of 1972 (Georgia Tech Ar
 for (const [n, who] of [['308', 'Delta Tau Delta'], ['307', 'Delta Sigma Phi'], ['311', 'Kappa Sigma'], ['312', 'Lambda Chi Alpha'], ['323', 'Sigma Alpha Epsilon'], ['326', 'Sigma Phi Epsilon'], ['317', 'Phi Kappa Tau'], ['321', 'Psi Upsilon']]) {
   BY_NUM[n] = { ...GREEK, ...MAP72, note: `${who}’s house. Georgia Tech’s campus map of 1972 draws it in today’s outline, so it stood by then; when it went up is not recorded here.` };
 }
+BY_NUM['308'].storey = 2.7;     // (the front bar's eaves stand 5.4 m up on the survey of 2019, its roof is two storeys' wall high)
 // The Blue Print yearbooks (SMARTech; the fraternity sections' text, read 3 December 2026) place
 // five of these chapters on their lots before 1972: the 1985 volume prints each chapter's
 // "Acquisition of present house", and earlier volumes the street. Where the chapter was on that
@@ -781,6 +782,7 @@ export const TECHWOOD = { y: 1936, g: 1996, gNorth: 1995, x0: 140, x1: 420, z0: 
 // map's, only its place changes, and the card says so. The lidar zones of gen_lidar.py were cut
 // on the unmoved outline: such a building needs its roof from gen_roofs.py.
 export const OUTLINE_MOVE = {
+  w40811925: { ring: [[-410.7, 198.6], [-348.1, 173.6], [-336.7, 202.2], [-399.3, 227.2]], on: 'the roof on the lidar survey of 2019 (OpenStreetMap’s outline stands 6 m further west and is 2 m longer)' },
   w42725820: { by: [1.0, -0.3], on: 'OpenStreetMap, moved 1 m east and 0.3 m north: the lidar survey of 2019 has its walls and its raised middle there' },
   w42706716: { by: [2.6, 0.2], on: 'OpenStreetMap, moved 2.6 m east: the lidar survey of 2019 has the main block’s roof (23.6 m by 16.6 m, its eaves overhanging) centred there, and the south wing’s east side' },
   r3178621: { ring: [[-396, -205.2], [-354.2, -205], [-354.2, -122.7], [-396.3, -122.9]], on: 'the west building of OpenStreetMap’s outline, squared to the lidar survey; its east part is a wing of 2022' },

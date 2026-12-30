@@ -3909,6 +3909,16 @@ the canopy's outline and its height (8.8 m, level) and the hall's roof (8.1 m), 
 level in the picture run square to its view, here at 45 degrees to the hall; their spacing (0.38 m) is counted against the height. `over.slats` draws them (`at`, `pitch`, `wide`, `braces`); `of` makes a traced piece part of a building. A front with `from` keeps the
 first entry's walls: cover them with a panel (`cadDark`). Not seen, and drawn plain: the north and west walls; the braces' exact pattern.
 
+### 4.34 The buildings at a wrong height, one by one (30 December 2026)
+
+The check from above (4.31) listed every building whose middle stood over 0.7 m off the survey. Ten were put right, and the share of roof area within 1 m rose from 90.9% to 92.1%.
+
+- **Fitted anew** (`tools/data/roof_units.json`): Chi Phi, Delta Tau Delta, Phi Kappa Sigma and Heffernan House (all drawn 2.6 to 5.2 m too high from a default of two storeys), Grants & Contracts (6.7 m too low: 13.4 m to its eaves), `w269845715`.
+  A cut must run past both walls, or the outline comes out whole. `set: {e, s}` gives a piece hidden under trees its eaves and pitch by hand, with the source in `from` (Chi Phi's main roof, from its photograph); it needs another piece of the building with returns.
+- **Levels read off the returns** (`lid` in `BY_ID`): the Rich Computer Center's upper storey (narrower and up to 1.3 m higher), the tower `w40811925` (its outline moved 6 m, `OUTLINE_MOVE`), One Coca-Cola Plaza with the raised band across its roof.
+- Grants & Contracts, a block of offices on Tenth Street, was drawn as a white timber house. No picture of its walls was found: it is now plain concrete with four rows of windows, **its material and windows not known**. Delta Tau Delta's walls are not known either.
+- Still off: `w270006563` (its ground was open in 2019), `w269845628` and `w269845348` (Home Park, under trees), Solid Waste & Recycling (part of its roof, 1.3 m). The parking decks show some 20% "wrong", but their middles are right to 0.2 m: ramps and parked cars.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -8070,3 +8080,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-30**: Peterson Hall from its floor plans, and sixteen buildings drawn from the Housing office's and other new pictures: Zbar, Nelson-Shell, Maulding, the Fourth Street houses, Tenth and Home, Molecular Science, Stamps Health, the Student Center's wing and its plaza side since 2021, North Avenue's recreation center and gatehouse, Alpha Delta Chi (4.32).
 - **2026-12-30**: Technology Square's two towers of 2026, 75 Fifth Street and Centergy One's tower (2003), the Reck Garage and the Veterans Resource Center drawn; the Student Center's wing redrawn; blinds differ window by window (4.33).
 - **2026-12-30**: the Caddell Building's glass and slatted canopy of 2015, its outline set on the survey (4.33).
+- **2026-12-30**: ten buildings at a wrong height put right from the survey (4.34); 92.1% of the roof area within 1 m.

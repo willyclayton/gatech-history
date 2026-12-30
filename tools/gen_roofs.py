@@ -640,10 +640,14 @@ def fit(site, catfn, only):
                 c = Polygon(U['ring']).centroid
                 for O in S.get('roofs', []):
                     if O['at'] is None or math.hypot(O['at'][0] - c.x, O['at'][1] - c.y) < 4:     # (null: every unit)
-                        U['roof'] = O.get('roof'); U['fit'] = O.get('fit')
+                        U['roof'] = O.get('roof'); U['fit'] = O.get('fit'); U['set'] = O.get('set')
         for U in Us:
             ur = U.get('ring') or ring
-            if U.get('fit') == 'planes':
+            if U.get('set'):
+                # (a piece the survey cannot see, under trees: eaves and pitch as given, the source in words beside them)
+                w = tidy(square_up(clean_ring(ur))); q = U['set']
+                u = {'wall': w, 'n': 0, 'kind': 'hip' if q.get('s') else 'flat', 'e': B0 + q['e'], 's': q.get('s', 0.0), 'cap': None, 'gables': [], 'rms': 0.0, 'flat_rms': 0.0, 'within': 0.0}
+            elif U.get('fit') == 'planes':
                 import roof_planes
                 u = roof_planes.fit_planes(tidy(clean_ring(ur, 0.3)), X6s, Z6s, Y6s, verbose=True, outline=ring)
                 if u: u.update(kind='hip', planes=True, gables=[], cap=None, s=0.0)
