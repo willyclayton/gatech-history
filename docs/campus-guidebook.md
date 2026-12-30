@@ -3866,6 +3866,29 @@ A building with `stages` used to lose them as soon as its roof was fitted: the c
 with a wall along each cut, and the photographed fronts inside the boxes stand from the unit's year (`wasParts`). A floor added later: `raised: { y, was }` in the history (Daniel: flat at 11 m until 1994).
 **After drawing a building, look at it in each of its years, not only today's; and read the console: `stages: not applied` must not appear.**
 
+### 4.32 A building from its floor plans, and halls from the Housing office's pictures (30 December 2026)
+
+**Peterson Hall** (opened 2026) is on no map yet. Its outline comes from two plans: the Housing office's floor plans give the shape, and the
+architects' site plan gives the place, registered on Eighth Street Apartments' outline (12.35 px to the metre, to about half a metre).
+Its heights are solved from one photograph of November 2026: the camera is fitted to corners whose places the plan gives (residuals mostly under 5 px, the worst 12), then
+the roof (26.2 m), the soffit of the raised wing (6.4 m) and the floors (3.07 m) are read off it. It is `peterson` in `TRACED`. What it needed:
+
+- `minH` on a traced building or a part: a wing that stands in the air. The Student Center's wing of 2022 uses it too, its corner cut into three slabs for the balconies.
+- `['/mat', u0, u1, y0, y1, out, thick]` in a front: a leaning column, its foot at `u0`, its head at `u1`.
+- `NEW_GROUND` (`history.js`): lawns and paving of a site too new for OpenStreetMap, which has it as "construction", a class that is not painted. Dated by a box in `GROUND_FROM`; what lay there before is in `OLD_GROUND`.
+
+**Sources.** `housing.gatech.edu/locations/<hall>` has photographs of the outside and official floor plans of every residence hall; the plans mark the windows' walls and the living rooms' bays on every side, so
+a side that no photograph shows can be read there. It allows automatic readers. `news.gatech.edu` answered "too many requests": leave it.
+
+**For the rule functions** (`all(L, w)`): `w.juts` is true where the wall stands before both its neighbours, `w.nook` where it lies behind both. Bays, oriels and gables go by that, not by length alone.
+A curve of facets more than 26 degrees apart is cut into its facets: give it a side of its own (`p` with all its corners). A side's line must pass through every corner of the outline: one left out, 0.3 m off, hid a wall of glass behind the brick.
+`set` in a front overrides what the record guesses (`h`, `roof`, `rise`, `ridge`), `roofC` the roof's colour.
+
+**Measuring along a wall in perspective** (the Student Center's north side): on one straight wall the picture's x runs in step with the wall's height h in the picture, and the distance along it with 1/h. The two ends of the wall fix the scale; every window follows.
+
+**The house of Alpha Delta Chi** (`w42706814`) has no survey returns: it stands under trees (the county's photographs of 2012 to 2022 show its roof). Its year is the Fact Books' for "162 Fourth Street"
+(1930), the number on the house in the photograph; its height is judged by the door, to about half a metre.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -8024,3 +8047,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-30** (evening): the survey's true date, 22 April 2019 (4.31.1); the Student Center as two buildings of 1970 and 2022; the Commons, the Flag Building, the Beringause Building, two earlier chapter houses; some thirty years corrected on the photographs.
 - **2026-12-30** (night): Weber, Kappa Sigma, Sigma Phi Epsilon and Phi Kappa Tau drawn from photographs; the tennis hall's arch (4.31.2); three sheds in Home Park end between 2012 and 2018.
 - **2026-12-30** (later that night): nineteen halls drawn from photographs, among them Carnegie, Lyman, Swann, Guggenheim, D. M. Smith, Coon, Hinman, the O'Keefe Building and gymnasium, Daniel, the Academy of Medicine, Chapin, the old Y.M.C.A. and Holland; roofs of Hinman, O'Keefe, Daniel and the Academy from the survey (4.31.2; what each picture shows: `evidence/facades/group-d.md`). Fitted roofs no longer switch off a building's stages: Coon from 1911, Hinman from 1939 and the recreation center from 1996 stand in their parts again; Daniel's gable from 1994 (4.31.3).
+- **2026-12-30**: Peterson Hall from its floor plans, and sixteen buildings drawn from the Housing office's and other new pictures: Zbar, Nelson-Shell, Maulding, the Fourth Street houses, Tenth and Home, Molecular Science, Stamps Health, the Student Center's wing and its plaza side since 2021, North Avenue's recreation center and gatehouse, Alpha Delta Chi (4.32).

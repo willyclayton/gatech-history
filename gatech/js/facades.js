@@ -68,7 +68,7 @@ function skelAt(S, x, z) {
   return h;
 }
 
-// the walls all round an outline, as sides: corner to corner (a curve is one wall), cut where the roof over them steps; `foot`: the roof they stand on
+// the walls all round an outline, as sides: corner to corner (a curve is one wall), cut where the roof over them steps; `foot`: the roof they stand on; `juts`: the wall stands before its neighbours, `nook`: behind both
 function rounds(r, F) {
   const out = [];
   for (const [ring] of r.polys) {
@@ -78,7 +78,7 @@ function rounds(r, F) {
     const D = P.map((p, i) => { const q = P[(i + 1) % n], l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [(q[0] - p[0]) / l, (q[1] - p[1]) / l, l]; }), soft = (i) => { const a = D[(i + n - 1) % n], b = D[i % n]; return a[0] * b[0] + a[1] * b[1] > 0.9; };
     let s0 = 0; while (s0 < n && soft(s0)) s0++;
     for (let i = s0; i < s0 + n;) {
-      const pts = [P[i % n]]; let j = i; do { pts.push(P[(j + 1) % n]); j++; } while (j < s0 + n && soft(j)); const bend = Math.acos(Math.min(1, D[i % n][0] * D[(j - 1) % n][0] + D[i % n][1] * D[(j - 1) % n][1])) > 0.5; i = j;
+      const pts = [P[i % n]]; let j = i; do { pts.push(P[(j + 1) % n]); j++; } while (j < s0 + n && soft(j)); const bend = Math.acos(Math.min(1, D[i % n][0] * D[(j - 1) % n][0] + D[i % n][1] * D[(j - 1) % n][1])) > 0.5; const out90 = (k) => { const a = D[(k + n - 1) % n], b = D[k % n]; return a[0] * b[1] - a[1] * b[0] < 0; }, juts = out90(i) && out90(j), nook = !out90(i) && !out90(j); i = j;
       const l = line(pts.flat()), at = (u) => { const g = l.S.find((q) => u <= q.u1) || l.S[l.S.length - 1]; return [g.a[0] + g.t[0] * (u - g.u0), g.a[1] + g.t[1] * (u - g.u0), g.n]; };
       const N = Math.max(1, Math.ceil(l.L / (r.skel ? 1 : 1.5))), H = []; for (let k = 0; k < N; k++) { const [x, z, m] = at(((k + 0.5) / N) * l.L); H.push([r.skel && !r.zone ? Math.max(r.h, skelAt(r.skel, x - m[0] * 0.25, z - m[1] * 0.25)) : r.zone ? r.h : r.tops ? topAt(r.tops, x - m[0] * 0.5, z - m[1] * 0.5) : r.h, r.tops ? topAt(r.tops, x + m[0] * 0.6, z + m[1] * 0.6) : -1]); }
       for (let k = 0; k < N;) {
@@ -88,7 +88,7 @@ function rounds(r, F) {
         if (u1 - u0 < (F.min ?? 2.5) || top < 0 || (r.zone ? foot < 0 : foot >= 0) || foot > top - 2) continue;     // (a part's own walls are those that stand on another part's roof; the outer ones are the outline's)
         const a = at(u0), b = at(u1), p = [a[0], a[1]]; for (const g of l.S) if (g.u1 > u0 + 0.01 && g.u1 < u1 - 0.01) p.push(g.a[0] + g.t[0] * (g.u1 - g.u0), g.a[1] + g.t[1] * (g.u1 - g.u0)); p.push(b[0], b[1]);
         const c = at((u0 + u1) / 2); if (F.sides.some((q) => lineOf(q).S.some((g) => { const u = (c[0] - g.a[0]) * g.t[0] + (c[1] - g.a[1]) * g.t[1], d = (c[0] - g.a[0]) * g.n[0] + (c[1] - g.a[1]) * g.n[1]; return Math.abs(d) < (q.reach || 1.2) && u > 0 && u < g.u1 - g.u0 && g.n[0] * c[2][0] + g.n[1] * c[2][1] > 0.7; }))) continue;
-        const lo = foot < 0 ? -99 : foot, w = { top, peak, foot: lo, x: c[0], z: c[1], n: c[2], bend };
+        const lo = foot < 0 ? -99 : foot, w = { top, peak, foot: lo, x: c[0], z: c[1], n: c[2], bend, juts, nook };
         out.push({ p, q: (L) => (own && top > r.h + 0.4 ? [['#', 0, L, r.h - 0.1, top]] : []).concat(F.all(L, w) || []).filter((q) => q[4] > lo + 0.4 && q[3] < Math.max(top, own ? peak : 0) - 0.2).map((q) => (q[3] < lo ? [q[0], q[1], q[2], lo, ...q.slice(4)] : q)) });
       }
     }
@@ -132,8 +132,16 @@ export function addFronts(B, r, F, look, life, tri) {
       tri(B, P(u0, y0, out), P(u1, y0, out), P(um, y1, out), w, w, w, lf, look, [g.n[0], 0, g.n[1]]);
       for (const [a, sg] of [[u0, -1], [u1, 1]]) { const o = [g.t[0] * sg, 1, g.t[1] * sg]; tri(B, P(a, y0, out), P(um, y1, out), P(um, y1, bk), w, w, w, lf, look, o); tri(B, P(a, y0, out), P(um, y1, bk), P(a, y0, bk), w, w, w, lf, look, o); }
     };
+    // a leaning column, from u0 at y0 to u1 at y1, `d` thick
+    const lean = (u0, u1, y0, y1, out, mat, d) => {
+      const g = S.find((q) => (u0 + u1) / 2 <= q.u1) || S[S.length - 1], lf = [life[0], life[1], life[2], base + y1], way = Math.atan2(g.n[1], g.n[0]), w = [way, 0, MI[mat] ?? 0, FRONT_KIND.solid], h = d / 2;
+      const P = (u, y, o) => [g.a[0] + g.t[0] * (u - g.u0) + g.n[0] * o, y + base, g.a[1] + g.t[1] * (u - g.u0) + g.n[1] * o], C = [[-h, -h], [h, -h], [h, h], [-h, h]];
+      for (let i = 0; i < 4; i++) { const [a, b] = C[i], [c, e] = C[(i + 1) % 4], m = [(a + c) / d, (b + e) / d], o = [g.t[0] * m[0] + g.n[0] * m[1], 0, g.t[1] * m[0] + g.n[1] * m[1]], p = P(u0 + a, y0, out + b), q = P(u0 + c, y0, out + e), r2 = P(u1 + c, y1, out + e), t = P(u1 + a, y1, out + b); tri(B, p, q, r2, w, w, w, lf, look, o); tri(B, p, r2, t, w, w, w, lf, look, o); }
+    };
     for (const q of s.q(L)) {
+      // ['/mat', u0, u1, y0, y1, out, thick]: a leaning column
       // [kind, u0, u1, y0, y1, ...]: a pane [name, u0, u1, y0, y1, out?], or a solid ['+mat', u0, u1, y0, y1, out, from?]
+      if (q[0][0] === '/') { lean(q[1], q[2], q[3], q[4], q[5] ?? 0.05, q[0].slice(1), q[6] ?? 0.3); continue; }
       if (q[2] - q[1] < 0.02 || q[4] - q[3] < 0.02) continue;
       if (q[0][0] === '^') { gable(q[1], q[2], q[3], q[4], q[5] ?? 0.05, q[0].slice(1), q[6]); continue; }
       // ('#': the building's own wall, up to the eaves a fitted roof has here: its lowest eaves are where the outline's wall stops)

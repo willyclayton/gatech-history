@@ -161,11 +161,21 @@ Pictures are in the private archive under the ids given. "Carried": the seen sid
 - **Holland, 1914** (`web-8b601b518b` of 1916): the north gable, the east side over today's low deck, the low range's north side. As in 1916. The south gable and the low range's south carried.
 - **Bill Moore Student Success Center, 1992** (`web-e41e4e7971`, 2019): the south end. The long sides carry its bays; the wall to the stadium was not seen.
 
+- **Peterson Hall, 2026** (Housing's floor plans PTR-1 to 8, the architects' site plan, photographs of 2025 and 2026): the south-east sides and the court from the photographs; the other sides' windows from the plans.
+- **Zbar, Nelson-Shell and Maulding, 1996** (Housing's photographs `zbar`, `nelson-shell`, `maulding`; floor plans): Zbar's court with its entrance, Nelson-Shell's round porch, Maulding's gabled end. The other sides carry the same oriels and windows, their places by the plans' living rooms, not window by window. Nelson-Shell's second porch is on the plan only and is drawn like the first.
+- **Fourth Street houses (Stein, Goldin, Hayes, Gray)** (Housing's photographs, plan of the second floor): windows and lintels. The four entrances are not drawn: which gable each photograph shows was not settled. The cross gables' white boards are left out.
+- **Tenth and Home, 2004** (five photographs, plans of A, B and C): glazed living rooms, narrow kitchen windows, single bedroom windows, by the projections of the outline. The open stairs and the glazed stair towers are not drawn.
+- **Molecular Science and Engineering, 2006** (two photographs of the south court, by day and by night): the court. North side and ends carried; the bridge over the court is not drawn.
+- **Stamps Health Services, 2002** (one photograph): the glass round the north and east. South and west are in no picture: plain.
+- **Student Center, the wing of 2022, and the old building's plaza side as rebuilt in 2021** (one photograph of 2022): the wing's north side measured along the wall, its east side in part (three windows judged). South and west carry the metal without windows: not seen.
+- **North Avenue Apartments: recreation center and gatehouse** (Housing's photographs): the front; its sides carry the end blocks' strips.
+- **Alpha Delta Chi, 162 Fourth Street, 1930** (Commons, undated): the front and one side; the back plain. The letters on the gable are left out.
+- **Softball, 2008** (Commons): only the colour of its blocks; the gabled entrance is not drawn.
+
 ## Still to do
 
-- No picture found yet: Molecular Science, Cherry Emerson, Instructional Center, Groseclose, Allen, the new Student Center (2022). The archive has no outside picture of any campus building that is still undrawn (30 December 2026; Tech Tower and the halls by the field are drawn elsewhere).
-- Peterson Hall (2026) has seven pictures (Commons, 2025 and 2026) but no outline: OpenStreetMap had none on 30 December 2026. Not in the model until one exists.
+- No picture found yet: Cherry Emerson, Instructional Center, Groseclose, the ISyE Annex, Allen, Paper Tricentennial, Zelnak, most decks and sheds, some houses.
 - Off the campus, outlines that stand twice on one place (found on 30 December, none on the campus now): Turner's blocks (`w128365777` with `w1500953356` and `ml-7f176724-3df5-0`;
   `w128365779` with `w1500953357` and `ml-1db3dc78-65f4-0`), `w1223062894` with `w269748209`, `w884945601` with `w884945607`.
-- The recreation center's curved roofs; the walls of the Student Center's wing of 2022 (its outline and height are in).
+- The recreation center's curved roofs.
 - Houses without a picture have the usual rows of windows, each wall up to its measured eaves; their colour is the style's, not a reading.

@@ -185,3 +185,6 @@ This takes things off the front that the owner asked for at other times, so it i
 - 30 December 2026, phase 4, **step 9**: nineteen older halls drawn from their photographs, doors, porches, arches and stone (list and sources: `evidence/facades/group-d.md`); four roofs fitted (Hinman's vault, O'Keefe, Daniel, the Academy of Medicine, whose outline moved 1 m).
   Buildings that went up in parts keep their parts in the old years (guidebook 4.31.3). Heights: 91% of the roof area within 1 m of the survey of April 2019.
   **The archive has no outside picture of any campus building still undrawn.** The rest (some 85, half of them decks, sheds and houses) need new pictures first.
+- 30 December 2026, phase 4, **step 10: new pictures** (guidebook 4.32). Some 350 pictures and plans found and filed in the private archive. Peterson Hall modelled from its floor plans; Zbar, Nelson-Shell, Maulding, the Fourth Street houses, Tenth and Home,
+  Molecular Science, Stamps Health, the Student Center's wing, North Avenue's recreation center and Alpha Delta Chi drawn.
+  **Not finished**: buildings with no picture (end of `evidence/facades/group-d.md`); sides carried from those seen; wrong heights on some decks.

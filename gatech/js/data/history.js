@@ -396,9 +396,12 @@ export const TRACED = [
     src: 'The county’s aerial photographs of 2000 to 2020 and photographs of 2007 and 2016', note: 'The brick towers on the plaza side of the Student Center.' },
   { id: 'scnorth00', nm: 'Student Center', y: 2000, g: 2021, gt: 'between 2020 and 2021 (aerial photographs)', lv: 1, h: 6.1, look: 'modern', ring: [[-393.8, -211.2], [-355, -211], [-355, -205.2], [-393.8, -205.2]],
     src: 'The county’s aerial photographs of 2000 to 2020; height from the lidar survey of 2019', note: 'The glazed front along the north end of the Student Center.' },
-  { id: 'sc22', nm: 'John Lewis Student Center', full: 'John Lewis Student Center, new wing', num: '104', y: 2022, lv: 3, h: 13, look: 'brick', wall: '9a4a38', ring: [[-354, -144], [-301.2, -144], [-301.2, -112.6], [-354, -112.6]],
-    parts: [{ ring: [[-341.8, -136.5], [-321.6, -136.5], [-321.6, -121.6], [-341.8, -121.6]], h: 16.6, lv: 4 }, { ring: [[-361.4, -122.3], [-354, -122.3], [-354, -112.6], [-332, -112.6], [-332, -109.8], [-361.4, -109.8]], h: 9, lv: 2 }],
-    src: 'Fulton County aerial photographs: being built in 2021, standing in 2022 (outline; heights from its shadows, to about 1 m)', note: 'The Student Center’s east wing of 2022. No picture of its walls has been found, so they are drawn plain.' },
+  { id: 'sc22', nm: 'John Lewis Student Center', full: 'John Lewis Student Center, new wing', num: '104', y: 2022, lv: 3, h: 13, look: 'modern', wall: '5d5c5e', minH: 4.6, ring: [[-354, -144], [-309.45, -144], [-309.45, -134.4], [-301.2, -134.4], [-301.2, -112.6], [-354, -112.6]],
+    parts: [{ ring: [[-354, -140], [-311, -140], [-311, -112.6], [-354, -112.6]], h: 4.7, lv: 1 }, { ring: [[-309.45, -144], [-301.2, -144], [-301.2, -134.4], [-309.45, -134.4]], minH: 4.6, h: 6.9, lv: 1 }, { ring: [[-309.45, -144], [-301.2, -144], [-301.2, -134.4], [-309.45, -134.4]], minH: 8.95, h: 9.5, lv: 1 }, { ring: [[-309.45, -144], [-301.2, -144], [-301.2, -134.4], [-309.45, -134.4]], minH: 11.6, h: 13, lv: 1 }, { ring: [[-341.8, -136.5], [-321.6, -136.5], [-321.6, -121.6], [-341.8, -121.6]], h: 16.6, lv: 4 }, { ring: [[-361.4, -122.3], [-354, -122.3], [-354, -112.6], [-332, -112.6], [-332, -109.8], [-361.4, -109.8]], h: 9, lv: 2 }],
+    src: 'Fulton County aerial photographs: being built in 2021, standing in 2022 (outline; heights from its shadows, to about 1 m); a photograph of 2022 for the walls to the plaza', note: 'The Student Center’s east wing of 2022: a metal box on leaning concrete legs, with balconies at its corner.' },
+  { id: 'peterson', nm: 'Peterson Hall', full: 'Bud and Val Peterson Residence Hall', built: 2026, lv: 8, h: 26.2, look: 'modern', wall: '4b4d52', ring: [[-1109.0, -850.8], [-1076.2, -850.8], [-1076.2, -837.6], [-1109.0, -837.6]],
+    parts: [{ ring: [[-1076.2, -850.4], [-1073.0, -850.4], [-1072.3, -844.8], [-1072.6, -837.6], [-1076.2, -837.6]], h: 26.2, lv: 8 }, { ring: [[-1118.4, -837.6], [-1118.4, -843.4], [-1117.2, -845.4], [-1117.2, -849.9], [-1109.0, -849.9], [-1109.0, -837.6]], h: 27, lv: 8 }, { ring: [[-1143.8, -837.6], [-1111.1, -837.6], [-1111.1, -824.5], [-1147.3, -824.5], [-1147.3, -832.0], [-1143.8, -832.0]], h: 26.2, lv: 8 }, { ring: [[-1147.3, -837.1], [-1143.8, -837.1], [-1143.8, -832.0], [-1147.8, -832.0]], h: 26.6, lv: 8 }, { ring: [[-1111.1, -837.6], [-1104.3, -837.6], [-1104.3, -834.2], [-1105.4, -831.8], [-1105.4, -825.3], [-1111.1, -825.3]], h: 27, lv: 8 }, { ring: [[-1105.4, -837.6], [-1101.8, -837.6], [-1101.8, -825.3], [-1105.2, -825.3], [-1105.2, -813.3], [-1111.1, -813.3], [-1111.1, -825.3], [-1105.4, -825.3]], h: 6.4, lv: 2 }, { ring: [[-1117.9, -813.4], [-1111.1, -813.4], [-1111.1, -802.5], [-1117.9, -802.5]], h: 6.4, lv: 2 }, { ring: [[-1111.5, -813.3], [-1103.4, -813.3], [-1103.4, -802.5], [-1114.1, -802.5], [-1114.1, -804.8], [-1112.8, -807.9], [-1112.8, -812.2], [-1111.5, -812.2]], h: 27, lv: 8 }, { ring: [[-1143.8, -802.5], [-1111.1, -802.5], [-1111.1, -789.4], [-1147.3, -789.4], [-1147.3, -797.0], [-1143.8, -797.0]], h: 26.2, lv: 8 }, { ring: [[-1147.3, -802.0], [-1143.8, -802.0], [-1143.8, -797.0], [-1147.8, -797.0]], h: 26.6, lv: 8 }, { ring: [[-1111.1, -802.5], [-1102.2, -802.5], [-1102.2, -796.9], [-1103.1, -794.8], [-1103.1, -790.3], [-1111.1, -790.3]], h: 27, lv: 8 }, { ring: [[-1103.4, -813.3], [-1070.9, -813.3], [-1070.9, -807.5], [-1067.1, -807.5], [-1067.1, -800.2], [-1103.4, -800.2]], h: 26.2, minH: 6.4, lv: 8 }, { ring: [[-1070.9, -813.0], [-1067.4, -813.0], [-1066.7, -807.5], [-1070.9, -807.5]], h: 26.9, minH: 5.6, lv: 8 }, { ring: [[-1087.4, -811.5], [-1068.5, -811.5], [-1068.5, -801.8], [-1087.4, -801.8]], h: 6.4, lv: 2 }],
+    src: 'Georgia Tech Housing (floor plans; opened for the fall of 2026); the architects’ site plan (Lord Aeck Sargent), set on the map by Eighth Street Apartments’ outline; height from a photograph of November 2026', note: 'A hall for 862 first-year students, the first new residence hall in decades. One wing stands on leaning columns over the open ground floor.' },
   { id: 'beringause', nm: 'Beringause Building', full: 'Gary F. Beringause Building', num: '46', built: 1981, g: 2019.8, gt: 'pulled down in October 2019 (photographs)', lv: 1, h: 4.85, look: 'brick', wall: 'a98c6c',
     ring: [[-613.6, -728.4], [-583, -688.6], [-599, -676.4], [-629.9, -714.6]],
     src: 'Georgia Tech Fact Books (building 46: 1981); outline and height from the lidar survey of 2019', note: 'A long, low brick building on Hemphill Avenue. A park has lain on its ground since 2021.' },
@@ -820,6 +823,8 @@ export const GROUND_FROM = [
   // (the gymnasium, the armory and their yards stood there); they date from the rebuilding of
   // 2001-03 at the earliest
   { box: [100, -140, 250, 140], y: 2003, src: 'not on the aerial photographs of 1949, 1952 and 1974' },
+  // Peterson Hall's courts and walks (NEW_GROUND)
+  { box: [-1170, -885, -1045, -775], y: 2026, src: 'the hall opened in the summer of 2026' },
   // Griffin Track's infield: the pads for the jumps and throws, with the track (AREA_FROM)
   { box: [-60, -832, 60, -745], y: 1985.5, src: 'Griffin Track built in the summer of 1985 (media guide 2008-09)' },
 ];
@@ -958,6 +963,17 @@ export const OLD_STREETS = [
   { name: '', c: 'path', w: 2.6, y: 1949, gone: 2000, why: 'not recorded: a circle there on the aerial photograph of 2000', src: 'aerial photograph of 1949', p: [[33.7, 86.4], [39.0, 91.7]] },
   { name: '', c: 'path', w: 2.6, y: 1949, gone: 2000, why: 'not recorded: a circle there on the aerial photograph of 2000', src: 'aerial photograph of 1949', p: [[39.0, 86.4], [33.5, 91.6]] },
 ];
+// NEW_GROUND: lawns and paving of a site too new for today's map (c: as gen_osm.py's classes), from a registered site plan; the paving waits for its year (GROUND_FROM)
+export const NEW_GROUND = [
+  // Peterson Hall: the architects' site plan (Lord Aeck Sargent), set on the map by the outline of Eighth Street Apartments beside it (guidebook 4.32)
+  { c: 'grass', ring: [[-1163.5, -871.8], [-1110.7, -871.8], [-1110.7, -857.8], [-1054.7, -857.8], [-1053.0, -852.2], [-1053.0, -785.1], [-1163.5, -785.1]] },
+  { c: 'plaza', ring: [[-1130.2, -820.7], [-1113.5, -820.7], [-1113.5, -813.0], [-1118.4, -813.0], [-1118.4, -802.5], [-1149.8, -802.5], [-1149.8, -813.0], [-1130.2, -813.0]] },
+  { c: 'plaza', ring: [[-1101.6, -831.2], [-1091.8, -828.4], [-1089.7, -820.0], [-1082.7, -817.2], [-1054.7, -817.2], [-1054.7, -813.0], [-1068.7, -812.3], [-1068.0, -800.4], [-1088.0, -799.7], [-1089.7, -793.4], [-1092.5, -784.4], [-1103.4, -784.4], [-1100.9, -800.4], [-1103.4, -813.0], [-1101.6, -824.2]] },
+  { c: 'plaza', ring: [[-1163.5, -784.4], [-1054.0, -784.4], [-1054.0, -780.6], [-1163.5, -780.6]] },
+  { c: 'plaza', ring: [[-1162.4, -862.0], [-1158.8, -862.0], [-1158.8, -784.4], [-1162.4, -784.4]] },
+  { c: 'plaza', ring: [[-1149.8, -856.1], [-1056.1, -857.8], [-1056.1, -856.1], [-1148.4, -854.2]] },
+  { c: 'plaza', ring: [[-1118.4, -789.2], [-1101.6, -789.2], [-1101.6, -784.4], [-1118.4, -784.4]] },
+];
 // OLD_GROUND: paving that is no longer there, traced on a registered photograph (ring, in the
 // frame): shown from the first picture that shows it (y) until the first evidence it was gone
 // (g, and gt: what that evidence is). rows: the lines of parked cars on the photograph (cars
@@ -972,6 +988,11 @@ export const OLD_GROUND = [
     ring: [[-171, -100.5], [-116.5, -100.5], [-116.5, -170], [-120, -180], [-125, -216.5], [-165, -216.5], [-165, -172], [-171, -172]],
     rows: [[-167.5, -168, -167.5, -107], [-155.7, -158, -155.7, -114.5], [-150.7, -158, -150.7, -114.5], [-138.3, -158, -138.3, -114.5], [-132.7, -158, -132.7, -114.5],
       [-120.3, -168, -120.3, -104], [-129.3, -214, -129.3, -178.5], [-162, -214, -162, -182], [-158.7, -104.3, -129.3, -104.3], [-153.5, -200.3, -139.7, -200.3], [-144, -167.7, -132, -167.7]] },
+  // Peterson Hall's ground (guidebook 4.32): a car park on the county's photographs of 2000 to 2022; the hall's building began in 2024
+  { id: 'lot-curran', kind: 'parking', y: 2000, g: 2024, gt: 'in 2024, when the building of Peterson Hall began',
+    src: 'Fulton County aerial photographs of 2000 to 2022',
+    ring: [[-1156.9, -860.2], [-1147.0, -874.2], [-1092.9, -874.2], [-1092.9, -876.1], [-1051.8, -876.1], [-1051.8, -785.5], [-1046.2, -778.1], [-1092.9, -776.2], [-1107.8, -776.2], [-1113.4, -765.9], [-1148.9, -767.8], [-1157.3, -776.2]],
+    rows: [[-1154.1, -858.3, -1154.1, -776.2], [-1141.0, -852.7, -1141.0, -781.8], [-1132.4, -852.7, -1132.4, -785.5], [-1119.7, -856.5, -1119.7, -785.5], [-1111.5, -856.5, -1111.5, -785.5], [-1097.7, -866.7, -1097.7, -788.3], [-1076.1, -859.3, -1052.2, -859.3], [-1076.1, -851.8, -1052.2, -851.8], [-1076.1, -839.7, -1052.2, -839.7], [-1076.1, -834.1, -1052.2, -834.1], [-1078.9, -822.9, -1052.2, -822.9], [-1078.9, -815.8, -1052.2, -815.8], [-1076.1, -806.1, -1055.5, -806.1], [-1076.1, -797.7, -1055.5, -797.7], [-1090.1, -780.3, -1053.7, -780.3], [-1145.1, -872.1, -1102.2, -872.1]] },
 ];
 export const STREET_FIX = [
   // Kimball Street ran on east of Fowler Street into what became the field: closed for the

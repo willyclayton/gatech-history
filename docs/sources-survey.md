@@ -143,6 +143,11 @@ building lists against our Tech years (A2); (4) the photographs of 2023 and 2024
 - Parcels layer (ShortTermRental_Granicus) `ExtWall`, `Attic`, `Basement`: filled for 17,600, but the wall codes are not trustworthy: of 97 buildings OSM calls brick with a code, 42 are "Stone", 46 "Frame", 0 "Brick". Do not use without the code table.
 - USGS margins: the 1983 revision was compiled "from aerial photographs taken 1981", so a building first on it stood by 1981, if the note (which adds "and other sources") is accepted.
 
+### 10. The Housing office's pages (used 30 December 2026)
+
+`housing.gatech.edu/locations/<hall>`: outside photographs and floor plans of every residence hall (270 kept, in the private archive under `campus/architecture/residence-hall-plans/`). Guidebook 4.32.
+Also of use: the facilities office's base map (PDF, 2025), hidden-Georgia-Tech and architects' pages.
+
 ## An error found in the site
 45 townhouses of 16th Street, Atlantic Station (w15645627xx-28xx) are shown from 2000 (36) or 2003 (9). bare ground in 2000, earthworks in 2003, the rows stand in 2005. Cause: all are alike and narrow, so the similarity rank of gen_aerial.py fails. w1564562751 (a small brick block) is the same case; not read closely. Look at other rows of narrow units dated 2000.
 

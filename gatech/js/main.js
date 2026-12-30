@@ -7,7 +7,7 @@ import { SpotApp } from '../../shared/app/shell.js';
 import { TEX, loadTextures, stamped } from '../../shared/engine/materials.js';
 import { Stories } from './stories.js';
 import { SITE, HEIGHTMAP, FIELD, YEAR0, YEAR1, MILESTONES } from './data/site.js';
-import { STREET_FROM, OLD_STREETS, STREET_FIX, GROUND_FROM, OLD_GROUND, WALK_FROM, AREA_FROM, BALLPARKS } from './data/history.js';
+import { STREET_FROM, OLD_STREETS, STREET_FIX, GROUND_FROM, OLD_GROUND, NEW_GROUND, WALK_FROM, AREA_FROM, BALLPARKS } from './data/history.js';
 import { GROUPS, makePlaces, placeFor, yearText } from './data/places.js';
 import { Blueprint } from './blueprint.js';
 import { buildGrounds, groundAt, groundPlace } from './grounds.js';
@@ -141,6 +141,7 @@ class GaTech extends SpotApp {
     // the Downtown Connector's banks and bridges as the lidar measured them (tools/gen_cut.py)
     terrain.setCut(cut);
     terrain.bedRoads(osm.roads, osm.scale);
+    for (const a of NEW_GROUND) osm.areas.push({ c: a.c, p: [a.ring.map(([x, z]) => [x * osm.scale, z * osm.scale])] });
     const pitch = osm.areas.find((ar) => ar.name && /Grant Field/.test(ar.name));
     // (from 1913, the students' first stand: before it the hillside, and the houses there stood on it)
     // (the cut stops at the foot of the first concrete stand on the west, which was set into the

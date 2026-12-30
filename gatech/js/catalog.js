@@ -38,6 +38,9 @@ const BY_ID = {
   // buildings of several phases, dated by Wikipedia (data/wiki.json, guidebook 4.29.6); the photograph of
   // 2000 shows the west hall of the Congress Center as a building site, so its outline is that of 2002
   r7692012: { note: 'First hall opened in 1976, later ones in 1985, 1992 and 2002. Drawn as it was in 2002.' },
+  w42706814: { y: 1930, src: 'Georgia Tech Fact Books (“162 Fourth Street”: 1930); the number on the house in a photograph', note: 'The house of Alpha Delta Chi. Roof and porch from a photograph; its height is judged by the door, to about half a metre.' },
+  w43890921: { nm: 'North Avenue Apartments, recreation center', note: 'The hall with the green metal roof on the apartments’ terrace.' },
+  w43890922: { nm: 'North Avenue Apartments, gatehouse', note: 'A stair tower of brick piers under a green metal roof, from the drive up to the terrace.' },
   w28961738: { note: 'Richard Meier’s building of 1983. The outline includes Renzo Piano’s wings of 2005.' },
   w40741532: { note: 'The year is the northern tower’s. The southern part is older.' },
   w28912103: { note: 'Opened in November 2005. The outline includes a later west wing.' },
@@ -518,7 +521,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     // (`built`: a year a source gives for it; then only its outline is from the picture)
     const rec = {
       id: 'seen-' + T.id, name: T.nm || (T.house ? 'House' : 'Building'), fullName: T.full || T.nm || '', num: T.num || '', campus: !T.house && !/^h49-/.test(T.id), built: T.built ?? T.y, gone: gone ?? FOREVER, approx: false, undated: !T.built,
-      seenBy: T.built ? null : T.y, seenHow: T.built ? '' : 'record', goneText, yt: '', src: T.src, polys: [[ring]], minH: 0,
+      seenBy: T.built ? null : T.y, seenHow: T.built ? '' : 'record', goneText, yt: '', src: T.src, polys: [[ring]], minH: T.minH || 0,
       h: T.h ?? lv * storey + 1.2, levels: lv, storey, look, roof: T.roof || 'flat', note: T.note, arch: '', from: 'traced', lost: gone != null, maplost: !T.nm,
       cx, cz, area: Math.abs(ringArea(ring)), base: 0, hidden: !!T.hide, fac: T.fac || null, ridge: T.ridge || '', domeRise: T.domeRise || 0, wallC: T.wall ? hex(T.wall) : null, domeC: T.domeC ? hex(T.domeC) : null,
     };
@@ -527,7 +530,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       const pr = p.ring.map(([x, z]) => [x, z]);
       if (ringArea(pr) < 0) pr.reverse();
       const [px, pz] = centroid(pr), plv = p.lv ?? lv;
-      out.push({ ...rec, id: rec.id + '~' + (k + 1), partOf: rec.id, wing: true, built: p.y ?? rec.built, gone: p.g ?? rec.gone, goneText: p.gt || rec.goneText, polys: [[pr]],
+      out.push({ ...rec, id: rec.id + '~' + (k + 1), partOf: rec.id, wing: true, built: p.y ?? rec.built, gone: p.g ?? rec.gone, goneText: p.gt || rec.goneText, polys: [[pr]], minH: p.minH || 0,
         h: p.h ?? plv * storey + 1.2, levels: plv, roof: p.roof || rec.roof, cx: px, cz: pz, area: Math.abs(ringArea(pr)) });
     });
   }
@@ -803,7 +806,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   for (const r of [...out]) {
     const L = FRONTS[r.partOf || r.id] || (r.look === 'house' && r.skel && !r.zone ? HOUSE : null); if (!L || (r.wing && !L.wings)) continue;
     [L].flat().forEach((F, k) => {
-      if (k === 0) { if (F.look) r.look = F.look; if (F.wall) r.wallC = hex(F.wall); if (F.bare) r.bare = true; r.front = F; r.fac = F.fac || r.fac; const P = r.zone && F.parts?.find(({ box: b }) => r.cx > b[0] && r.cx < b[2] && r.cz > b[1] && r.cz < b[3] && r.h > b[4]); if (P) { r.look = P.look || r.look; r.wallC = hex(P.wall); } }
+      if (k === 0) { if (F.set && !r.partOf) Object.assign(r, F.set); if (F.roofC) r.roofC = hex(F.roofC); if (F.look) r.look = F.look; if (F.wall) r.wallC = hex(F.wall); if (F.bare) r.bare = true; r.front = F; r.fac = F.fac || r.fac; const P = r.zone && F.parts?.find(({ box: b }) => r.cx > b[0] && r.cx < b[2] && r.cz > b[1] && r.cz < b[3] && r.h > b[4]); if (P) { r.look = P.look || r.look; r.wallC = hex(P.wall); } }
       if (r.partOf || F.from === undefined && F.to === undefined) return;
       if (k === 0) r.front = { sides: [L].flat().flatMap((q) => q.sides), plain: F.plain };      // (behind any of its facades: no windows of the style's)
       out.push({ ...r, id: r.id + '~f' + k, partOf: r.id, zone: true, frontOnly: true, front: F, plant: null, built: F.from ?? r.built, gone: F.to ?? r.gone });
