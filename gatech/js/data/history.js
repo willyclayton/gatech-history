@@ -431,8 +431,18 @@ export const TRACED = [
     src: `${BP}, 1964 to 1969 and 1985; outline from the county’s aerial photographs of 2007 and 2008`, note: 'The chapter was “well settled” in this house, not yet finished, in the autumn of 1968.' },
   { id: 'sn51', nm: 'ΣΝ (earlier house)', full: 'Sigma Nu', num: '325', y: 1951, g: 2007, gt: 'between 2005 and 2007 (aerial photographs), for the present house', lv: 2, look: 'brick', ring: [[24.5, -283.3], [45.5, -288.3], [52, -265.5], [44, -263.3], [41, -275], [32, -272.8], [35.5, -261.2], [31, -259.8]], parts: [{ ring: [[27.5, -258.7], [53.5, -265], [55.5, -255], [29.5, -248.2]] }],
     src: `${BP}, 1952, 1955 and 1985; outline from the county’s aerial photographs of 2000 and 2003`, note: 'A flat-roofed house round a courtyard, with a pool behind it. The Blue Print of 1985 dates its acquisition 1951.' },
-  { id: 'tenth00', nm: 'Building (name not recorded here)', y: 2000, g: 2004, gt: 'between 2003 and 2005 (aerial photographs), for Tenth and Home', lv: 2, look: 'brick', ring: [[-170, -1121], [-149, -1121], [-149, -1103], [-153.5, -1098], [-164.5, -1098], [-170, -1104]],
-    src: 'Fulton County aerial photographs of 2000 and 2003', note: 'A building with cut corners on a paved terrace, where Tenth and Home stands now. Its height is not known.' },
+  // Healey Apartments: the tower on a paved terrace by Callaway, on the county's photographs of 2000 and 2003 (it leans 12 m on that of 2003). Its construction photographs
+  // (Georgia Tech Archives, "Married Students Housing", 22 November 1968 to 21 April 1970) show eleven storeys of dark brick; the Fact Books' building 112, 1970, last listed 2003
+  { id: 'tenth00', nm: 'Healey Apartments', full: 'Ada M. Healey Apartments', num: '112', built: 1970, yt: 'built 1968–70', g: 2004, gt: 'between 2003 and 2005 (aerial photographs), for Tenth and Home', lv: 11, storey: 2.75, h: 31, look: 'brick', wall: '7d5344', fac: { bay: 7, ww: 0.42, sill: 0.3, head: 0.88, top: 'flat', on: 'photographs of 1970' }, ring: [[-170, -1120], [-149, -1120], [-149, -1102], [-153.5, -1097], [-164.5, -1097], [-170, -1103]],
+    src: 'Georgia Tech Fact Books; construction photographs of 1968 to 1970 (Georgia Tech Archives); outline from the county’s aerial photograph of 2000', note: 'Eleven storeys of flats for married students, beside Callaway Apartments.' },
+  // Georgia Tech's two apartment projects of 1946-47, on the aerial photograph of 1 March 1949 and the county's of 2000 (guidebook 4.40). Callaway: seventeen blocks of three storeys, brick
+  // under flat roofs with deep eaves (photograph gt-015162); its sign gives 251 Tenth Street. Burge: eight storeys (Maria Saporta; the photographs of June 1947), its foot found from the lean
+  // of its roof on four flights (6 m east in 1949, 3 east in 2000, 3 west in 2003 and 2005)
+  { id: 'callaway47', nm: 'Callaway Apartments', full: 'Fuller E. Callaway Sr. Apartments', num: '70', built: 1947, yt: 'built 1946–47', g: 2003.5, gt: 'in 2003 (Georgia Tech Archives), for Tenth and Home', lv: 3, storey: 2.9, h: 9.4, look: 'brick30s', roof: 'flat', wall: '8a5a49', fac: { bay: 3.6, ww: 0.42, sill: 0.3, head: 0.82, top: 'flat', on: 'photographs of 1947' }, ring: [[-88.3, -1125.2], [-76, -1139.5], [-69.3, -1133.7], [-81.5, -1119.4]],
+    parts: [{ ring: [[-109.6, -1134.5], [-100.6, -1134.5], [-100.6, -1098], [-109.6, -1098]] }, { ring: [[-109, -1092.7], [-100.6, -1092.7], [-100.6, -1055.9], [-109, -1055.9]] }, { ring: [[-88.3, -1111.7], [-82.2, -1118.8], [-65.4, -1104.3], [-71.5, -1097.2]] }, { ring: [[-92.1, -1072.2], [-68.7, -1099.9], [-61.7, -1093.9], [-85, -1066.3]] }, { ring: [[-64.9, -1131.6], [-59.4, -1138.5], [-41.9, -1124.5], [-47.5, -1117.6]] }, { ring: [[-48.9, -1113], [-42.4, -1120.7], [-18.1, -1100], [-24.6, -1092.4]] }, { ring: [[-24.2, -1090.6], [-19, -1096.6], [-4.1, -1084.8], [-10.4, -1078.6]] }, { ring: [[-53.1, -1058.5], [-39.3, -1075.5], [-32.5, -1070], [-46.3, -1053]] }, { ring: [[-34.8, -1068.6], [-29.2, -1075.5], [-1.5, -1053], [-7.2, -1046]] }, { ring: [[-53.5, -1048.9], [-48, -1055.7], [-33.6, -1043.9], [-39, -1037.2]] }, { ring: [[-48.2, -1024.3], [-35.8, -1036.6], [-30.2, -1031], [-42.6, -1018.7]] }, { ring: [[-44.6, -1012.8], [-38.7, -1020], [-21.2, -1005.7], [-27.1, -998.5]] }, { ring: [[-24.6, -1006.7], [-10.1, -1024.1], [-3.7, -1018.8], [-18.2, -1001.4]] }, { ring: [[-99.6, -1047.5], [-93.8, -1054.9], [-64.6, -1031.8], [-70.5, -1024.4]] }, { ring: [[-109.5, -1015.9], [-103.3, -1022.7], [-86.7, -1007.6], [-92.8, -1000.8]] }, { ring: [[-88, -1007.2], [-73.7, -1024.6], [-66.4, -1018.7], [-80.7, -1001.2]] }],
+    src: 'Georgia Tech Fact Books; construction photographs of 1946 and 1947 (Georgia Tech Archives); outline from the aerial photograph of 1 March 1949', note: 'Homes for married students, many of them veterans, begun in 1946.' },
+  { id: 'burge47', nm: 'Burge Apartments', full: 'Flippen D. Burge Apartments', num: '1', built: 1947, yt: 'built 1946–47', g: 2010.2, gt: 'demolished February and March 2010 (Maria Saporta, SaportaReport)', lv: 8, storey: 3, h: 25, look: 'brick', roof: 'flat', wall: '9a6650', fac: { bay: 3.4, ww: 0.36, sill: 0.28, head: 0.78, top: 'flat', on: 'photographs of 1947' }, ring: [[32, 159], [55, 159], [55, 168], [50, 168], [50, 192], [58, 192], [58, 202], [32, 202], [32, 192], [40, 192], [40, 168], [32, 168]],
+    src: 'Georgia Tech Fact Books; construction photographs of 1946 and 1947 (Georgia Tech Archives); outline from the aerial photographs of 1949 and 2000 to 2005', note: 'Eight storeys of apartments for married students and faculty across North Avenue, empty from 2007.' },
   { id: 'fiji62', nm: 'ΦΓΔ (earlier house)', full: 'Phi Gamma Delta', num: '315', built: 1962, g: 2015, gt: 'between 2012 and 2015 (aerial photographs), for the present house', lv: 2, look: 'brick', roof: 'gable', ring: box4(126.6, -570, 138.5, -540.5),
     parts: [{ ring: box4(138.5, -554.4, 153.4, -540.4), h: 8.4, roof: 'gable' }, { ring: box4(122.9, -563.2, 126.6, -546.3), lv: 1, h: 3.6, roof: 'flat' }],
     src: 'Phi Gamma Delta graduates’ capital campaign (gtfijigrads.com); outline from Fulton County’s aerial photographs of 2000 to 2012', note: 'The chapter’s house of 1962, named Creighton-Vail Hall.' },
@@ -825,7 +835,7 @@ export const LOST = [
     gt: 'by 2007 (a building site on the county’s aerial photograph of 2007; it stands on that of 2006)', lv: 2, look: 'concrete',
     ring: [[-375.7, -678.8], [-310.4, -678.8], [-310.4, -648.4], [-344, -648.4], [-344, -650.1], [-375.7, -650.1]],
     note: 'The Engineering Experiment Station’s Electronics Research Building, the Fact Books’ building 79. The Georgia Tech Alumnus of November/December 1964 found it under construction “just south of the Frank H. Neely Nuclear Research Center”, three floors, two of them at ground level on a sloping lot, to be finished by September 1965. The Station’s drawing of 1966 (Bothwell and Nash, architects) shows a brick block beside a wing of white panels and tall windows over a glazed ground floor; the Blue Print’s photograph of 1974 shows that wing and its sign. It stands on Fulton County’s aerial photographs until 2006; that of 2007 shows the building site of the Marcus Nanotechnology Building. Its outline is the roof on the photograph of 2000; its height is not measured (two storeys, as the street front shows them).' },
-  { id: 'crum', nm: 'Crum & Forster Building (rear)', y: 1928, g: 2013, at: [605, -335], w: 34, d: 26, rot: 0, lv: 2, look: 'oldbrick',
+  { id: 'crum', nm: 'Crum & Forster Building (rear)', y: 1928, g: 2013, at: [600, -341], w: 33, d: 26, rot: 0, lv: 2, look: 'oldbrick',
     note: 'Two-thirds of the 1928 office building on Spring Street were demolished in September 2013 to clear the site for Coda; a court made Georgia Tech keep the front.' },
   { id: 'deltachi2005', nm: 'Delta Chi house (2005)', y: 2005, g: 2017, gt: 'for the house of 2018', fp: 'w42725945', lv: 2, look: 'house', roof: 'hip',
     note: 'Delta Chi’s house at 176 Fifth Street, opened in 2005 and torn down for the chapter’s present house of 2018. (Drawn on the present house’s outline; its own is not recorded.)' },
@@ -906,6 +916,15 @@ export const STREET_FROM = [
 // GROUND_FROM: today's paving (plazas, courts) inside a box, known from a picture of an earlier
 // year not to have been there: shown from the year given
 export const GROUND_FROM = [
+  // the car park behind the President's House: bare earth and trees on the photograph of 1949
+  { box: [-196, -967, -66, -930], y: 2000, src: 'not on the aerial photograph of 1949; on that of 2000' },
+  // round the Callaway and Healey Apartments: today's walks and drives came with the buildings they serve (the Graduate Living Center, 1992; Tenth and Home, 2004);
+  // the photograph of 1949 has others (OLD_STREETS), and woods west of Holly Street. East of them the drives of Turner's campus: first on the county's photograph of 2000
+  { box: [-222, -1095, -128, -989], y: 1992, src: 'woods on the aerial photograph of 1949; with the Graduate Living Center' },
+  { box: [-222, -1210, -128, -1095], y: 2004, src: 'woods on the aerial photograph of 1949; with Tenth and Home' },
+  { box: [-128, -1210, -116, -1081], y: 2004, src: 'not on the aerial photograph of 1949; with Tenth and Home' },
+  { box: [-116, -1210, 1, -989], y: 2004, src: 'not on the aerial photograph of 1949; with Tenth and Home' },
+  { box: [1, -1210, 45, -989], y: 2000, src: 'not on the aerial photograph of 1949; on that of 2000' },
   { box: [125, -553, 142, -540], y: 2015, src: 'on the aerial photograph of 2015, not on that of 2012' },
   // round Grant Field: none of today's plazas is on the photographs of 1949, 1952 or 1974
   // (the gymnasium, the armory and their yards stood there); they date from the rebuilding of
@@ -1015,6 +1034,20 @@ export const WALK_FROM = [
   { y: 2000, src: 'not on the aerial photograph of 1952; on the aerial photograph of 2000', walks: [[249.5, 40.6], [250.9, 136.4]] },
 ];
 export const OLD_STREETS = [
+  // Callaway Apartments' own walks, drives and car courts, and Holly Street on to its end: read off the aerial photograph of 1 March 1949 (guidebook 4.40)
+  { name: '', c: 'path', s: 'concrete', w: 1.8, y: 1949, gone: 2003.5, why: 'Tenth and Home', src: 'aerial photograph of 1 March 1949 (Georgia State University Library)', p: [[-117.7, -1143.2], [-117.7, -991.5]] },
+  { name: '', c: 'path', s: 'concrete', w: 1.8, y: 1949, gone: 2003.5, why: 'Tenth and Home', src: 'aerial photograph of 1 March 1949 (Georgia State University Library)', p: [[-117.7, -991.5], [-0.7, -991.5]] },
+  { name: '', c: 'path', s: 'concrete', w: 1.8, y: 1949, gone: 2003.5, why: 'Tenth and Home', src: 'aerial photograph of 1 March 1949 (Georgia State University Library)', p: [[-70.8, -992.1], [-69.3, -1003.9], [-61.8, -1011.9], [-57.7, -1022.1], [-61.8, -1036.1], [-64.4, -1048.9], [-60.7, -1058.6], [-52.1, -1068.9]] },
+  { name: '', c: 'path', s: 'concrete', w: 1.8, y: 1949, gone: 2003.5, why: 'Tenth and Home', src: 'aerial photograph of 1 March 1949 (Georgia State University Library)', p: [[-39.9, -992.1], [-42.5, -998.6], [-52.1, -1007.1], [-56.9, -1015.7], [-57.7, -1022.1], [-55.4, -1028.6], [-50.6, -1031.8], [-47.9, -1041.4]] },
+  { name: '', c: 'path', s: 'concrete', w: 1.8, y: 1949, gone: 2003.5, why: 'Tenth and Home', src: 'aerial photograph of 1 March 1949 (Georgia State University Library)', p: [[-61.8, -1036.1], [-67.1, -1043.6], [-75.7, -1050.0], [-82.1, -1054.3], [-83.6, -1060.7], [-80.0, -1070.4], [-62.9, -1092.9], [-49.6, -1105.7]] },
+  { name: '', c: 'path', s: 'concrete', w: 1.8, y: 1949, gone: 2003.5, why: 'Tenth and Home', src: 'aerial photograph of 1 March 1949 (Georgia State University Library)', p: [[-49.6, -1105.7], [-53.2, -1113.2], [-61.8, -1122.9], [-69.3, -1128.2], [-68.9, -1138.9]] },
+  { name: '', c: 'path', s: 'concrete', w: 1.8, y: 1949, gone: 2003.5, why: 'Tenth and Home', src: 'aerial photograph of 1 March 1949 (Georgia State University Library)', p: [[-49.6, -1105.7], [-41.4, -1100.4], [-32.9, -1095.0], [-33.9, -1088.6], [-39.3, -1084.3]] },
+  { name: '', c: 'path', s: 'concrete', w: 1.8, y: 1949, gone: 2003.5, why: 'Tenth and Home', src: 'aerial photograph of 1 March 1949 (Georgia State University Library)', p: [[-33.9, -1088.6], [-22.1, -1081.1]] },
+  { name: '', c: 'path', s: 'concrete', w: 1.8, y: 1949, gone: 2003.5, why: 'Tenth and Home', src: 'aerial photograph of 1 March 1949 (Georgia State University Library)', p: [[-110.4, -992.1], [-110.0, -998.6], [-103.6, -1006.1]] },
+  { name: '', c: 'path', s: 'concrete', w: 1.8, y: 1949, gone: 2003.5, why: 'Tenth and Home', src: 'aerial photograph of 1 March 1949 (Georgia State University Library)', p: [[-10.4, -992.1], [-10.4, -1006.1]] },
+  { name: '', c: 'path', s: 'concrete', w: 1.8, y: 1949, gone: 2003.5, why: 'Tenth and Home', src: 'aerial photograph of 1 March 1949 (Georgia State University Library)', p: [[-69.3, -1022.6], [-57.7, -1022.6]] },
+  { name: '', p: [[-2.0, -991.1], [-2.0, -1089.6], [-6.7, -1100.4]], w: 4, y: 1949, gone: 2003.5, why: 'Tenth and Home', src: 'aerial photograph of 1 March 1949 (Georgia State University Library)' },
+  { name: 'Holly Street', p: [[-122, -1078], [-122.5, -1145]], w: 10, y: 1949, gone: 2003.5, why: 'Tenth and Home', src: 'aerial photograph of 1 March 1949 (Georgia State University Library)' },
   // the walk beside the kerb of Techwood Drive, in front of the stadium's arches: in The Blue Print's photograph of 1927 from Brown Hall, and whole on
   // its aerial photograph of 1952 (read off it every ten metres); today's lies a little further west
   { name: '', c: 'path', s: 'concrete', w: 1.9, y: 1927, gone: 2000, why: 'the walk of today', src: 'The Blue Print, 1927 and 1952',
@@ -1073,6 +1106,15 @@ export const NEW_GROUND = [
 // (g, and gt: what that evidence is). rows: the lines of parked cars on the photograph (cars
 // are put along them, about every other stall; a stall is cleared when a building goes up on it)
 export const OLD_GROUND = [
+  // Callaway Apartments' car courts (guidebook 4.40)
+  { id: 'lot49-callaway-back', kind: 'parking', y: 1949, g: 2003.5, gt: 'in 2003, with the Callaway Apartments', src: 'aerial photograph of 1 March 1949 (Georgia State University Library)',
+    ring: [[-50.0, -1143.2], [-37.1, -1140.0], [-3.9, -1114.3], [-1.8, -1099.3], [-8.2, -1095.0], [-16.8, -1102.5], [-42.5, -1127.1], [-59.6, -1140.0]], rows: [[-42.5, -1136.8, -6.1, -1108.9]] },
+  { id: 'lot49-callaway-west', kind: 'parking', y: 1949, g: 2003.5, gt: 'in 2003, with the Callaway Apartments', src: 'aerial photograph of 1 March 1949 (Georgia State University Library)',
+    ring: [[-99.9, -1137.9], [-86.4, -1137.9], [-89.6, -1127.1], [-89.6, -1114.3], [-73.6, -1099.3], [-92.9, -1073.6], [-99.9, -1062.9]], rows: [[-98.2, -1126.1, -98.2, -1111.1], [-87.5, -1103.6, -87.5, -1093.9]] },
+  { id: 'lot49-callaway-south-west', kind: 'parking', y: 1949, g: 2003.5, gt: 'in 2003, with the Callaway Apartments', src: 'aerial photograph of 1 March 1949 (Georgia State University Library)',
+    ring: [[-116.9, -1042.5], [-110.0, -1040.4], [-101.0, -1047.4], [-70.4, -1023.9], [-86.4, -1009.3], [-102.5, -1023.2], [-111.1, -1030.7], [-116.9, -1038.2]], rows: [[-102.5, -1040.4, -86.4, -1029.6]] },
+  { id: 'lot49-callaway-south-east', kind: 'parking', y: 1949, g: 2003.5, gt: 'in 2003, with the Callaway Apartments', src: 'aerial photograph of 1 March 1949 (Georgia State University Library)',
+    ring: [[-32.9, -1070.4], [-6.1, -1046.4], [-1.8, -1050.0], [-1.8, -1033.9], [-9.3, -1029.6], [-10.4, -1024.3], [-23.2, -1007.1], [-38.2, -1021.1], [-29.6, -1031.8], [-39.3, -1036.1], [-32.9, -1043.6], [-46.8, -1055.4]], rows: [[-36.1, -1060.7, -15.7, -1046.8], [-28.6, -1026.4, -23.2, -1043.6]] },
   // the car park north of the east-west street at z -92: some 250 cars in nine rows on the
   // aerial photograph of 1 March 1949, on the ground of Sanborn houses gone by then. The Price
   // Gilbert Library (1953) took its north-east corner and the Skiles Building (1959) its

@@ -87,7 +87,7 @@ material goes in as new subsections, never renumbering.
 - **The lidar survey was flown on 22 April 2019** (its name says 2018; guidebook 4.31.1). Older notes and comments that say "the survey of 2018" mean it.
 - **Walls drawn from photographs are data** (`gatech/js/data/facades.js`, guidebook 4.30; which sides were seen: `evidence/facades/group-d.md`): add a building there, never in the shader.
 - **The stadium, its ground and the nine halls beside it are The Flats' own** (guidebook 5.41): change them in `../the-flats` and copy; `tests/gpu/stadium_same.mjs` proves the two alike.
-  The ground depends on the year (`heightAt(x, z, 0, year)`; what a visitor stands on: `standAt`). Shaders are built once, for the target they draw into (8.18). Phone heap 243.0 MB on 30 December, after the clearance map of 1965 (guidebook 4.39); 242.7 after the atlas of 1928 (4.38); 237.9 before it.
+  The ground depends on the year (`heightAt(x, z, 0, year)`; what a visitor stands on: `standAt`). Shaders are built once, for the target they draw into (8.18). Phone heap 244.1 MB on 30 December, after the photograph of 1949 (guidebook 4.40); 243.0 after the clearance map of 1965 (4.39); 242.7 after the atlas of 1928 (4.38); 237.9 before it.
 - Phones: every control must stay tappable at 390 px; panels become compact sheets
   (`@media (max-width: 760px)`); never cover the year bar or the toolbar (one exception, the
   owner's choice: the Yearbook is a full-screen layer with Map, ×, Esc and the phone's Back to close; 6.27).
@@ -128,6 +128,7 @@ material goes in as new subsections, never renumbering.
   guidebook 4.29.7); they win over `gen_aerial.py` and OpenStreetMap's mapping year.
 - **1911 to 1949 is the city's atlas of 1928** (`data/atlas1928.json`, guidebook 4.38: `gen_atlas28.py`, `gen_atlas28_streets.py`): its houses and streets are drawn, none invented. `tools/year_overlay.py` lays any year of the model over its source.
 - **1949 to 1965 on West Campus's land is Georgia Tech's clearance map of March 1965** (`data/map1965.json`, `tools/gen_map1965.py`, guidebook 4.39).
+- **March 1949 is its aerial photograph** (`tools/data/air1949.json`, `tools/gen_air1949.py`, guidebook 4.40): dump the catalogue with `--no-air49` for it; Techwood and Clark Howell Homes are `asbuilt.js`.
 - Lidar does not date buildings; the USGS maps omit houses (absence proves nothing for them).
 - Fulton County's image server keeps pixels square in degrees: ask for the rectangle's own shape
   (`gen_aerial.py` tiles were squashed until 3 December 2026, then re-run; guidebook 10.2).

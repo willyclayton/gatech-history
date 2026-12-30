@@ -20,7 +20,7 @@ Six street crossings that still exist fixed the plan to the map until
 8 December 2026; it now lies where the aerial photograph of 1949 has the rows
 (FIT below).
 
-Writes gatech/js/data/clarkhowell.js.
+Writes tools/data/clarkhowell_plan.js: the plan. The model draws the rows as built, off the photograph of 1949 (tools/gen_air1949.py, guidebook 4.40).
 """
 import json
 import os
@@ -28,7 +28,7 @@ import os
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, '..', 'gatech', 'js', 'data', 'clarkhowell.js')
+OUT = os.path.join(HERE, 'data', 'clarkhowell_plan.js')
 
 # crop px -> world (x east, z south, metres from Tech Tower)
 CONTROL = [

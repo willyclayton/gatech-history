@@ -200,3 +200,5 @@ This takes things off the front that the owner asked for at other times, so it i
   later streets out of 1928. Next: the houses of 1928 to 1949, then the urban-renewal map of March 1965 for each house's end.
 - 30 December 2026, phase 4, **step 17** (guidebook 4.39): 1949 to 1965 on West Campus's land from the clearance map of March 1965: 613 buildings in 1965, not 68, on its own streets.
   Next: the houses built between 1928 and 1949 outside that map, from the photograph of 1949; then 1973 and the county's flights tile by tile.
+- 30 December 2026, phase 4, **step 18** (guidebook 4.40): March 1949 building by building from its photograph: 205 buildings added, 142 houses gone by then, the two housing projects as built, three lost dormitories.
+  Next: the county's flight of 2000 (buildings missing along Spring and Williams Streets), then its later flights tile by tile, 1973, and the parts of 1949 not yet read.

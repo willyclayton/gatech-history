@@ -824,3 +824,5 @@ ending rules without the tests.
 
 **A building's strip of nine flights** (guidebook 4.36): crop the same square from every county year and lay them side by side. A rebuilt house on the same lot shows at once; a yearbook, a tax year or one photograph hides it.
 147. **A map with every building beats three without.** The maps of 1954 and 1968 leave houses out; one sheet of an urban-renewal survey dated 385 houses, 24 streets and the wrong half of a warehouse in one go. Look for such a sheet before reasoning about absence.
+148. **Lay the photograph under the model of its own day, a tile at a time, and read the differences by eye.** Three lists come out: there and not in the model, in the model and not there, there but moved. Keep them as data with the generator
+beside them, so that a later correction is one line.

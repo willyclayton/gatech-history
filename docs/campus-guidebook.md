@@ -4012,6 +4012,32 @@ paired a house of 1928 with its neighbour of 1949 eleven times (look at every pa
 
 Not done: the corner by Means Street, where the map is unclear (17 houses left as they were); house by house ends from the later maps of the set; the lanes between blocks.
 
+### 4.40 The photograph of 1 March 1949, building by building (30 December 2026)
+
+The city's aerial photographs of 1 March 1949 (Georgia State University Library; in copyright: only readings are published) were laid under the model of that date, 300 m at a time, from x -200 to 700 and z -1200 to 880, and
+every building compared. The readings are `tools/data/air1949.json`; `tools/gen_air1949.py` makes `gatech/data/air1949.json` and `gatech/js/data/asbuilt.js` from them.
+
+- **205 buildings added** that stood that day and no source had given (ids `p49_`): shops along Spring and Williams Streets, sheds, houses, the ballpark's stand. Heights are their shadows' (height = shadow length / 0.87).
+  Each stands until the last map that draws it: 1949 (12), 1954 (188), 1973 (1), 1983 (4).
+- **142 old houses had gone** by that day: they end with their last map.
+- **Techwood Homes** stood up to some metres off the plan of 1934: each building moved to where the photograph has it. **Clark Howell Homes** was built with other rows than the plan of 1939 (now `tools/data/clarkhowell_plan.js`): traced as built.
+- **Three lost dormitories**: Burge Apartments (1947 to 2010, an H of eight storeys), Callaway Apartments (1947 to 2003, seventeen blocks round courts, with their own walks, drive and car parks), Healey Apartments (1970 to 2004, eleven storeys; a storey's
+  height is `storey` in `TRACED`).
+- **Today's walks round them** wait for the Graduate Living Center (1992) and Tenth and Home (2004): `GROUND_FROM`.
+- **O'Keefe Gymnasium** was not there in March 1949; the USGS map of 1954 has it. The two buildings the Fact Books and the plan of 1939 gave its place are others.
+
+| Buildings shown | 1940 | 1949 (March) | 1954 | 1970 |
+|---|---|---|---|---|
+| Before | 5,251 | 5,328 | 5,492 | 3,224 |
+| After | 5,229 | 5,394 | 5,546 | 3,234 |
+
+Phone heap 244.1 MB (243.0 before); all tests pass.
+
+Pitfalls: matching outlines to the photograph by its edges locks on to the shadows; tell it where to look first. A plan is what was meant: check a housing project's rows on a photograph.
+
+Not done: the ground west of x -200 (north of z -900 and south of 300), east of 700, north of -1200 and south of 880; the tennis courts and the trailer park of 1949; the Fowler Street School; some 1,670 houses end in 1955 for
+want of later evidence.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -8184,3 +8210,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-30**: 569 small outlines brought down from 7 to 9 m to one floor; the four Towers at their surveyed height; Paper Tricentennial's entrance from its photograph (4.37).
 - **2026-12-30**: the city's atlas of 1928 traced: 1,100 invented houses replaced by the real ones, 114 lost streets drawn with their ends, 30 stretches of later streets taken out of 1928 (4.38); shadows drawn less often on slow machines (8.20).
 - **2026-12-30**: Georgia Tech's clearance map of March 1965 traced: 613 buildings on its ground in 1965, not 68; 174 added, 385 kept until then, 24 streets, today's walks off its lots; Graybar's west part, three older blocks (4.39).
+- **2026-12-30**: the photograph of 1 March 1949 compared with the model building by building: 205 buildings added, 142 old houses ended, Techwood and Clark Howell Homes as built, the Burge, Callaway and Healey Apartments with their own walks (4.40).

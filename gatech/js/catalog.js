@@ -15,7 +15,7 @@ import { TOWERS } from './data/towers.js';
 import { TECHWOOD_PLAN, TECHWOOD_GRID } from './data/techwood.js';
 import { DATED } from './data/dated.js';
 import { ARCHITECTS } from './data/architects.js';
-import { CLARK_HOWELL_PLAN } from './data/clarkhowell.js';
+import { CLARK_HOWELL_BUILT, TECHWOOD_SHIFT } from './data/asbuilt.js';
 import { HALLS, hallTop } from './data/halls.js';
 import { FRONTS, HOUSE } from './data/facades.js';
 
@@ -511,7 +511,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     const lv = L.lv ?? Math.max(1, Math.round((L.h || 8) / storey));
     const rec = {
       id: 'lost-' + L.id, name: L.nm, fullName: L.nm, num: '', campus: true, built: L.y, gone: L.g, goneText: L.gt || '', approx: false, yt: L.yt || '', polys: [[ring]], minH: 0,
-      h: L.h ?? lv * storey + 1.2, levels: lv, storey, look, roof: M && !L.ring && M.ring.length > 4 ? 'flat' : L.roof || 'flat', note: L.note + (M && !L.ring ? ' (Its outline is from the USGS topographic maps.)' : ''), arch: '', from: 'lost', lost: true,
+      h: L.h ?? lv * storey + 1.2, levels: lv, storey, look, roof: M && !L.ring && M.ring.length > 4 ? 'flat' : L.roof || 'flat', note: L.note + (M && !L.ring ? ' (Its outline is from the USGS topographic maps.)' : ''), arch: '', from: 'lost', lost: true, ...(L.src && { src: L.src }),
       cx: L.at[0], cz: L.at[1], area: Math.abs(ringArea(ring)), base: 0, spire: L.spire || false, dome: !!L.dome, domeRise: L.domeRise || 0, wallC: L.wall ? hex(L.wall) : null, roofC: L.roofC ? hex(L.roofC) : null, domeC: L.domeC ? hex(L.domeC) : null, fac: L.fac || null, ...(L.plant && { plant: L.plant }), ...(L.bare && { bare: true }),
     };
     out.push(rec);
@@ -543,7 +543,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       gone = offMap && cleared ? Math.min(offMap, cleared) : offMap || cleared || last + 1;
       goneText = offMap && (!cleared || offMap <= cleared) ? `by ${offMap} (not on that map)` : cleared ? `before ${M.cleared[2]}` : `not recorded (on the maps until ${last})`;
     }
-    const look = T.look || 'brick', storey = STOREY[look] || 3.8, lv = T.lv ?? 2;
+    const look = T.look || 'brick', storey = T.storey || STOREY[look] || 3.8, lv = T.lv ?? 2;
     // (`built`: a year a source gives for it; then only its outline is from the picture)
     const rec = {
       id: 'seen-' + T.id, name: T.nm || (T.house ? 'House' : 'Building'), fullName: T.full || T.nm || '', num: T.num || '', campus: !T.house && !/^h49-/.test(T.id), built: T.built ?? T.y, gone: gone ?? FOREVER, approx: false, undated: !T.built,
@@ -721,7 +721,8 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     const north = new Set([111, 101, 102]);
     TECHWOOD_PLAN.forEach((b, k) => {
       const K = KIND[b.kind];
-      let ring = b.ring.map(([x, z]) => [x, z]);
+      const [ex, ez] = TECHWOOD_SHIFT[k] || [0, 0];                 // (where the photograph of 1949 has it)
+      let ring = b.ring.map(([x, z]) => [x + ex, z + ez]);
       if (ringArea(ring) > 0) ring.reverse();
       const [cx, cz] = centroid(ring);
       const h = K.levels * K.storey + (b.kind === 'garage' ? 0.3 : 0.6);
@@ -731,11 +732,11 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
         id: 'techwood-' + k, name, fullName: name, num: '', campus: false, built: b.kind === 'dorm' ? 1935 : T.y, gone: b.kind === 'dorm' ? 1993.8 : n ? T.gNorth : T.g, approx: false, yt: b.kind === 'dorm' ? '1935' : '1935–1936',
         goneText: b.kind === 'dorm' ? 'in the autumn of 1993 (HABS)' : n ? 'after the survey of 1993 (HABS), for the Olympic Village' : 'in 1996, before the Olympics',
         polys: [[ring]], minH: 0, h, levels: K.levels, storey: K.storey, look: K.look, roof: 'flat', from: 'techwood', techwood: true, period: true, habs: b.habs,
-        plant: b.stacks.map(([x, z]) => ({ x, z, w: 0.9, d: 0.6, a: TECHWOOD_GRID, top: h + 1.0, look: 'chimney' })),
+        plant: b.stacks.map(([x, z]) => ({ x: x + ex, z: z + ez, w: 0.9, d: 0.6, a: TECHWOOD_GRID, top: h + 1.0, look: 'chimney' })),
         src: 'Burge and Stevens, site plan of Techwood Homes, November 1934 (HABS GA-2257, Library of Congress)',
         note: b.kind === 'dorm' ? 'Georgia Tech’s dormitory in Techwood Homes, the first building finished, in September 1935.'
           : `${K.what}${b.addr ? ', at ' + b.addr : ''}, of Techwood Homes, the first federally funded public housing in the United States. It opened in August 1936, for white families only until about 1968.`,
-        outlineOn: 'the architects’ site plan of November 1934 (HABS GA-2257); as built it may differ in detail',
+        outlineOn: 'the architects’ site plan of November 1934 (HABS GA-2257), set where the aerial photograph of 1 March 1949 has it',
         cx, cz, area: Math.abs(ringArea(ring)), base: 0,
       });
     });
@@ -744,7 +745,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   // Clark Howell Homes (1941), west of Techwood across Lovejoy Street: long
   // two-storey rows under gabled roofs, from the architects' site plan of 1939
   // (tools/gen_clarkhowell.py)
-  CLARK_HOWELL_PLAN.forEach((q, k) => {
+  CLARK_HOWELL_BUILT.forEach((q, k) => {
     const ring = q.map(([x, z]) => [x, z]);
     if (ringArea(ring) > 0) ring.reverse();
     const [cx, cz] = centroid(ring);
@@ -756,7 +757,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
       wallC: hex('b08a70'), roofC: hex('93583f'),
       src: 'Hentz, Adler and Shutze, site plan of Clark Howell Homes, May 1939 (HABS GA-2309, Library of Congress)',
       note: 'Public housing, opened in November 1940, for white families only until about 1968.', arch: 'Hentz, Adler and Shutze',
-      outlineOn: 'the architects’ site plan of May 1939 (HABS GA-2309); as built it may differ in detail',
+      outlineOn: 'the aerial photograph of 1 March 1949',
       cx, cz, area: Math.abs(ringArea(ring)), base: 0,
     });
   });
@@ -815,6 +816,28 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
         seenBy: first, seenHow: first === 1928 ? 'atlas28' : first === 1949 ? 'air49' : 'map65', mapBy: null, mapAfter: 0, goneText: ends, yt: '', src: SRC, polys: [[ring]], minH: 0,
         h: shed ? 2.7 : lv * (house ? 3.1 : 4.2) + (house ? 0.4 : 0.8), levels: lv, storey: house ? 3.1 : 4.2, look: shed ? 'shed' : house ? 'house' : 'oldbrick', roof: house && !shed ? ((cx * 7 + cz * 13) % 2 > 1 ? 'gable' : 'hip') : 'flat',
         note: `In the outline of ${MAP}.`, arch: '', from: 'map65', lost: true, maplost: true, sanborn: true, cx, cz, area, base: 0, wallC: house ? paint[k % 5] : null,
+      });
+    });
+  }
+
+  // The campus's side of the aerial photograph of 1 March 1949 (tools/gen_air1949.py, guidebook 4.40): the buildings nothing else recorded, the houses that were gone,
+  // and buildings of today that it, or the USGS map of 1954, is the first to show
+  if (more.air1949) {
+    const M = more.air1949, by = new Map(out.map((r) => [r.id, r])), PH = 'the aerial photograph of 1 March 1949', SRC = 'Aerial survey of Atlanta, 1 March 1949 (Georgia State University Library)', paint = ['e6e1d4', 'efe6cf', 'cfcbc2', 'dccfa8', 'e9e4da'].map(hex);
+    for (const id of M.gone) { const r = by.get(id); if (r && r.gone > 1949) { r.gone = 1949; r.goneText = 'by 1949 (not on the aerial photograph of that year)'; } }
+    for (const [id, y] of Object.entries(M.own)) {
+      const r = by.get(id); if (!r) continue;
+      for (const q of out) if (q === r || q.partOf === id) Object.assign(q, { built: y, seenBy: y, undated: true, yt: '', seenHow: y === 1949 ? 'air49' : 'usgs', mapBy: y === 1949 ? null : y, mapAfter: y === 1949 ? 0 : 1949 });
+      r.src = y === 1949 ? SRC : `USGS topographic map of ${y}; not yet on ${PH}`;
+    }
+    M.new.forEach(([r0, kind, h, last, nm]) => {
+      const ring = r0.map(([x, z]) => [x, z]); if (ringArea(ring) < 0) ring.reverse();
+      const [cx, cz] = centroid(ring), area = Math.abs(ringArea(ring)), house = kind === 'h', shed = kind === 's' || /grandstand/.test(nm || ''), lv = house ? (area < 110 ? 1 : 2) : shed ? 1 : Math.max(1, Math.round((h - 0.8) / 3.9)), k = Math.abs(Math.round(cx * 3 + cz * 7));
+      out.push({
+        id: `p49_${Math.round(cx * 2)}_${Math.round(cz * 2)}`, name: nm || (house ? 'House' : shed ? 'Outbuilding' : 'Building'), fullName: '', num: '', campus: !!nm, built: 1949, gone: last + 1.4, approx: false, undated: true,
+        seenBy: 1949, seenHow: 'air49', mapBy: null, mapAfter: 0, goneText: `not recorded (last seen on ${last === 1949 ? PH : 'the USGS map of ' + last})`, yt: '', src: SRC, polys: [[ring]], minH: 0,
+        h: house ? lv * 3.1 + 0.4 : shed ? h || 2.7 : Math.max(h, 3.4), levels: lv, storey: house ? 3.1 : 3.9, look: shed ? 'shed' : house ? 'house' : 'oldbrick', roof: house ? ((cx * 7 + cz * 13) % 2 > 1 ? 'gable' : 'hip') : kind === 'g' ? 'gable' : 'flat',
+        note: `In the outline of its roof on ${PH}.`, arch: '', from: 'air49', lost: true, maplost: true, sanborn: true, cx, cz, area, base: 0, wallC: house ? paint[k % 5] : null,
       });
     });
   }
