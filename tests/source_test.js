@@ -26,7 +26,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   // the per-building first years, a West Hemphill house (the atlas of 1928) and a Home Park house, and what a click finds
   const state = () => page.evaluate(() => {
     const app = window.__app, d = app.bmesh.userData.recData, R = app.records;
-    const iS = R.findIndex((r) => r.from === 'atlas28' && r.gone === 1965 && r.area > 90);
+    const iS = R.findIndex((r) => r.from === 'atlas28' && r.gone > 1960 && r.gone < 1967 && r.area > 90);
     const iH = R.findIndex((r) => r.nbhd === 'homepark' && !r.partOf && !r.hidden && r.seenOwn > 1950);
     const pick = (r) => {
       const p = app.camera.position.clone().set(r.cx, app.terrain.heightAt(r.cx, r.cz) + r.h * 0.6, r.cz).project(app.camera);

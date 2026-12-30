@@ -22,6 +22,8 @@ import { FRONTS, HOUSE } from './data/facades.js';
 const TAX_SRC = 'Fulton County’s structures map (the year in the county’s tax records)';
 const CITY_SRC = 'City of Atlanta’s parcel map (the year in the county’s tax records)';
 const BY_ID = {
+  // (Graybar's warehouse: the clearance map of March 1965 draws it as far west as x -354, with Tech Place and its houses where today's west part stands; guidebook 4.39)
+  w1021745205: { stages: { whole: 2000, note: 'Its west part is not on Georgia Tech’s clearance map of March 1965; it stands on the aerial photograph of 2000.', units: [{ y: 1949, boxes: [[-325, 51.5, -285, 131], [-340, 61, -325, 131], [-355.5, 71, -340, 131]] }] } },
   ...DATED,
   // the Baptist centre on Techwood Drive: the traced outline had no name, no year before 2000 and no end. Its wall line stands 1.1 m inside
   // the roof's edge on the survey of 2019; its twelve pyramids are fitted to it (5 cm; evidence/facades/group-d.md)
@@ -789,6 +791,34 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     }
   }
 
+  // Georgia Tech's clearance map of March 1965 (tools/gen_map1965.py, guidebook 4.39), West Campus just before it was cleared: the houses it draws stood until then,
+  // those it does not were gone, and the buildings nothing else recorded are added, each from the first picture with it (the aerial photograph of 1949, or the map)
+  if (more.map1965) {
+    const M = more.map1965, by = new Map(out.map((r) => [r.id, r])), MAP = 'Georgia Tech’s clearance map of March 1965', LAST = 1966.4;
+    const SRC = 'Project Area Map, Georgia Tech Urban Redevelopment Area R-85, March 1965 (Georgia State University Library)', paint = ['e6e1d4', 'efe6cf', 'cfcbc2', 'dccfa8', 'e9e4da'].map(hex);
+    const ends = `not recorded (last seen on ${MAP})`;
+    const outline = (r, ring) => { r.polys = [[ring]]; [r.cx, r.cz] = centroid(ring); r.area = Math.abs(ringArea(ring)); };
+    const turn = (r0) => { const ring = r0.map(([x, z]) => [x, z]); if (ringArea(ring) < 0) ring.reverse(); return ring; };
+    for (const id of M.stand) { const r = by.get(id); if (r && r.gone < LAST) { r.gone = LAST; r.goneText = ends; } }
+    for (const id of M.gone) { const r = by.get(id); if (r && r.gone > 1955.4) { r.gone = 1955.4; r.goneText = `by March 1965 (not on ${MAP.replace(' of March 1965', '')})`; } }
+    for (const id of M.end49) { const r = by.get(id); if (r) { r.gone = 1949; r.goneText = 'by 1949 (another building on its ground on the aerial photograph of that year)'; } }
+    for (const [id, q] of Object.entries(M.own)) {
+      const r = by.get(id); if (!r) continue;
+      if (q.by) { r.built = r.seenBy = 1965; r.seenHow = 'map65'; r.mapBy = null; r.airAfter = 0; r.undated = true; r.src = SRC; }
+      if (q.last) { r.gone = LAST; r.goneText = ends; }
+      if (q.ring) outline(r, turn(q.ring));
+    }
+    M.new.forEach(([r0, first, nm]) => {
+      const ring = turn(r0), [cx, cz] = centroid(ring), area = Math.abs(ringArea(ring)), house = area < 260 && !nm, shed = area < 45, lv = area < 125 || !house ? 1 : 2, k = Math.abs(Math.round(cx * 3 + cz * 7));
+      out.push({
+        id: `m65_${Math.round(cx * 2)}_${Math.round(cz * 2)}`, name: nm || (shed ? 'Outbuilding' : house ? 'House' : 'Building'), fullName: '', num: '', campus: /Tech|Neely/.test(nm || ''), built: first, gone: LAST, approx: false, undated: true,
+        seenBy: first, seenHow: first === 1928 ? 'atlas28' : first === 1949 ? 'air49' : 'map65', mapBy: null, mapAfter: 0, goneText: ends, yt: '', src: SRC, polys: [[ring]], minH: 0,
+        h: shed ? 2.7 : lv * (house ? 3.1 : 4.2) + (house ? 0.4 : 0.8), levels: lv, storey: house ? 3.1 : 4.2, look: shed ? 'shed' : house ? 'house' : 'oldbrick', roof: house && !shed ? ((cx * 7 + cz * 13) % 2 > 1 ? 'gable' : 'hip') : 'flat',
+        note: `In the outline of ${MAP}.`, arch: '', from: 'map65', lost: true, maplost: true, sanborn: true, cx, cz, area, base: 0, wallC: house ? paint[k % 5] : null,
+      });
+    });
+  }
+
   // An old house (the Sanborn maps', the atlas of 1928's) never stands inside another
   // building. Where one already stands on its ground in the house's first year, the house is a
   // misfit of the maps (a campus building drawn twice, a house fitted a few metres off) and is
@@ -1143,25 +1173,27 @@ function oldHousesClear(out) {
     for (let x = b[0] + step / 2; x < b[2]; x += step) for (let z = b[1] + step / 2; z < b[3]; z += step) if (inRing(ring, x, z)) pts.push([x, z]);
     if (!pts.length) continue;
     const seen = new Set();
-    let end = h.gone, by = null;
+    let end = h.gone, by = null, when = 0;
     for (let i = Math.floor(b[0] / C); i <= Math.floor(b[2] / C); i++) for (let j = Math.floor(b[1] / C); j <= Math.floor(b[3] / C); j++) {
       for (const o of cells.get(i + ',' + j) || []) {
         if (seen.has(o)) continue; seen.add(o);
         const ob = o._box;
         if (ob[2] < b[0] || ob[0] > b[2] || ob[3] < b[1] || ob[1] > b[3]) continue;
         if (o.gone <= h.built || o.built - 0.85 >= h.gone) continue;          // never both standing
-        let n = 0; for (const [x, z] of pts) if (inPolys(o.polys, x, z)) n++;
-        if (n < pts.length * 0.3) continue;
-        if (o.built - 0.85 <= h.built) { drop.add(h); break; }
-        if (o.built - 0.85 < end) { end = o.built - 0.85; by = o; }
+        const on = pts.filter(([x, z]) => inPolys(o.polys, x, z));
+        if (on.length < pts.length * 0.3) continue;
+        // (a building that went up in parts: on the ground of a later part from the year it stood whole)
+        const first = o.stages?.whole && on.filter(([x, z]) => o.stages.units.some((u) => u.boxes?.some(([a, b, c, d]) => x > a && x < c && z > b && z < d))).length < pts.length * 0.3 ? o.stages.whole : o.built;
+        if (first - 0.85 <= h.built) { drop.add(h); break; }
+        if (first - 0.85 < end) { end = first - 0.85; by = o; when = first; }
       }
       if (drop.has(h)) break;
     }
     if (drop.has(h) || !by) continue;
     h.gone = end;
     const what = by.name && !/^(Building|House)$/.test(by.name) ? by.name : 'another building';
-    h.goneText = `by ${Math.floor(by.built)}, when ${what} went up on its ground`;
-    if (h.note) h.note = h.note.replace(/, and is shown until [^.]*\.|, until [^.]*\.|\.$/, '') + `, until ${what} went up on its ground (${Math.floor(by.built)}); it may have gone sooner.`;
+    h.goneText = `by ${Math.floor(when)}, when ${what} went up on its ground`;
+    if (h.note) h.note = h.note.replace(/, and is shown until [^.]*\.|, until [^.]*\.|\.$/, '') + `, until ${what} went up on its ground (${Math.floor(when)}); it may have gone sooner.`;
   }
   for (const o of out) delete o._box;
   return drop;

@@ -120,10 +120,10 @@ class GaTech extends SpotApp {
     // (each data file with its content hash, from tools/stamp.py: a changed one is fetched afresh)
     const ver = stamped;
     const opt = (u) => fetch(ver(u)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    const [osm, topo, survey, aerial, lidar, roofs, wiki, photos, canopy, hist, inventory, factbook, sanborn, commons, openverse, pitched, streetMaps, cut, signals, structures, airread, today, atlas28] = await Promise.all([
+    const [osm, topo, survey, aerial, lidar, roofs, wiki, photos, canopy, hist, inventory, factbook, sanborn, commons, openverse, pitched, streetMaps, cut, signals, structures, airread, today, atlas28, map1965] = await Promise.all([
       fetch(ver('data/osm.json')).then((r) => r.json()),
       opt('data/topo.json'), opt('data/atlsurvey.json'), opt('data/aerial.json'), opt('data/lidar.json'), opt('data/roofs.json'), opt('data/wiki.json'), opt('data/photos.json'), opt('data/canopy.json'), opt('data/histphotos.json'), opt('data/inventory.json'), opt('data/factbook.json'), opt('data/sanborn.json'),
-      opt('data/commons.json'), opt('data/openverse.json'), opt('data/pitched.json'), opt('data/streets.json'), opt('data/cut.json'), opt('data/signals.json'), opt('data/structures.json'), opt('data/airread.json'), opt('data/today.json'), opt('data/atlas1928.json'),
+      opt('data/commons.json'), opt('data/openverse.json'), opt('data/pitched.json'), opt('data/streets.json'), opt('data/cut.json'), opt('data/signals.json'), opt('data/structures.json'), opt('data/airread.json'), opt('data/today.json'), opt('data/atlas1928.json'), opt('data/map1965.json'),
       loadTextures({ grass: ['grass_albedo.jpg', 'grass_normal.jpg'], soil: ['soil_albedo.jpg', 'soil_normal.jpg'], cobble: ['cobble_albedo.jpg', 'cobble_normal.jpg'], asphalt: ['asphalt_albedo.jpg', null], brick: ['oldbrick_albedo.jpg', 'oldbrick_normal.jpg'] }, mgr, renderer, 'textures/'),
     ]);
     // Georgia Tech's own: American brick, Southern lawn, road asphalt, sidewalk concrete
@@ -164,7 +164,7 @@ class GaTech extends SpotApp {
     terrain.keepStreets(osm.roads, osm.scale);
     // (the ground round today's stadium, from the survey of 2018)
     terrain.setToday(today);
-    const records = buildCatalog(osm, terrain, topo, { survey: survey || {}, aerial, lidar, roofs, wiki: wiki || {}, inventory, factbook, sanborn, pitched, structures, airread, atlas28 });
+    const records = buildCatalog(osm, terrain, topo, { survey: survey || {}, aerial, lidar, roofs, wiki: wiki || {}, inventory, factbook, sanborn, pitched, structures, airread, atlas28, map1965 });
     this.records = records;
     // Anchor close views to the reconstructed features rather than the map origin.
     const tower = records.find(r => r.tower);
@@ -274,10 +274,14 @@ class GaTech extends SpotApp {
       }
       return g;
     };
+    // (the house lots of the clearance map of March 1965: today's walks and drives across them came after; a pavement beside a street that was there may stay)
+    const lots65 = map1965?.lots, lines65 = lots65 ? osm.roads.filter((r) => /tertiary|secondary|primary|residential/.test(r.c || r.k || '') && r.name).map((r) => ({ name: r.name, p: r.p.map(([x, z]) => [x / S0, z / S0]) })).filter((r) => r.p.some(([x, z]) => x > -940 && x < -120 && z > -920 && z < 200)) : [];
+    const street65 = (x, z) => lines65.some((r) => nearLine(r.p, x, z, 10) && !mapLateAt(x, z, 10, r.name));
+    const lotFloor = (x, z) => (lots65 && x < -140 && x > -912 && z > -890 && z < 170 && inRing(lots65, x, z) && !street65(x, z) ? 1966.4 : 0);
     const lateNear = (x, z) => {
       let g = 0;
       for (const f of lateStreets) if (x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3] && f.lines.some((L) => nearLine(L, x, z, 22))) { g = f.y; break; }
-      return Math.max(g, mapLateAt(x, z, 14));
+      return Math.max(g, mapLateAt(x, z, 14)) || lotFloor(x, z);
     };
     const fromBoxes = [...GROUND_FROM, ...STREET_FROM].filter((f) => !f.name);
     const groundFrom = (x, z) => {
@@ -335,7 +339,7 @@ class GaTech extends SpotApp {
       const e = name ? 0 : 4.5;
       for (const f of STREET_FROM) if ((!f.name || (name || '').startsWith(f.name)) && x > f.box[0] - e && x < f.box[2] + e && z > f.box[1] - e && z < f.box[3] + e && f.y > g) g = f.y;
       // (its pavements have no name: they wait with it by lying along it)
-      if (!name) g = Math.max(g, lateNear(x, z));
+      if (!name) g = Math.max(g, lateNear(x, z), g < 1966.4 ? lotFloor(x, z) : 0);
       // (a stretch the USGS maps date: the street of that name on its line)
       else g = Math.max(g, mapLateAt(x, z, 2.5, name));
       return g;
@@ -369,7 +373,9 @@ class GaTech extends SpotApp {
         parts = parts.flatMap((q) => (q.fixed ? [q] : fix.box ? cutStreet(q, fix) : [{ ...q, gone: fix.gone, why: fix.why, fixed: true }]));
       }
       return parts;
-    }).concat(OLD_STREETS, atlas28?.streets || []);   // (the atlas of 1928's: tools/gen_atlas28_streets.py)
+    }).concat(OLD_STREETS, atlas28?.streets || [], map1965?.streets || []);   // (the atlas of 1928's: tools/gen_atlas28_streets.py; the clearance map's: tools/gen_map1965.py)
+    // (a street the clearance map of March 1965 still draws was there until then, whatever the smaller maps left out)
+    for (const [x, z] of map1965?.streetsOn || []) for (const o of oldStreets) if (o.gone < 1966.4 && nearLine(o.p, x, z, 4)) { o.gone = 1966.4; o.why = 'last on Georgia Tech’s clearance map of March 1965'; }
     this.roads = buildRoads(osm, terrain, nearYear, { streets: oldStreets, until: sbUntil, ground: oldGround, yards: YARDS });
     this.oldStreets = oldStreets; this.streetUntil = sbUntil; this.oldGround = oldGround;
     scene.add(this.roads);

@@ -198,3 +198,5 @@ This takes things off the front that the owner asked for at other times, so it i
 - 30 December 2026, phase 4, **step 15** (guidebook 4.37): small outlines one floor high instead of 7 to 9 m; Paper Tricentennial's entrance.
 - 30 December 2026, phase 4, **step 16** (guidebook 4.38): the years 1911 to 1965 from the city's atlas of 1928: real houses for the 1,100 invented ones (4,955 buildings in 1928, not 2,193), 114 lost streets, 30 stretches of
   later streets out of 1928. Next: the houses of 1928 to 1949, then the urban-renewal map of March 1965 for each house's end.
+- 30 December 2026, phase 4, **step 17** (guidebook 4.39): 1949 to 1965 on West Campus's land from the clearance map of March 1965: 613 buildings in 1965, not 68, on its own streets.
+  Next: the houses built between 1928 and 1949 outside that map, from the photograph of 1949; then 1973 and the county's flights tile by tile.

@@ -870,6 +870,8 @@ export const OUTLINE_MOVE = {
 // (Grant Field's edges are the first entries: evidence/grant-field/. The rest of the campus
 // follows, map by map: docs/accuracy-plan.md, section 6.)
 export const STREET_FROM = [
+  // the path beside Tech Parkway: cars are parked along its line on the county's photograph of 2015, and none on that of 2018 (guidebook 4.39)
+  { name: 'PATH Parkway', box: [-960, -300, -100, 160], y: 2018, src: 'parked cars on its line on the aerial photograph of 2015; there on that of 2018' },
   // Techwood Drive past Grant Field: the Sanborn map of 1911 draws no street there (the athletic
   // field's fence, and house lots); The Technique names it from 1922, on the east side of the
   // stadium by 1926

@@ -3986,6 +3986,32 @@ To see a year against its source: `tools/year_overlay.py CAT.json SOURCE YEAR X 
 
 Not done: houses built between 1928 and 1949 (only the photograph has them); the widths of State Street's two carriageways; North Avenue's two carriageways west of the railway, drawn in every year.
 
+### 4.39 The clearance map of March 1965: West Campus's land just before it was cleared (30 December 2026)
+
+The "Project Area Map" of the Georgia Tech Urban Redevelopment Area R-85 (Keck Engineering, March 1965; Georgia State University Library, PlanATL 1696, in copyright: only readings are
+published) draws every building, lot and street between Hemphill Avenue, Tenth Street, Marietta Street and North Avenue, black where the structure was deficient. Its own table counts 301 homes and
+56 other buildings in the area to be cleared.
+
+- **Traced** (570 buildings, `tools/data/map1965.json`), squared up, and matched to the model's older houses: 385 stood until then, 410 did not. 174 buildings nothing else recorded are added.
+- **First years**: each added building was looked for on the photograph of 1 March 1949; 81 are on it, 4 are half of a pair the atlas of 1928 draws as one, the rest are first seen in 1965.
+- **Better outlines**: its outlines lie on the photograph of 1949, so six records take theirs from it, with the church at Hemphill Avenue, the block by the reactor and the west wing at Coon.
+- **Older than thought**: the block by the Neely reactor and the one on Hemphill Avenue (first on the USGS map of 1983) and a works on Marietta Street (first on the photograph of 2000) stood by March 1965.
+- **Graybar's west part is a later one**: the map has houses and Tech Place on its ground. `oldHousesClear` now knows a building that went up in parts.
+- **Streets** (`STREETS_ON`, `STREETS` in `tools/gen_map1965.py`): 18 the USGS map of 1968 leaves out stood until 1965; six more are drawn. **Lots**: today's walks and drives across its house lots wait
+  until after it (`lots`, `lotFloor` in `main.js`). The path beside Tech Parkway starts in 2018 (parked cars on its line in 2015).
+
+| Buildings shown | 1949 | 1960 | 1965 | 1967 |
+|---|---|---|---|---|
+| Before | 5,238 | 3,510 | 3,151 | 3,170 |
+| After | 5,328 | 3,733 | 3,696 | 3,168 |
+
+On the map's own ground in 1965: 68 before, 613 after. The year of each house's end is not recorded; none is shown after its last evidence, so the ground is empty from mid-1966.
+
+Pitfalls: a scan's pencil strokes and lot lines join outlines, so the large and the touching ones were drawn by hand; the legend's sample houses were traced as four buildings and dropped; a match by overlap alone
+paired a house of 1928 with its neighbour of 1949 eleven times (look at every pair whose years disagree).
+
+Not done: the corner by Means Street, where the map is unclear (17 houses left as they were); house by house ends from the later maps of the set; the lanes between blocks.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -8157,3 +8183,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-30**: 217 buildings compared with nine flights; seven rebuilt chapter houses given their true years and their earlier houses, two wings and a roof dated, five buildings moved from 2009 to 2000; Phi Gamma Delta drawn (4.36).
 - **2026-12-30**: 569 small outlines brought down from 7 to 9 m to one floor; the four Towers at their surveyed height; Paper Tricentennial's entrance from its photograph (4.37).
 - **2026-12-30**: the city's atlas of 1928 traced: 1,100 invented houses replaced by the real ones, 114 lost streets drawn with their ends, 30 stretches of later streets taken out of 1928 (4.38); shadows drawn less often on slow machines (8.20).
+- **2026-12-30**: Georgia Tech's clearance map of March 1965 traced: 613 buildings on its ground in 1965, not 68; 174 added, 385 kept until then, 24 streets, today's walks off its lots; Graybar's west part, three older blocks (4.39).
