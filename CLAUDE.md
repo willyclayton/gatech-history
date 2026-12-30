@@ -87,7 +87,7 @@ material goes in as new subsections, never renumbering.
 - **The lidar survey was flown on 22 April 2019** (its name says 2018; guidebook 4.31.1). Older notes and comments that say "the survey of 2018" mean it.
 - **Walls drawn from photographs are data** (`gatech/js/data/facades.js`, guidebook 4.30; which sides were seen: `evidence/facades/group-d.md`): add a building there, never in the shader.
 - **The stadium, its ground and the nine halls beside it are The Flats' own** (guidebook 5.41): change them in `../the-flats` and copy; `tests/gpu/stadium_same.mjs` proves the two alike.
-  The ground depends on the year (`heightAt(x, z, 0, year)`; what a visitor stands on: `standAt`). Shaders are built once, for the target they draw into (8.18). Phone heap 237.8 MB on 30 December, after the rebuilt chapter houses (guidebook 4.36).
+  The ground depends on the year (`heightAt(x, z, 0, year)`; what a visitor stands on: `standAt`). Shaders are built once, for the target they draw into (8.18). Phone heap 237.9 MB on 30 December, after the small outlines (guidebook 4.37).
 - Phones: every control must stay tappable at 390 px; panels become compact sheets
   (`@media (max-width: 760px)`); never cover the year bar or the toolbar (one exception, the
   owner's choice: the Yearbook is a full-screen layer with Map, ×, Esc and the phone's Back to close; 6.27).

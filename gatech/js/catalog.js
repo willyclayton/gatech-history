@@ -39,6 +39,10 @@ const BY_ID = {
   // 2000 shows the west hall of the Congress Center as a building site, so its outline is that of 2002
   r7692012: { note: 'First hall opened in 1976, later ones in 1985, 1992 and 2002. Drawn as it was in 2002.' },
   w42706814: { y: 1930, src: 'Georgia Tech Fact Books (“162 Fourth Street”: 1930); the number on the house in a photograph', note: 'The house of Alpha Delta Chi. Roof and porch from a photograph; its height is judged by the door, to about half a metre.' },
+  // the chiller plant's cooling towers, each first seen on another flight; tops and fans off the survey and the photographs (the parcel's tax year, 1920, is not theirs)
+  ...Object.fromEntries([['w269845583', 5.2, [2000, 0]], ['w269845603', 5.2, [2000, 0]], ['w269845589', 5.5, [2003, 2000]], ['w269845748', 6.1, [2007, 2005]], ['w269845591', 8.4, [2010, 2007]]].map(([k, h, air]) => [k, { nm: 'Tenth Street Chiller Plant, cooling tower', campus: true, look: 'mech', h, roof: 'flat', noMap: true, by: air[0], air, src: 'Fulton County aerial photographs of 2000 to 2020 (compared by eye)', note: 'One of five cooling towers beside the chiller plant.' }])),
+  // (12.3 and 14 m on the survey of 2019: open frames over a square shaft)
+  w367735719: { h: 12.3, look: 'shed' }, w367735717: { h: 12.3, look: 'shed' }, w693548998: { h: 12.3, look: 'shed' }, w367735716: { h: 14, look: 'shed' },
   w43890921: { air: [2000, 0], nm: 'North Avenue Apartments, recreation center', note: 'The hall with the green metal roof on the apartments’ terrace.' },
   w43890922: { nm: 'North Avenue Apartments, gatehouse', note: 'A stair tower of brick piers under a green metal roof, from the drive up to the terrace.' },
   w1280334945: { hide: true, nm: 'Reck Garage (roof)', note: 'OpenStreetMap’s outline is the roof’s; the walls stand inside it (TRACED, reck23).' },
@@ -116,7 +120,7 @@ const BY_ID = {
   w951519945: { air: [2018, 2016], look: 'house', roof: 'hip', lv: 3, campus: true, note: 'Alpha Phi’s house on Techwood Drive, being built on the photograph of 2017.' },
   w837935643: { air: [2020, 2018] }, w974793133: { air: [2020, 2018] }, w974793134: { air: [2020, 2018] }, w1258405684: { air: [2020, 2018] }, w974793135: { air: [2020, 2018] },
   w1258398253: { hide: true, nm: 'Veterans Resource Center (court)', note: 'OpenStreetMap’s outline takes in the court behind; the building is drawn from the survey and a photograph (TRACED, vets07).' },
-  w367735780: { air: [2005, 2000] }, w367735786: { air: [2005, 2000] }, w269845589: { air: [2005, 2000] }, w269845748: { air: [2012, 2005] }, w329957940: { air: [2012, 2005] }, w270006550: { air: [2000, 0] }, w269885911: { air: [2000, 0] }, w552509048: { air: [2012, 2005] }, 'ml-7f176724-3df5-0': { air: [2005, 2000] }, w367735715: { air: [2012, 2005] }, w367735716: { air: [2012, 2005] }, w367735717: { air: [2012, 2005] }, w367735719: { air: [2012, 2005] }, w693548998: { air: [2018, 2012] }, w42706775: { air: [2000, 0], lv: 3, look: 'brick', campus: true },
+  w367735780: { air: [2005, 2000] }, w367735786: { air: [2005, 2000] }, w329957940: { air: [2012, 2005] }, w270006550: { air: [2000, 0] }, w269885911: { air: [2000, 0] }, w552509048: { air: [2012, 2005] }, 'ml-7f176724-3df5-0': { air: [2005, 2000] }, w367735715: { air: [2012, 2005] }, w367735716: { air: [2012, 2005] }, w367735717: { air: [2012, 2005] }, w367735719: { air: [2012, 2005] }, w693548998: { air: [2018, 2012] }, w42706775: { air: [2000, 0], lv: 3, look: 'brick', campus: true },
   w536719882: { air: [2000, 0] },
   // Big Bethel's car park, round the apartment tower: on every photograph from 2000 (so the survey of
   // 2018 measured it, 2.4 m; without that it stood as a block of 46 m) (guidebook 4.29.5)
@@ -358,18 +362,20 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     if (undated && LIDAR19.has(b.id) && (!seenBy || seenBy > 2019)) { seenBy = 2019; seenHow = 'lidar'; }
     const built = undated ? (seenBy || TODAY) : year;
     const approx = false;
-    const look = H?.look || guessLook(b, undated ? (mapBy ? mapBy - 10 : campus ? 1990 : 2000) : built, campus);
+    // (an outbuilding, a tank, a kiosk: too small for the survey to measure under trees. The ones it does measure stand one floor high, 3 m in the middle under 45 m²; guidebook 4.37)
+    const small = !H?.lv && !H?.h && !b.levels && !b.h && b.area < (b.hl ? 45 : 60) && !(b.hl <= 6.5) && !/tower/i.test(b.name || ''), tiny = small && b.area < 45;
+    const look = H?.look || (tiny && !b.name && b.area < 30 && 'shed') || guessLook(b, undated ? (mapBy ? mapBy - 10 : campus ? 1990 : 2000) : built, campus);
     // Georgia Tech's newer buildings are red brick with large windows, not glass boxes
     const look2 = campus && look === 'brick' && !undated && built >= 1985 ? 'brickglass' : look;
     // b.hl: the top of the roof measured by USGS lidar, where OSM gives no height or levels
-    const SY = !H?.lv && !b.levels && !b.h ? TAXST[b.id] : 0;    // (the county's storeys, not the trees' height)
-    const lv = H?.lv ?? b.levels ?? (SY ? SY : b.h ? Math.max(1, Math.round(b.h / 3.5)) : b.hl ? Math.max(1, Math.round((b.hl - (look === 'house' ? 2.5 : 0.8)) / (STOREY[look] || 3.6))) : campus ? 3 : look === 'house' ? 2 : 2);
+    const SY = !small && !H?.lv && !b.levels && !b.h ? TAXST[b.id] : 0;    // (the county's storeys, not the trees' height)
+    const lv = H?.lv ?? b.levels ?? (small ? 1 : SY ? SY : b.h ? Math.max(1, Math.round(b.h / 3.5)) : b.hl ? Math.max(1, Math.round((b.hl - (look === 'house' ? 2.5 : 0.8)) / (STOREY[look] || 3.6))) : campus ? 3 : look === 'house' ? 2 : 2);
     const storey = H?.storey ?? (STOREY[look] || 3.6);
     const roofTag = b.roof;
     let roof = H?.roof || (roofTag && /gabled|hipped|pyramidal|half-hipped|gambrel|mansard/.test(roofTag) ? (roofTag === 'gabled' ? 'gable' : 'hip') : null);
     if (!roof && look === 'house') roof = (b.cx * 7 + b.cz * 13) % 2 > 1 ? 'gable' : 'hip';
     const pitchedRoof = roof && roof !== 'flat';
-    const h = H?.h ?? b.h ?? (b.hl && !H?.lv && !SY ? Math.max(2.8, b.hl - (pitchedRoof ? (look === 'house' ? 2.5 : 3.2) : 0.8)) : lv * storey + (look === 'deck' ? 0.8 : 1.2));
+    const h = H?.h ?? b.h ?? (tiny ? 2.7 : b.hl && !small && !H?.lv && !SY ? Math.max(2.8, b.hl - (pitchedRoof ? (look === 'house' ? 2.5 : 3.2) : 0.8)) : lv * storey + (look === 'deck' ? 0.8 : 1.2));
     // Home Park's houses: the neighbourhood was built up from 1901 for Atlantic Steel's workers
     // (houses of the 1910s–20s); single houses there have no recorded dates of their own
     let nbhd = '';

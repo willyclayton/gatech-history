@@ -12,11 +12,13 @@ const along = (a, b, n, f) => each(n, (i) => f(a + ((b - a) * i) / n, a + ((b - 
 
 // name: [colour, class]   class 0: the building's own wall, 1 brick, 2 concrete, 3 metal or panel, 4 glazed tile
 export const MATS = {
-  own: ['000000', 0], fijitan: ['a18a70', 2], brick: ['8a4b38', 1], concrete: ['a39a88', 2], pale: ['aba598', 2], tile: ['c4c4bf', 4], white: ['c6c4bc', 3], steel: ['8b9196', 3], dark: ['3a3c3e', 3], stone: ['cfc4ab', 2], tan: ['b98a60', 1], dim: ['4b4640', 2], conc: ['bfb8a8', 2], brickm: ['8f5b4f', 1], dimgrey: ['6d6f6c', 3], darkmetal: ['4a4a46', 3], sand: ['ab9a7c', 2], cream: ['d6cab6', 2], stucco: ['cdc1ac', 2], greenmetal: ['6f9486', 3], redmetal: ['8f4a42', 3], slate: ['566369', 3], ochre: ['a88d6a', 2], umber: ['6f5c50', 3], solar: ['2a3038', 3], silver: ['b9bdbe', 3], timber: ['a37f4c', 3], loam: ['8f7d6e', 3], petdark: ['2c2e32', 3], petmid: ['5d5f64', 3], petlight: ['86888e', 3], rust: ['4f3026', 3], brickdk: ['4a2c27', 1], limestone: ['b0a796', 2], redshut: ['8e2429', 3], navy: ['1b2236', 3], finw: ['b1b6b9', 3], tealskin: ['2c4a53', 3], tealjoint: ['47666e', 3], sandstone: ['aca28c', 2], scmetal: ['727376', 3], scrib: ['828386', 3],
+  own: ['000000', 0], ptdark: ['584440', 1], ptred: ['5e2a33', 3], ptbrick: ['9c5540', 1], fijitan: ['a18a70', 2], brick: ['8a4b38', 1], concrete: ['a39a88', 2], pale: ['aba598', 2], tile: ['c4c4bf', 4], white: ['c6c4bc', 3], steel: ['8b9196', 3], dark: ['3a3c3e', 3], stone: ['cfc4ab', 2], tan: ['b98a60', 1], dim: ['4b4640', 2], conc: ['bfb8a8', 2], brickm: ['8f5b4f', 1], dimgrey: ['6d6f6c', 3], darkmetal: ['4a4a46', 3], sand: ['ab9a7c', 2], cream: ['d6cab6', 2], stucco: ['cdc1ac', 2], greenmetal: ['6f9486', 3], redmetal: ['8f4a42', 3], slate: ['566369', 3], ochre: ['a88d6a', 2], umber: ['6f5c50', 3], solar: ['2a3038', 3], silver: ['b9bdbe', 3], timber: ['a37f4c', 3], loam: ['8f7d6e', 3], petdark: ['2c2e32', 3], petmid: ['5d5f64', 3], petlight: ['86888e', 3], rust: ['4f3026', 3], brickdk: ['4a2c27', 1], limestone: ['b0a796', 2], redshut: ['8e2429', 3], navy: ['1b2236', 3], finw: ['b1b6b9', 3], tealskin: ['2c4a53', 3], tealjoint: ['47666e', 3], sandstone: ['aca28c', 2], scmetal: ['727376', 3], scrib: ['828386', 3],
 };
 // m: mullions' spacing   t: a rail so far over the foot, or (under 0) rails at that spacing   f: a bar's width   deep: how far the glass stands back   shade: share of rooms with a blind
 // kind: 0 glass, 1 a screen of pierced blocks (m: a block), 2 an open ground floor, 3 glass behind level sunshades
 export const PANES = {
+  ptglass: { m: 1.45, f: 0.07, deep: 0.04, glass: '3c5a74', frame: '5e2a33', shade: 0 },
+  ptdoor: { m: 0.94, f: 0.13, deep: 0.02, glass: '3a444a', frame: '5e2a33', shade: 0 },
   rib: { m: 1.55, t: 0.55, f: 0.06, deep: 0.1, glass: '2b3b47', frame: 'c4c6c3' },
   slit: { m: 0, f: 0.07, deep: 0.2, glass: '2a3036', frame: 'd6d4cc', shade: 0.45 },
   two: { m: 0.85, f: 0.07, deep: 0.2, glass: '2a3036', frame: 'b9b8b1', shade: 0.35 },
@@ -516,6 +518,15 @@ const cathTurn = (L) => [['+conc', 0.2, L, 2.8, 4.3, 0.9], ['+conc', L - 0.5, L 
 const cathWing = (L) => [['+conc', -0.9, 9.1, 2.8, 4.3, 0.9], ['+conc', 5.2, 5.8, -2, 2.8, 0.75], ['+conc', 8.4, 9, -2, 2.8, 0.75], ['dark1', 1.6, 2, 4.6, 6.7], ...[6.4, 7.9, 9.4].flatMap((u) => [['dark1', u, u + 0.7, 4.6, 6.7]]), ['dark', 3.4, 8.2, 0.4, 2.6]];
 // the Emerson Building, 1925: three floors of leaded windows in pairs, each in a frame of pale stone, and a canted bay on the north gable
 const emerson = (L, w) => { const n = Math.max(1, Math.round(L / 4.4)), h = Math.min(1.05, L / n / 2 - 0.35); return L < 1.2 ? [] : along(0, L, n, (a, b) => { const m = (a + b) / 2; return [[1.3, 3.4], [5.2, 7.5], [9.2, 11.5]].flatMap(([p, q]) => [['leaded', m - h, m + h, p, q], ['+stone', m - h - 0.28, m - h, p - 0.2, q + 0.25, 0.05], ['+stone', m + h, m + h + 0.28, p - 0.2, q + 0.25, 0.05], ['+stone', m - h, m + h, q, q + 0.25, 0.05], ['+stone', m - h - 0.1, m + h + 0.1, p - 0.2, p, 0.1]]); }).concat([['+stone', 0, L, 4.1, 4.35, 0.06]]); };
+// the Paper Tricentennial Building's entrance (photograph of 2014): ten bays of glass 1.45 m wide in dark red frames, floors 4.15 m apart with a rail 1.65 m over each, a brick porch before it and brick with dark bands beside it.
+// The floors above the picture's top repeat those in it. y: over the record's base, 0.4 m under the pavement
+const PT = [2.65, 6.8, 10.95, 15.1].map((y) => y + 0.4);
+const ptBands = (L, top) => [['+ptdark', 0, L, 0, 1.35, 0.03], ...PT.filter((y) => y < top - 0.5).flatMap((y) => [['+ptred', 0, L, y - 0.06, y + 0.06, 0.03], ...(y + 2.4 < top ? [['+ptdark', 0, L, y + 1.6, y + 2.35, 0.03]] : [])])];
+const ptGlass = (L) => { const r = [0.2, ...PT.flatMap((y) => [y, y + 1.65]), 21.7]; return [...r.slice(1).map((y, i) => ['ptglass', 0, L, r[i], y]), ...PT.map((y) => ['+ptred', 0, L, y - 0.12, y + 0.12, 0.1]),
+  ['+ptbrick', 7.35, 7.85, 0, 4.65, 2.1], ['+ptbrick', 11.6, 12.5, 0, 4.65, 2.1], ['+ptbrick', 7.85, 11.6, 3.5, 4.65, 2.1], ['+ptdark', 7.33, 7.87, 0, 1.35, 2.13], ['+ptdark', 11.58, 14.5, 0, 1.35, 2.13], ['+stone', 7.3, 12.55, 4.65, 4.75, 2.15],
+  ['+ptbrick', 12.5, L, 0, 3.45, 2.1], ['+stone', 12.5, L, 3.45, 3.53, 2.15], ['+ptred', 12.5, L, 3.0, 3.12, 2.13], ['+white', 7.65, 12.3, 4.1, 4.42, 2.14], ['+ptred', 7.7, 12.1, 2.98, 3.06, 2.0, 1.1],
+  ['+ptred', 7.85, 11.6, 2.65, 3.1, 1.15], ['ptdoor', 7.85, 11.6, 0.4, 2.65, 1.16], ['ptglass', 7.85, 11.6, 3.1, 3.5, 1.16]]; };
+const ptWall = (L, w) => (w.foot > 1 || L < 2.5 ? ptBands(L, w.top) : [...ptBands(L, w.top), ...along(0.6, L - 0.6, Math.max(1, Math.round((L - 1.2) / 3.6)), (a, b) => { const m = (a + b) / 2; return [1.45, ...PT.map((y) => y + 2.4)].filter((y) => y + 1.7 < w.top).map((y) => ['ribs', m - 1.05, m + 1.05, y, y + (y < 2 ? 1.5 : 1.65)]); })]);
 // the Couch School, 1935: two floors of schoolroom windows in threes between single ones, two stair bays each under a small stepped gable of stone arches, two doors under copper hoods between buttresses,
 // and at the north end the arched doors at the head of the long steps (two photographs from the street; heights by the survey: the ground, the landing and the roofs in them)
 const cY = [[1.45, 3.75], [5.5, 7.75]], cW = (a, b, y = cY, k = 'school') => y.flatMap(([p, q]) => [[k, a, b, p, q], ['+stone', a - 0.1, b + 0.1, p - 0.18, p, 0.08]]);
@@ -683,6 +694,12 @@ export const FRONTS = {
   r4578449: { look: 'brick', wall: '94402f', bare: 1, plain: 1, sides: [], parts: [{ box: [-70, -330, 25, -240, 2.5], look: 'modern', wall: '3c4043' }] },
   w42706813: { look: 'brick', wall: '8f3a33', bare: 1, plain: 1, sides: [{ p: [183.1, -317.1, 160, -332.4], q: cathFront }, { p: [160, -332.4, 161.8, -335.2], q: cathTurn }, { p: [161.8, -335.2, 151, -342.5], q: cathWing }] },
   w177021936: { look: 'oldbrick', wall: '85493b', bare: 1, sides: [], all: emerson, min: 1.2 },
+  // four open shafts by the playing fields, pale from above; what they are made of is not known: no windows drawn
+  ...Object.fromEntries(['w367735716', 'w367735717', 'w367735719', 'w693548998'].map((k) => [k, { look: 'shed', wall: 'b4aea2', bare: 1, plain: 1, sides: [] }])),
+  // cooling towers: pale casings, as from above; no picture shows their sides, so they are plain
+  ...Object.fromEntries(['w269845583', 'w269845603', 'w269845589', 'w269845748', 'w269845591'].map((k) => [k, { look: 'mech', wall: 'b9b8b2', bare: 1, plain: 1, sides: [] }])),
+  fan: { look: 'mech', wall: '8b8d8c', bare: 1, plain: 1, sides: [] },
+  w43330481: { look: 'brick', wall: '9c5540', bare: 1, sides: [{ p: [-915.5, -936.8, -930, -937.1], q: ptGlass, reach: 0.6 }, { p: [-930, -939.4, -940.3, -939.6], q: (L) => ptBands(L, 19.5), reach: 0.5 }], all: ptWall, min: 1 },
   w42825797: { look: 'brick', wall: '86503d', bare: 1, sides: [{ p: [-886.6, -613.5, -886.3, -623], q: couchBay, reach: 0.6 }, { p: [-888.5, -586.6, -886.9, -640.4], q: couchEast, reach: 1.6 }, { p: [-894.5, -640.7, -894.2, -651.4], q: couchDoors, reach: 0.6 }], all: couch, min: 2.4 },
   w42726641: { look: 'brick', wall: '96422f', bare: 1, flush: 1, sides: [], all: pavilion, min: 1.2 },
   'seen-coliseumring': { look: 'brick', wall: '96422f', bare: 1, sides: [], all: ringWall, min: 3 },

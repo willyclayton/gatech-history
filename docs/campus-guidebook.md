@@ -3947,6 +3947,16 @@ The archive's new pictures were laid beside the halls already drawn. Hinman agre
 Phi Gamma Delta's house is drawn from the builder's photograph (porch, tower, dormers, terrace; `HAND_ROOF`, `front:` and `level: 1` in `facades.js`); its back is carried.
 Seen and left: AWPL's west half (2007 to 2010, a skewed cut), Grinnell's south-east corner, Delta Sigma Phi's court roofed by 2022, Theta Xi's new roof of 2022.
 
+### 4.37 Small outlines are one floor high, and Paper Tricentennial's entrance (30 December 2026)
+
+- **569 outlines under 45 m² (60 m² where the survey has no height)** were drawn 7 to 9 m tall by default: sheds, tanks and kiosks under trees, where the survey sees leaves. Those it does see clearly stand 3 m high in the middle (45 to 60 m²: 4.3 m).
+  They are now one floor, and the unnamed ones under 30 m² are sheds without shop windows (`small`, `tiny` in `catalog.js`). It is a rule, not a measurement: a source for one of them goes in `BY_ID`.
+- The four **Towers** by the playing fields are 12.3 m (the third 14 m) on the survey: open shafts, their material not known, drawn plain.
+- **The Tenth Street Chiller Plant's five cooling towers** were windowed brick boxes, two of them dated 1920 by the parcel's tax year. From above they are pale casings with one or two round fans, first seen in 2000 (two), 2003, 2007 and 2010. Their sides are in no picture and are drawn plain.
+- **"Drawn over open ground"** in `check_heights.py` is not proof of a missing house: twelve of these outlines were looked at on 2012, 2018 and 2022, and all are there. The survey has no returns from some dark roofs.
+- **Paper Tricentennial** (`w43330481`): one photograph of the entrance (2014, CC0). Ten bays of glass 1.45 m wide in dark red frames (the outline's 14.5 m to the centimetre), floors 4.15 m apart, the brick porch and its low wall, the dark brick bands.
+  The survey's bare ground before the door, 5.5 m wide, is where the porch was put. Above the picture's top the pattern repeats; the windows of the other sides are carried from nothing but the floors, so they are the building's least certain part.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -8111,3 +8121,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-30**: ten buildings at a wrong height put right from the survey (4.34); 92.1% of the roof area within 1 m.
 - **2026-12-30**: Couch, Architecture West and 760 Spring Street redrawn from new photographs (4.35).
 - **2026-12-30**: 217 buildings compared with nine flights; seven rebuilt chapter houses given their true years and their earlier houses, two wings and a roof dated, five buildings moved from 2009 to 2000; Phi Gamma Delta drawn (4.36).
+- **2026-12-30**: 569 small outlines brought down from 7 to 9 m to one floor; the four Towers at their surveyed height; Paper Tricentennial's entrance from its photograph (4.37).
