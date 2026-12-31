@@ -4061,6 +4061,27 @@ Phone heap 248.7 MB (248.3 before); loading peak 800 + 870 MB; all tests pass.
 
 Pitfalls: a tall building's roof leans away from its foot on a flight (Palmer House's by 5 m): trace the foot. The generator prints what a new building overlaps; read every line of it, half of them were records with a wrong year.
 
+### 4.42 The county's later flights, 2003 to 2022 (30 December 2026)
+
+The model's outlines laid over the flights of 2010, 2015 and 2022, and every outline of 60 m² or more in that area dated only by OpenStreetMap (240) on six flights side by side. Readings: `first`, `gone`, `none` and `buildings` in
+`tools/data/flights.json`; `catalog.js` adds them to those of `airread.json`. Nearly every campus outline sits on its roof.
+
+- **69 first years corrected.** "2014" in OpenStreetMap is the year a neighbourhood was mapped: 52 of the 69 stood in 2000.
+- **Four ends found, ten outlines dropped**: nothing stands in those ten on any flight.
+- **The North Avenue Dining Hall is of autumn 2011**, not 1996: absent in 2008, going up in 2010.
+- **Five missing buildings added**: a deck at Luckie Street, a shelter and a pavilion at the North Avenue Apartments, Centennial Academy's new wing (part in 2018, whole in 2020), and one on Spring Street, last seen in 2022. A building that still stands has `stands`.
+  Their heights are estimates, and the cards of the four that stand say so.
+- West Village, Kendeda, the Police building and the Byers courts are marked as campus.
+
+| Buildings shown | 2000 | 2005 | 2010 | 2015 | 2020 | 2026 |
+|---|---|---|---|---|---|---|
+| Before | 4,720 | 5,178 | 5,481 | 6,808 | 6,931 | 7,126 |
+| After | 4,774 | 5,232 | 5,542 | 6,804 | 6,922 | 7,116 |
+
+Phone heap 248.2 MB; loading peak 766 + 868 MB; all tests pass.
+
+Not read: about 140 outlines under 60 m² in the area, and some 1,300 outside it dated by OpenStreetMap alone.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -8265,3 +8286,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-30**: the photograph of 1 March 1949 compared with the model building by building: 205 buildings added, 142 old houses ended, Techwood and Clark Howell Homes as built, the Burge, Callaway and Healey Apartments with their own walks (4.40).
 - **2026-12-30**: the site closed on the owner's iPhone while loading; memory held to its highest, not to the heap after the load: `flat` values from the first corner, stages sent as they are made, small parts and lost buildings held only when near or of the year shown (8.21).
 - **2026-12-30**: 4.41 the photograph of 1960 and the county’s flight of 2000: 563 houses until 1960, 50 lost buildings, Herndon Homes and Palmer House, the atlas of 1928 moved onto its roofs, a dozen wrong years.
+- **2026-12-30**: 4.42 the county’s later flights: 69 first years, four ends, ten outlines with no building dropped, five missing buildings, the North Avenue Dining Hall of 2011.

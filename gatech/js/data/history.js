@@ -197,7 +197,7 @@ export const BY_NUM = {
   '176': { lv: 14, look: 'glass', nm: 'Centergy One' },
   '190': { y: 1996, lv: 5, look: 'deck' },
   '191': { y: 1996, look: 'brick', nm: 'North Avenue Apartments', note: 'Built as part of the 1996 Olympic Village.' },
-  '191A': { y: 1996, lv: 2, look: 'brick', nm: 'North Avenue Dining Hall', lid: { t: 50 } },   // (lid: its outline takes in the ground under the apartments' north wing, whose roof the survey's zones had given it a second time)
+  '191A': { y: 2011, yt: 'autumn 2011', lv: 2, look: 'brick', nm: 'North Avenue Dining Hall', src: 'Juneau Construction; Patch; Fulton County aerial photographs (not there in 2008, going up in 2010)', note: 'Added at the foot of the apartments’ north building.', lid: { t: 50 } },   // (lid: its outline takes in the ground under the apartments' north wing, whose roof the survey's zones had given it a second time)
 };
 
 // Greek houses and campus ministries: the look for all; years only where a source gives one
@@ -280,23 +280,23 @@ export const BY_NAME = {
   'Armstrong Residence Hall': { y: 1969, lv: 3, look: 'buff', nm: 'Armstrong Hall' },
   'Center Street Apartments': { y: 1996, lv: 5, look: 'brick' },
   'John Patrick Crecine Apartments': { y: 1996, lv: 5, look: 'brick', nm: 'Crecine Hall' },
-  'Kendeda Building for Innovative Sustainable Design': { y: 2019, lv: 2, look: 'modern', roof: 'solar', nm: 'Kendeda Building', note: 'Dedicated on 24 October 2019; designed by Lord Aeck Sargent with The Miller Hull Partnership to make more energy and collect more water than it uses. Certified a Living Building in 2021.' },
+  'Kendeda Building for Innovative Sustainable Design': { campus: true, y: 2019, lv: 2, look: 'modern', roof: 'solar', nm: 'Kendeda Building', note: 'Dedicated on 24 October 2019; designed by Lord Aeck Sargent with The Miller Hull Partnership to make more energy and collect more water than it uses. Certified a Living Building in 2021.' },
   'Rodger A. and Helen B. Krone Engineered Biosystems Building': { y: 2015, lv: 5, look: 'brickglass', nm: 'Engineered Biosystems Building', note: 'Opened in 2015 and dedicated on 11 September.' },
-  'West Village Dining Commons': { look: 'modern', nm: 'West Village' },
+  'West Village Dining Commons': { campus: true, look: 'modern', nm: 'West Village' },
   'Exhibition Hall': { lv: 2, look: 'modern' },
   'The Pavilion': { lv: 1, look: 'modern' },
   "Jimmy John's": { lv: 1, look: 'modern' },
   "Dunkin'": { lv: 1, look: 'modern' },
   'Dalney Street Office Building': { lv: 4, look: 'modern' },
   'Dalney Street Parking Deck': { lv: 6, look: 'deck' },
-  'Georgia Tech Police': { noMap: true, air: [2020, 2018], lv: 2, look: 'modern', note: 'The Campus Safety Building at Tenth and Hemphill, on the site of a former church demolished in 2017.' },
+  'Georgia Tech Police': { campus: true, noMap: true, air: [2020, 2018], lv: 2, look: 'modern', note: 'The Campus Safety Building at Tenth and Hemphill, on the site of a former church demolished in 2017.' },
   'Carbon Neutral Energy Solutions Lab': { lv: 2, look: 'modern' },
   'Science Square Labs': { lv: 7, look: 'glass' },
   'The Grace Residences': { lv: 8, look: 'modern' },
   "Veteran's Resource Center": { lv: 1, look: 'house' },
   'Environmental Science, Health, and Safety': { lv: 2, look: 'shed' },
   'Capital Assets Accounting Staging': { lv: 1, look: 'shed' },
-  'Ken Byers Tennis Complex': { look: 'shed', air: [2015, 2012], note: 'Indoor courts under one curved white roof. The county’s photographs of 2000 to 2012 show open courts on this ground.' },
+  'Ken Byers Tennis Complex': { campus: true, look: 'shed', air: [2015, 2012], note: 'Indoor courts under one curved white roof. The county’s photographs of 2000 to 2012 show open courts on this ground.' },
   'Wardlaw Center': { y: 1988, lv: 4, look: 'brick', hide: true, nm: 'Wardlaw Center', note: 'Finished in 1988 at the south end of the stadium, where the south stands stood until 1985.', src: 'History of the Georgia Institute of Technology (Wikipedia)' },
   'Hayes and Gray Houses': { lv: 3, look: 'brick' },
   'Glenn-Towers Connector': { lv: 2, look: 'modern' },

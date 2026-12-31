@@ -40,7 +40,7 @@ def main():
                     if not s[i]: break
                     y, how = ED[i]['year'], 'usgs'
             e.update(built=y, how=how)
-        if 'gone' not in q:
+        if 'gone' not in q and 'stands' not in q:
             last = q.get('last')
             if not last:
                 last = 1960
@@ -48,7 +48,7 @@ def main():
                     if not v: break
                     last = ED[i]['year']
             e['last'] = last
-        out.append(e); print(q['key'], q.get('nm', ''), e['built'], e.get('how', 'record'), e.get('last') or e['gone'], s); clash(q['ring'], e['built'], e.get('last') or e['gone'])
+        out.append(e); print(q['key'], q.get('nm', ''), e['built'], e.get('how', 'record'), e.get('last') or e.get('gone') or 'stands', s); clash(q['ring'], e['built'], e.get('last') or e.get('gone') or 2026)
     site, north, south = np.float32(D['herndonSite']), 2008, 0
     old = [r for r in cat if not r['partOf'] and r['from'] in ('atlas28', 'map') and r['built'] < 1941 < (r['gone'] or 9e9) and cv2.pointPolygonTest(site, (float(r['cx']), float(r['cz'])), False) >= 0]
     keep = [r['id'] for r in old for p in D['herndonKeep'] if cv2.pointPolygonTest(np.float32(r['ring']), p, False) >= 0]

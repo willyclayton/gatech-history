@@ -122,7 +122,7 @@ const BY_ID = {
   w951519945: { air: [2018, 2016], look: 'house', roof: 'hip', lv: 3, campus: true, note: 'Alpha Phi’s house on Techwood Drive, being built on the photograph of 2017.' },
   w837935643: { air: [2020, 2018] }, w974793133: { air: [2020, 2018] }, w974793134: { air: [2020, 2018] }, w1258405684: { air: [2020, 2018] }, w974793135: { air: [2020, 2018] },
   w1258398253: { hide: true, nm: 'Veterans Resource Center (court)', note: 'OpenStreetMap’s outline takes in the court behind; the building is drawn from the survey and a photograph (TRACED, vets07).' },
-  w367735780: { air: [2005, 2000] }, w367735786: { air: [2005, 2000] }, w329957940: { air: [2012, 2005] }, w270006550: { air: [2000, 0] }, w269885911: { air: [2000, 0] }, w552509048: { air: [2012, 2005] }, 'ml-7f176724-3df5-0': { air: [2005, 2000] }, w367735715: { air: [2012, 2005] }, w367735716: { air: [2012, 2005] }, w367735717: { air: [2012, 2005] }, w367735719: { air: [2012, 2005] }, w693548998: { air: [2018, 2012] }, w42706775: { air: [2000, 0], lv: 3, look: 'brick', campus: true },
+  w367735780: { air: [2005, 2000] }, w367735786: { air: [2005, 2000] }, w329957940: { air: [2012, 2005] }, w270006550: { air: [2000, 0] }, w269885911: { air: [2000, 0] }, w552509048: { air: [2007, 2005] }, 'ml-7f176724-3df5-0': { air: [2005, 2000] }, w367735715: { air: [2012, 2005] }, w367735716: { air: [2012, 2005] }, w367735717: { air: [2012, 2005] }, w367735719: { air: [2012, 2005] }, w693548998: { air: [2018, 2012] }, w42706775: { air: [2000, 0], lv: 3, look: 'brick', campus: true },
   w536719882: { air: [2000, 0] },
   // Big Bethel's car park, round the apartment tower: on every photograph from 2000 (so the survey of
   // 2018 measured it, 2.4 m; without that it stood as a block of 46 m) (guidebook 4.29.5)
@@ -219,7 +219,8 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   // photographs read by eye by two readers (data/airread.json, tools/gen_airread.py, guidebook 4.29.7):
   // the first of the county's that shows a building where the automatic reading fails, those that
   // stood on 1 March 1949, and those that no longer stand
-  const READ = more.airread || {}, S49 = new Set(READ.s49 || []);
+  // (and the readings of the county's flights in flights.json, guidebook 4.42)
+  const FL = more.flights || {}, AR = more.airread || {}, READ = { ...AR, first: { ...AR.first, ...FL.first }, gone: { ...AR.gone, ...FL.gone }, none: [...(AR.none || []), ...(FL.none || [])] }, S49 = new Set(READ.s49 || []);
   const traced = more.aerial?.extra || [];
   for (const e of traced) aerial[e.id] = e.seen;
   // the 2019 lidar survey: each building's measured roof heights, roof levels and pitched roofs
@@ -253,7 +254,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   const INV = more.inventory || {};
   // (the Congress Center is in OpenStreetMap twice, one outline on the other: the relation stays;
   // so are two pieces of Saint Luke's Church, inside its outline)
-  const DROP = new Set([...(INV.drop || []), ...(more.airread?.none || []), 'w1163746274', 'w1456370767', 'w1456370773', 'w43331469', 'ml-22fd074e-dd63-0']), LIDAR19 = new Set(INV.lidar2019 || []), OFFICIAL = INV.names || {};
+  const DROP = new Set([...(INV.drop || []), ...READ.none, 'w1163746274', 'w1456370767', 'w1456370773', 'w43331469', 'ml-22fd074e-dd63-0']), LIDAR19 = new Set(INV.lidar2019 || []), OFFICIAL = INV.names || {};
   // (an outline the survey shows displaced is moved as a whole, and the card says so: OUTLINE_MOVE)
   // (Buildings E, F and G of Tenth and Home carry the Graduate Living Center's number in the map data, and with it had its name and its year, 1992: the county's photograph of 2000 has none of them)
   const NUM = { w42796148: '180', w42795946: '180', w42795190: '180' };
@@ -862,13 +863,13 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     for (const q of F.buildings) {
       const house = q.look === 'house', look = q.look || 'oldbrick', storey = q.storey || (house ? 3.1 : 4), lv = q.lv || (house ? 1 : Math.max(1, Math.round((q.h || 4.6) / 4.6))), usgs = q.how === 'usgs';
       const o = {
-        name: q.nm || (house ? 'House' : look === 'shed' && q.h < 3 ? 'Outbuilding' : 'Building'), fullName: q.full || q.nm || '', num: q.num || '', campus: !!q.campus, built: q.built, undated: !!q.how, yt: q.yt || '', maplost: !q.nm,
-        seenBy: q.how ? q.built : null, seenHow: q.how || '', mapBy: usgs ? q.built : null, mapAfter: 0, airAfter: 0, gone: q.gone ?? q.last + 1.4,
-        goneText: q.gt || `not recorded (last seen on ${q.last === 1960 ? P60 : q.last < 2000 ? `the USGS map of ${q.last}` : `the county’s aerial photograph of ${q.last}`})`, src: q.src || (q.how === 'air60' ? GTA : usgs ? `USGS topographic maps; ${FC}` : FC),
-        h: q.h ?? (house ? 3.9 : 4.6), levels: lv, storey, look, roof: q.roof || 'flat', roofC: q.roofC ? hex(q.roofC) : null, note: q.note ?? (q.how === 'air60' ? `In the outline of its roof on ${P60}.` : 'In the outline of its roof on the county’s aerial photograph of 2000.'), arch: q.arch || '', holes: q.holes,
+        name: q.nm || (house ? 'House' : look === 'shed' && q.h < 3 ? 'Outbuilding' : 'Building'), fullName: q.full || q.nm || '', num: q.num || '', campus: !!q.campus, built: q.built, undated: !!q.how, yt: q.yt || '', maplost: !q.nm && !q.stands,
+        seenBy: q.how ? q.built : null, seenHow: q.how || '', mapBy: usgs ? q.built : null, mapAfter: 0, airAfter: 0, gone: q.stands ? FOREVER : q.gone ?? q.last + 1.4, lost: !q.stands,
+        goneText: q.stands ? '' : q.gt || `not recorded (last seen on ${q.last === 1960 ? P60 : q.last < 2000 ? `the USGS map of ${q.last}` : `the county’s aerial photograph of ${q.last}`})`, src: q.src || (q.how === 'air60' ? GTA : usgs ? `USGS topographic maps; ${FC}` : FC),
+        h: q.h ?? (house ? 3.9 : 4.6), levels: lv, storey, look, roof: q.roof || 'flat', roofC: q.roofC ? hex(q.roofC) : null, note: q.note ?? (q.how === 'air60' ? `In the outline of its roof on ${P60}.` : `In the outline of its roof on the county’s aerial photograph${q.stands ? 's' : ' of 2000'}.`), arch: q.arch || '', holes: q.holes,
       };
       add('fl-' + q.key, q.ring, o);
-      (q.parts || []).forEach((p, k) => add(`fl-${q.key}~${k + 1}`, p.ring || p, { ...o, roof: p.roof || o.roof, h: p.h ?? o.h, partOf: 'fl-' + q.key, wing: true }));
+      (q.parts || []).forEach((p, k) => add(`fl-${q.key}~${k + 1}`, p.ring || p, { ...o, built: p.y || o.built, roof: p.roof || o.roof, h: p.h ?? o.h, partOf: 'fl-' + q.key, wing: true }));
     }
     F.herndon.forEach(([ring, last], k) => add('herndon-' + k, ring, {
       name: 'Herndon Homes', fullName: 'Herndon Homes', built: 1941, yt: 'opened 1941', undated: false, maplost: false, gone: last === 2008 ? 2010.5 : last + 1.4,
