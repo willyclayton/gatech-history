@@ -94,6 +94,7 @@ export function yearText(r) {
   if (r.undated && r.mapBy) return r.mapAfter ? `not recorded; between ${r.mapAfter} and ${r.mapBy} (USGS maps)` : `not recorded; standing by ${r.mapBy} (USGS map)`;
   if (r.undated && r.seenHow === 'aerial') return `not recorded; standing by ${r.seenBy} (aerial photograph)`;
   if (r.undated && r.seenHow === 'air49') return 'not recorded; standing by 1949 (aerial survey)';
+  if (r.undated && r.seenHow === 'air60') return 'not recorded; standing by 1960 (aerial photograph)';
   if (r.undated && r.seenHow === 'atlas28') return 'not recorded; standing by 1928 (the city’s atlas)';
   if (r.undated && r.seenHow === 'map65') return 'not recorded; standing by March 1965 (Georgia Tech’s clearance map)';
   if (r.undated && r.seenHow === 'lidar') return 'not recorded; standing by April 2019 (lidar survey)';
@@ -128,6 +129,7 @@ export function placeFor(r, terrain) {
     : r.seenHow === 'sanborn' ? `on the fire-insurance map of ${r.seenBy}`
     : r.seenHow === 'aerial' ? `on the county’s aerial photograph of ${r.seenBy}`
     : r.seenHow === 'air49' ? 'on the aerial survey of 1949'
+    : r.seenHow === 'air60' ? 'on an aerial photograph of 1959 or 1960'
     : r.seenHow === 'atlas28' ? 'on the city’s atlas of 1928'
     : r.seenHow === 'map65' ? 'on Georgia Tech’s clearance map of March 1965'
     : r.seenHow === 'lidar' ? 'in the lidar survey of 2019'

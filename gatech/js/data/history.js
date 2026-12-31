@@ -289,7 +289,7 @@ export const BY_NAME = {
   "Dunkin'": { lv: 1, look: 'modern' },
   'Dalney Street Office Building': { lv: 4, look: 'modern' },
   'Dalney Street Parking Deck': { lv: 6, look: 'deck' },
-  'Georgia Tech Police': { lv: 2, look: 'modern', note: 'The Campus Safety Building at Tenth and Hemphill, on the site of a former church demolished in 2017.' },
+  'Georgia Tech Police': { noMap: true, air: [2020, 2018], lv: 2, look: 'modern', note: 'The Campus Safety Building at Tenth and Hemphill, on the site of a former church demolished in 2017.' },
   'Carbon Neutral Energy Solutions Lab': { lv: 2, look: 'modern' },
   'Science Square Labs': { lv: 7, look: 'glass' },
   'The Grace Residences': { lv: 8, look: 'modern' },
@@ -452,8 +452,8 @@ export const TRACED = [
   { id: 'byerslow', nm: 'Ken Byers Tennis Complex', y: 2015, lv: 1, h: 4.2, look: 'modern', wall: 'b9b4aa', ring: [[88.6, -947], [94.4, -947], [94.4, -920.2], [85.5, -920.2], [85.5, -914.8], [68.8, -914.8], [68.8, -921], [60.5, -921], [58, -926], [37.7, -926], [37.7, -930], [88.6, -930]],
     src: 'Fulton County aerial photographs of 2012 (open courts) and 2015; height from the lidar survey of 2019', note: 'The low entrance wing of the indoor tennis courts.' },
   // (two chapters' earlier houses, traced on the county's photographs of 2000 and 2017, to about 2 m; no source gives their heights: two floors, as the houses round them)
-  { id: 'aepi56', nm: 'ΑΕΠ (earlier house)', full: 'Alpha Epsilon Pi', num: '300', built: 1956, yt: 'a chapter house here since 1956', g: 2018, gt: 'between 2017 and 2018 (aerial photographs), for the present house', lv: 2, look: 'brick', ring: [[205.4, -179.2], [241, -179.2], [241, -165.8], [219, -165.8], [219, -149.4], [205.4, -149.4]],
-    src: 'Atlanta Jewish Times; outline from Fulton County’s aerial photograph of 2017', note: 'Alpha Epsilon Pi has had its house on this corner since 1956. It was rebuilt after a fire in 1973.' },
+  { id: 'aepi56', nm: 'ΑΕΠ (earlier house)', full: 'Alpha Epsilon Pi', num: '300', y: 1973, g: 2018, gt: 'between 2017 and 2018 (aerial photographs), for the present house', lv: 2, look: 'brick', ring: [[205.4, -179.2], [241, -179.2], [241, -165.8], [219, -165.8], [219, -149.4], [205.4, -149.4]],
+    src: 'Atlanta Jewish Times (rebuilt after a fire in 1973); not on an aerial photograph of 1959 or 1960; outline from Fulton County’s aerial photograph of 2017', note: 'The chapter’s house before the present one, rebuilt after a fire in 1973.' },
   { id: 'phisig00', nm: 'ΦΣK (earlier house)', full: 'Phi Sigma Kappa', num: '319', y: 2000, g: 2010, gt: 'between 2008 and 2010 (aerial photographs), for the present house', lv: 2, look: 'brick', ring: [[259, -513.5], [277.6, -513.5], [277.6, -487.8], [268.8, -487.8], [268.8, -498.8], [259, -498.8]],
     src: 'Fulton County aerial photographs of 2000 to 2008', note: 'A flat-roofed house on this corner, on the county’s photographs of 2000 to 2008. It may be much older.' },
   // The Student Center's block before 2020 and since. OpenStreetMap's one outline is the west building of 1970 with the wing of 2022;
@@ -697,13 +697,8 @@ export const MAP_AUDIT = {
     ringWhy: 'without the staff of the cross the map sets over it' },
   // (its north block stood on alone in 2005 and 2006: the line between the parts is that block's
   // south wall on those photographs, z -851 in both readings)
-  t20: { part: 'The south and west part', ringWhy: 'without its north block, which stood longer',
-    ring: [[-235, -851], [-235, -843], [-238, -840], [-255, -839], [-255, -811], [-252, -810], [-243, -817], [-238, -817], [-232, -820],
-      [-229, -825], [-216, -827], [-200, -834], [-200, -838], [-206, -844], [-210, -846], [-213, -845], [-218, -850], [-218, -851]],
-    seen: 2003, gone: 2005, why: 'a building site in its place',
-    split: [{ id: '-n', part: 'The north block', ringWhy: 'its north end, which stood longer than the rest',
-      ring: [[-210, -873], [-218, -877], [-233, -873], [-233, -854], [-235, -853], [-235, -851], [-218, -851], [-218, -853], [-212, -855], [-212, -859], [-210, -860]],
-      seen: 2006, gone: 2007, why: 'a lawn in its place' }] },
+  t19: { drop: 'rows of Herndon Homes, drawn from the photographs (flights.json)' },
+  t20: { drop: 'the Roy S. King Facilities, no. 83, drawn in the outline of the photograph of 2000 (flights.json)' },
   // (Neely's: the block north of the reactor's dome stood on after it (guidebook 4.21.2); the dome
   // itself is LOST `neely`, in its round outline on the photograph of 2000)
   t21: { seen: 2012, gone: 2015, why: 'landscaped ground with a path in its place',
@@ -711,7 +706,9 @@ export const MAP_AUDIT = {
   t22: { drop: 'the dome of the Neely reactor, drawn as Neely (LOST `neely`) in its round outline on the county’s photograph of 2000; the rest of the map’s shape is grass and a corner of the block t21' },
   t23: { seen: 2008, gone: 2010, why: 'open ground crossed by paths in its place' },
   t24: { gone: 2000, why: 'cleared ground' },
-  t25: { seen: 2008, gone: 2010, why: 'cleared ground in its place' },
+  t25: { drop: 'drawn in the outline of the photograph of 2000 (flights.json)' },
+  t27: { drop: 'the same (flights.json)' },
+  t28: { drop: 'the same (flights.json)' },
 };
 
 export const LOST = [
@@ -837,8 +834,8 @@ export const LOST = [
     note: 'The Engineering Experiment Station’s Electronics Research Building, the Fact Books’ building 79. The Georgia Tech Alumnus of November/December 1964 found it under construction “just south of the Frank H. Neely Nuclear Research Center”, three floors, two of them at ground level on a sloping lot, to be finished by September 1965. The Station’s drawing of 1966 (Bothwell and Nash, architects) shows a brick block beside a wing of white panels and tall windows over a glazed ground floor; the Blue Print’s photograph of 1974 shows that wing and its sign. It stands on Fulton County’s aerial photographs until 2006; that of 2007 shows the building site of the Marcus Nanotechnology Building. Its outline is the roof on the photograph of 2000; its height is not measured (two storeys, as the street front shows them).' },
   { id: 'crum', nm: 'Crum & Forster Building (rear)', y: 1928, g: 2013, at: [600, -341], w: 33, d: 26, rot: 0, lv: 2, look: 'oldbrick',
     note: 'Two-thirds of the 1928 office building on Spring Street were demolished in September 2013 to clear the site for Coda; a court made Georgia Tech keep the front.' },
-  { id: 'deltachi2005', nm: 'Delta Chi house (2005)', y: 2005, g: 2017, gt: 'for the house of 2018', fp: 'w42725945', lv: 2, look: 'house', roof: 'hip',
-    note: 'Delta Chi’s house at 176 Fifth Street, opened in 2005 and torn down for the chapter’s present house of 2018. (Drawn on the present house’s outline; its own is not recorded.)' },
+  { id: 'deltachi2005', nm: 'Delta Chi house (2005)', y: 2005, g: 2017, gt: 'for the house of 2018', lv: 2, look: 'house', roof: 'gable', ring: [[162, -457], [173.5, -457], [173.5, -428.5], [162, -428.5]],
+    src: 'outline from Fulton County’s aerial photographs of 2007 to 2015', note: 'Delta Chi’s house at 176 Fifth Street, opened in 2005 and torn down for the chapter’s present house of 2018.' },
   { id: 'coliseum', nm: 'Alexander Memorial Coliseum', y: 1956, g: 2011, at: [185.3, -894.3], round: 37, h: 6, lv: 1, look: 'brick', dome: true,
     note: 'Opened in 1956 at Tenth and Fowler, 82 m across under a dome of 32 steel ribs; named for coach William Alexander. Rebuilt inside its dome as McCamish Pavilion, 2011–2012.' },
 ];

@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""The lost buildings of two flights (guidebook 4.41): the aerial photograph of 1959 or 1960 and Fulton County's of 2000 to 2020.
+
+  node tools/dump_catalog.mjs gatech --page --no-flights > cat.json;  python3 tools/gen_flights.py cat.json
+
+Reads tools/data/flights.json (the readings; the photograph of 1960, Georgia Tech Archives, is never published) and writes gatech/data/flights.json
+{stand60, own, buildings, herndon, clear41, first, gone, none}. A building's first year is that of the first USGS map (1968, 1973, 1983) which draws it in every edition up to its flight,
+or the flight's; its last year the last flight with it, or the last of those maps in a row that still draws it. Needs numpy, opencv-python-headless, pillow, pyproj.
+"""
+import json, os, sys
+import numpy as np, cv2
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
+
+
+def main():
+    import gen_sanborn as G, gen_topo
+    if len(sys.argv) < 2: sys.exit(__doc__)
+    D = json.load(open(f'{ROOT}/tools/data/flights.json')); cat = json.load(open(sys.argv[1])); by = {r['id']: r for r in cat}
+    T = gen_topo.load('gatech'); ED = [dict(year=e['year'], solid=e['solid'], tint=e['tint'], x0=T['x0'], z0=T['z0']) for e in T['E']]; ED = [e for e in ED if e['year'] > 1960]
+    on = lambda ring: [G.topo_at(e, ring)[0] >= .6 for e in ED]
+
+    def lies(a, b):                                                            # the share of a that lies on b
+        a, b = np.float32(a), np.float32(b); o = np.minimum(a.min(0), b.min(0)) - 1; w, h = np.int32((np.maximum(a.max(0), b.max(0)) - o + 2) * 4)
+        m, n = (cv2.fillPoly(np.zeros((h, w), np.uint8), [np.int32((r - o) * 4)], 1) for r in (a, b)); return float((m & n).sum()) / max(m.sum(), 1)
+
+    def clash(ring, y0, y1):
+        c = np.mean(ring, 0)
+        for r in cat:
+            if r['partOf'] or r['hidden'] or r['built'] > y1 or (r['gone'] or 9e9) <= y0 or abs(r['cx'] - c[0]) > 120 or abs(r['cz'] - c[1]) > 120: continue
+            a, b = lies(ring, r['ring']), lies(r['ring'], ring)
+            if a > .15 or b > .3: print('  on', r['id'], r['name'], r['built'], r['gone'], r['from'], f'{a:.0%} of it, {b:.0%} of that')
+
+    out = []
+    for q in D['buildings']:
+        s = on(q['ring']); e = {k: v for k, v in q.items() if k not in ('last', 'seen')}
+        if 'built' not in q:
+            y = q['seen']; how = 'air60' if y == 1960 else 'usgs' if y < 2000 else 'aerial'
+            if y == 2000:
+                for i in range(len(ED) - 1, -1, -1):
+                    if not s[i]: break
+                    y, how = ED[i]['year'], 'usgs'
+            e.update(built=y, how=how)
+        if 'gone' not in q:
+            last = q.get('last')
+            if not last:
+                last = 1960
+                for i, v in enumerate(s):
+                    if not v: break
+                    last = ED[i]['year']
+            e['last'] = last
+        out.append(e); print(q['key'], q.get('nm', ''), e['built'], e.get('how', 'record'), e.get('last') or e['gone'], s); clash(q['ring'], e['built'], e.get('last') or e['gone'])
+    site, north, south = np.float32(D['herndonSite']), 2008, 0
+    old = [r for r in cat if not r['partOf'] and r['from'] in ('atlas28', 'map') and r['built'] < 1941 < (r['gone'] or 9e9) and cv2.pointPolygonTest(site, (float(r['cx']), float(r['cz'])), False) >= 0]
+    keep = [r['id'] for r in old for p in D['herndonKeep'] if cv2.pointPolygonTest(np.float32(r['ring']), p, False) >= 0]
+    rows = []
+    for ring in D['herndon']:                                                  # the north rows stand on the flight of 2008; the south ones are on none
+        last = 2008 if np.mean(ring, 0)[1] < 690 else 1960
+        if last == 1960:
+            for e, v in zip(ED, on(ring)):
+                if not v: break
+                last = e['year']
+        rows.append([ring, last])
+    print(len(rows), 'rows of Herndon Homes, last seen', {y: sum(r[1] == y for r in rows) for y in {r[1] for r in rows}})
+    stand = [i for i in D['stand60'] if i in by and by[i]['gone'] and by[i]['gone'] < 1961.4]
+    print(len(stand), 'of', len(D['stand60']), 'houses stand longer;', len(old) - len(keep), 'houses cleared for Herndon Homes;', [i for i in D['own'] if i not in by], 'not in the catalogue')
+    json.dump(dict(stand60=stand, own=D['own'], buildings=out, herndon=rows, clear41=sorted(r['id'] for r in old if r['id'] not in keep), **{k: D[k] for k in ('first', 'gone', 'none')}), open(f'{ROOT}/gatech/data/flights.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+
+
+if __name__ == '__main__':
+    main()

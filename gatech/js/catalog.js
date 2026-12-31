@@ -780,11 +780,13 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     for (const [r0, last, why, nm] of A28.new || []) {
       const ring = r0.map(([x, z]) => [x, z]);
       if (ringArea(ring) < 0) ring.reverse();
+      const [ix, iz] = centroid(ring), [dx, dz] = shift28(A28.shift, ix, iz);      // (its id is its place on the atlas; it is drawn where the photograph of 1949 has the roofs)
+      for (const p of ring) { p[0] += dx; p[1] += dz; }
       const [cx, cz] = centroid(ring), area = Math.abs(ringArea(ring)), E = endOf(last, why, inRing(WEST, cx, cz));
       const campus = cx > -62 && cx < 95 && cz > -140 && cz < 143 && area >= 40;       // (as for the Sanborn maps' buildings: the Institute's own block)
       const house = area < 260 && !nm && !campus, lv = area < 125 ? 1 : 2, k = Math.abs(Math.round(cx * 3 + cz * 7));
       out.push({
-        id: `a28_${Math.round(cx * 2)}_${Math.round(cz * 2)}`, name: nm || (campus ? 'Georgia Tech building' : house ? 'House' : 'Building'), fullName: '', num: '', campus, built: 1928, gone: E.gone, approx: false, undated: true,
+        id: `a28_${Math.round(ix * 2)}_${Math.round(iz * 2)}`, name: nm || (campus ? 'Georgia Tech building' : house ? 'House' : 'Building'), fullName: '', num: '', campus, built: 1928, gone: E.gone, approx: false, undated: true,
         seenBy: 1928, seenHow: 'atlas28', mapBy: null, mapAfter: 0, goneText: E.t, yt: '', src: SRC, polys: [[ring]], minH: 0,
         h: lv * (house ? 3.1 : 3.8) + (house ? 0.4 : 1.2), levels: lv, storey: house ? 3.1 : 3.8, look: house ? 'house' : 'oldbrick', roof: house ? ((cx * 7 + cz * 13) % 2 > 1 ? 'gable' : 'hip') : 'flat',
         note: E.note, arch: '', from: 'atlas28', lost: true, maplost: true, sanborn: true, cx, cz, area, base: 0, wallC: house ? paint[k % 5] : null,
@@ -840,6 +842,39 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
         note: `In the outline of its roof on ${PH}.`, arch: '', from: 'air49', lost: true, maplost: true, sanborn: true, cx, cz, area, base: 0, wallC: house ? paint[k % 5] : null,
       });
     });
+  }
+
+  // Two flights' lost buildings (tools/gen_flights.py, guidebook 4.41): the aerial photograph of 1959 or 1960 (houses that still stood, buildings nothing recorded) and
+  // the county's of 2000 to 2020; and Herndon Homes, row by row
+  if (more.flights) {
+    const F = more.flights, by = new Map(out.map((r) => [r.id, r])), P60 = 'an aerial photograph of 1959 or 1960', GTA = 'Aerial photograph of 1959 or 1960 (Georgia Tech Archives)', FC = 'Fulton County aerial photographs';
+    for (const id of F.stand60) { const r = by.get(id); if (r && r.gone < 1961.4) { r.gone = 1961.4; r.goneText = `not recorded (last seen on ${P60})`; } }
+    for (const id of F.clear41) { const r = by.get(id); if (r && r.gone > 1940.5) { r.gone = 1940.5; r.goneText = 'by 1941, for Herndon Homes'; } }
+    for (const [id, y] of Object.entries(F.own)) {
+      const r = by.get(id); if (!r || r.built <= y) continue;
+      for (const q of out) if (q === r || q.partOf === id) Object.assign(q, { built: y, seenBy: y, undated: true, yt: '', seenHow: y === 1960 ? 'air60' : 'aerial', mapBy: null, mapAfter: 0, airAfter: 0, src: y === 1960 ? GTA : FC });
+    }
+    const add = (id, r0, o) => {
+      const ring = r0.map(([x, z]) => [x, z]); if (ringArea(ring) < 0) ring.reverse();
+      const [cx, cz] = centroid(ring), polys = [[ring, ...(o.holes || []).map((h) => (ringArea(h) > 0 ? h.slice().reverse() : h))]];
+      out.push({ fullName: '', num: '', campus: false, approx: false, yt: '', minH: 0, note: '', arch: '', from: 'flights', lost: true, base: 0, wallC: null, ...o, holes: undefined, id, polys, cx, cz, area: Math.abs(ringArea(ring)) });
+    };
+    for (const q of F.buildings) {
+      const house = q.look === 'house', look = q.look || 'oldbrick', storey = q.storey || (house ? 3.1 : 4), lv = q.lv || (house ? 1 : Math.max(1, Math.round((q.h || 4.6) / 4.6))), usgs = q.how === 'usgs';
+      const o = {
+        name: q.nm || (house ? 'House' : look === 'shed' && q.h < 3 ? 'Outbuilding' : 'Building'), fullName: q.full || q.nm || '', num: q.num || '', campus: !!q.campus, built: q.built, undated: !!q.how, yt: q.yt || '', maplost: !q.nm,
+        seenBy: q.how ? q.built : null, seenHow: q.how || '', mapBy: usgs ? q.built : null, mapAfter: 0, airAfter: 0, gone: q.gone ?? q.last + 1.4,
+        goneText: q.gt || `not recorded (last seen on ${q.last === 1960 ? P60 : q.last < 2000 ? `the USGS map of ${q.last}` : `the county’s aerial photograph of ${q.last}`})`, src: q.src || (q.how === 'air60' ? GTA : usgs ? `USGS topographic maps; ${FC}` : FC),
+        h: q.h ?? (house ? 3.9 : 4.6), levels: lv, storey, look, roof: q.roof || 'flat', roofC: q.roofC ? hex(q.roofC) : null, note: q.note ?? (q.how === 'air60' ? `In the outline of its roof on ${P60}.` : 'In the outline of its roof on the county’s aerial photograph of 2000.'), arch: q.arch || '', holes: q.holes,
+      };
+      add('fl-' + q.key, q.ring, o);
+      (q.parts || []).forEach((p, k) => add(`fl-${q.key}~${k + 1}`, p.ring || p, { ...o, roof: p.roof || o.roof, h: p.h ?? o.h, partOf: 'fl-' + q.key, wing: true }));
+    }
+    F.herndon.forEach(([ring, last], k) => add('herndon-' + k, ring, {
+      name: 'Herndon Homes', fullName: 'Herndon Homes', built: 1941, yt: 'opened 1941', undated: false, maplost: false, gone: last === 2008 ? 2010.5 : last + 1.4,
+      goneText: last === 2008 ? 'in 2010' : `before 2000 (last seen on ${last === 1960 ? P60 : 'the USGS map of ' + last})`, h: 5.9, levels: 2, storey: 2.8, look: 'brick30s', roof: 'gable', rise: 2.3, wallC: hex('b08a70'), roofC: hex('8f8a86'), period: true,
+      src: 'Atlanta Housing Authority', note: 'Public housing for Black families, named for Alonzo Herndon, opened in 1941.', outlineOn: `${P60}, and the county’s of 2000`,
+    }));
   }
 
   // An old house (the Sanborn maps', the atlas of 1928's) never stands inside another
@@ -1176,6 +1211,13 @@ export function evidenceOf(r) {
 // the old houses that overlap another building: those to leave out (returned), and the ends of
 // those a later building replaced (set here). Overlap: at least 30% of the house's points (a 1 m
 // grid, at most about 300 points) inside the other's outline, in a year both stand.
+// How far the atlas of 1928 stands from the roofs of 1949 round a point (tools/data/atlas28_shift.json): between the four nearest points of its grid
+function shift28(S, x, z) {
+  if (!S) return [0, 0];
+  const n = S.dx[0].length, m = S.dx.length, u = Math.min(Math.max((x - S.x0) / S.step, 0), n - 1.001), v = Math.min(Math.max((z - S.z0) / S.step, 0), m - 1.001), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j;
+  return [S.dx, S.dz].map((g) => (g[j][i] * (1 - a) + g[j][i + 1] * a) * (1 - b) + (g[j + 1][i] * (1 - a) + g[j + 1][i + 1] * a) * b);
+}
+
 function oldHousesClear(out) {
   const C = 60, cells = new Map();
   const box = (ring) => ring.reduce((b, [x, z]) => [Math.min(b[0], x), Math.min(b[1], z), Math.max(b[2], x), Math.max(b[3], z)], [1e9, 1e9, -1e9, -1e9]);

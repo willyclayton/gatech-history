@@ -204,3 +204,5 @@ This takes things off the front that the owner asked for at other times, so it i
   Next: the county's flight of 2000 (buildings missing along Spring and Williams Streets), then its later flights tile by tile, 1973, and the parts of 1949 not yet read.
 - 30 December 2026, **the site closed on the owner's iPhone** (guidebook 8.21): the loading peak brought from 1,703 + 1,661 MB (page, graphics) to about 1,000 + 860, below or at the version of 15 December that opened there; small parts
   streamed round the camera, lost buildings only in their years. `tests/gpu/memory.cjs` holds it. Then step 19 again (the photograph of 1960: readings in the private archive, `work/2026-12-30_photograph-1960/readings60.md`); then the streets by year.
+- 30 December 2026, phase 4, **step 19** (guidebook 4.41): the photograph of 1960 and the county's flight of 2000: 563 houses stand until 1960, 50 lost buildings and Herndon Homes added, the atlas of 1928 moved onto its roofs, a dozen wrong years put right.
+  Next: the county's flights of 2003 to 2022 tile by tile, then 1973 and the parts of 1949 not yet read.

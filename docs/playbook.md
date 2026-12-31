@@ -828,3 +828,4 @@ ending rules without the tests.
 beside them, so that a later correction is one line.
 149. **Hold the highest memory, not the heap after the load.** `tests/gpu/memory.cjs` before any commit that adds data or geometry; a phone closed the page while the heap test passed (guidebook 8.21).
 150. **A `flat` varying with parts drawn from one shared index array costs a copy of the array for each part in Safari's engine**, unless the first corner is the provoking one (8.21).
+151. **A new lost building that overlaps a record usually shows the record's year is wrong.** Lay five flights side by side before choosing (guidebook 4.41).

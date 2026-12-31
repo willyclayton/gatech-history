@@ -4038,6 +4038,29 @@ Pitfalls: matching outlines to the photograph by its edges locks on to the shado
 Not done: the ground west of x -200 (north of z -900 and south of 300), east of 700, north of -1200 and south of 880; the tennis courts and the trailer park of 1949; the Fowler Street School; some 1,670 houses end in 1955 for
 want of later evidence.
 
+### 4.41 Two flights' lost buildings: 1960 and 2000 (30 December 2026)
+
+The aerial photograph gt-015194 (Georgia Tech Archives; 1959 or 1960 by what stands on it; only readings are published) and Fulton County's flights of 2000 to 2022, laid under the model of their years. The readings are
+`tools/data/flights.json`; `tools/gen_flights.py` (catalogue dumped with `--no-flights`) makes `gatech/data/flights.json`. Ids `fl-` and `herndon-`.
+
+- **563 old houses stand longer**, until 1960: the USGS map of 1954 had been the last word on them. Only a house surely seen is listed; one that is not was not seen, which proves nothing.
+- **37 records of the clearance map of 1965** were already there in 1960.
+- **50 lost buildings added**: named by the Fact Books (Naval Reserve Center, Roy S. King Facilities, Bill Moore Tennis Center), by Atlanta Housing (**Palmer House**, 1966 to 2011, three towers of seventeen storeys; its height is its shadow against
+  Roosevelt House's on the same flight), a church at Tenth and Hemphill, the rest without a name. Heights without a source are one ordinary floor. Six shapes of the USGS maps gave way to them (`MAP_AUDIT`).
+- **Herndon Homes** (opened 1941, pulled down 2010): 53 rows traced; the 119 houses on its ground end by 1941. The south rows are on the photograph of 1960 and gone in 2000.
+- **The atlas of 1928 stands up to 7 m off its roofs** west of State Street: `tools/data/atlas28_shift.json`, a grid of shifts fitted to the photograph of 1949, moves its outlines when the page loads. An `a28_` id stays the place on the atlas, since other files name it.
+- **Years corrected**: the Georgia Tech Police building is of 2018 to 2020, not 1954 (the maps draw the church before it); twelve buildings dated 2001 to 2019 stood in 2000, Centennial Place's among them; Delta Chi's house of 2005 has its own outline;
+  Alpha Epsilon Pi's earlier house is not there in 1960, so it stands from the rebuilding of 1973.
+
+| Buildings shown | 1945 | 1949 (June) | 1960 | 1970 | 2000 | 2010 |
+|---|---|---|---|---|---|---|
+| Before | 5,184 | 5,394 | 3,741 | 3,234 | 4,642 | 5,419 |
+| After | 5,119 | 5,329 | 4,346 | 3,261 | 4,720 | 5,481 |
+
+Phone heap 248.7 MB (248.3 before); loading peak 800 + 870 MB; all tests pass.
+
+Pitfalls: a tall building's roof leans away from its foot on a flight (Palmer House's by 5 m): trace the foot. The generator prints what a new building overlaps; read every line of it, half of them were records with a wrong year.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -8241,3 +8264,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-30**: Georgia Tech's clearance map of March 1965 traced: 613 buildings on its ground in 1965, not 68; 174 added, 385 kept until then, 24 streets, today's walks off its lots; Graybar's west part, three older blocks (4.39).
 - **2026-12-30**: the photograph of 1 March 1949 compared with the model building by building: 205 buildings added, 142 old houses ended, Techwood and Clark Howell Homes as built, the Burge, Callaway and Healey Apartments with their own walks (4.40).
 - **2026-12-30**: the site closed on the owner's iPhone while loading; memory held to its highest, not to the heap after the load: `flat` values from the first corner, stages sent as they are made, small parts and lost buildings held only when near or of the year shown (8.21).
+- **2026-12-30**: 4.41 the photograph of 1960 and the county’s flight of 2000: 563 houses until 1960, 50 lost buildings, Herndon Homes and Palmer House, the atlas of 1928 moved onto its roofs, a dozen wrong years.
