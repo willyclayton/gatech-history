@@ -159,6 +159,7 @@ export function buildFurniture({ osm, terrain, nearYear = () => 1960, signals = 
     });
     inCells(group, 'furniture-' + kind, geo, mat, at, FAR[kind], { shadow: kind !== 'fountain' });
   }
+  grid.clear();                                             // (the material's closure would hold its 9 MB for good)
   // Traffic signals and stop signs (data/signals.json). A signal node at a junction has a post for
   // each arm traffic comes along, on the junction's far side, to the driver's right, facing him (the
   // American rule; the posts' own places are not mapped); a node on an approach has its post

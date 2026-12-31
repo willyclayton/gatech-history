@@ -834,3 +834,7 @@ beside them, so that a later correction is one line.
 154. **`year_overlay.county(year, x0, z0, ...)` takes the corner**, not the middle.
 155. **An outline read as "another building" may be the same one before its wing.** Look at it before moving its year.
 156. **After a building's end, look at what stands there now**: a rebuilt lot needs its new building, or it shows empty.
+157. **Read the picture, not only the outlines.** Checking what the map has never finds what it lacks: go over the ground tile by tile with every outline drawn on it (guidebook 4.44).
+158. **Take candidates out against every record, hidden ones and parts too**, and those pulled down later: a sheet without them calls a known building missing (the Baptist Collegiate Ministry).
+159. **A colour taken from one photograph has that hour's shadow in it.** Compare several flights before believing navy or black (guidebook 4.44).
+160. **A wing added to a building drawn in stages must not count as its part** (`lacked`): the Campus Recreation Center lost its stage of 1996.

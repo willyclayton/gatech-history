@@ -32,7 +32,6 @@ class Heap {
 export class Directions {
   constructor(app) {
     this.app = app;
-    this.buildGraph();
     this.buildUI();
     this.line = null;
   }
@@ -69,6 +68,7 @@ export class Directions {
     }
   }
   nearest(x, z) {
+    if (!this.X) this.buildGraph();                      // (some 13 MB: made at the first way asked for)
     const gx = Math.floor(x / this.G), gz = Math.floor(z / this.G);
     let best = -1, bd = Infinity;
     for (let r = 0; r < 8 && best < 0; r++) {

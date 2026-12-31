@@ -133,6 +133,8 @@ const BY_ID = {
   w841048591: { air: [2000, 0] },
   // Centennial Yards: car parks on every photograph to 2022; first in OpenStreetMap in 2026
   w1522475631: { noAir: true }, w1524352299: { noAir: true },
+  // (nor these two on that of 2022: open ground on every photograph)
+  w1479832686: { noAir: true }, w1340181521: { noAir: true },
   w269845620: { air: [2005, 2000], g: 2018, gt: 'between 2012 and 2018 (aerial photographs)' }, w269845621: { g: 2018, gt: 'between 2012 and 2018 (aerial photographs)' }, w269747972: { g: 2018, gt: 'between 2012 and 2018 (aerial photographs)' },
   w42726485: { h: 2.1, lv: 1, note: 'The first-base dugout of Mewborn Field. First on the county’s aerial photograph of 2010, with the field.' },
   w43332687: { air: [2010, 2008], h: 2.1, lv: 1, note: 'The third-base dugout of Mewborn Field. The county’s aerial photographs of 2000–2008 show a car park on its ground; it is first on that of 2010, with the field.' },
@@ -346,7 +348,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     const SV = !H?.y && !b.year && !WK && !REPLACED.has(b.id) ? survey[b.id] : null;
     // (the city's atlas draws the building in 1928: the county's later year is a round one, or a rebuilding's)
     const by28 = A28SEEN.has(b.id) && !(H?.y <= 1928);
-    const TX = !H?.y && !b.year && !WK && !SV && !H?.by && !by28 ? TAX[b.id] : null;
+    const TX = !H?.y && !H?.noAir && !b.year && !WK && !SV && !H?.by && !by28 ? TAX[b.id] : null;
     const year = by28 ? null : H?.y ?? b.year ?? WK?.[0] ?? SV?.[0] ?? TX ?? null;
     const undated = year === null;
     // no recorded date: shown from the first map that draws it, the USGS maps of 1954–1983 or
@@ -874,6 +876,8 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
         goneText: q.stands ? '' : q.gt || `not recorded (last seen on ${q.last === 1960 ? P60 : q.last < 2000 ? `the USGS map of ${q.last}` : `the county’s aerial photograph of ${q.last}`})`, src: q.src || (q.how === 'air60' ? GTA : usgs ? `USGS topographic maps; ${FC}` : FC),
         h: q.h ?? (house ? 3.9 : 4.6), levels: lv, storey, look, roof: q.roof || 'flat', roofC: q.roofC ? hex(q.roofC) : null, note: q.note ?? (q.how === 'air60' ? `In the outline of its roof on ${P60}.` : `In the outline of its roof on the county’s aerial photograph${q.stands ? 's' : ' of 2000'}.`), arch: q.arch || '', holes: q.holes,
       };
+      if (q.open) o.type = 'roof';
+      const host = q.of && by.get(q.of); if (host) Object.assign(o, { name: host.name, fullName: host.fullName, campus: host.campus, partOf: host.id, wing: true, lacked: true, gone: Math.min(o.gone, host.gone) });   // (a wing the map lacks)
       add('fl-' + q.key, q.ring, o);
       (q.parts || []).forEach((p, k) => add(`fl-${q.key}~${k + 1}`, p.ring || p, { ...o, built: p.y || o.built, roof: p.roof || o.roof, h: p.h ?? o.h, partOf: 'fl-' + q.key, wing: true }));
     }
@@ -925,7 +929,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   {
     const hosts = new Set(out.filter((r) => r.partOf).map((r) => r.partOf));
     for (const r of out) {
-      if (r.type !== 'roof' || r.from !== 'osm' || r.partOf || r.hidden || hosts.has(r.id) || r.roof !== 'flat' || r.skel || r.minH > 0) continue;
+      if (r.type !== 'roof' || (r.from !== 'osm' && r.from !== 'flights') || r.partOf || r.hidden || hosts.has(r.id) || r.roof !== 'flat' || r.skel || r.minH > 0) continue;
       r.openRoof = r.h <= 7; r.minH = Math.max(0.5, r.h - 0.4); r.look = 'mech'; r.plant = null;
       if (!r.note) r.note = 'An open roof: OpenStreetMap maps it as a roof without walls.' + (r.openRoof ? ' Its posts are placed at the corners; the map does not have them.' : '');
     }
@@ -1142,7 +1146,7 @@ function applyStages(out, groundOf) {
   for (const host of out.filter((r) => r.stages && !r.partOf)) {
     const S = host.stages;
     delete host.stages;
-    const kids = out.filter((r) => r.partOf === host.id);
+    const kids = out.filter((r) => r.partOf === host.id && !r.lacked);
     if (host.hidden || kids.some((k) => !k.zone) || host.polys.length !== 1 || host.polys[0].length !== 1) {
       console.warn('stages: not applied to', host.id, '(drawn by parts, a fitted roof, or an outline with a court)');
       continue;

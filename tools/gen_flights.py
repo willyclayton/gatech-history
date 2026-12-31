@@ -33,7 +33,9 @@ def main():
     if len(sys.argv) < 2: sys.exit(__doc__)
     D = json.load(open(f'{ROOT}/tools/data/flights.json')); cat = json.load(open(sys.argv[1])); by = {r['id']: r for r in cat}
     T = gen_topo.load('gatech'); ED = [dict(year=e['year'], solid=e['solid'], tint=e['tint'], x0=T['x0'], z0=T['z0']) for e in T['E']]; ED = [e for e in ED if e['year'] > 1960]
-    on = lambda ring: [G.topo_at(e, ring)[0] >= .6 for e in ED]
+    def on(ring):                                                              # (past a map's edge it says nothing)
+        try: return [G.topo_at(e, ring)[0] >= .6 for e in ED]
+        except ValueError: return [False] * len(ED)
 
     def lies(a, b):                                                            # the share of a that lies on b
         a, b = np.float32(a), np.float32(b); o = np.minimum(a.min(0), b.min(0)) - 1; w, h = np.int32((np.maximum(a.max(0), b.max(0)) - o + 2) * 4)

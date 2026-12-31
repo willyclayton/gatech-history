@@ -31,16 +31,24 @@ export class Blueprint {
     cv.setAttribute('aria-label', 'Plan of the campus in the year shown');
     document.body.appendChild(cv);
     this.cv = cv; this.ctx = cv.getContext('2d');
+    this.cell = 60;                                        // metres, of the grid for clicks
     this.view = { cx: -150, cz: -330, s: 0.55 };           // centre (m) and pixels per metre
-    this.prepare();
     this.bind();
     addEventListener('resize', () => { if (this.active) this.draw(); });
   }
 
   // ---------------------------------------------------------------- data --
+  // made when the plan (or the look round's little map) first asks for it and given up when the plan is
+  // closed: its paths are some 25 MB, for a view few open
+  need() { return this._data ??= this.prepare(); }
+  get recs() { return this.need().recs; }
+  get roads() { return this.need().roads; }
+  get stadium() { return this.need().stadium; }
+  get areas() { return this.need().areas; }
+  get grid() { return this.need().grid; }
   prepare() {
-    const app = this.app, S = app.osm.scale;
-    this.recs = app.records.filter((r) => (!r.partOf || r.wing)).map((r) => {
+    const app = this.app, S = app.osm.scale, D = {};
+    D.recs = app.records.filter((r) => (!r.partOf || r.wing)).map((r) => {
       const path = new Path2D();
       let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
       for (const poly of r.polys) for (const ring of poly) {
@@ -50,7 +58,7 @@ export class Blueprint {
       return { r, path, bb: [x0, x1, z0, z1] };
     });
     // streets, with the year each appears, as in roads.js
-    this.roads = [];
+    D.roads = [];
     for (const rd of app.osm.roads) {
       if (rd.tunnel || !WIDTH[rd.c]) continue;
       const pts = rd.p.map(([x, z]) => [x / S, z / S]);
@@ -62,38 +70,39 @@ export class Blueprint {
       // (a stretch a map proves was not there yet: as in the 3D view)
       if (!walk && app.streetUntil) y0 = Math.max(y0, app.streetUntil(mid[0], mid[1], rd.name));
       const path = new Path2D(); pts.forEach(([x, z], i) => (i ? path.lineTo(x, z) : path.moveTo(x, z)));
-      this.roads.push({ path, w: WIDTH[rd.c], walk, y0, y1: 99999, name: NAMED.has(rd.c) ? rd.name : '', pts });
+      D.roads.push({ path, w: WIDTH[rd.c], walk, y0, y1: 99999, name: NAMED.has(rd.c) ? rd.name : '', pts });
     }
     // the streets of the old maps and photographs, since gone: until the year they went
     for (const o of app.oldStreets || []) {
       const path = new Path2D(); o.p.forEach(([x, z], i) => (i ? path.lineTo(x, z) : path.moveTo(x, z)));
-      this.roads.push({ path, w: o.w || 8, walk: o.c === 'path', y0: o.y || 0, y1: o.gone || 99999, name: o.name || '', pts: o.p });
+      D.roads.push({ path, w: o.w || 8, walk: o.c === 'path', y0: o.y || 0, y1: o.gone || 99999, name: o.name || '', pts: o.p });
     }
     // Grant Field's stands and track, era by era (landmarks.js: data/stadium.js)
-    this.stadium = (app.landmarks?.stadiumOutlines || []).map((o) => {
+    D.stadium = (app.landmarks?.stadiumOutlines || []).map((o) => {
       const path = new Path2D();
       for (const ring of [o.ring, o.hole].filter(Boolean)) { ring.forEach(([x, z], i) => (i ? path.lineTo(x, z) : path.moveTo(x, z))); path.closePath(); }
       return { ...o, path };
     });
     // parks and water
-    this.areas = [];
+    D.areas = [];
     for (const a of app.osm.areas) {
       const kind = a.c === 'water' ? 'water' : ['park', 'grass', 'pitch', 'wood', 'garden'].includes(a.c) ? 'park' : null;
       if (!kind) continue;
       const path = new Path2D();
       const rings = Array.isArray(a.p[0][0]) ? a.p : [a.p];
       for (const ring of rings) { ring.forEach(([x, z], i) => (i ? path.lineTo(x / S, z / S) : path.moveTo(x / S, z / S))); path.closePath(); }
-      this.areas.push({ path, kind });
+      D.areas.push({ path, kind });
     }
     // a coarse grid of footprints for clicks
-    this.cell = 60; this.grid = new Map();
-    for (const it of this.recs) {
+    D.grid = new Map();
+    for (const it of D.recs) {
       const [x0, x1, z0, z1] = it.bb;
       for (let i = Math.floor(x0 / this.cell); i <= Math.floor(x1 / this.cell); i++)
         for (let j = Math.floor(z0 / this.cell); j <= Math.floor(z1 / this.cell); j++) {
-          const k = i + ',' + j; if (!this.grid.has(k)) this.grid.set(k, []); this.grid.get(k).push(it);
+          const k = i + ',' + j; if (!D.grid.has(k)) D.grid.set(k, []); D.grid.get(k).push(it);
         }
     }
+    return D;
   }
 
   // -------------------------------------------------------------- toggle --
@@ -101,6 +110,7 @@ export class Blueprint {
     this.active = on;
     this.cv.classList.toggle('hidden', !on);
     document.body.classList.toggle('blueprint-on', on);
+    if (!on) this._data = null;
     if (on) {
       // start over the part of the map the camera was looking at
       // (if that is on the campus: from a view toward the skyline the camera looks at the city,

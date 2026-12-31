@@ -4101,9 +4101,27 @@ that `gen_aerial.py` had dated by itself, one reader, 68 doubts looked at again;
 | Before | 4,774 | 5,232 | 5,542 | 6,804 | 6,922 | 7,116 |
 | After | 5,129 | 5,624 | 6,038 | 6,629 | 6,676 | 6,860 |
 
-Phone heap 249 MB (budget 250); loading peak 890 + 870 MB; all tests pass.
+Phone heap 248.5 MB (budget 250); loading peak 890 + 870 MB; all tests pass.
 
 Open: some twenty lots cleared after 2000 have a new house the model lacks; about 700 small outlines dated by `gen_aerial.py` alone are not read.
+
+### 4.44 The roofs the map lacks, and the empty outlines (30 December 2026)
+
+Every earlier reading began from an outline. This one began from the picture: the whole model area on the county's flight of 2022, in 165 tiles of 360 m with every
+outline drawn on it, was read for (a) roofs with no outline, (b) wings outside their building's outline, (c) outlines with nothing in them.
+
+- 358 candidates were left after taking out what other records cover; each was looked at on the flights of 2000, 2005, 2010, 2015, 2018 and 2022, then on those between
+  (2003, 2007, 2008, 2012, 2017, 2020). **281 are in** (`tools/data/flights.json`, keys `s<number>`, `seen`: the first flight with it): new terraces and houses west of the campus, Magnolia
+  Park's rows, warehouses on Howell Mill Road, wings. About 75 were slabs, car parks, pools, station platforms, sand courts or doubtful, and are not drawn.
+- Outlines and first years are read. **Heights are estimates**, and each card says so; no survey of this machine's reaches them.
+- 74 outlines the model still showed stand on empty ground in 2022: 40 got their last flight (`gone`), 20 were on none of the flights (`none`), the others stand after all
+  (an outline a few metres off its roof) or are left as they were.
+- Two outlines are newer than the last flight (`noAir`): one had borrowed its lot's tax year, 1923. An entry with `noAir` no longer takes a county year.
+- In `flights.json` a building may have `of` (the record it is a wing of: name, campus and end are that one's; `lacked`, so that a building in stages still goes by its stages)
+  and `open` (a roof without walls, drawn as in 4.26).
+- **Roof colours came from the photograph of 2022 alone**, and what stood in a tower's shadow that morning was navy or black. 737
+  roofs now have the median of the flights of 2010 to 2020 that show them in the sun (`tools/data/roof_shade.json`, laid over `data/roofs.json` when `gen_aerial.py` makes it again). Left as they
+  were: roofs dark on every flight, One Atlantic Center's blue-grey pyramid, the Silver Deck's solar panels, the tennis courts on Peters' deck.
 
 ## 5. Rendering realism
 
@@ -7227,6 +7245,12 @@ What it was, largest first:
 gave its whole cell a sphere at nowhere, never near. `tri` drops such a triangle now. Heap after the load 248.3 MB. A new thing seen only from near goes through a `Stream`; a stand-in for the far view is the plain shape.
 `info.render.frame` counts from the first `sendNow`: a test waits for `__app.step`. Not done: the streets by year (79 MB), smaller textures on phones (207 MB in all).
 
+### 8.22 What is not on the screen is not made (30 December 2026)
+
+Three things were built at loading and held for good: the plan view's shapes (`blueprint.js`, about 25 MB, 18 more in Path2D outside the heap's figure), the directions' street
+graph (`directions.js`, 13 MB) and the benches' placing grid (`furniture.js`, 9 MB, held by a material's closure). The plan is now made when it is opened (1.4 s in software) and
+dropped when it closes, the graph at the first route (0.12 s), and the grid is cleared after use. Phone heap **219.8 MB** (248.5 before), with 4.44's buildings in it.
+
 ## 9. Verification
 
 Measured, not assumed (Georgia Tech, November 2026).
@@ -8311,3 +8335,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-30**: 4.41 the photograph of 1960 and the county’s flight of 2000: 563 houses until 1960, 50 lost buildings, Herndon Homes and Palmer House, the atlas of 1928 moved onto its roofs, a dozen wrong years.
 - **2026-12-30**: 4.42 the county’s later flights: 69 first years, four ends, ten outlines with no building dropped, five missing buildings, the North Avenue Dining Hall of 2011.
 - **2026-12-30**: 4.43 every outline the map alone had dated, and 562 large ones, on six flights: 665 first years, 123 ends, 133 outlines with no building dropped; twenty documented years downtown; the Westin back from 1976; ponds and Centennial Olympic Park by year.
+- **2026-12-30 (roofs the map lacks)**: the whole area read on the flight of 2022: 281 buildings and wings added, 40 ends, 20 outlines with no building, roof colours taken in shadow put right (4.44); the plan, the directions and the benches' grid made late or dropped, phone heap 219.8 MB (8.22).

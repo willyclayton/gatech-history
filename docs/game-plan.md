@@ -208,4 +208,5 @@ This takes things off the front that the owner asked for at other times, so it i
   Next: 1973 and the parts of 1949 not yet read.
 - 30 December 2026, phase 4, **step 20** (guidebook 4.42): the county's later flights: 69 first years, four ends, ten outlines with no building, five missing buildings, the North Avenue Dining Hall of 2011.
 - 30 December 2026, phase 4, **step 21** (guidebook 4.43): every outline the map alone had dated read on six flights: 665 first years, 123 ends, 133 outlines with no building; the Westin, twenty downtown years, ponds and the Olympic park by year.
-  Next: roofs of 2022 with no outline, over the whole area; then 1973.
+- 30 December 2026, phase 4, **step 22** (guidebook 4.44, 8.22): roofs of 2022 with no outline, over the whole area: 281 buildings and wings added, 40 ends, 20 outlines with no building, roof colours taken in shadow put right; phone heap 248.5 to 219.8 MB.
+  Next: 1973 and the parts of 1949 not yet read; the small outlines dated by `gen_aerial.py` alone.

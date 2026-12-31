@@ -383,6 +383,8 @@ def roofs(site, year=2022):
         if keep.sum() < max(8, 0.3 * len(px)): continue
         c = np.median(px[keep], 0).astype(int)
         out[bid] = '%02x%02x%02x' % tuple(c)
+    shade = os.path.join(ROOT, 'tools', 'data', 'roof_shade.json')                # (roofs in a tower's shadow that day: guidebook 4.44)
+    if site == 'gatech' and os.path.exists(shade): out.update({k: v for k, v in json.load(open(shade))['c'].items() if k in out})
     fn = os.path.join(ROOT, site, 'data', 'roofs.json')
     json.dump({'source': f'Fulton County aerial photograph, {year}', 'c': out}, open(fn, 'w'), separators=(',', ':'))
     print(f'wrote {fn}: {len(out)} roof colours')
