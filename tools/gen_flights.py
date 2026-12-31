@@ -12,6 +12,22 @@ import numpy as np, cv2
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(ROOT, 'tools'))
 
 
+def read_far(by):
+    """tools/data/flights_read.json (guidebook 4.43) to years. The outline's last run of flights with its roof counts: the flight before it that has none, the flight after it that has none or another
+    building. No roof on any, and bare ground on 2012 and 2015: there is no such building."""
+    R = json.load(open(f'{ROOT}/tools/data/flights_read.json')); L = R['large']; first, gone, none = {}, {}, []
+    for i, v, Y in [(i, v, R['years']) for i, v in R['read'].items()] + [(i, L['read'][i], L['years']) for i in L['use']]:
+        if i not in by: continue
+        if '1' not in v:
+            if v[3:5] == '00' and by[i]['built'] <= 2015: none.append(i)
+            continue
+        z = v.rindex('1'); a = max(v.rfind('0', 0, z), v.rfind('x', 0, z)); f = v.index('1', a + 1)
+        first[i] = [Y[f], Y[a] if a >= 0 else 0]
+        if z < 5 and any(c in '0x' for c in v[z + 1:]): gone[i] = [Y[z], Y[next(k for k in range(z + 1, 6) if v[k] in '0x')]]
+    for k, d in (('first', first), ('gone', gone)): d.update({i: v for i, v in R['tight'][k].items() if i in by})   # (narrowed on the flights between)
+    return dict(first=first, gone=gone, none=none)
+
+
 def main():
     import gen_sanborn as G, gen_topo
     if len(sys.argv) < 2: sys.exit(__doc__)
@@ -63,6 +79,8 @@ def main():
     print(len(rows), 'rows of Herndon Homes, last seen', {y: sum(r[1] == y for r in rows) for y in {r[1] for r in rows}})
     stand = [i for i in D['stand60'] if i in by and by[i]['gone'] and by[i]['gone'] < 1961.4]
     print(len(stand), 'of', len(D['stand60']), 'houses stand longer;', len(old) - len(keep), 'houses cleared for Herndon Homes;', [i for i in D['own'] if i not in by], 'not in the catalogue')
+    T1 = json.load(open(f'{ROOT}/tools/data/flights_read.json'))['tight']; far = read_far(by); print('read on six flights:', {k: len(v) for k, v in far.items()})
+    D['first'], D['gone'], D['none'] = {**D['first'], **far['first'], **{i: v for i, v in D['first'].items() if i not in T1['first']}}, {**D['gone'], **far['gone'], **{i: v for i, v in D['gone'].items() if i not in T1['gone']}}, sorted({*D['none'], *far['none']})
     json.dump(dict(stand60=stand, own=D['own'], buildings=out, herndon=rows, clear41=sorted(r['id'] for r in old if r['id'] not in keep), **{k: D[k] for k in ('first', 'gone', 'none')}), open(f'{ROOT}/gatech/data/flights.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 
 

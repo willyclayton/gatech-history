@@ -474,7 +474,7 @@ export class Terrain {
             fillPoly(g3, a.p, col); g3.strokeStyle = col; g3.lineWidth = Math.max(3, 2.5 * k); g3.lineJoin = 'round'; g3.stroke();
           }
         }
-        if ((c === 'track' || c === 'pool') && from.areas?.length) {
+        if ((c === 'track' || c === 'pool' || c === 'water') && from.areas?.length) {
           // a track or a pool with a recorded first year (AREA_FROM): the year in land3 red,
           // painted with the same edge as its mark (land2), so that the shader can divide one by
           // the other and read the year whole even at the soft edge (no rim on the ground round it)
@@ -482,6 +482,7 @@ export class Terrain {
           const f = from.areas.find((q) => q.c === c && cx > q.box[0] && cx < q.box[2] && cz > q.box[1] && cz < q.box[3]);
           if (f) {
             g3.globalCompositeOperation = 'lighter';
+            if (c === 'water') fillPoly(g3, a.p, '#0000ff');   // (a dated pond waits as a dated pool does)
             // (rounded up: an 8-bit year is 0.6 of a year coarse, and it must not come before its record)
             fillPoly(g3, a.p, `rgb(${Math.ceil(Math.min(1, (f.y - 1880) / 150) * 255)},0,0)`);
             g3.globalCompositeOperation = 'source-over';
@@ -749,8 +750,8 @@ const ALBEDO = /* glsl */`
   }
   // a running track or a pool with a recorded first year (AREA_FROM, data/history.js): the year
   // over the mark, both painted with the same edge; without one, a rule (not a record: guidebook
-  // 4.23): the track's red surface from the 1960s, swimming pools from 1950. Ponds and the
-  // reservoirs always (their shapes and years are not recorded here: today's)
+  // 4.23): the track's red surface from the 1960s, swimming pools from 1950. A pond with a
+  // recorded year waits for it as a pool does; Lake Clara Meer and the reservoirs always
   float poolL = L3.b;
   float dated = step(0.004, L3.r) * step(0.02, max(L2.g, poolL));
   float areaYear = 1880.0 + clamp(L3.r / max(max(L2.g, poolL), 0.02), 0.0, 1.0) * 150.0;

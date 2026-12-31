@@ -215,6 +215,7 @@ class GaTech extends SpotApp {
     // (and the walks along a street that a map proves was not there yet come with the street)
     // (and where paving of another year lay (OLD_GROUND: a car park since built over), today's
     // walks and what stands along them wait until it went)
+    for (const a of osm.areas) if (a.name === 'Fountain of Rings') a.c = 'plaza';   // (jets in a brick square, not a pond: the county's photographs)
     const oldGround = OLD_GROUND.map((G) => ({ ...G, bb: G.ring.reduce((b, [x, z]) => [Math.min(b[0], x), Math.min(b[1], z), Math.max(b[2], x), Math.max(b[3], z)], [1e9, 1e9, -1e9, -1e9]) }));
     // (and along a street that came later by name (STREET_FROM with `name`): what lies within
     // 22 m of its line, its own pavements and cycle tracks, waits with it)
@@ -235,7 +236,7 @@ class GaTech extends SpotApp {
     for (const r of osm.roads) {
       if (!['footway', 'path', 'steps', 'pedestrian'].includes(r.c) || r.p.length < 2) continue;
       const m = midOf(r.p.map(([x, z]) => [x / S0, z / S0]));
-      for (const f of WALK_FROM) if (f.walks.some(([x, z]) => Math.hypot(x - m[0], z - m[1]) < 1)) r.from = f.y;
+      for (const f of WALK_FROM) if (f.walks.some(([x, z]) => Math.hypot(x - m[0], z - m[1]) < 1) || (f.within && m[0] > f.within[0] && m[0] < f.within[2] && m[1] > f.within[1] && m[1] < f.within[3])) r.from = f.y;
     }
     const walkBox = (x, z) => { let g = 0; for (const f of WALK_FROM) if (f.box && x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3]) g = Math.max(g, f.y); return g; };
     const lateStreets = STREET_FROM.filter((f) => f.name).map((f) => ({ ...f, lines: osm.roads.filter((r) => (r.name || '').startsWith(f.name)).map((r) => r.p.map(([x, z]) => [x / S0, z / S0])) }));

@@ -830,3 +830,7 @@ beside them, so that a later correction is one line.
 150. **A `flat` varying with parts drawn from one shared index array costs a copy of the array for each part in Safari's engine**, unless the first corner is the provoking one (8.21).
 151. **A new lost building that overlaps a record usually shows the record's year is wrong.** Lay five flights side by side before choosing (guidebook 4.41).
 152. **An older hand-entered year in `catalog.js` or `history.js` wins over a new reading.** After adding readings, list those the catalogue does not show (guidebook 4.42).
+153. **An entry that adds one field can hide a whole entry.** `histOf0` takes the first table that knows an id; a line for the glass alone took away the Westin's year (guidebook 4.43). After adding an entry, compare the record before and after.
+154. **`year_overlay.county(year, x0, z0, ...)` takes the corner**, not the middle.
+155. **An outline read as "another building" may be the same one before its wing.** Look at it before moving its year.
+156. **After a building's end, look at what stands there now**: a rebuilt lot needs its new building, or it shows empty.

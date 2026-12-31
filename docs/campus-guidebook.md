@@ -4082,6 +4082,29 @@ Phone heap 248.2 MB; loading peak 766 + 868 MB; all tests pass.
 
 Not read: about 140 outlines under 60 m² in the area, and some 1,300 outside it dated by OpenStreetMap alone.
 
+### 4.43 Every outline dated by the map alone, on the county's flights (30 December 2026)
+
+Readings: `tools/data/flights_read.json`. `read`: 773 outlines OpenStreetMap alone had dated, six flights side by side, two readers, the second blind, the disagreements looked at again. `large`: 562 of 250 m² and more
+that `gen_aerial.py` had dated by itself, one reader, 68 doubts looked at again; only those in `use` change a year. `tight`: 211 years narrowed on the flights between, and 152 more outlines round Atlantic Station. `gen_flights.py` turns them into years.
+
+- **gen_aerial.py is wrong for about one large building in twelve**: it took bare ground, or an older building on the same lot, for the roof. Most had been shown in 2000 and are of 2003 to 2015.
+- **A reading of "another building" is not always a new building.** Where only a wing was added, the outline keeps its older year (Southface, TBS, the Fuqua Conservatory).
+- **The streetcar depot stands under the Connector's bridge**: no flight can show it; its year (2013) is from a text.
+- **Two outlines at Centennial Yards** lie on car parks on every flight to 2022: `noAir` sets the automatic reading aside, and they are shown from 2026.
+- **The Westin was missing before 2000**: a one-line `BY_ID` entry for its glass hid its whole `TOWERS` entry, year included. The two are now joined.
+- **Low roofs at the foot of a tower took the tower's height** in the survey (a hall of 206 m, a roof of 79 m): given their own by hand in `BY_ID`.
+- **Twenty downtown and Midtown buildings have their year from a text** that names them (`dated.js`); the Gift Mart of 1992 stands until its west wing doubled it in 2008.
+- **Ponds, fountains and Centennial Olympic Park have years** (`AREA_FROM` with `c: 'water'`, `GROUND_FROM`, `WALK_FROM` with `within`). What stood on the park's ground before 1996 is not known to us: it is drawn as open ground.
+
+| Buildings shown | 2000 | 2005 | 2010 | 2015 | 2020 | 2026 |
+|---|---|---|---|---|---|---|
+| Before | 4,774 | 5,232 | 5,542 | 6,804 | 6,922 | 7,116 |
+| After | 5,129 | 5,624 | 6,038 | 6,629 | 6,676 | 6,860 |
+
+Phone heap 249 MB (budget 250); loading peak 890 + 870 MB; all tests pass.
+
+Open: some twenty lots cleared after 2000 have a new house the model lacks; about 700 small outlines dated by `gen_aerial.py` alone are not read.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -8287,3 +8310,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-30**: the site closed on the owner's iPhone while loading; memory held to its highest, not to the heap after the load: `flat` values from the first corner, stages sent as they are made, small parts and lost buildings held only when near or of the year shown (8.21).
 - **2026-12-30**: 4.41 the photograph of 1960 and the county’s flight of 2000: 563 houses until 1960, 50 lost buildings, Herndon Homes and Palmer House, the atlas of 1928 moved onto its roofs, a dozen wrong years.
 - **2026-12-30**: 4.42 the county’s later flights: 69 first years, four ends, ten outlines with no building dropped, five missing buildings, the North Avenue Dining Hall of 2011.
+- **2026-12-30**: 4.43 every outline the map alone had dated, and 562 large ones, on six flights: 665 first years, 123 ends, 133 outlines with no building dropped; twenty documented years downtown; the Westin back from 1976; ponds and Centennial Olympic Park by year.

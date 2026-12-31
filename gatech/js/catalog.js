@@ -78,6 +78,10 @@ const BY_ID = {
   w270470096: { glass: '5f86ab' },
   w41390676: { glass: '4a5a6b' },
   w42904130: { glass: '2e3338' },
+  // low roofs at the feet of towers: the survey's height was the tower's edge over them (guidebook 4.43); the heights here are estimates
+  w881692610: { air: [2000, 0], h: 8, lv: 1, look: 'glass', nm: 'Georgia-Pacific Tower, entrance hall', note: 'The low glass hall at the tower’s foot. Its height is an estimate.' },
+  w1040543347: { air: [2000, 0], h: 12, lv: 2, note: 'A low roof with a skylight, on every county photograph since 2000. Its height is an estimate.' },
+  w536725714: { air: [2000, 0], look: 'deck' },
   w26800371: { y: 1980, look: 'concrete', wall: 'f0eee6', fac: { bay: 6.9, ww: 0.79, sill: 0.25, head: 0.75, rows: 43, storey: 4.1, on: 'photographs of 2005 and 2016' }, note: 'The tower of the telephone company (Southern Bell, BellSouth, AT&T until 2020).' },
   // years a second source corrects (each checked against it, 23 December 2026): the tax year or
   // OpenStreetMap's was a guess, an addition's or the start of the works
@@ -127,6 +131,8 @@ const BY_ID = {
   // Big Bethel's car park, round the apartment tower: on every photograph from 2000 (so the survey of
   // 2018 measured it, 2.4 m; without that it stood as a block of 46 m) (guidebook 4.29.5)
   w841048591: { air: [2000, 0] },
+  // Centennial Yards: car parks on every photograph to 2022; first in OpenStreetMap in 2026
+  w1522475631: { noAir: true }, w1524352299: { noAir: true },
   w269845620: { air: [2005, 2000], g: 2018, gt: 'between 2012 and 2018 (aerial photographs)' }, w269845621: { g: 2018, gt: 'between 2012 and 2018 (aerial photographs)' }, w269747972: { g: 2018, gt: 'between 2012 and 2018 (aerial photographs)' },
   w42726485: { h: 2.1, lv: 1, note: 'The first-base dugout of Mewborn Field. First on the county’s aerial photograph of 2010, with the field.' },
   w43332687: { air: [2010, 2008], h: 2.1, lv: 1, note: 'The third-base dugout of Mewborn Field. The county’s aerial photographs of 2000–2008 show a car park on its ground; it is first on that of 2010, with the field.' },
@@ -287,9 +293,9 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   }
 
   const histOf0 = (b) => {
+    // a tower a source describes: its source dates it only when it gives the year (an entry by id adds to it: the Westin's glass once hid its year)
+    if (TOWERS[b.id]) { const T = TOWERS[b.id]; return { ...T, src: T.y ? T.src : undefined, about: T.src, ...BY_ID[b.id] }; }
     if (BY_ID[b.id]) return BY_ID[b.id];
-    // a tower a source describes: its source dates it only when it gives the year
-    if (TOWERS[b.id]) { const T = TOWERS[b.id]; return { ...T, src: T.y ? T.src : undefined, about: T.src }; }
     if (b.name && BY_NAME[b.name]) return BY_NAME[b.name];
     if (b.num && BY_NUM[b.num]) return BY_NUM[b.num];
     return null;
@@ -355,7 +361,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     // (a mapping's year before a photograph of the empty ground was another building's)
     if (undated && seenHow === 'osm' && READ.first?.[b.id]?.[1] >= seenBy) { seenBy = null; seenHow = ''; }
     if (undated && H?.air?.[1] >= seenBy) { seenBy = null; seenHow = ''; }     // (the map's number and lot are older than the building: ΑΕΠ, rebuilt in 2018)
-    const AY = undated ? (H?.air || READ.first?.[b.id] || aerial[b.id]) : null;
+    const AY = undated ? (H?.air || READ.first?.[b.id] || (H?.noAir ? null : aerial[b.id])) : null;
     if (AY && (!seenBy || AY[0] < seenBy)) { seenBy = AY[0]; seenHow = 'aerial'; }
     if (undated && S49.has(b.id) && (!seenBy || seenBy > 1949)) { seenBy = 1949; seenHow = 'air49'; }
     const sbBy = undated ? SBSEEN[b.id] : null;     // on a Sanborn map (1899, 1911)

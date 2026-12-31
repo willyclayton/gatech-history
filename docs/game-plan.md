@@ -207,3 +207,5 @@ This takes things off the front that the owner asked for at other times, so it i
 - 30 December 2026, phase 4, **step 19** (guidebook 4.41): the photograph of 1960 and the county's flight of 2000: 563 houses stand until 1960, 50 lost buildings and Herndon Homes added, the atlas of 1928 moved onto its roofs, a dozen wrong years put right.
   Next: 1973 and the parts of 1949 not yet read.
 - 30 December 2026, phase 4, **step 20** (guidebook 4.42): the county's later flights: 69 first years, four ends, ten outlines with no building, five missing buildings, the North Avenue Dining Hall of 2011.
+- 30 December 2026, phase 4, **step 21** (guidebook 4.43): every outline the map alone had dated read on six flights: 665 first years, 123 ends, 133 outlines with no building; the Westin, twenty downtown years, ponds and the Olympic park by year.
+  Next: roofs of 2022 with no outline, over the whole area; then 1973.

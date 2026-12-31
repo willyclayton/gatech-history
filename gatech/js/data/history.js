@@ -913,6 +913,8 @@ export const STREET_FROM = [
 // GROUND_FROM: today's paving (plazas, courts) inside a box, known from a picture of an earlier
 // year not to have been there: shown from the year given
 export const GROUND_FROM = [
+  // Centennial Olympic Park's plazas and walks: with the park, made for the Olympics of 1996
+  { box: [85, 1160, 240, 1605], y: 1996, src: 'Centennial Olympic Park, made for the Olympics of 1996' }, { box: [-12, 1160, 85, 1480], y: 1996, src: 'Centennial Olympic Park, made for the Olympics of 1996' },
   // the car park behind the President's House: bare earth and trees on the photograph of 1949
   { box: [-196, -967, -66, -930], y: 2000, src: 'not on the aerial photograph of 1949; on that of 2000' },
   // round the Callaway and Healey Apartments: today's walks and drives came with the buildings they serve (the Graduate Living Center, 1992; Tenth and Home, 2004);
@@ -995,13 +997,53 @@ export const AREA_FROM = [
   { c: 'pool', name: "a swimming pool", box: [1486,  2730,  1502,  2758], y: 2020, src: "first on the county's aerial photograph of 2020; not finished on that of 2018" },
   { c: 'pool', name: "a swimming pool", box: [1540,  2401,  1559,  2423], y: 2010, src: "first on the county's aerial photograph of 2010; not finished on that of 2008" },
   { c: 'pool', name: "a swimming pool", box: [1617,  -1666,  1654,  -1636], y: 2010, src: "first on the county's aerial photograph of 2010; not finished on that of 2008" },
+  // ponds and fountains (30 December 2026, guidebook 4.43): until then all of them in every year. Lake Clara Meer and the waterworks' reservoirs have no entry: always
+  { c: 'water', name: "a pond or fountain", box: [-1990, 2688, -1982, 2696], y: 2000, src: "first on the county's aerial photograph of 2000, the earliest the county has" },
+  { c: 'water', name: "a pond or fountain", box: [-2010, 850, -1937, 861], y: 2020, src: "first on the county's aerial photograph of 2020; not on that of 2015" },
+  { c: 'water', name: "a pond or fountain", box: [-1951, 861, -1933, 879], y: 2020, src: "first on the county's aerial photograph of 2020; not on that of 2015" },
+  { c: 'water', name: "a pond or fountain", box: [-1474, 147, -1465, 159], y: 2022, src: "first on the county's aerial photograph of 2022; not on that of 2020" },
+  { c: 'water', name: "a pond or fountain", box: [-1344, -1769, -1311, -1736], y: 2000, src: "first on the county's aerial photograph of 2000, the earliest the county has" },
+  { c: 'water', name: "a pond or fountain", box: [-1382, -1743, -1347, -1708], y: 2000, src: "first on the county's aerial photograph of 2000, the earliest the county has" },
+  { c: 'water', name: "a pond or fountain", box: [-1157, 1092, -1100, 1192], y: 2022, src: "first finished on the county's aerial photograph of 2022; being built on that of 2020" },
+  { c: 'water', name: "a pond or fountain", box: [-1104, 1224, -1090, 1237], y: 2022, src: "first finished on the county's aerial photograph of 2022; being built on that of 2020" },
+  { c: 'water', name: "a pond or fountain", box: [-1119, 1221, -1109, 1231], y: 2022, src: "first finished on the county's aerial photograph of 2022; being built on that of 2020" },
+  { c: 'water', name: "a pond or fountain", box: [-1136, 1202, -1119, 1220], y: 2022, src: "first finished on the county's aerial photograph of 2022; being built on that of 2020" },
+  { c: 'water', name: "Grace Midtown Reflection Pool", box: [-1246, 169, -1230, 193], y: 2020, src: "first on the county's aerial photograph of 2020; not on that of 2015" },
+  { c: 'water', name: "a pond or fountain", box: [-743, -1757, -667, -1706], y: 2000, src: "a pond on the county's aerial photograph of 2000, reshaped by 2020; today's outline" },
+  { c: 'water', name: "a pond or fountain", box: [-638, -2034, -500, -1917], y: 2005, src: "first in this shape on the county's aerial photograph of 2005; an older pond on that of 2000" },
+  { c: 'water', name: "Reflecting Pond", box: [152, 1386, 197, 1404], y: 1996, src: "Centennial Olympic Park, made for the Olympics of 1996; on the county's aerial photograph of 2000" },
+  { c: 'water', name: "Water Basin B", box: [203, 1302, 223, 1320], y: 1996, src: "Centennial Olympic Park, made for the Olympics of 1996; on the county's aerial photograph of 2000" },
+  { c: 'water', name: "Water Basin B", box: [203, 1289, 223, 1306], y: 1996, src: "Centennial Olympic Park, made for the Olympics of 1996; on the county's aerial photograph of 2000" },
+  { c: 'water', name: "Water Basin A", box: [189, 1316, 212, 1352], y: 1996, src: "Centennial Olympic Park, made for the Olympics of 1996; on the county's aerial photograph of 2000" },
+  { c: 'water', name: "Water Basin D", box: [203, 1239, 224, 1257], y: 1996, src: "Centennial Olympic Park, made for the Olympics of 1996; on the county's aerial photograph of 2000" },
+  { c: 'water', name: "Water Basin D", box: [203, 1225, 224, 1243], y: 1996, src: "Centennial Olympic Park, made for the Olympics of 1996; on the county's aerial photograph of 2000" },
+  { c: 'water', name: "Water Basin C", box: [191, 1253, 212, 1293], y: 1996, src: "Centennial Olympic Park, made for the Olympics of 1996; on the county's aerial photograph of 2000" },
+  { c: 'water', name: "a pond or fountain", box: [221, 1163, 238, 1180], y: 2020, src: "first on the county's aerial photograph of 2020; not on that of 2015" },
+  { c: 'water', name: "a pond or fountain", box: [70, -792, 78, -784], y: 1985.5, src: "with Griffin Track" },
+  { c: 'water', name: "a pond or fountain", box: [395, 2131, 441, 2184], y: 2000, src: "first on the county's aerial photograph of 2000, the earliest the county has" },
+  { c: 'water', name: "a pond or fountain", box: [383, 2166, 412, 2192], y: 2000, src: "first on the county's aerial photograph of 2000, the earliest the county has" },
+  { c: 'water', name: "a pond or fountain", box: [385, 2152, 430, 2192], y: 2000, src: "first on the county's aerial photograph of 2000, the earliest the county has" },
+  { c: 'water', name: "a pond or fountain", box: [609, 1779, 644, 1856], y: 2000, src: "first on the county's aerial photograph of 2000, the earliest the county has" },
+  { c: 'water', name: "a pond or fountain", box: [598, 1868, 624, 1894], y: 2000, src: "first on the county's aerial photograph of 2000, the earliest the county has" },
+  { c: 'water', name: "a pond or fountain", box: [729, 2149, 754, 2170], y: 2000, src: "first on the county's aerial photograph of 2000, the earliest the county has" },
+  { c: 'water', name: "a pond or fountain", box: [862, 2063, 879, 2080], y: 2000, src: "first on the county's aerial photograph of 2000, the earliest the county has" },
+  { c: 'water', name: "a pond or fountain", box: [728, 1356, 746, 1366], y: 2000, src: "first on the county's aerial photograph of 2000, the earliest the county has" },
+  { c: 'water', name: "a pond or fountain", box: [693, -1055, 703, -1045], y: 2005, src: "first on the county's aerial photograph of 2005; not on that of 2000" },
+  { c: 'water', name: "a pond or fountain", box: [702, -1055, 711, -1045], y: 2005, src: "first on the county's aerial photograph of 2005; not on that of 2000" },
+  { c: 'water', name: "a pond or fountain", box: [686, -1055, 694, -1045], y: 2005, src: "first on the county's aerial photograph of 2005; not on that of 2000" },
+  { c: 'water', name: "a pond or fountain", box: [1216, 755, 1241, 769], y: 2000, src: "first on the county's aerial photograph of 2000, the earliest the county has" },
+  { c: 'water', name: "330 McGill Place Detention Pond", box: [1572, 900, 1587, 936], y: 2026, src: "on none of the county's photographs (2000-2022); today's map only" },
+  { c: 'water', name: "a pond or fountain", box: [-374, 1696, -335, 1736], y: 2000, src: "first on the county's aerial photograph of 2000, the earliest the county has" },
 ];
 // WALK_FROM: today's walks across an open lawn, dated by the pictures rather than by the buildings
 // near their ends (which drew them a piece at a time, from the 1880s). `walks`: the middle of each
 // of today's walks it dates (a point within a metre of the middle of the way, by its length); each
 // is shown whole from `y`, the year of the first picture that shows it. `box`: what stands on the
 // lawn (benches, a flagpole) waits as well
+// (`within`: every walk whose middle lies in the box)
 export const WALK_FROM = [
+  // Centennial Olympic Park: all its walks on the county's photograph of 2000 (they came piece by piece with the buildings round it)
+  { y: 1996, within: [85, 1160, 240, 1605], walks: [], src: 'Centennial Olympic Park, made for the Olympics of 1996' }, { y: 1996, within: [-12, 1160, 85, 1480], walks: [], src: 'Centennial Olympic Park, made for the Olympics of 1996' },
   // the lawn south of Tech Tower, east of the Swann Building, to North Avenue (guidebook 4.18.2,
   // read twice). The students' campus map of 1908 (Junior C.E. '08: evidence/grant-field) draws
   // it as open ground with no walk across it (bands of lines along its edges, which the map does
