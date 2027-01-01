@@ -7282,6 +7282,14 @@ Three things were built at loading and held for good: the plan view's shapes (`b
 graph (`directions.js`, 13 MB) and the benches' placing grid (`furniture.js`, 9 MB, held by a material's closure). The plan is now made when it is opened (1.4 s in software) and
 dropped when it closes, the graph at the first route (0.12 s), and the grid is cleared after use. Phone heap **219.8 MB** (248.5 before), with 4.44's buildings in it.
 
+### 8.23 The graphics card taken away (1 January 2027)
+
+A browser may take the card from a page (memory short, a tab in the background, a driver restarted). The arrays are given up once they are on the card (8.9), so
+three.js cannot make the picture again and the page stayed dead. `shared/app/lost.js` now loads the page again, once: as soon as the card is back or after three
+seconds, and in a hidden tab only when it is looked at. The view, year and hour come back (`keepAgain`, `sessionStorage`, read once); a walk or a flight comes back as the map
+from the same spot; an open card or panel does not. Lost again within two minutes, it does not go round: a note with a "Load again" button, on the loading screen too. A new thing
+the visitor sets that should survive goes in `keepAgain()`. Test: `tests/lost_test.js`.
+
 ## 9. Verification
 
 Measured, not assumed (Georgia Tech, November 2026).
@@ -8368,3 +8376,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-30**: 4.43 every outline the map alone had dated, and 562 large ones, on six flights: 665 first years, 123 ends, 133 outlines with no building dropped; twenty documented years downtown; the Westin back from 1976; ponds and Centennial Olympic Park by year.
 - **2026-12-30 (roofs the map lacks)**: the whole area read on the flight of 2022: 281 buildings and wings added, 40 ends, 20 outlines with no building, roof colours taken in shadow put right (4.44); the plan, the directions and the benches' grid made late or dropped, phone heap 219.8 MB (8.22).
 - **2027-01-01**: 4.45 the rest of the photograph of 1949 (5,217 buildings in all), 694 small outlines read, 64 wrong tax years, no tree on an old roof; 4.46 the federal flights of 1972, 1978 and 1988: 874 first years, 1,522 later ends, 290 earlier ones, 46 buildings of today found to be those of 1949.
+- **2027-01-01 (the lost card)**: a page that loses the graphics card loads itself again once, where the visitor was; a second loss asks with a button (8.23).

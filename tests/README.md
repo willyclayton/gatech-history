@@ -31,6 +31,7 @@ writes its screenshots to the current folder, so run them from a scratch folder:
 | `streets_test.js` | Street names: today's in 2026, no renamed street under today's name in 1950, only the Sanborn sheets' names in 1900, clear of the panels, none while walking; desktop and phone |
 | `toolbar_test.js` | The toolbar fits the window at widths 390–1920 (no sideways scrolling, every button inside), the time of day in the toolbar or under More, never both |
 | `stamp_test.js` | An old copy of the page reloads itself once; a current one does not |
+| `lost_test.js` | The graphics card taken away: the page loads itself again once on the same view, year and hour; a second loss shows a button (`desktop` or `phone` runs one; real card) |
 | `phone_ui.js` | The controls at phone size: every view chip takes a tap (the GT switch turns on), no sideways scroll, screenshots |
 | `buzz_test.js` | Dragging the corner button (the Wreck, once Buzz) onto the map: street view, walking, the mini map |
 | `photo_match.js heights\|render\|rings <fit.json> [out]` | The model against a photograph (guidebook 4.14): control-point heights from the model; the scene through a fitted camera at the photograph's size; outlines for an overlay |

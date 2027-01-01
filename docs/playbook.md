@@ -842,5 +842,6 @@ beside them, so that a later correction is one line.
 162. **A catalogue tool that copies the whole map for every trial dies with the number of outlines.** Look up the outline's own pixels, and prove the answer is the same on random input.
 163. **Heap figures belong to a browser version.** Measure the published version in the same browser before blaming the change (1 January 2027: 228.9 MB there for what another Chromium called 219.8).
 164. **A test that dies with `reading 'byteLength'` of null has lost its graphics context**: arrays are given up once on the card, and the software driver of Chromium 138 on this Mac drops the context. Run the script on the real card: `node -r ./tests/gpu/real.js tests/tour_test.js main tour`. (A visitor's device that loses its context gets the same dead page: nothing handles it yet.)
+166. **A browser can take the graphics card away.** The page then loads itself again (`shared/app/lost.js`, guidebook 8.23), so a test that suddenly finds a fresh page has probably lost its context.
 165. **A record with a rule's label keeps the rule's words.** When a reading gives it a year, clear `nbhd` and `seenOwn` too, and read a few cards after every data change.
 160. **A wing added to a building drawn in stages must not count as its part** (`lacked`): the Campus Recreation Center lost its stage of 1996.

@@ -52,6 +52,7 @@ import { createTour } from './tour.js';
 import { Back, watchLayers, swipeToClose } from './back.js';
 import { typing } from '../engine/util.js';
 import { startMeter } from './fps.js';
+import { readAgain, watchLost } from './lost.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -92,6 +93,8 @@ export class SpotApp {
     renderer.localClippingEnabled = true;
     container.appendChild(renderer.domElement);
     this.renderer = renderer;
+    this.again = readAgain(cfg.id);   // (where the visitor was, if the page lost the graphics card and loaded itself again)
+    watchLost(this, cfg.id);
     this.post = HDR ? new Post({ ao: this.fine, samples: this.coarse ? 2 : 4, mips: this.fine ? 6 : 5, stills: params.get('stills') !== '0' }) : null;
 
     const scene = this.scene = new THREE.Scene();
@@ -222,14 +225,16 @@ export class SpotApp {
   }
 
   // --------------------------------------------------------------- start --
-  progress(p, msg) { window.__setProgress?.(p, msg); }
+  progress(p, msg) { if (!this.lost) window.__setProgress?.(p, msg); }
   // (so that the loading screen shows the step; but not for longer than a moment: with the graphics card busy a frame came four
   // seconds late, and the work that waited for it needs no frame)
-  nextFrame() { return new Promise((r) => { this.renderer?.getContext().flush(); requestAnimationFrame(() => r()); setTimeout(r, 40); }); }
+  // (the graphics card lost while loading: the work stops here, and lost.js loads the page again or asks)
+  nextFrame() { if (this.lost) return new Promise(() => {}); return new Promise((r) => { this.renderer?.getContext().flush(); requestAnimationFrame(() => r()); setTimeout(r, 40); }); }
 
   async start() {
     try { await this.init(); } catch (e) {
       console.error(e);
+      if (this.lost) return;
       window.__error = String(e.stack || e);
       const m = $('loadMsg');
       if (m) m.textContent = 'Something went wrong while building the scene: ' + e.message;
@@ -355,7 +360,7 @@ export class SpotApp {
     // (the time of day set earlier in this visit comes back after a reload)
     let keptT = NaN;
     try { keptT = parseFloat(sessionStorage.getItem(`${cfg.id}-time`)); } catch (e) { /* ignore */ }
-    this.setTime(params.has('t') ? parseFloat(params.get('t')) : Number.isFinite(keptT) ? keptT : (cfg.hour ?? 15.5));
+    this.setTime(Number.isFinite(this.again?.hours) ? this.again.hours : params.has('t') ? parseFloat(params.get('t')) : Number.isFinite(keptT) ? keptT : (cfg.hour ?? 15.5));
     if (params.get('era') === 'built') this.setEra('built');
     if (params.get('xray')) this.setXray(true);
     if (params.get('section')) {
@@ -367,6 +372,7 @@ export class SpotApp {
       const p = this.placeById(params.get('walk'));
       if (p) this.enterWalkAt(p);
     }
+    if (this.again) { this.cancelFly(); camera.position.set(...this.again.pos); controls.target.set(...this.again.target); controls.update(); }
     this.sky.updateEnvironment();
     // compile the shaders behind the loading screen: the first frame otherwise stalls on them
     // after the screen has said "Ready" (seconds on a phone)
@@ -378,6 +384,7 @@ export class SpotApp {
     const compiled = this.renderer.compileAsync && Promise.all([this.renderer.compileAsync(this.scene, this.camera), this.compileShadows()]);
     this.renderer.setRenderTarget(null);
     try { await Promise.race([compiled, new Promise((r) => setTimeout(r, 20000))]); } catch (e) { /* the first frame compiles them */ }
+    if (this.lost) return;
     this.progress(1, 'Ready');
     setTimeout(() => $('loading').classList.add('done'), 150);
     if (params.has('still')) await Promise.race([this.stillReady(), new Promise((r) => setTimeout(r, 90000))]);
@@ -683,6 +690,13 @@ export class SpotApp {
   setLabels(on) { this.state.labels = on; this.labels.setEnabled(on); this.ui.syncLabels(on); }
   setToggle(name, on) { this.state.toggles[name] = on; this.applyToggle(name, on); }
   setTorch(on) { this.state.torch = on; this.ui.toast(on ? 'Torch on' : 'Torch off'); }
+  // what comes back after the graphics card was lost (lost.js): the view, as the map shows it (a walk or a flight comes back as the map from
+  // the same spot), and the hour; a site adds its own
+  keepAgain() {
+    const { camera, controls } = this, pos = camera.position, map = this.state.mode === 'orbit';
+    const target = map ? controls.target : camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(40).add(pos);
+    return { pos: pos.toArray(), target: target.toArray(), hours: this.sky.hours };
+  }
   setTime(h) { this.sky.setLocalTime(h); this.ui?.syncTime(h); }
 
   // -------------------------------------------------------- camera moves --
@@ -1026,6 +1040,7 @@ export class SpotApp {
   // Errors show up as a short note on screen (most visitors use phones, where
   // there is no console), at most one every few seconds.
   reportError(where, e) {
+    if (this.lost || this.renderer.getContext().isContextLost()) return;   // (the page is about to load again: lost.js)
     console.error(where, e);
     const now = performance.now();
     if (now - this.lastErr < 4000 || !this.ui) return;
@@ -1100,6 +1115,7 @@ export class SpotApp {
     const calmCap = !this.STILL && !this.params?.has('bench') && this.params?.get('calm') !== '0' && matchMedia('(pointer: coarse)').matches;
     if (calmCap) for (const ev of ['pointerdown', 'pointermove', 'touchmove', 'wheel', 'keydown']) window.addEventListener(ev, () => { lastInput = performance.now(); }, { capture: true, passive: true });
     renderer.setAnimationLoop(() => {
+      if (this.lost) return;
       const b = document.body.classList;
       if (!this.STILL && (b.contains('yearbook-open') || b.contains('lb-open')) && (++skip % 12)) return;
       if (this.rest) return;   // (?bench=soak lets the device rest: nothing drawn)

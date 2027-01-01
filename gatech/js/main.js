@@ -511,12 +511,12 @@ class GaTech extends SpotApp {
     const ybY = parseInt(p.get('yearbook') ?? '', 10);
     this.wantYearbook = p.has('yearbook') ? (Number.isFinite(ybY) ? ybY : true) : null;
     // A normal visit opens on the present. Only a playback link starts the clock.
-    const start = p.has('year') ? parseFloat(p.get('year')) : Number.isFinite(ybY) ? ybY : p.has('play') ? YEAR0 : YEAR1;
+    const start = Number.isFinite(this.again?.year) ? this.again.year : p.has('year') ? parseFloat(p.get('year')) : Number.isFinite(ybY) ? ybY : p.has('play') ? YEAR0 : YEAR1;
     this.clock.set(start);
-    this.wantPlay = p.has('play');
-    this.firstShow = !['year','play','class','place','view','tour','walk','still','yearbook'].some(k => p.has(k)) && tutorialWanted(p);
+    this.wantPlay = p.has('play') && !this.again;
+    this.firstShow = !this.again && !['year','play','class','place','view','tour','walk','still','yearbook'].some(k => p.has(k)) && tutorialWanted(p);
     // the camera turns slowly round the campus while the clock plays, until the visitor takes over
-    this.follow = !p.has('view');
+    this.follow = !p.has('view') && !this.again;
     if (p.has('view')) this.markView(document.querySelector(`#viewChips button[data-view="${CSS.escape(p.get('view'))}"]`) ? p.get('view') : null);   // (a link's own view: its chip lit, not the opening view's)
     // (pressing play no longer takes the camera away from a view the visitor chose: it follows
     // the building only from the Overview, or where it was following already)
@@ -1301,8 +1301,10 @@ class GaTech extends SpotApp {
     await super.init();
     if (this.wantYearbook != null) this.yearbook.open(this.wantYearbook === true ? undefined : this.wantYearbook);
   }
+  keepAgain() { return { ...super.keepAgain(), year: this.clock.year }; }
   // the page opens on the campus of its year (unless a view, place, tour or walk was asked for)
   startView(params) {
+    if (this.again) return;   // (loaded again after the graphics card was lost: where the visitor was)
     if (['place', 'tour', 'walk'].some((k) => params.has(k))) return;
     // a shared link with a dorm: start over it
     const d = params.has('dorm') && this.years?.dormRec();

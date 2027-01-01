@@ -16,7 +16,6 @@ under `gatech/` changed), then from a scratch folder `tour_test.js main tour` an
 ## Left on 1 January 2027 (guidebook 4.45, 4.46)
 
 - What was built after 1949 and gone by 2000: roofs on the sheets of 1972 with no outline (`flights70.py sheets`).
-- A lost graphics context leaves the page dead (arrays given up after upload): reload once on `webglcontextrestored`.
 - `tests/streets_test.js` on a phone: one street name in the opening view of 2026 where it wants more; `tests/gpu/stills.mjs phone`: 3.5% at North Avenue (limit 0.6). Both the same on 30 December.
 - The viaduct at x -400, z 950 on its line before about 2001.
 
