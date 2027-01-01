@@ -4123,6 +4123,37 @@ outline drawn on it, was read for (a) roofs with no outline, (b) wings outside t
   roofs now have the median of the flights of 2010 to 2020 that show them in the sun (`tools/data/roof_shade.json`, laid over `data/roofs.json` when `gen_aerial.py` makes it again). Left as they
   were: roofs dark on every flight, One Atlantic Center's blue-grey pyramid, the Silver Deck's solar panels, the tennis courts on Peters' deck.
 
+### 4.45 The rest of the photograph of 1949, and the small outlines (1 January 2027)
+
+**The photograph of 1 March 1949** is now read over the model's whole area as far as the sheets were laid: x -2100 to 1800, z -1700 to 1600, and downtown to z 2200, besides what 4.40 had.
+`tools/data/air1949.json` has 5,217 buildings the model lacked (houses, sheds, shops, works) and 326 points where it had one the photograph has not.
+
+- **Roofs lean away from the middle of a photograph, by their height.** Downtown's sheet is the worst: moved back by 0.0004 of the distance from the picture's centre for each metre of height, the
+  outlines fit their roofs again (433 moved, 3 to 5 m in the middle).
+- **A tax year of 1949 or before is not proof.** 64 buildings of today (`not49`) said 1910 to 1949 and the photograph has bare ground or other houses there. They are dated by the first flight that has them.
+- 694 small outlines had been dated by `gen_aerial.py` alone. They were looked at on six flights (`flights_read.json`, `small`).
+- **A tree is no older than the building that stood on its place** (`wasRoof`, `trees.js`): today's trees grew through the new roofs.
+- `gen_topo.fit()` looks up only the outlines' own pixels. The answer is the same and it takes seconds; with 5,000 more outlines the old way took over eleven minutes.
+- Not read: the outer squares of the survey, beyond those limits. Downtown's car parks of 1949 are still drawn as grass.
+
+### 4.46 The federal flights of 1972, 1978 and 1988 (1 January 2027)
+
+Between 1960 and 2000 the model had maps, tax years and a few campus photographs. The **Georgia Aerial Photography Collection** (University of Georgia Libraries) has the government's own flights, free of
+copyright: 20 February 1972 (1:20,000), 12 December 1978 and 28 January 1988 (1:40,000). `tools/flights70.py` fetches a frame, lays it on the model (`fit`, then `bend`, a grid of shifts, because the ground
+is not flat: half the blocks within 2 m) and cuts numbered sheets.
+
+- Read: 8,243 outlines on 1972, about 1,100 on each of the others, in `tools/data/flights70.json`. Each has one letter a flight: 1 stands, 0 bare ground, x another building, ? cannot tell. Wherever a year
+  would change, a second reader looked who had not seen the first answer; they agreed on 99% and more of what both were sure of. What they did not agree on is `?` and changes nothing.
+- `gen_flights.py` makes years of it (`fed`): **874 buildings of today** have a first year of 1972, 1978, 1988 or a narrower one (most had only "by 2000"); **1,522 lost ones** stand until the last flight
+  that has them; **290** are gone by the first that has not. In 1973 the model shows 6,361 buildings where the published one of 30 December showed 4,451.
+- **A lost building seen in 1988 may stand in 2000.** 215 of them were looked at on the county's flights: 54 get a later end (`later`).
+- **A lost building and one of today can be one and the same.** An outline of 1949 and one of today that share more than half their ground were 208 pairs. Two readers looked at each on the photographs of
+  1949, 1972, 2000, 2010 and 2022. Where both said "the same", and it still held at a larger scale, today's building has 1949 as its first year and the other record is gone: 46 (`own` in
+  `air1949.json`). In the others one ends and the next begins, which is right for most; 38 neither reader could tell.
+- Dump with `--no-flights` for `gen_flights.py`, `--no-air49` for `gen_air1949.py`. Run the second first: the first takes it into account.
+- Still missing: **what was built after 1949 and gone by 2000** (roofs on the 1972 sheets with no outline at all); streets that were moved, such as the viaduct at x -400, z 950, which is drawn on today's line,
+  15 m south of the old one and across two buildings.
+
 ## 5. Rendering realism
 
 ### 5.1 What made the biggest difference, in order
@@ -8336,3 +8367,4 @@ Append newest last, one line per change, with the date.
 - **2026-12-30**: 4.42 the county’s later flights: 69 first years, four ends, ten outlines with no building dropped, five missing buildings, the North Avenue Dining Hall of 2011.
 - **2026-12-30**: 4.43 every outline the map alone had dated, and 562 large ones, on six flights: 665 first years, 123 ends, 133 outlines with no building dropped; twenty documented years downtown; the Westin back from 1976; ponds and Centennial Olympic Park by year.
 - **2026-12-30 (roofs the map lacks)**: the whole area read on the flight of 2022: 281 buildings and wings added, 40 ends, 20 outlines with no building, roof colours taken in shadow put right (4.44); the plan, the directions and the benches' grid made late or dropped, phone heap 219.8 MB (8.22).
+- **2027-01-01**: 4.45 the rest of the photograph of 1949 (5,217 buildings in all), 694 small outlines read, 64 wrong tax years, no tree on an old roof; 4.46 the federal flights of 1972, 1978 and 1988: 874 first years, 1,522 later ends, 290 earlier ones, 46 buildings of today found to be those of 1949.

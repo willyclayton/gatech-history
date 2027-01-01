@@ -837,4 +837,10 @@ beside them, so that a later correction is one line.
 157. **Read the picture, not only the outlines.** Checking what the map has never finds what it lacks: go over the ground tile by tile with every outline drawn on it (guidebook 4.44).
 158. **Take candidates out against every record, hidden ones and parts too**, and those pulled down later: a sheet without them calls a known building missing (the Baptist Collegiate Ministry).
 159. **A colour taken from one photograph has that hour's shadow in it.** Compare several flights before believing navy or black (guidebook 4.44).
+160. **A record that ends and one that begins on the same outline may be one building.** After adding old buildings, compare every pair that shares half its ground on photographs of both times (guidebook 4.46).
+161. **"Last seen" is only as good as the next photograph.** Look on it before writing the last year: a quarter of the houses seen in 1988 stood in 2000 too.
+162. **A catalogue tool that copies the whole map for every trial dies with the number of outlines.** Look up the outline's own pixels, and prove the answer is the same on random input.
+163. **Heap figures belong to a browser version.** Measure the published version in the same browser before blaming the change (1 January 2027: 228.9 MB there for what another Chromium called 219.8).
+164. **A test that dies with `reading 'byteLength'` of null has lost its graphics context**: arrays are given up once on the card, and the software driver of Chromium 138 on this Mac drops the context. Run the script on the real card: `node -r ./tests/gpu/real.js tests/tour_test.js main tour`. (A visitor's device that loses its context gets the same dead page: nothing handles it yet.)
+165. **A record with a rule's label keeps the rule's words.** When a reading gives it a year, clear `nbhd` and `seenOwn` too, and read a few cards after every data change.
 160. **A wing added to a building drawn in stages must not count as its part** (`lacked`): the Campus Recreation Center lost its stage of 1996.

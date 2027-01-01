@@ -181,15 +181,16 @@ def load(site):
         # fit: the outlines of buildings that sources say stood then, first all of them,
         # then only those outside the tint (in the tint the map leaves most buildings out)
         def fit(ref):
+            at, zz, xx = np.pad(ink, 48, mode='wrap'), *(q + 48 for q in np.nonzero(ref))    # (only the outlines' own pixels are looked up: the whole map was copied for every shift)
             best = (-1, 0, 0)
             for dz in range(-40, 41, 2):
                 for dx in range(-40, 41, 2):
-                    v = shifted(ink, dx, dz)[ref].mean()
+                    v = at[zz + dz, xx + dx].mean()
                     if v > best[0]: best = (v, dx, dz)
             b0 = best
             for dz in range(b0[2] - 2, b0[2] + 3):
                 for dx in range(b0[1] - 2, b0[1] + 3):
-                    v = shifted(ink, dx, dz)[ref].mean()
+                    v = at[zz + dz, xx + dx].mean()
                     if v > best[0]: best = (v, dx, dz)
             return best
         refs = [b for b in blds if sourced_standing(b['rec'], year) and b['rec']['campus']]

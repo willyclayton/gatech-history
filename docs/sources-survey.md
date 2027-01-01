@@ -152,6 +152,12 @@ building lists against our Tech years (A2); (4) the photographs of 2023 and 2024
 `housing.gatech.edu/locations/<hall>`: outside photographs and floor plans of every residence hall (270 kept, in the private archive under `campus/architecture/residence-hall-plans/`). Guidebook 4.32.
 Also of use: the facilities office's base map (PDF, 2025), hidden-Georgia-Tech and architects' pages.
 
+### 11. Georgia Aerial Photography Collection (University of Georgia Libraries, in the Digital Library of Georgia) — USED for 1972, 1978 and 1988 (guidebook 4.46)
+
+United States government flights over every county, no copyright; the index sheets give the frame numbers. Over the campus: 13121-272-013 (20 February 1972, 1:20,000, the sharpest),
+13121-178-164 (12 December 1978) and 58-GA314 (28 January 1988), both 1:40,000. `tools/flights70.py fetch` gets them. The neighbouring frames of 1972 are not fetched: a second angle would show what
+leaning towers hide.
+
 ## An error found in the site
 45 townhouses of 16th Street, Atlantic Station (w15645627xx-28xx) are shown from 2000 (36) or 2003 (9). bare ground in 2000, earthworks in 2003, the rows stand in 2005. Cause: all are alike and narrow, so the similarity rank of gen_aerial.py fails. w1564562751 (a small brick block) is the same case; not read closely. Look at other rows of narrow units dated 2000.
 

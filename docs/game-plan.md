@@ -210,3 +210,5 @@ This takes things off the front that the owner asked for at other times, so it i
 - 30 December 2026, phase 4, **step 21** (guidebook 4.43): every outline the map alone had dated read on six flights: 665 first years, 123 ends, 133 outlines with no building; the Westin, twenty downtown years, ponds and the Olympic park by year.
 - 30 December 2026, phase 4, **step 22** (guidebook 4.44, 8.22): roofs of 2022 with no outline, over the whole area: 281 buildings and wings added, 40 ends, 20 outlines with no building, roof colours taken in shadow put right; phone heap 248.5 to 219.8 MB.
   Next: 1973 and the parts of 1949 not yet read; the small outlines dated by `gen_aerial.py` alone.
+- 1 January 2027, phase 4, **step 23** (guidebook 4.45, 4.46): the rest of the photograph of 1949, the small outlines, and the federal flights of 1972, 1978 and 1988. The model shows 10,782 buildings in mid-1949 (6,013 before), 6,361 in 1973 (4,451 before).
+  Next: what was built after 1949 and gone by 2000; streets moved between 1949 and 2000; the outer squares of 1949.

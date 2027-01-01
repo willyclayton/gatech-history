@@ -229,6 +229,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
   // stood on 1 March 1949, and those that no longer stand
   // (and the readings of the county's flights in flights.json, guidebook 4.42)
   const FL = more.flights || {}, AR = more.airread || {}, READ = { ...AR, first: { ...AR.first, ...FL.first }, gone: { ...AR.gone, ...FL.gone }, none: [...(AR.none || []), ...(FL.none || [])] }, S49 = new Set(READ.s49 || []);
+  for (const [i, f] of Object.entries(READ.first)) if (READ.gone[i]?.[1] <= f[0]) delete READ.gone[i];   // (what ended before it was first seen was another building)
   const traced = more.aerial?.extra || [];
   for (const e of traced) aerial[e.id] = e.seen;
   // the 2019 lidar survey: each building's measured roof heights, roof levels and pitched roofs
@@ -838,7 +839,7 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     for (const id of M.gone) { const r = by.get(id); if (r && r.gone > 1949) { r.gone = 1949; r.goneText = 'by 1949 (not on the aerial photograph of that year)'; } }
     for (const [id, y] of Object.entries(M.own)) {
       const r = by.get(id); if (!r) continue;
-      for (const q of out) if (q === r || q.partOf === id) Object.assign(q, { built: y, seenBy: y, undated: true, yt: '', seenHow: y === 1949 ? 'air49' : 'usgs', mapBy: y === 1949 ? null : y, mapAfter: y === 1949 ? 0 : 1949 });
+      for (const q of out) if (q === r || q.partOf === id) Object.assign(q, { built: y, nbhd: '', seenOwn: 0, seenBy: y, undated: true, yt: '', seenHow: y === 1949 ? 'air49' : 'usgs', mapBy: y === 1949 ? null : y, mapAfter: y === 1949 ? 0 : 1949 });
       r.src = y === 1949 ? SRC : `USGS topographic map of ${y}; not yet on ${PH}`;
     }
     M.new.forEach(([r0, kind, h, last, nm]) => {
@@ -861,7 +862,17 @@ export function buildCatalog(osm, terrain, topo = null, more = {}) {
     for (const id of F.clear41) { const r = by.get(id); if (r && r.gone > 1940.5) { r.gone = 1940.5; r.goneText = 'by 1941, for Herndon Homes'; } }
     for (const [id, y] of Object.entries(F.own)) {
       const r = by.get(id); if (!r || r.built <= y) continue;
-      for (const q of out) if (q === r || q.partOf === id) Object.assign(q, { built: y, seenBy: y, undated: true, yt: '', seenHow: y === 1960 ? 'air60' : 'aerial', mapBy: null, mapAfter: 0, airAfter: 0, src: y === 1960 ? GTA : FC });
+      for (const q of out) if (q === r || q.partOf === id) Object.assign(q, { built: y, nbhd: '', seenOwn: 0, seenBy: y, undated: true, yt: '', seenHow: y === 1960 ? 'air60' : 'aerial', mapBy: null, mapAfter: 0, airAfter: 0, src: y === 1960 ? GTA : FC });
+    }
+    // the federal flights of February 1972, December 1978 and January 1988 (tools/flights70.py, guidebook 4.46): what stood already, what still stood, what was gone
+    if (F.fed) {
+      const US = 'Aerial photographs of 1972, 1978 and 1988 (United States government; University of Georgia Libraries)', parts = new Map(), on = (y) => `the ${y > 1999 ? 'county’s ' : ''}aerial photograph of ${{ 1972: 'February 1972', 1978: 'December 1978', 1988: 'January 1988' }[y] || y}`;
+      for (const r of out) if (r.partOf) { if (!parts.has(r.partOf)) parts.set(r.partOf, []); parts.get(r.partOf).push(r); }
+      const all = (id) => { const r = by.get(id); return r ? [r, ...(parts.get(id) || [])] : []; };
+      for (const [id, [y, no]] of Object.entries(F.fed.first)) for (const q of all(id)) if (q.built > y ? q.built <= 2001 : q.built === y ? q.undated && no > (q.airAfter || 0) : no >= q.built) Object.assign(q, { built: y, nbhd: '', seenOwn: 0, seenBy: y, undated: true, yt: '', seenHow: 'aerial', mapBy: null, mapAfter: 0, airAfter: no, src: y < 2000 ? US : `${FC}; ${US}` });
+      for (const [id, y] of Object.entries(F.fed.last)) for (const q of all(id)) if (q.gone < y + 1.4) { q.gone = y + 1.4; q.goneText = `not recorded (last seen on ${on(y)})`; }
+      for (const [id, y] of Object.entries(F.fed.till || {})) for (const q of all(id)) if (q.gone < y) { q.gone = y; q.goneText = ''; }
+      for (const [id, y] of Object.entries(F.fed.gone)) for (const q of all(id)) if (q.gone > y && q.built < y) { q.gone = y; q.goneText = `by ${y} (not on ${on(y)})`; }
     }
     const add = (id, r0, o) => {
       const ring = r0.map(([x, z]) => [x, z]); if (ringArea(ring) < 0) ring.reverse();

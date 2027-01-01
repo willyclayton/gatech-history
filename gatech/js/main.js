@@ -403,7 +403,7 @@ class GaTech extends SpotApp {
     progress(0.78, 'Planting the oaks'); await this.nextFrame();
     // the streets as drawn, old ones too: no trunk or lamp post stands in one
     const streets = streetIndex(osm, { streets: oldStreets, ground: oldGround });
-    this.trees = buildTrees({ breeze: CROWD.uSway, osm, terrain, quality, renderer: this.renderer, canopy, streets, blocked: (x, z) => this.anyFootprint(x, z), leaves: await leafTex });
+    this.trees = buildTrees({ breeze: CROWD.uSway, osm, terrain, quality, renderer: this.renderer, canopy, streets, blocked: (x, z) => this.anyFootprint(x, z), wasRoof: (x, z) => this.recordsAt(x, z).reduce((y, r) => (r.gone <= YEAR1 ? Math.max(y, r.gone) : y), 0), leaves: await leafTex });
     terrain.far = null;   // (the far land's samples: the ring is built and the trees past the rim stand)
     scene.add(this.trees);
     // (a stall of an old car park is free until a building goes up on it)

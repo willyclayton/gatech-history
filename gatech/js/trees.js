@@ -203,7 +203,7 @@ const SPECIES = {
 // the top of each species' tree as drawn (for fitting measured trees)
 const TOP = Object.fromEntries(Object.entries(SPECIES).map(([k, s]) => [k, s.crown.y + s.crown.h]));
 
-export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, canopy = null, streets = null, renderer = null }) {
+export function buildTrees({ breeze, osm, terrain, blocked, wasRoof = null, quality, leaves, canopy = null, streets = null, renderer = null }) {
   const S = osm.scale, rnd = mulberry32(1888);
   const pts = [];
   const okAt = (x, z) => !blocked(x, z);
@@ -257,6 +257,7 @@ export function buildTrees({ breeze, osm, terrain, blocked, quality, leaves, can
       let yr = street ? 1905 + q * 55 : n >= 14 ? (q < 0.8 ? 1860 : 1885 + q * 30) : n >= 6 ? 1880 + Math.pow(q, 0.9) * 55 : 1898 + q * 67;
       // not in a street of the old maps while it was there
       yr = Math.max(yr, streets?.oldGone(x, z, 1.5) || 0);
+      if (wasRoof) yr = Math.max(yr, wasRoof(x, z));   // (nor on a roof: what is known to have stood there went first)
       // (no tree in the south stand nor on the pavement before its gates in 1925, 1926, 1930, 1955 and 1960, nor on aerials published in 1974 and 1982)
       if ((x > 140 && x < 224 && z > 112 && z < 150) || (z > 76 && Math.hypot(x - 177.2, z - 62.4) < 70)) yr = Math.max(yr, 1986);
       // (nor any that tops the south wall before the hall on North Avenue in October 1985, between two trees that do)

@@ -37,6 +37,8 @@ writes its screenshots to the current folder, so run them from a scratch folder:
 | `perf_frame.js [phone\|desktop\|both] [parts\|foot\|soak]` | Frame times, triangles and draw calls in the six fixed views of `?bench` (guidebook 8.4), a picture of each; this machine's times only compare builds. `soak`: one view held 90 s, rested, measured again (8.12; 20 minutes here) |
 | `perf_gc.js` / `perf_phone.js` | Load time, triangles by mesh, JS heap after GC (desktop / as an iPhone 13) |
 
+On this Mac run them on the real graphics card: `node -r <repo>/tests/gpu/real.js <repo>/tests/tour_test.js main tour` (Google Chrome; playbook pitfall 164).
+
 `perf_*` need `--js-flags=--expose-gc` (set in the scripts). See
 `docs/campus-guidebook.md`, section 7.
 - `signal_queue.js`: the arithmetic of vehicles queueing at signals (a port of `people.js` `PLACE`; no browser). Guidebook 5.21.

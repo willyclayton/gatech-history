@@ -127,7 +127,7 @@ export function placeFor(r, terrain) {
   // (one short sentence, and whose word it is: the owner's rule, no walls of text, guidebook 6.41)
   const by = r.mapBy ? `on the USGS map of ${r.mapBy}${r.mapAfter ? `, not on that of ${r.mapAfter}` : ''}`
     : r.seenHow === 'sanborn' ? `on the fire-insurance map of ${r.seenBy}`
-    : r.seenHow === 'aerial' ? `on the county’s aerial photograph of ${r.seenBy}`
+    : r.seenHow === 'aerial' ? `on the ${r.seenBy < 2000 ? '' : 'county’s '}aerial photograph of ${r.seenBy}${r.airAfter ? `, not on that of ${r.airAfter}` : ''}`
     : r.seenHow === 'air49' ? 'on the aerial survey of 1949'
     : r.seenHow === 'air60' ? 'on an aerial photograph of 1959 or 1960'
     : r.seenHow === 'atlas28' ? 'on the city’s atlas of 1928'

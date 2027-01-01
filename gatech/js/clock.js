@@ -234,6 +234,12 @@ function waveText(w, fwd) {
   if (w.src.startsWith('Atlas of Atlanta')) return fwd
     ? `${Y}: ${n} buildings appear together, all those of the city’s atlas of 1928 with no recorded date of their own. Many are older`
     : `Before ${Y}: ${n} buildings leave the map: they are known from the city’s atlas of 1928, and many are older`;
+  if (w.src.startsWith('Aerial survey of Atlanta')) return fwd
+    ? `${Y}: ${n} buildings first seen on the aerial survey of March 1949. Many are older`
+    : `Before ${Y}: ${n} buildings first seen on the aerial survey of March 1949 leave the map. Many are older`;
+  if (w.src.startsWith('Aerial photographs of 1972')) return fwd
+    ? `${Y}: ${n} buildings first seen on the aerial photograph of ${Y}`
+    : `Before ${Y}: ${n} buildings first seen on the aerial photograph of ${Y} leave the map`;
   if (w.key === 'nbhd:homepark') return fwd
     ? `${Y}: ${n} houses of Home Park appear together. The neighbourhood was built up from 1901; these have no recorded date of their own`
     : `Before ${Y}: ${n} houses of Home Park leave the map. The neighbourhood was built up from 1901, but these have no recorded date of their own`;
@@ -243,7 +249,7 @@ function waveText(w, fwd) {
   if (w.src === AERIAL && w.firstAerial) return fwd
     ? `${Y}: ${n} buildings appear at once. Not a building boom: the county’s first aerial photograph, of ${Y}, is the earliest record of them, and many are older`
     : `Before ${Y}: ${n} buildings disappear. Not a clearance: the county’s first aerial photograph, of ${Y}, is the earliest record of them, and many are older`;
-  if (w.src === AERIAL) return fwd
+  if (w.src.startsWith(AERIAL)) return fwd
     ? `${Y}: ${n} buildings first seen on the county’s aerial photograph of ${Y}`
     : `Before ${Y}: ${n} buildings first seen on the county’s aerial photograph of ${Y} leave the map`;
   if (w.src === OSMFIRST) return fwd

@@ -23,7 +23,8 @@ def main():
     if len(sys.argv) < 2: sys.exit('asbuilt.js written; give the catalogue for the rest')
     cat = json.load(open(sys.argv[1]))
     T = gen_topo.load('gatech'); ED = [dict(year=e['year'], solid=e['solid'], tint=e['tint'], x0=T['x0'], z0=T['z0']) for e in T['E']]
-    then = [r for r in cat if not r['partOf'] and not r['hidden'] and r['built'] <= 1949.2 and (r['gone'] or 9e9) > 1949.2]
+    no = set(D.get('not49', []))                                               # records of today whose year says 1949, and whose ground was open, or had other buildings (4.45)
+    then = [r for r in cat if r['id'] not in no and not r['partOf'] and not r['hidden'] and r['built'] <= 1949.2 and (r['gone'] or 9e9) > 1949.2]
     old = [r for r in then if r['from'] in OLD]; gone = set()
     for p in D['gone']:
         at = [r for r in old if cv2.pointPolygonTest(np.float32(r['ring']), p, False) >= 0]

@@ -25,7 +25,27 @@ def read_far(by):
         first[i] = [Y[f], Y[a] if a >= 0 else 0]
         if z < 5 and any(c in '0x' for c in v[z + 1:]): gone[i] = [Y[z], Y[next(k for k in range(z + 1, 6) if v[k] in '0x')]]
     for k, d in (('first', first), ('gone', gone)): d.update({i: v for i, v in R['tight'][k].items() if i in by})   # (narrowed on the flights between)
+    S = R['small']; none += [i for i in S['none'] if i in by]                     # (the small ones, guidebook 4.45: what two looks agree on)
+    for k, d in (('first', first), ('gone', gone)): d.update({i: v for i, v in S[k].items() if i in by})
     return dict(first=first, gone=gone, none=none)
+
+
+def fed(by):
+    """tools/data/flights70.json (guidebook 4.46), the federal flights of 1972, 1978 and 1988 read by eye, to years. a: a building first seen later; b: one last seen earlier, or said to end later"""
+    p = f'{ROOT}/tools/data/flights70.json'; first, last, gone = {}, {}, {}
+    if not os.path.exists(p): return None
+    R = json.load(open(p)); Y = R['years']; no49 = set(json.load(open(f'{ROOT}/tools/data/air1949.json')).get('not49', []))   # (not there in March 1949 either, 4.45)
+    for i, v in R['a'].items():                                                # (the year it is first seen, and the last before it without its roof)
+        if '1' in v: f = v.index('1'); first[i] = [Y[f], max([Y[k] for k in range(f) if v[k] in '0x'] + [1949 if i in no49 else 0])]
+        else: first[i] = [2000, max(Y[k] for k in range(len(Y)) if v[k] in '0x')]
+    for i, v in R['b'].items():
+        n = [k for k in range(len(Y)) if v[k] in '0x']; s = [k for k in range(n[0] if n else len(Y)) if v[k] == '1']
+        if s: last[i] = Y[s[-1]]
+        if n: gone[i] = Y[n[0]]
+    last.update(R.get('later', {})); first.update(R.get('own', {}))
+    for i in no49:
+        if i not in first: first[i] = [2000, 1949]
+    return dict(first=first, last=last, gone=gone, till=R.get('till', {}))
 
 
 def main():
@@ -83,7 +103,7 @@ def main():
     print(len(stand), 'of', len(D['stand60']), 'houses stand longer;', len(old) - len(keep), 'houses cleared for Herndon Homes;', [i for i in D['own'] if i not in by], 'not in the catalogue')
     T1 = json.load(open(f'{ROOT}/tools/data/flights_read.json'))['tight']; far = read_far(by); print('read on six flights:', {k: len(v) for k, v in far.items()})
     D['first'], D['gone'], D['none'] = {**D['first'], **far['first'], **{i: v for i, v in D['first'].items() if i not in T1['first']}}, {**D['gone'], **far['gone'], **{i: v for i, v in D['gone'].items() if i not in T1['gone']}}, sorted({*D['none'], *far['none']})
-    json.dump(dict(stand60=stand, own=D['own'], buildings=out, herndon=rows, clear41=sorted(r['id'] for r in old if r['id'] not in keep), **{k: D[k] for k in ('first', 'gone', 'none')}), open(f'{ROOT}/gatech/data/flights.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(dict(stand60=stand, own=D['own'], buildings=out, herndon=rows, clear41=sorted(r['id'] for r in old if r['id'] not in keep), **{k: D[k] for k in ('first', 'gone', 'none')}, fed=fed(by)), open(f'{ROOT}/gatech/data/flights.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 
 
 if __name__ == '__main__':

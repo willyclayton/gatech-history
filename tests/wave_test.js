@@ -40,8 +40,9 @@ async function run(browser, name, ctx) {
   await check('1999→2000', 1999, 2000, 'first aerial photograph', `wave_${name}_2000.png`);
   await check('2000→1999', 2000, 1999, 'Before 2000');
   await check('2013→2014', 2013, 2014, 'OpenStreetMap');
-  await check('1924→1925', 1924, 1925, 'Home Park');
-  await check('2026→1950 (biggest crossed)', 2026, 1950, 'Before 2014');
+  await check('1948→1949', 1948, 1949, 'aerial survey of March 1949');
+  await check('1973→1971', 1973, 1971, 'Before 1972');
+  await check('2026→1950 (biggest crossed)', 2026, 1950, 'Before 2000');
   // an ordinary year says nothing new
   await page.evaluate(() => { const c = window.__app.clock; document.getElementById('toast').className = ''; c.set(1960); c.set(1961); });
   if (await page.$eval('#toast', (e) => e.classList.contains('on'))) bad.push('1960→1961 put up a note');
